@@ -22,7 +22,7 @@
     const q = (f) => C.db.collection("trades").where(f, "==", uid).limit(60).get().then((s) => s.docs.map((d) => Object.assign({ id: d.id }, d.data())));
     const [a, b, us, cols, wishes] = await Promise.all([
       q("toUid").catch((e) => { error = "Échanges indisponibles (règles Firestore à publier ?)."; return []; }), q("fromUid").catch(() => []),
-      C.db.collection("users").limit(400).get(), C.db.collection("collections").limit(400).get().catch(() => null), C.db.collection("wishlists").limit(400).get().catch(() => null)
+      C.db.collection("users").limit(400).get(), C.db.collection("collections_public").limit(400).get().catch(() => null), C.db.collection("wishlists").limit(400).get().catch(() => null)
     ]);
     trades = a.concat(b).sort((x, y) => tsMs(y.updatedAt) - tsMs(x.updatedAt));
     users = new Map(); us.forEach((d) => users.set(d.id, d.data()));

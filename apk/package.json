@@ -1,13 +1,28 @@
 {
-  "name": "motorauto-apk",
+  "name": "motorauto-android",
   "version": "1.0.0",
   "private": true,
+  "description": "Application Android MOTORAUTO (Capacitor) : emballe le site dans une vraie application pour le Play Store.",
+  "scripts": {
+    "web": "node scripts/build-web.js",
+    "add-android": "npx cap add android",
+    "assets": "npx capacitor-assets generate --android",
+    "sync": "node scripts/build-web.js && npx cap sync android",
+    "open": "npx cap open android",
+    "apk": "node scripts/make-apk.js",
+    "apk:release": "node scripts/make-apk.js release"
+  },
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/cli": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor-firebase/authentication": "^8.0.0",
+    "@capacitor-firebase/messaging": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "firebase": "^11.0.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
     "@capacitor/assets": "^3.0.5"
   }
 }

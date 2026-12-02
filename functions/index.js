@@ -35,16 +35,21 @@ function poolEntry(id, x) {
   return {
     id, power: engines.length ? Math.max(...engines.map((e) => num(e.power))) : 0, speed: engines.length ? Math.max(...engines.map((e) => num(e.speed))) : 0,
     zero: zeros.length ? Math.min(...zeros) : 0, name: (String(x.brand || "") + " " + String(x.model || "")).trim(), brand: String(x.brand || ""), category: x.category || "Berline",
-    year: gameCore.yearOf(Object.assign({}, x, { years: String(x.years || "") })), pics: gameCore.picKeys(x)
+    year: gameCore.yearOf(Object.assign({}, x, { years: String(x.years || "") })), pics: gameCore.picKeys(x),
+    ic: String(x.indexIC || ""), ip: String(x.indexIP || "")
   };
 }
 
 /** voitures tirables : catalogue local (catalog-static.json) + voitures ajoutées dans l'administration (Firestore) */
 async function loadPool() {
-  const map = new Map(STATIC_CATALOG.map((c) => [c.id, { id: c.id, power: c.power, speed: c.speed || 0, zero: c.zero || 0, name: c.name, brand: c.brand || "", category: c.category || "", year: c.year || 0, pics: c.pics || [] }]));
+  const map = new Map(STATIC_CATALOG.filter((c) => !c.draft).map((c) => [c.id, { id: c.id, power: c.power, speed: c.speed || 0, zero: c.zero || 0, name: c.name, brand: c.brand || "", category: c.category || "", year: c.year || 0, pics: c.pics || [] }]));
   try {
     const snap = await db.collection("motorauto_catalog").limit(5000).get();
-    snap.forEach((d) => { map.set(d.id, poolEntry(d.id, d.data())); });
+    snap.forEach((d) => {
+      const x = d.data() || {};
+      if (x.draft && !String(x.image || "").trim() && !(Array.isArray(x.images) && x.images.length)) { map.delete(d.id); return; } // fiche en préparation, sans image : pas dans le jeu
+      map.set(d.id, poolEntry(d.id, x));
+    });
   } catch (e) { logger.warn("Catalogue Firestore illisible, catalogue local utilisé", e); }
   return Array.from(map.values());
 }
@@ -72,7 +77,7 @@ function callable(name) {
     }
   });
 }
-["battleReport", "battleDailyStart", "syncCollection", "openPack", "craftCard", "upgradeCard", "touchStreak", "buyFreeze", "seasonClaim", "claimWelcome", "claimDayCard", "clubClash", "clubGoal", "clubGoalClaim", "logAction", "weeklyStatus", "claimChallenge", "cardChallenges", "claimCardChallenge", "battleInvite", "battleRespond", "battleCancel", "battlePlay", "battleClaim", "battleEmote",
+["battleReport", "battleDailyStart", "battleDailyPlay", "syncCollection", "openPack", "craftCard", "upgradeCard", "touchStreak", "buyFreeze", "seasonClaim", "claimWelcome", "claimDayCard", "clubClash", "clubGoal", "clubGoalClaim", "logAction", "weeklyStatus", "claimChallenge", "cardChallenges", "claimCardChallenge", "battleInvite", "battleRespond", "battleCancel", "battlePlay", "battleClaim", "battleEmote",
   "proposeTrade", "respondTrade", "cancelTrade", "claimSpecial", "claimReferral", "claimSets", "adminGameTool", "adminBroadcast", "adminGrantCard", "adminContest",
   "fuseCards", "pmPlay", "quizSubmit", "lockCard", "recycleCards", "spinWheel", "openAdvent", "chronoStart", "chronoSubmit", "survivalStart", "survivalSubmit", "marketList", "marketBuy", "marketCancel"].forEach((n) => { exports[n] = callable(n); });
 

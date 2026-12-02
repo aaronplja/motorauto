@@ -114,6 +114,16 @@ html = html.replace(/<head>/, "<head>\n<!-- FICHIER GÉNÉRÉ par scripts/build.
 
 html = iconifyStatic(html);
 const files = { "index.html": html, "css/bundle.min.css": cssOut };
+
+// CSP sans « unsafe-inline » pour les scripts : chaque script en ligne des pages est autorisé par son empreinte SHA-256 (vercel.json est réécrit ici)
+{
+  const inline = (s) => { const out = []; const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi; let m; while ((m = re.exec(s))) { if (/type\s*=\s*["']?application\/(ld\+)?json/i.test(m[1])) continue; if (m[2].trim()) out.push(m[2]); } return out; };
+  const pages = [html, fs.readFileSync(path.join(root, "chat.html"), "utf8")];
+  const hs = Array.from(new Set([].concat(...pages.map(inline)).map((b) => "'sha256-" + crypto.createHash("sha256").update(b, "utf8").digest("base64") + "'"))).sort();
+  const vj = fs.readFileSync(path.join(root, "vercel.json"), "utf8");
+  const vjNew = vj.replace(/script-src 'self'(?: 'sha256-[^']+'| 'unsafe-inline')*/, "script-src 'self' " + hs.join(" "));
+  if (vjNew !== vj) files["vercel.json"] = vjNew;
+}
 // ADD-208 : flux RSS des Nouveautés, généré depuis js/news-seed.js (20 dernières entrées, en français)
 {
   const vm = require("vm"), sb = { window: {} };

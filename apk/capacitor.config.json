@@ -3,9 +3,46 @@
   "appName": "MOTORAUTO",
   "webDir": "www",
   "backgroundColor": "#09090b",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "disable"
+  },
   "server": {
-    "url": "https://motorauto.fr",
     "androidScheme": "https",
-    "allowNavigation": ["motorauto.fr", "*.motorauto.fr", "*.firebaseapp.com", "*.googleapis.com", "accounts.google.com"]
+    "allowNavigation": [
+      "motorauto.fr",
+      "*.motorauto.fr",
+      "motorautoireyv.firebaseapp.com",
+      "*.googleapis.com",
+      "accounts.google.com"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "backgroundColor": "#09090b"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": true,
+      "backgroundColor": "#00000000"
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
   }
 }

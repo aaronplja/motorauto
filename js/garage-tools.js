@@ -83,8 +83,11 @@
       footer{margin-top:28px;color:#777;font-size:12px}@media print{button{display:none}}</style></head><body>
       <h1>Carnet d'entretien</h1><div class="meta">${pilot ? esc(pilot) + " · " : ""}édité le ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} · MOTORAUTO</div>${body}
       <footer>Document déclaratif établi par le propriétaire depuis son carnet MOTORAUTO ; il ne remplace pas les factures.</footer>
-      <button onclick="window.print()" style="margin-top:16px;padding:8px 14px">Imprimer / Enregistrer en PDF</button><script>setTimeout(function(){window.print()},400)<\/script></body></html>`);
+      <button id="pr" type="button" style="margin-top:16px;padding:8px 14px">Imprimer / Enregistrer en PDF</button></body></html>`);
     w.document.close();
+    // pas de script en ligne dans la fenêtre (CSP) : l'impression est déclenchée d'ici
+    try { const b = w.document.getElementById("pr"); if (b) b.addEventListener("click", () => w.print()); } catch (_) { /* fenêtre fermée */ }
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) { /* fenêtre fermée */ } }, 400);
   }
 
   async function add(e) {

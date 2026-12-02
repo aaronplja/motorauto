@@ -52,7 +52,7 @@
   let carsById = new Map();
   let localIds = new Set();
   let cloudIds = new Set();
-  let cloudCars = [];
+  let cloudCars = [], PENDING = [];
 
   const filters = { noimg: false, category: "all", genre: "all", brand: "all", sort: "name-asc", query: "", page: 1, drive: "all", verdict: "all", turbo: "all", rarity: "all", ic: "all", ip: "all", pmin: null, pmax: null, zero: null, vmax: null, yfrom: null, yto: null };
 
@@ -139,8 +139,10 @@
     const map = new Map();
     MOTORAUTO_DATABASE.forEach((c) => map.set(c.id, c));
     cloudCars.forEach((c) => map.set(c.id, c));
-    CATALOGUE = Array.from(map.values()).map(normalizeCar);
-    carsById = new Map(CATALOGUE.map((c) => [c.id, c]));
+    const all = Array.from(map.values()).map(normalizeCar);
+    // fiche « draft » sans image : ni catalogue ni jeu de cartes (l'admin la retrouve via « Sans image » et lui ajoute une photo par URL)
+    CATALOGUE = all.filter((c) => !(c.draft && !c.image)); PENDING = all.filter((c) => c.draft && !c.image);
+    carsById = new Map(all.map((c) => [c.id, c]));
     populateBrandSelect();
   }
 
@@ -218,7 +220,7 @@
     });
   }
   async function scanNoImage() {
-    const id = ++noImageScan, list = CATALOGUE.slice(), btn = $("noimg-pill"); noImageIds.clear();
+    const id = ++noImageScan, list = CATALOGUE.concat(PENDING), btn = $("noimg-pill"); noImageIds.clear();
     let done = 0;
     for (let i = 0; i < list.length && id === noImageScan; i += 12) {
       await Promise.all(list.slice(i, i + 12).map(async (c) => { if (await imageMissing(c.image)) noImageIds.add(c.id); done++; }));
@@ -252,7 +254,7 @@
     return it.length ? `<div class="sheet-kpis sheet-specs" aria-label="Fiche technique">${it.map((k) => `<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>` : "";
   }
   function getFilteredCars() {
-    let result = CATALOGUE;
+    let result = filters.noimg && isAdmin && PENDING.length ? CATALOGUE.concat(PENDING) : CATALOGUE;
     if (filters.query.trim()) result = result.filter((c) => matchesQuery(c, filters.query));
     if (filters.noimg && isAdmin) result = result.filter((c) => noImageIds.has(c.id));
     if (filters.category !== "all") result = result.filter((c) => c.category === filters.category);
@@ -1864,6 +1866,15 @@
 
   const CATEGORIES_OK = ["Berline", "Coupé", "Break", "Supercar", "Le Mans"];
   let editorSeed = null; // brouillon (import Wikipédia) : conserve détails de phases et éditions
+  /** fiche voiture (admin) : aperçu de la rareté de la carte quand l'IC et l'IP sont choisis ; sinon rappel que le calcul est automatique */
+  function admRarPreview() {
+    const el = $("adm-rar-preview"), G = window.MAGameCore; if (!el || !G || !$("adm-ip") || !$("adm-ic")) return;
+    const ip = $("adm-ip").value, ic = $("adm-ic").value;
+    if (!ip || !ic) { el.textContent = "Carte du jeu : la voiture entre directement dans les packs. Un indice laissé en automatique est calculé d'après la fiche, puis la rareté en découle."; return; }
+    const e = G.echOf(G.IC_LEVELS.indexOf(ic), G.IP_LEVELS.indexOf(ip));
+    el.textContent = "Rareté de la carte : " + G.ECH_NAMES[e] + " (calculée d'après IC " + ic + " et IP " + ip + ").";
+  }
+  document.addEventListener("change", (e) => { if (e.target && (e.target.id === "adm-ip" || e.target.id === "adm-ic")) admRarPreview(); });
   function openAdminEditor(car, draft) {
     if (!isAdmin) return;
     editingCar = car || null;
@@ -1880,6 +1891,7 @@
       $("adm-model").value = car.model;
       $("adm-years").value = car.years;
       $("adm-category").value = CATEGORIES_OK.includes(car.category) ? car.category : "Berline";
+      if ($("adm-ip")) $("adm-ip").value = car.indexIP || ""; if ($("adm-ic")) $("adm-ic").value = car.indexIC || ""; admRarPreview();
       admImages = (car.images && car.images.length ? car.images : [car.image]).filter(Boolean).slice();
       $("adm-desc").value = car.description || "";
       fillTrackFields(car);
@@ -1891,6 +1903,7 @@
       car.phases.forEach((p) => p.engines.forEach((e) => addEngineBlock(Object.assign({ phaseName: p.phaseName }, e))));
     }
     if (!car) admImages = [];
+    admRarPreview();
     refreshAdminLists();
     $("adm-image").value = "";
     $("adm-upload-status").textContent = "";
@@ -1960,6 +1973,8 @@
       model: $("adm-model").value.trim(),
       years: $("adm-years").value.trim(),
       category: $("adm-category").value,
+      ...($("adm-ip") && $("adm-ip").value ? { indexIP: $("adm-ip").value } : {}),
+      ...($("adm-ic") && $("adm-ic").value ? { indexIC: $("adm-ic").value } : {}),
       image,
       images: admImages.slice(0, 12),
       description: $("adm-desc").value.trim(),

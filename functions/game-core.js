@@ -169,6 +169,7 @@
   const ipFromZero = (z) => (z < 2.8 ? 9 : z < 3.2 ? 8 : z < 3.8 ? 7 : z < 4.6 ? 6 : z < 5.6 ? 5 : z < 6.8 ? 4 : z < 8.2 ? 3 : z < 10 ? 2 : z < 11.5 ? 1 : 0);
   /** niveau IP (0 à 9) : d'abord la puissance ; le 0 à 100 corrige seulement une donnée manifestement incohérente (écart de 3 paliers ou plus) */
   function ipOf(c) {
+    if (c.ip) { const k = IP_LEVELS.indexOf(String(c.ip)); if (k >= 0) return k; }   // indice choisi à la main par l'administrateur
     const pw = Number(c.power) || 0, z = Number(c.zero) || 0;
     if (pw <= 0) return z > 0 ? ipFromZero(z) : 2;
     const a = ipFromPower(pw);
@@ -181,6 +182,7 @@
     "bugatti-type-57sc-atlantic": "Z", "bugatti-type-41-royale": "Z", "lm-ferrari-250lm": "Z", "lm-ford-gt40": "A", "lm-porsche-956": "A", "lm-mclaren-f1-gtr": "A" };
   /** niveau IC (0 à 6) : rang de prestige calculé (p = 0 pour la plus prestigieuse), relevé par les icônes épinglées, ou valeur fixée à la main */
   function icOf(c, p) {
+    if (c.ic) { const k = IC_LEVELS.indexOf(String(c.ic)); if (k >= 0) return k; }   // indice choisi à la main par l'administrateur
     const fix = IC_FIX[c.id]; if (fix) return IC_LEVELS.indexOf(fix);
     let n = p < 0.03 ? 5 : p < 0.10 ? 4 : p < 0.22 ? 3 : p < 0.42 ? 2 : p < 0.70 ? 1 : 0;
     if (SHINY.indexOf(c.id) >= 0) n = Math.max(n, 5); else if (PIN_LEGENDARY.indexOf(c.id) >= 0) n = Math.max(n, 4); else if (PIN_EPIC.indexOf(c.id) >= 0) n = Math.max(n, 3);

@@ -21,7 +21,7 @@
     const ranked = Array.from(data.map.values()).filter((x) => data.users.has(x.uid) && x.xp > 0).sort((a, b) => b.xp - a.xp);
     const rank = ranked.findIndex((x) => x.uid === uid) + 1;
     let col = { owned: {}, count: 0, specials: 0, dust: 0, trades: 0, chal: 0 };
-    try { await window.MACards.loadSpecials(); const snap = await C.db.collection("collections").doc(uid).get(); if (snap.exists) col = Object.assign(col, snap.data()); } catch (_) { /* collection illisible */ }
+    try { await window.MACards.loadSpecials(); const snap = await C.db.collection(C.user && C.user.uid === uid ? "collections" : "collections_public").doc(uid).get(); if (snap.exists) col = Object.assign(col, snap.data()); } catch (_) { /* collection illisible */ }
     const cars = (window.MAApp.getCommunityCars() || []).filter((c) => c.uid === uid);
     return { s, u, rank, ranked: ranked.length, col, cars };
   }

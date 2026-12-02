@@ -24,7 +24,7 @@
       const app = window.MAApp;
       const [laps, , usersSnap, streakSnap, colSnap, ev, entSnap, winSnap, gsSnap, wlSnap, flSnap, mentSnap] = await Promise.all([
         safe(app.getLaps(), []), safe(window.MASocial ? window.MASocial.loadStats(force) : null, null), safe(C.db.collection("users").limit(400).get(), null),
-        safe(C.db.collection("streaks").limit(500).get(), null), safe(C.db.collection("collections").limit(500).get(), null),
+        safe(C.db.collection("streaks").limit(500).get(), null), safe(C.db.collection("collections_public").limit(500).get(), null),
         safe(window.MACommunity ? window.MACommunity.loadEvents() : null, null),
         safe(C.db.collection("contest_entries").where("status", "==", "approved").limit(500).get(), null), safe(C.db.collection("contests").limit(80).get(), null),
         safe(C.db.collection("gstats").limit(500).get(), null), safe(C.db.collection("wishlists").limit(500).get(), null), safe(C.db.collection("follows").limit(500).get(), null), safe(C.db.collection("mentor_requests").where("status", "==", "accepted").limit(500).get(), null)

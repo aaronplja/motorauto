@@ -43,16 +43,16 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=1c1afba2e2","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=da981ed436"></script>
-  <script defer src="js/bundle2.min.js?v=0425d7dce0"></script>
-  <script defer src="js/bundle3.min.js?v=4d082ffbc7"></script>
+  <script defer src="js/bundle1.min.js?v=949bdeff10"></script>
+  <script defer src="js/bundle2.min.js?v=f6f853e651"></script>
+  <script defer src="js/bundle3.min.js?v=f6682a0414"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
   <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=89d6bcb9cd">
+  <link rel="stylesheet" href="css/bundle.min.css?v=e7eca1630b">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#3fbf82));background:var(--sp-bg);color:var(--sp-ink)}
 html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-items:center;align-content:center;justify-items:center;gap:1.2rem;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -1385,6 +1385,13 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
             <div class="input-stack"><label for="adm-category">Catégorie</label>
               <select id="adm-category"><option value="Berline">Berline</option><option value="Coupé">Coupé &amp; Sport</option><option value="Break">Break</option><option value="Supercar">Supercar</option><option value="Le Mans">Le Mans</option></select>
             </div>
+            <div class="input-stack"><label for="adm-ip">Indice de performance (IP)</label>
+              <select id="adm-ip"><option value="">Automatique (d'après les chevaux)</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option></select>
+            </div>
+            <div class="input-stack"><label for="adm-ic">Indice de collection / popularité (IC)</label>
+              <select id="adm-ic"><option value="">Automatique (d'après le prestige)</option><option value="F">F · très courante</option><option value="E">E</option><option value="D">D</option><option value="C">C</option><option value="B">B</option><option value="A">A</option><option value="Z">Z · mythe</option></select>
+            </div>
+            <p class="adm-note" id="adm-rar-preview" role="status">Carte du jeu : rareté calculée automatiquement d'après ces deux indices.</p>
             </div>
           <div class="input-stack mt adm-photos">
             <label for="adm-image">Photos (la première est la principale, les autres défilent sur la carte)</label>

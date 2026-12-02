@@ -21,7 +21,7 @@
     const cars = C.cars, s = cars.length + ":" + (cars[cars.length - 1] || {}).id;
     if (s === sig) return;
     sig = s; numbering = new Map();
-    rarityMap = G.computeRarities(cars.map((c) => ({ id: c.id, power: c.stats.power, speed: c.stats.speed || 0, zero: c.stats.zero || 0, name: (c.brand + " " + c.model).trim(), brand: c.brand, category: c.category, year: G.yearOf(c) })));
+    rarityMap = G.computeRarities(cars.map((c) => ({ id: c.id, power: c.stats.power, speed: c.stats.speed || 0, zero: c.stats.zero || 0, name: (c.brand + " " + c.model).trim(), brand: c.brand, category: c.category, year: G.yearOf(c), ic: c.indexIC || "", ip: c.indexIP || "" })));
     cars.forEach((c, i) => numbering.set(c.id, i + 1));
   }
   let rarOv = {}, rarAuto = {}, circPhotos = {};

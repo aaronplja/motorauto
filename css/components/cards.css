@@ -373,3 +373,15 @@
 .at-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.at-open #tcg-grid { padding-bottom: 170px; }
 .play-games-title { margin: 1.4rem 0 .6rem; }
+
+/* Calendrier de l'Avent : grille isolée de la grille « recherche avancée » (même nom de classe), aucune case ne dépasse */
+.cg-advent { overflow: hidden; }
+.cg-advent .adv-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; box-sizing: border-box; }
+@media (max-width: 700px) { .cg-advent .adv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 340px) { .cg-advent .adv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cg-advent .adv-c { min-width: 0; max-width: 100%; overflow: hidden; box-sizing: border-box; }
+.cg-advent .adv-c b { font-size: .8rem; }
+.cg-advent .adv-c small { max-width: 100%; font-size: max(.58rem, 2.4cqw); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+.cg-advent .adv-c.big { grid-column: span 2; aspect-ratio: auto; min-height: 0; }
+.cg-advent .cg-bh { flex-wrap: wrap; min-width: 0; }
+.cg-advent .cg-sub { min-width: 0; overflow-wrap: anywhere; }

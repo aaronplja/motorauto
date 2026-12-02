@@ -34,7 +34,7 @@
     let col = null;
     try {
       await window.MACards.loadSpecials();
-      const snap = await C.db.collection("collections").doc(uid).get();
+      const snap = await C.db.collection("collections_public").doc(uid).get();
       col = snap.exists ? snap.data() : null;
     } catch (_) { col = null; }
     if (my !== token) return;
@@ -85,7 +85,7 @@
     let rows = [], users = new Map();
     try {
       if (!collCache || Date.now() - collCache.at > 60000) {
-        const snap = await C.db.collection("collections").orderBy("count", "desc").limit(150).get();
+        const snap = await C.db.collection("collections_public").orderBy("count", "desc").limit(150).get();
         collCache = { at: Date.now(), docs: snap.docs.map((d) => Object.assign({ uid: d.id }, d.data())).filter((d) => (d.count || 0) > 0) };
       }
       if (window.MAGame) { const all = await window.MAGame.loadAll(false); users = all.users; }

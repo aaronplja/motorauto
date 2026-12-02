@@ -73,7 +73,10 @@
     }
     function offersOf(d, today) { if (!d.offers || d.offers.day !== today) d.offers = { day: today, pack: 0, card: 0 }; return d.offers; }
     async function readCol(tx, uid) { const s = await tx.get(col("collections").doc(uid)); return s.exists ? Object.assign(core.blankCollection(), s.data()) : core.blankCollection(); }
-    function writeCol(tx, uid, d) { core.recount(d); d.claimed = (d.claimed || []).slice(0, 190); d.updatedAt = ts(); tx.set(col("collections").doc(uid), d); }
+    /** partie PUBLIQUE d'une collection (profils, classements, échanges) : jamais les cristaux, l'historique des cristaux, les missions ni les réglages du jeu */
+    const PUBLIC_KEYS = ["owned", "count", "specials", "circuits", "liveries", "opened", "trades", "chal", "pics", "lv", "best", "packsAll", "bt", "cosm", "season"];
+    function pubOf(d) { const o = {}; PUBLIC_KEYS.forEach((k) => { if (d[k] !== undefined) o[k] = d[k]; }); o.updatedAt = d.updatedAt; return o; }
+    function writeCol(tx, uid, d) { core.recount(d); d.claimed = (d.claimed || []).slice(0, 190); d.updatedAt = ts(); tx.set(col("collections").doc(uid), d); tx.set(col("collections_public").doc(uid), pubOf(d)); }
     const blankWeekly = (wk) => ({ week: wk, packs: 0, dailyDays: [], trades: 0, logs: { duel: 0, share: 0 }, logDay: {}, claimed: [], claimedDaily: [] });
     function normWeekly(s, wk) { const d = s.exists ? s.data() : null; return !d || d.week !== wk ? blankWeekly(wk) : Object.assign(blankWeekly(wk), d); }
     async function readWeekly(tx, uid, wk) { return normWeekly(await tx.get(col("weekly").doc(uid)), wk); }
@@ -132,6 +135,8 @@
         if (!snap.exists || got.length) { d.claimed = d.claimed.concat(got); d.bonus += got.length; writeCol(tx, uid, d); }
         return d;
       });
+      // les collections existantes n'ont pas encore leur copie publique : elle est créée à la première visite
+      try { const pub = await col("collections_public").doc(uid).get(); if (!pub.exists && (snap.exists || fresh)) await col("collections_public").doc(uid).set(pubOf(Object.assign({}, out, { updatedAt: ts() }))); } catch (_) { /* réessai à la prochaine visite */ }
       return { doc: view(out), freshBadges: fresh };
     }
 
@@ -506,42 +511,100 @@
     // ---------------------------------------------------------------- batailles contre l'IA : historique, trophées, défi du jour
     const BT_DAILY_DUST = 40, BT_KEEP = 15, BT_DAY_MAX = 40;
     const btBlank = () => ({ w: 0, l: 0, t: 0, streak: 0, best: 0, flawless: 0, giant: 0, day: "", n: 0, dStart: 0, last: [] });
-    /** le joueur lance le défi quotidien : l'heure de départ est notée côté serveur (une partie ne peut pas être « terminée » avant 20 s) */
-    async function battleDailyStart(caller) {
-      const uid = caller.uid, today = core.dayKey(now());
+    /** note 0..1 d'une carte (moyenne des rangs en chevaux, vitesse max et 0 à 100) : sert à donner à l'adversaire une main de même force */
+    function btRating(pool) {
+      if (pool.btRate) return pool.btRate;
+      const L = pool.list.filter((c) => BSTATS.every(([k]) => bval(c, k) > 0));
+      const rk = BSTATS.map(([k, dir]) => { const v = L.map((c) => bval(c, k)).sort((x, y) => x - y); return (x) => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < x) lo = m + 1; else hi = m; } const p = lo / Math.max(1, v.length); return dir < 0 ? 1 - p : p; }; });
+      pool.btRate = new Map(L.map((c) => [c.id, BSTATS.reduce((a, [k], i) => a + rk[i](bval(c, k)), 0) / BSTATS.length]));
+      return pool.btRate;
+    }
+    const BT_AI_SKILL = 0.25;   // part des réponses de l'adversaire jouées au mieux (réglée par simulation côté site)
+    /**
+     * Défi du jour : la partie est jouée ENTIÈREMENT ICI (mains tirées par le serveur, réponses de l'adversaire calculées par le serveur).
+     * Le navigateur ne peut plus annoncer un score : il envoie seulement « quelle carte, quelle caractéristique ».
+     * Une partie commencée mais abandonnée reprend là où elle s'est arrêtée (pas de nouveau tirage possible).
+     */
+    async function battleDailyStart(caller, data) {
+      const uid = caller.uid, today = core.dayKey(now()), ref = col("bt_daily").doc(uid);
+      const pool = await getPool(), mineAll = await battleHand(uid, pool);
+      if (mineAll.length < 3) fail("failed-precondition", "Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100).");
+      const deck = cleanDeck(data && data.deck, mineAll), rate = btRating(pool);
       return db.runTransaction(async (tx) => {
-        const d = await readCol(tx, uid);
+        const d = await readCol(tx, uid), cur = await tx.get(ref);
         if (d.bdDay === today) fail("failed-precondition", "Tu as déjà relevé le défi du jour. Reviens demain !");
-        d.bt = Object.assign(btBlank(), d.bt || {}); d.bt.dStart = now();
-        writeCol(tx, uid, d);
-        return { ok: true, dust: BT_DAILY_DUST };
+        const old = cur.exists ? cur.data() : null;
+        if (old && old.day === today && !old.done) return { ok: true, dust: BT_DAILY_DUST, resumed: true, hand: old.hand, foes: old.foes, used: old.used, foeUsed: old.foeUsed, res: old.res, round: old.round, me: old.me, ai: old.ai };
+        const hand = deck || shuffled(mineAll).slice(0, 5), taken = new Set(hand), bag = shuffled(pool.list.map((c) => c.id).filter((id) => rate.has(id) && !taken.has(id))), foes = [];
+        hand.forEach((id) => {
+          const r = rate.has(id) ? rate.get(id) : 0.5;
+          for (const tol of [0.06, 0.12, 0.25, 1]) { const i = bag.findIndex((x) => Math.abs(rate.get(x) - r) <= tol); if (i >= 0) { foes.push(bag[i]); bag.splice(i, 1); break; } }
+        });
+        if (foes.length < hand.length) fail("failed-precondition", "Catalogue insuffisant pour ce défi.");
+        const g = { day: today, hand, foes: shuffled(foes), used: [], foeUsed: [], res: [], round: 0, me: 0, ai: 0, giant: false, done: false, startedAt: now() };
+        tx.set(ref, g);
+        return { ok: true, dust: BT_DAILY_DUST, resumed: false, hand: g.hand, foes: g.foes, used: [], foeUsed: [], res: [], round: 0, me: 0, ai: 0 };
       });
     }
-    /** une bataille contre l'IA est terminée : historique, séries, trophées (5-0, 10 victoires d'affilée, victoire d'une commune) et récompense fixe du défi du jour */
+    /** un tour du défi du jour : tu joues { idx, stat } ; le serveur choisit la réponse de l'adversaire, règle la manche et, à la dernière, verse la récompense */
+    async function battleDailyPlay(caller, data) {
+      const uid = caller.uid, today = core.dayKey(now()), ref = col("bt_daily").doc(uid), q = data || {};
+      const idx = Math.floor(Number(q.idx)), stat = str(q.stat, 10);
+      if (!BSTATS.some((x) => x[0] === stat)) fail("invalid-argument", "Choisis une caractéristique.");
+      const pool = await getPool();
+      return db.runTransaction(async (tx) => {
+        const cs = await tx.get(ref), d = await readCol(tx, uid);
+        const g = cs.exists ? cs.data() : null;
+        if (!g || g.day !== today || g.done) fail("failed-precondition", "Aucun défi du jour en cours : relance-le.");
+        if (!(idx >= 0 && idx < g.hand.length) || g.used.indexOf(idx) >= 0) fail("invalid-argument", "Carte non jouable.");
+        const mine = bval(pool.byId.get(g.hand[idx]), stat), free = g.foes.map((x, i) => i).filter((i) => g.foeUsed.indexOf(i) < 0), fv = (i) => bval(pool.byId.get(g.foes[i]), stat);
+        let pick;
+        if (rng() > BT_AI_SKILL) pick = free[Math.floor(rng() * free.length)];
+        else {
+          const win = free.filter((i) => bBeats(fv(i), mine, stat) > 0).sort((a, b) => bBeats(fv(a), fv(b), stat));
+          pick = win.length ? win[0] : free.slice().sort((a, b) => bBeats(fv(a), fv(b), stat))[0];
+        }
+        const r = bBeats(mine, fv(pick), stat), winner = r > 0 ? "me" : r < 0 ? "ai" : "t";
+        g.used.push(idx); g.foeUsed.push(pick); g.res.push(winner === "me" ? "w" : winner === "ai" ? "l" : "t");
+        if (winner === "me") { g.me++; if ((pool.rar.get(g.hand[idx]) || "common") === "common" && ["epic", "legendary"].indexOf(pool.rar.get(g.foes[pick])) >= 0) g.giant = true; } else if (winner === "ai") g.ai++;
+        g.round = g.used.length;
+        const out = { foeIdx: pick, winner, done: false };
+        if (g.used.length >= g.hand.length) {
+          // fin de partie : historique, séries, trophées vérifiés et récompense du défi du jour
+          g.done = true; out.done = true;
+          const bt = Object.assign(btBlank(), d.bt || {}), res = g.me > g.ai ? "w" : g.me < g.ai ? "l" : "t", trophies = [];
+          if (bt.day !== today) { bt.day = today; bt.n = 0; }
+          bt.n++; bt[res]++;
+          if (res === "w") { bt.streak++; if (bt.streak > bt.best) bt.best = bt.streak; } else if (res === "l") bt.streak = 0;
+          if (res === "w" && g.me === 5 && g.ai === 0) { bt.flawless++; trophies.push("flawless"); }
+          if (res === "w" && bt.streak === 10) trophies.push("streak10");
+          if (g.giant && res === "w") { bt.giant++; trophies.push("giant"); }
+          let reward = 0; d.bdDay = today;
+          if (res === "w") { reward = BT_DAILY_DUST; dustMove(d, reward, "Défi bataille du jour"); }
+          bt.last = [{ t: now(), lv: "normal", r: res, me: g.me, ai: g.ai, dl: 1 }].concat(bt.last || []).slice(0, BT_KEEP);
+          d.bt = bt; writeCol(tx, uid, d);
+          out.reward = reward; out.trophies = trophies; out.doc = view(d);
+        }
+        tx.set(ref, g);
+        return out;
+      });
+    }
+    /** une bataille d'entraînement contre l'IA est terminée : historique et séries (aucune récompense : le défi du jour est joué côté serveur) */
     async function battleReport(caller, data) {
       const uid = caller.uid, today = core.dayKey(now()), q = data || {};
       const num = (v) => Math.max(0, Math.min(5, Math.floor(Number(v) || 0)));
       const me = num(q.me), ai = num(q.ai), res = me > ai ? "w" : me < ai ? "l" : "t";
       if (me + ai > 5) fail("invalid-argument", "Score impossible.");
-      const level = ["easy", "normal", "hard"].indexOf(q.level) >= 0 ? q.level : "normal", daily = q.daily === true;
+      const level = ["easy", "normal", "hard"].indexOf(q.level) >= 0 ? q.level : "normal";
       return db.runTransaction(async (tx) => {
         const d = await readCol(tx, uid), bt = Object.assign(btBlank(), d.bt || {});
         if (bt.day !== today) { bt.day = today; bt.n = 0; }
         if (bt.n >= BT_DAY_MAX) fail("resource-exhausted", "Beaucoup de batailles aujourd'hui, reviens demain pour les compter.");
         bt.n++; bt[res]++;
         if (res === "w") { bt.streak++; if (bt.streak > bt.best) bt.best = bt.streak; } else if (res === "l") bt.streak = 0;
-        const trophies = [];
-        if (res === "w" && me === 5 && ai === 0) { bt.flawless++; trophies.push("flawless"); }
-        if (res === "w" && bt.streak === 10) trophies.push("streak10");
-        if (q.giant === true && me > ai) { bt.giant++; trophies.push("giant"); }
-        let reward = 0;
-        if (daily) {
-          const ok = bt.dStart && now() - bt.dStart >= 20000 && now() - bt.dStart <= 2 * 3600 * 1000 && d.bdDay !== today;
-          if (ok) { d.bdDay = today; bt.dStart = 0; if (res === "w") { reward = BT_DAILY_DUST; dustMove(d, reward, "Défi bataille du jour"); } }
-        }
-        bt.last = [{ t: now(), lv: level, r: res, me, ai, dl: daily ? 1 : 0 }].concat(bt.last || []).slice(0, BT_KEEP);
+        bt.last = [{ t: now(), lv: level, r: res, me, ai, dl: 0 }].concat(bt.last || []).slice(0, BT_KEEP);
         d.bt = bt; writeCol(tx, uid, d);
-        return { doc: view(d), reward, trophies };
+        return { doc: view(d), reward: 0, trophies: [] };
       });
     }
 
@@ -923,6 +986,11 @@
       await requireAdmin(caller);
       const action = str(data && data.action, 20), uid = str(data && data.uid, 128) || caller.uid;
       const qty = Math.max(1, Math.min(100000, Math.floor(Number(data && data.qty) || 1)));
+      if (action === "backfillPublic") {   // une seule fois après la mise en place de collections_public : copie publique de toutes les collections
+        const all = await col("collections").limit(5000).get(); let n = 0;
+        for (let i = 0; i < all.docs.length; i += 400) { const b = db.batch(); all.docs.slice(i, i + 400).forEach((x) => { b.set(col("collections_public").doc(x.id), pubOf(Object.assign({}, x.data(), { updatedAt: ts() }))); n++; }); await b.commit(); }
+        return { ok: true, copied: n };
+      }
       if (action === "circuitPhoto") {
         const cid = str(data && data.id, 60), url = str(data && data.url, 600).trim();
         if (!core.isCircuit(cid) || !core.CIRCUIT_BY_ID.has(cid)) fail("invalid-argument", "Circuit inconnu.");
@@ -1516,6 +1584,14 @@
       return { a: pick(ga), b: pick(gb), profile: prof };
     }
     const shuffled = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
+    /** deck proposé par un joueur : 3 à 5 identifiants distincts, tous dans sa liste de cartes complètes ; sinon null */
+    function cleanDeck(raw, owned) {
+      if (!Array.isArray(raw) || raw.length < 3 || raw.length > 5) return null;
+      const ids = raw.map((x) => str(x, 120)), set = new Set(ids);
+      if (set.size !== ids.length) fail("invalid-argument", "Deck invalide : une carte ne peut y être qu'une fois.");
+      if (!ids.every((id) => owned.indexOf(id) >= 0)) fail("failed-precondition", "Deck invalide : une carte n'est pas dans ta collection (ou est incomplète).");
+      return ids;
+    }
     async function readBattle(id, caller) {
       const ref = col("card_battles").doc(str(id, 60)), s = await ref.get();
       if (!s.exists) fail("not-found", "Bataille introuvable.");
@@ -1533,13 +1609,17 @@
       const pool = await getPool(), mine = await battleHand(caller.uid, pool), his = await battleHand(to, pool);
       if (mine.length < 3) fail("failed-precondition", "Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100).");
       if (his.length < 3) fail("failed-precondition", toName + " n'a pas encore 3 cartes complètes : la bataille est impossible.");
-      if (!balancedHands(mine, his, pool, 5)) fail("failed-precondition", "Vous n'avez pas assez de cartes de même rareté en commun (au moins 3) pour une bataille équilibrée.");
+      // deck choisi par l'expéditeur (3 à 5 cartes à lui, complètes) : pas d'équilibrage automatique, l'invité compose le sien après avoir accepté
+      const deck = cleanDeck(data && data.deck, mine);
+      if (deck && his.length < deck.length) fail("failed-precondition", toName + " n'a pas assez de cartes complètes pour un deck de " + deck.length + ".");
+      if (!deck && !balancedHands(mine, his, pool, 5)) fail("failed-precondition", "Vous n'avez pas assez de cartes de même rareté en commun (au moins 3) pour une bataille équilibrée.");
       // une seule invitation en attente par pilote : la précédente est annulée
       const old = await col("card_battles").where("a", "==", caller.uid).get();
       for (const d of old.docs) { const x = d.data(); if (x.status === "pending") await d.ref.update({ status: "cancelled" }); }
       const myName = (await nameOf(caller.uid)) || str(caller.name, 40) || "Pilote";
       const t = now(), ref = col("card_battles").doc();
-      await ref.set({ a: caller.uid, b: to, uids: [caller.uid, to], names: { a: myName, b: toName }, status: "pending", createdAt: t, expiresAt: t + BATTLE_INVITE_MS });
+      await ref.set({ a: caller.uid, b: to, uids: [caller.uid, to], names: { a: myName, b: toName }, status: "pending", mode: deck ? "deck" : "auto", size: deck ? deck.length : 5, createdAt: t, expiresAt: t + BATTLE_INVITE_MS });
+      if (deck) await ref.collection("hands").doc(caller.uid).set({ ids: deck, chosen: true });
       const conv = [caller.uid, to].sort().join("_"), text = "⚔️ " + myName + " te défie à la bataille de cartes ! Réponds dans les 2 minutes.";
       try {
         await col("private_chats/" + conv + "/messages").add({ uid: caller.uid, pilot: myName, avatar: "", text, battleId: ref.id, timestamp: ts() });
@@ -1553,7 +1633,20 @@
       if (b.status !== "pending") fail("failed-precondition", b.status === "active" ? "Bataille déjà lancée." : "Cette invitation n'est plus valable.");
       if (now() > b.expiresAt) { await ref.update({ status: "expired" }); fail("failed-precondition", "L'invitation a expiré (2 minutes)."); }
       if (!(data && data.accept)) { await ref.update({ status: "declined" }); return { status: "declined" }; }
-      const pool = await getPool(), ha = await battleHand(b.a, pool), hb = await battleHand(b.b, pool), bal = balancedHands(ha, hb, pool, 5);
+      const pool = await getPool(), ha = await battleHand(b.a, pool), hb = await battleHand(b.b, pool);
+      if (b.mode === "deck") {
+        // l'invité compose son deck (ou laisse le hasard choisir) ; le deck de l'expéditeur est revérifié (il a pu perdre une carte entre-temps)
+        const size = Math.max(3, Math.min(5, Number(b.size) || 5)), hs = await ref.collection("hands").doc(b.a).get(), da = hs.exists ? (hs.data().ids || []) : [];
+        if (da.length !== size || !da.every((id) => ha.indexOf(id) >= 0)) { await ref.update({ status: "cancelled" }); fail("failed-precondition", "Le deck de " + b.names.a + " n'est plus valide : la bataille est annulée."); }
+        let db2 = data && Array.isArray(data.deck) && data.deck.length ? cleanDeck(data.deck, hb) : null;
+        if (db2 && db2.length !== size) fail("invalid-argument", "Ton deck doit avoir exactement " + size + " cartes.");
+        if (!db2) { if (hb.length < size) fail("failed-precondition", "Il te faut au moins " + size + " cartes complètes."); db2 = shuffled(hb).slice(0, size); }
+        await ref.collection("hands").doc(b.a).set({ ids: shuffled(da) });
+        await ref.collection("hands").doc(b.b).set({ ids: shuffled(db2) });
+        await ref.update({ status: "active", n: size, profile: null, round: 0, leader: rng() < 0.5 ? "a" : "b", phase: "lead", lead: null, used: { a: [], b: [] }, score: { a: 0, b: 0 }, last: null, hist: [], turnAt: now(), startedAt: now() });
+        return { status: "active" };
+      }
+      const bal = balancedHands(ha, hb, pool, 5);
       if (!bal) { await ref.update({ status: "cancelled" }); fail("failed-precondition", "Vous n'avez plus assez de cartes de même rareté pour une bataille équilibrée."); }
       const n = bal.profile.length;
       await ref.collection("hands").doc(b.a).set({ ids: bal.a });
@@ -1603,8 +1696,13 @@
       if (b.phase === "lead") {
         const stat = str(data && data.stat, 10);
         if (!BSTATS.some((s) => s[0] === stat)) fail("invalid-argument", "Choisis une caractéristique.");
-        await ref.collection("hands").doc(caller.uid).set({ ids: mine, lead: { idx, id: mine[idx] } });   // la carte jouée reste secrète jusqu'au résultat
-        await ref.update({ phase: "reply", lead: { stat }, turnAt: now() });
+        // le test et l'écriture sont atomiques : un double clic ou deux appareils ne jouent pas deux fois le même tour
+        await db.runTransaction(async (tx) => {
+          const cur = await tx.get(ref), c = cur.exists ? cur.data() : null;
+          if (!c || c.status !== "active" || c.phase !== "lead" || c.round !== b.round) fail("failed-precondition", "Ce tour est déjà joué.");
+          tx.set(ref.collection("hands").doc(caller.uid), { ids: mine, lead: { idx, id: mine[idx] } });   // la carte jouée reste secrète jusqu'au résultat
+          tx.update(ref, { phase: "reply", lead: { stat }, turnAt: now() });
+        });
         return { status: "reply" };
       }
       if (b.phase !== "reply") fail("failed-precondition", "La bataille n'est pas en cours.");
@@ -1619,12 +1717,16 @@
       used[L].push(led.idx); used[me].push(idx);
       const hist = (b.hist || []).concat([winner]), last = { round: b.round, lead: L, stat: k, ids: { [L]: led.id, [me]: mine[idx] }, vals: { [L]: lv, [me]: rv }, winner };
       const round = b.round + 1;
-      if (round >= b.n) {
-        await ref.update({ used, score, last, round, hist, phase: "end" });
+      const fin = round >= b.n, patch = fin ? { used, score, last, round, hist, phase: "end" } : { used, score, last, round, hist, leader: me, phase: "lead", lead: null, turnAt: now() };
+      await db.runTransaction(async (tx) => {
+        const cur = await tx.get(ref), c = cur.exists ? cur.data() : null;
+        if (!c || c.status !== "active" || c.phase !== "reply" || c.round !== b.round) fail("failed-precondition", "Ce tour est déjà joué.");
+        tx.update(ref, patch);
+      });
+      if (fin) {
         await settleBattle(ref, b, score, score.a > score.b ? "a" : score.b > score.a ? "b" : "");
         return { status: "done" };
       }
-      await ref.update({ used, score, last, round, hist, leader: me, phase: "lead", lead: null, turnAt: now() });
       return { status: "next" };
     }
     const BEMOTES = ["gg", "bravo", "wow", "oups", "feu"];
@@ -1648,7 +1750,7 @@
       return { status: "done" };
     }
 
-    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
+    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
   }
   return { createGame, GameError };
 });

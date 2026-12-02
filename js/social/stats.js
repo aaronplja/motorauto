@@ -36,7 +36,7 @@
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
     let users = [], cols = [];
     try { users = (await C.db.collection("users").limit(1000).get()).docs.map((d) => d.data()); } catch (_) { /* règles */ }
-    try { cols = (await C.db.collection("collections").limit(1000).get()).docs.map((d) => d.data()); } catch (_) { /* règles */ }
+    try { cols = (await C.db.collection("collections_public").limit(1000).get()).docs.map((d) => d.data()); } catch (_) { /* règles */ }
     const ms = (t) => (t && t.toMillis ? t.toMillis() : Number(t) || 0), week = Date.now() - 7 * 86400000;
     const signups = users.filter((u) => ms(u.createdAt) > week).length, esc = C.esc;
     const carName = (id) => { const c = C.carsById.get(id); return c ? c.brand + " " + c.model : id; };

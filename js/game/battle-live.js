@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   let holdUntil = 0, ledId = "", C = null, ov = null, unsub = null, timer = null, bid = "", bt = null, hand = [], pick = -1, busy = false, sentNote = "";
-  let incUnsub = null, toastEl = null, toastId = "", toastTimer = null;
+  let incUnsub = null, toastEl = null, toastId = "", toastTimer = null, pk = null, wantPick = "";
   const LS = "ma_battle_alert";
   const STATS = [["power", "Puissance", "ch"], ["speed", "Vitesse", "km/h"], ["zero", "0 à 100", "s"]];
   const $ = (s, r) => (r || document).querySelector(s);
@@ -78,15 +78,60 @@
     };
     draw(); const q = $("#bl-q", ov); if (q) q.addEventListener("input", draw);
   }
-  async function invite(to) {
+  async function invite(to, deck) {
     if (busy) return; busy = true;
-    try { await window.MACards.load(); const r = await call("battleInvite", { to }); watch(r.id); }
+    try { await window.MACards.load(); const r = await call("battleInvite", deck && deck.length ? { to, deck } : { to }); watch(r.id); }
     catch (e) { C.toast(e.message, "err"); }
     busy = false;
   }
 
+  // ------------------------------------------------------------------ deck : composé à l'envoi (expéditeur) puis après acceptation (invité)
+  /** cartes que le joueur peut engager : possédées, avec chevaux, vitesse max et 0 à 100 */
+  function eligible() {
+    const doc = window.MACards.mine && window.MACards.mine(), own = (doc && doc.owned) || {};
+    return Object.keys(own).filter((id) => own[id] > 0).map((id) => carOf(id)).filter((c) => c && STATS.every(([k]) => Number(c.stats && c.stats[k]) > 0))
+      .sort((a, b) => String(a.brand + a.model).localeCompare(String(b.brand + b.model)));
+  }
+  function pickStart(to) {
+    const list = eligible();
+    if (list.length < 3) { C.toast("Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100) pour composer un deck.", "err"); return; }
+    pk = { mode: "invite", to, size: Math.min(5, list.length), sel: [], q: "" }; drawPicker();
+  }
+  function pickRespond() { pk = { mode: "respond", to: "", size: Math.max(3, Math.min(5, Number(bt.size) || 5)), sel: [], q: "" }; wantPick = bid; drawPicker(); }
+  function drawPicker() {
+    if (!ov || !pk) return; const box = $(".bl", ov), inv = pk.mode === "invite";
+    box.innerHTML = `<h2>${inv ? "Compose ton deck" : "Compose ton deck pour " + C.esc(bt.names.a)}</h2>
+      <p class="tcg-hint">${inv ? "Choisis le nombre de cartes : ton adversaire composera le sien après avoir accepté." : "Il joue un deck de " + pk.size + " cartes. Choisis les tiennes."}</p>
+      ${inv ? `<div class="dk-size" role="group" aria-label="Nombre de cartes">${[3, 4, 5].map((n) => `<button type="button" class="dk-sz${pk.size === n ? " on" : ""}" data-dsize="${n}">${n} cartes</button>`).join("")}</div>` : ""}
+      <input type="search" class="bl-q" id="dk-q" placeholder="Rechercher une voiture…" autocomplete="off" aria-label="Rechercher une carte">
+      <p class="dk-count" id="dk-count" role="status"></p><div class="dk-grid" id="dk-grid"></div>
+      <div class="tcg-actions" id="dk-act">
+        <button type="button" class="cta-btn fill-btn" id="dk-go" data-bl="${inv ? "dsend" : "dok"}" disabled>${inv ? "Envoyer l'invitation" : "Valider mon deck"}</button>
+        <button type="button" class="cta-btn btn-ghost" data-bl="${inv ? "dauto" : "drand"}">${inv ? "Main automatique" : "Tirer au hasard"}</button>
+        <button type="button" class="cta-btn btn-ghost" data-bl="${inv ? "players" : "decline"}">${inv ? "Retour" : "Refuser"}</button></div>`;
+    const q = $("#dk-q", ov); if (q) q.addEventListener("input", () => { pk.q = q.value; pkList(); });
+    pkList();
+  }
+  function pkList() {
+    if (!ov || !pk) return; const g = $("#dk-grid", ov); if (!g) return;
+    const q = pk.q.trim().toLowerCase(), rows = eligible().filter((c) => !q || (c.brand + " " + c.model).toLowerCase().includes(q)).slice(0, 150);
+    g.innerHTML = rows.length ? rows.map((c) => {
+      const at = pk.sel.indexOf(c.id), img = C.safeUrl(c.image);
+      return `<button type="button" class="dk-t${at >= 0 ? " on" : ""}" data-dk="${C.esc(c.id)}" aria-pressed="${at >= 0}">${img ? `<img src="${C.esc(img)}" alt="" loading="lazy" data-fallback="car">` : `<i class="dk-ni"></i>`}<b>${C.esc(c.brand)} ${C.esc(String(c.model).replace(/\s*\(.*$/, ""))}</b><small>${c.stats.power} ch · ${c.stats.speed} km/h · ${c.stats.zero} s</small>${at >= 0 ? `<em class="dk-n">${at + 1}</em>` : ""}</button>`;
+    }).join("") : `<p class="tcg-hint">Aucune carte trouvée.</p>`;
+    const n = pk.sel.length, c = $("#dk-count", ov), go = $("#dk-go", ov);
+    if (c) c.textContent = n + " / " + pk.size + " cartes choisies";
+    if (go) go.disabled = n !== pk.size;
+  }
+  async function deckClick(e) {
+    const t = e.target.closest("[data-dk]"), z = e.target.closest("[data-dsize]");
+    if (z && pk) { pk.size = Number(z.dataset.dsize); pk.sel = pk.sel.slice(0, pk.size); drawPicker(); return true; }
+    if (t && pk) { const id = t.dataset.dk, at = pk.sel.indexOf(id); if (at >= 0) pk.sel.splice(at, 1); else if (pk.sel.length < pk.size) pk.sel.push(id); pkList(); return true; }
+    return false;
+  }
+
   // ------------------------------------------------------------------ suivi en direct
-  function stopWatch() { if (unsub) { unsub(); unsub = null; } if (timer) { clearInterval(timer); timer = null; } bt = null; bid = ""; hand = []; pick = -1; }
+  function stopWatch() { pk = null; wantPick = ""; if (unsub) { unsub(); unsub = null; } if (timer) { clearInterval(timer); timer = null; } bt = null; bid = ""; hand = []; pick = -1; }
   function watch(id) {
     stopWatch(); bid = id; shell();
     unsub = C.db.collection("card_battles").doc(id).onSnapshot((s) => {
@@ -118,7 +163,8 @@
     const box = $(".bl", ov), me = side(), foe = other(), nm = (s) => C.esc(bt.names[s]);
     if (bt.status === "pending") {
       if (bt.a === C.user.uid) box.innerHTML = `<h2>Invitation envoyée</h2><p class="tcg-hint">En attente de <b>${nm("b")}</b>… Elle a aussi été déposée dans votre conversation privée.</p><div class="bl-clock" id="bl-clock">${fmtT(bt.expiresAt - Date.now())}</div><div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-bl="cancel">Annuler l'invitation</button></div>`;
-      else box.innerHTML = `<h2>⚔️ ${nm("a")} te défie !</h2><p class="tcg-hint">Bataille de cartes en direct, sans récompense. Il te reste :</p><div class="bl-clock" id="bl-clock">${fmtT(bt.expiresAt - Date.now())}</div><div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-bl="accept">Accepter</button><button type="button" class="cta-btn btn-ghost" data-bl="decline">Refuser</button></div>`;
+      else if (bt.mode === "deck" && wantPick === bid) { if (!pk) pickRespond(); else if (!$("#dk-grid", ov)) drawPicker(); }
+      else box.innerHTML = `<h2>⚔️ ${nm("a")} te défie !</h2><p class="tcg-hint">${bt.mode === "deck" ? "Bataille en direct : tu composeras ton deck de " + bt.size + " cartes après avoir accepté." : "Bataille de cartes en direct, sans récompense."} Il te reste :</p><div class="bl-clock" id="bl-clock">${fmtT(bt.expiresAt - Date.now())}</div><div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-bl="accept">Accepter</button><button type="button" class="cta-btn btn-ghost" data-bl="decline">Refuser</button></div>`;
       return;
     }
     if (bt.status !== "active" && bt.status !== "done") {
@@ -140,7 +186,7 @@
       turn: done ? "" : myTurn() ? "me" : "foe", myCard, foeCard, reveal: showLast,
       timer: done ? null : { start: bt.turnAt, dur: 90000 },
       emotes: { list: EMOTES.map((x) => [x[0], x[1]]) },
-      note: "Mains équilibrées" + (bt.profile ? " : " + profileTxt(bt.profile) : "") + " · 90 s maximum par coup."
+      note: (bt.mode === "deck" ? "Decks choisis par les joueurs" : "Mains équilibrées" + (bt.profile ? " : " + profileTxt(bt.profile) : "")) + " · 90 s maximum par coup."
     };
     if (bt.emote && Date.now() - bt.emote.t < 3500) { const em = EMOTES.find((x) => x[0] === bt.emote.k); if (em) m.bubble = { side: bt.emote.s === me ? "me" : "foe", label: em[1], t: bt.emote.t }; }
     if (last && !showLast) { const win = last.winner, st1 = STATS.find((x) => x[0] === last.stat); m.recap = { cls: win === me ? "win" : win ? "lose" : "tie", text: "Manche " + (last.round + 1) + " : " + (win === me ? "gagnée" : win ? "perdue" : "égalité") + " · " + st1[1] + " " + last.vals[me] + " contre " + last.vals[foe] + " " + st1[2] }; }
@@ -178,7 +224,8 @@
     const b = e.target.closest("[data-bl],[data-act]"), h = e.target.closest("[data-h]"), s = e.target.closest("[data-stat]"), u = e.target.closest("[data-to]"), em = e.target.closest("[data-em]");
     if (e.target === ov) { leave(); return; }
     try {
-      if (u) { invite(u.dataset.to); return; }
+      if (await deckClick(e)) return;
+      if (u) { pickStart(u.dataset.to); return; }
       if (em) { if (!busy) call("battleEmote", { id: bid, e: em.dataset.em }).catch(() => {}); return; }
       if (b) {
         const a = b.dataset.bl || b.dataset.act;
@@ -188,7 +235,10 @@
         else if (a === "players") { await window.MACards.load().catch(() => {}); players(); }
         else if (a === "back") chooser();
         else if (a === "cancel") { call("battleCancel", { id: bid }).catch(() => {}); close(); }
-        else if (a === "accept") { await window.MACards.load().catch(() => {}); await call("battleRespond", { id: bid, accept: true }); }
+        else if (a === "dsend") { if (pk && pk.sel.length === pk.size) { const to = pk.to, d = pk.sel.slice(); pk = null; await invite(to, d); } }
+        else if (a === "dauto") { const to = pk && pk.to; pk = null; if (to) await invite(to); }
+        else if (a === "dok" || a === "drand") { if (busy || !pk) return; busy = true; try { await call("battleRespond", a === "dok" ? { id: bid, accept: true, deck: pk.sel } : { id: bid, accept: true }); pk = null; wantPick = ""; } finally { busy = false; } }
+        else if (a === "accept") { await window.MACards.load().catch(() => {}); if (bt && bt.mode === "deck") pickRespond(); else await call("battleRespond", { id: bid, accept: true }); }
         else if (a === "decline") { await call("battleRespond", { id: bid, accept: false }).catch(() => {}); close(); }
         else if (a === "unpick") { pick = -1; render(); }
         else if (a === "claim") await call("battleClaim", { id: bid });
@@ -224,7 +274,8 @@
       const a = d.dataset.btDo;
       if (a === "mute") { setAlert(false); C.toast("Alertes de bataille désactivées (réactivables dans Réglages → Notifications).", "ok"); return; }
       hideToast();
-      if (a === "accept") { try { await window.MACards.load().catch(() => {}); await call("battleRespond", { id, accept: true }); watch(id); } catch (err) { C.toast(err.message, "err"); } }
+      if (a === "accept" && b.mode === "deck") { try { await window.MACards.load().catch(() => {}); watch(id); wantPick = id; } catch (err) { C.toast(err.message, "err"); } }
+      else if (a === "accept") { try { await window.MACards.load().catch(() => {}); await call("battleRespond", { id, accept: true }); watch(id); } catch (err) { C.toast(err.message, "err"); } }
       else call("battleRespond", { id, accept: false }).catch(() => {});
     });
   }

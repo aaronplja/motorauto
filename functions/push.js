@@ -85,9 +85,11 @@ function createPush({ db, messaging, region }) {
     if (toks.empty) return;
     const docs = toks.docs.filter((d) => d.data().token);
     const data = { title: "MOTORAUTO", body: bodyOf(n).slice(0, 160), link: absolute(n.link), tag: String(n.type || "n") + ":" + String(n.fromUid || "") };
-    const web = docs.filter((d) => d.data().platform !== "ios"), ios = docs.filter((d) => d.data().platform === "ios");
+    const plat = (d) => d.data().platform, web = docs.filter((d) => plat(d) !== "ios" && plat(d) !== "android"), ios = docs.filter((d) => plat(d) === "ios"), droid = docs.filter((d) => plat(d) === "android");
     const jobs = [];
     if (web.length) jobs.push({ docs: web, msg: { tokens: web.map((d) => d.data().token), data, webpush: { headers: { Urgency: "high", TTL: "86400" } }, android: { priority: "high" } } });
+    // application Android : message « notification » pour que le système l'affiche même application fermée ; le lien est lu au toucher
+    if (droid.length) jobs.push({ docs: droid, msg: { tokens: droid.map((d) => d.data().token), notification: { title: data.title, body: data.body }, data: { link: data.link, tag: data.tag }, android: { priority: "high", notification: { tag: data.tag, channelId: "default" } } } });
     if (ios.length) jobs.push({ docs: ios, msg: { tokens: ios.map((d) => d.data().token), notification: { title: data.title, body: data.body }, data: { link: data.link, tag: data.tag }, apns: { headers: { "apns-priority": "10" }, payload: { aps: { sound: "default" } } } } });
     const results = await Promise.all(jobs.map((j) => messaging.sendEachForMulticast(j.msg).then((res) => ({ res, docs: j.docs }))));
     const res = { successCount: 0, failureCount: 0 };

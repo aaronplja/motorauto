@@ -15,7 +15,10 @@
   const api = { isNative, platform: isNative ? cap.getPlatform() : "web" };
   window.MANative = api;
   if (!isNative) return;
-  document.documentElement.classList.add("is-native-app");
+  document.documentElement.classList.add("is-native-app"); document.documentElement.dataset.nativePlatform = api.platform;
+
+  // Android : la page passe sous la barre d'état (transparente, icônes claires) ; la bande floutée est dessinée en CSS
+  if (api.platform === "android") { try { const SB = plugin("StatusBar"); SB.setOverlaysWebView({ overlay: true }); SB.setBackgroundColor({ color: "#00000000" }); SB.setStyle({ style: "DARK" }); } catch (_) { /* réglage du fichier de configuration */ } }
 
   // ------------------------------------------------------------ connexion
   async function credentialLogin(kind) {
@@ -58,7 +61,7 @@
   const FM = () => plugin("FirebaseMessaging");
   api.pushState = () => (lsGet(FLAG) === "granted" && lsGet(TOKEN_KEY) ? "on" : lsGet(FLAG) === "denied" ? "denied" : "off");
   async function store(user, token) {
-    await window.MAFB.db.collection("push_tokens").doc(docId(token)).set({ uid: user.uid, token, ua: "ios-app", platform: "ios", createdAt: window.MAFB.FieldValue.serverTimestamp() });
+    await window.MAFB.db.collection("push_tokens").doc(docId(token)).set({ uid: user.uid, token, ua: api.platform + "-app", platform: api.platform === "android" ? "android" : "ios", createdAt: window.MAFB.FieldValue.serverTimestamp() });
     lsSet(TOKEN_KEY, token);
   }
   api.pushEnable = async (user) => {

@@ -765,14 +765,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // --- Collection de cartes de chaque pilote : lecture publique (profils).
+    // --- Collection de cartes de chaque pilote : privée (le pilote et l'admin) ; la copie publique est dans collections_public.
     // Le pilote (mode navigateur) ne peut progresser que d'un pack par écriture ; l'admin peut tout écrire (cartes spéciales, concours).
     match /collections/{cid} {
-      allow read: if true;
+      // privée : cristaux, historique des cristaux, missions… Seuls le pilote et l'admin la lisent ; les autres lisent collections_public
+      allow read: if isOwner(cid) || isAdmin();
       // Écritures réservées aux fonctions serveur (le jeu est géré côté serveur) ; l'admin garde la main pour les corrections.
       allow create, update: if isAdmin() && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
+    // Partie publique de la collection (cartes possédées, compteurs, niveaux) : lisible par tous, écrite uniquement par le serveur
+    match /collections_public/{cid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // --- Campagne : progression du pilote (épreuve -> étoiles). Lecture et écriture réservées à son propriétaire.
     match /campaign/{cid} {
       allow read: if isOwner(cid);

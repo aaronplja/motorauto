@@ -598,6 +598,45 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     const cur = db.raw("card_battles", inv.id);
     if (cur.status === "active") { const w2 = cur.leader === "a" ? B2 : B1; await G.battleClaim(w2 === B1 ? B2 : B1, { id: inv.id }).catch(() => {}); }
     inv = await G.battleInvite(B1, { to: "b2" }); await G.battleRespond(B2, { id: inv.id, accept: false }); ok(db.raw("card_battles", inv.id).status === "declined", "invitation refusée");
+    // défi du jour joué par le serveur : le score ne vient plus du navigateur
+    {
+      await rejects(G.battleDailyPlay(B2, { idx: 0, stat: "power" }), "failed-precondition", "défi du jour : pas de partie en cours");
+      const dz = await G.battleDailyStart(B1, {});
+      ok(dz.hand.length === 5 && dz.foes.length === 5 && dz.hand.every((id) => ownA[id]), "défi du jour : main tirée dans la collection, adversaire de 5 cartes");
+      const dz2 = await G.battleDailyStart(B1, {}); ok(dz2.resumed && dz2.hand.join() === dz.hand.join(), "défi du jour : une partie abandonnée reprend (pas de nouveau tirage)");
+      await rejects(G.battleDailyPlay(B1, { idx: 9, stat: "power" }), "invalid-argument", "défi du jour : carte inconnue");
+      await rejects(G.battleDailyPlay(B1, { idx: 0, stat: "pirate" }), "invalid-argument", "défi du jour : caractéristique inconnue");
+      let out; for (let i = 0; i < 5; i++) { out = await G.battleDailyPlay(B1, { idx: i, stat: "power" }); if (i === 0) await rejects(G.battleDailyPlay(B1, { idx: 0, stat: "power" }), "invalid-argument", "défi du jour : une carte ne sert qu'une fois"); }
+      ok(out.done && out.doc && (out.reward === 0 || out.reward === 40), "défi du jour : fin de partie réglée par le serveur (récompense " + out.reward + ")");
+      await rejects(G.battleDailyStart(B1, {}), "failed-precondition", "défi du jour : déjà relevé");
+      await rejects(G.battleDailyPlay(B1, { idx: 0, stat: "power" }), "failed-precondition", "défi du jour : plus de partie en cours");
+      const rp = await G.battleReport(B1, { me: 5, ai: 0, daily: true, giant: true }); ok(rp.reward === 0 && rp.trophies.length === 0, "un score annoncé par le navigateur ne rapporte plus rien");
+    }
+    // voiture ajoutée par l'admin : IC et IP choisis à la main, rareté calculée d'après les deux
+    {
+      const m = core.computeRarities([{ id: "zz-admin", power: 90, speed: 170, zero: 11, name: "Test Admin", brand: "Test", category: "Berline", year: 2001, ic: "Z", ip: "X" }, { id: "zz-auto", power: 90, speed: 170, zero: 11, name: "Test Auto", brand: "Test", category: "Berline", year: 2001 }]);
+      const ia = core.indexOf("zz-admin"), ib = core.indexOf("zz-auto");
+      ok(ia.ic === "Z" && ia.ip === "X" && m.get("zz-admin") === "shiny", "indices choisis par l'admin respectés, rareté calculée : " + m.get("zz-admin"));
+      ok(ib.ip === "I" || ib.ip === "II", "indice laissé en automatique : calculé d'après les chevaux (" + ib.ip + ")");
+    }
+    // deck choisi : l'expéditeur compose le sien à l'envoi, l'invité le sien après avoir accepté (pas d'équilibrage automatique)
+    {
+      const ka = Object.keys(ownA), kb = Object.keys(ownB);
+      await rejects(G.battleInvite(B1, { to: "b2", deck: [ka[0], ka[0], ka[1]] }), "invalid-argument", "deck : pas de doublon");
+      await rejects(G.battleInvite(B1, { to: "b2", deck: [ka[0], ka[1], kb[0]] }), "failed-precondition", "deck : uniquement tes cartes");
+      const dv = await G.battleInvite(B1, { to: "b2", deck: ka.slice(0, 4) });
+      let dbt = db.raw("card_battles", dv.id); ok(dbt.mode === "deck" && dbt.size === 4, "invitation avec deck de 4 cartes");
+      ok(db.raw("card_battles/" + dv.id + "/hands", "b1").ids.length === 4, "deck de l'expéditeur gardé secret côté serveur");
+      await rejects(G.battleRespond(B2, { id: dv.id, accept: true, deck: kb.slice(0, 3) }), "invalid-argument", "deck de l'invité : même taille");
+      await rejects(G.battleRespond(B2, { id: dv.id, accept: true, deck: ka.slice(0, 4) }), "failed-precondition", "deck de l'invité : ses propres cartes");
+      await G.battleRespond(B2, { id: dv.id, accept: true, deck: kb.slice(0, 4) });
+      dbt = db.raw("card_battles", dv.id); ok(dbt.status === "active" && dbt.n === 4, "bataille à deck lancée à 4 cartes");
+      const hb2 = db.raw("card_battles/" + dv.id + "/hands", "b2").ids; ok(hb2.slice().sort().join() === kb.slice(0, 4).sort().join(), "l'invité joue le deck qu'il a choisi");
+      await G.battleCancel(B2, { id: dv.id });
+      const dv2 = await G.battleInvite(B1, { to: "b2", deck: ka.slice(0, 3) }); await G.battleRespond(B2, { id: dv2.id, accept: true });
+      ok(db.raw("card_battles/" + dv2.id + "/hands", "b2").ids.length === 3, "invité sans choix : deck tiré au hasard dans ses cartes");
+      await G.battleCancel(B1, { id: dv2.id });
+    }
   }
 
   console.log(fails ? "\n" + fails + " ÉCHEC(S) sur " + n : "\nTOUT OK (" + n + " vérifications)");

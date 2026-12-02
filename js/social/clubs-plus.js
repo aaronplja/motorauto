@@ -15,7 +15,7 @@
     if (tab === "xp") { const xp = await window.MAClubs.xpMap(); return members.map((m) => ({ n: m.name, uid: m.uid, v: xp(m.uid), u: "XP" })).sort((a, b) => b.v - a.v); }
     if (tab === "cards") {
       const out = [];
-      await Promise.all(uids.slice(0, 60).map(async (u) => { try { const s = await C.db.collection("collections").doc(u).get(); out.push({ n: nameOf.get(u), uid: u, v: s.exists ? s.data().count || 0 : 0, u: "cartes" }); } catch (_) { out.push({ n: nameOf.get(u), uid: u, v: 0, u: "cartes" }); } }));
+      await Promise.all(uids.slice(0, 60).map(async (u) => { try { const s = await C.db.collection("collections_public").doc(u).get(); out.push({ n: nameOf.get(u), uid: u, v: s.exists ? s.data().count || 0 : 0, u: "cartes" }); } catch (_) { out.push({ n: nameOf.get(u), uid: u, v: 0, u: "cartes" }); } }));
       return out.sort((a, b) => b.v - a.v);
     }
     // chronos : meilleur temps de chaque membre sur le circuit le plus roulé par le club

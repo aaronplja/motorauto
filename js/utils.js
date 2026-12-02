@@ -139,6 +139,7 @@
     car.description = String(car.description || "");
     car.category = car.category || "Berline";
     car.image = car.image || "";
+    car.draft = !!car.draft; // fiche en préparation : invisible (catalogue et jeu de cartes) tant qu'aucune image n'est ajoutée
     {
       const seen = new Set();
       car.images = [car.image].concat(Array.isArray(car.images) ? car.images : [])

@@ -32,7 +32,7 @@
     const slot = document.getElementById("pub-cosm-slot"); if (slot) slot.innerHTML = "";
     if (!M || !MG || !C) return;
     let col = null, stats = null;
-    try { await Promise.all([M.load([uid]), MG.loadAll(false)]); stats = MG.statsOf(uid); const s = await C.db.collection("collections").doc(uid).get(); col = s.exists ? s.data() : null; } catch (_) { /* partiel */ }
+    try { await Promise.all([M.load([uid]), MG.loadAll(false)]); stats = MG.statsOf(uid); const s = await C.db.collection("collections_public").doc(uid).get(); col = s.exists ? s.data() : null; } catch (_) { /* partiel */ }
     if (my !== token) return;
     const eq = M.get(uid) || {}, doc = col || {};
     const fr = Object.keys(G.FRAMES).map((id) => [id, M.unlocked("f", id, uid, doc)]), ti = Object.keys(G.TITLES).map((id) => [id, M.unlocked("t", id, uid, doc)]);

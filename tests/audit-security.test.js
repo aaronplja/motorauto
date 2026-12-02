@@ -40,3 +40,19 @@ ok("emojis du HTML statique remplacés par des SVG au build", () => {
   const h = read("index.html"); assert((h.match(/class="mi-w"/g) || []).length >= 20, "icônes à la source");
 });
 ok("CI : un job de parcours navigateur (journeys)", () => { const w = read("docs/ci/tests.yml"); assert(/journeys:/.test(w) && /test:journeys/.test(w) && /playwright install/.test(w)); });
+
+// CSP : plus de « unsafe-inline » pour les scripts ; chaque script en ligne est autorisé par son empreinte (réécrite par scripts/build.js)
+ok("CSP : script-src sans unsafe-inline, une empreinte SHA-256 par script en ligne (index.html, chat.html)", () => {
+  const crypto = require("crypto"), vj = read("vercel.json"), m = /script-src ([^;]*)/.exec(vj);
+  assert(m, "script-src absent"); assert(!/unsafe-inline/.test(m[1]), "unsafe-inline encore présent dans script-src");
+  const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi;
+  ["index.html", "chat.html"].forEach((f) => {
+    const s = read(f); let x;
+    while ((x = re.exec(s))) {
+      if (/type\s*=\s*["']?application\/(ld\+)?json/i.test(x[1]) || !x[2].trim()) continue;
+      const h = "'sha256-" + crypto.createHash("sha256").update(x[2], "utf8").digest("base64") + "'";
+      assert(m[1].indexOf(h) >= 0, f + " : empreinte manquante (lance node scripts/build.js) : " + x[2].slice(0, 50));
+    }
+  });
+  assert(!/ on(click|error|load)=/.test(read("js/garage-tools.js")), "gestionnaire en ligne dans garage-tools.js");
+});

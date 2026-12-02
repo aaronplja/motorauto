@@ -169,7 +169,7 @@
     try {
       const [ws, cs, all] = await Promise.all([
         C.db.collection("wishlists").orderBy("updatedAt", "desc").limit(80).get(),
-        C.db.collection("collections").orderBy("updatedAt", "desc").limit(160).get(),
+        C.db.collection("collections_public").orderBy("updatedAt", "desc").limit(160).get(),
         window.MAGame ? window.MAGame.loadAll().catch(() => null) : null
       ]);
       const owned = new Map(); cs.forEach((d) => owned.set(d.id, d.data().owned || {}));

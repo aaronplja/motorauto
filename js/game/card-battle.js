@@ -153,6 +153,13 @@
   let campCb = null, campMake = null;   // campagne : fonction appelée à la fin de chaque partie ({ me, ai, level })
   async function report() {
     const g = st; if (!g || g.reported) return; g.reported = true;
+    if (g.server) {   // défi du jour : tout est déjà réglé et enregistré par le serveur
+      const r = g.srv; if (!r) return;
+      if (r.doc && window.MACards && window.MACards.applyDoc) window.MACards.applyDoc(r.doc);
+      const T = { flawless: "Trophée : victoire 5-0 !", streak10: "Trophée : 10 victoires d'affilée !", giant: "Trophée : une carte Série a battu une carte Élite ou Prestige !" };
+      g.prize = [r.reward ? "+" + r.reward + " cristaux (défi du jour)" : ""].concat((r.trophies || []).map((t) => T[t] || "")).filter(Boolean).join(" · ");
+      if (g === st && ov) view(); return;
+    }
     if (campCb) { try { const p = campCb({ me: g.me, ai: g.ai, level: g.level }); if (typeof p === "string") g.prize = p; } catch (_) { /* la campagne ne doit jamais bloquer la bataille */ } if (g.camp) { if (g === st && ov) view(); return; } }
     if (!window.MAGameAPI || !C.user) return;
     try {
@@ -170,16 +177,43 @@
   function css() {
     if (document.getElementById("bt-setup-css")) return;
     const el = document.createElement("style"); el.id = "bt-setup-css";
-    el.textContent = `.bts{display:flex;flex-direction:column;gap:14px;color:var(--color-ink);text-align:left;max-height:calc(100vh - 190px);overflow:auto;padding:2px}
-      .bts h3{margin:0 0 6px;font-size:1.05rem}.bts .bts-sec{background:var(--bg-surface);border:1px solid var(--stroke-line);border-radius:14px;padding:12px}
-      .bts .seg{display:flex;gap:6px;flex-wrap:wrap}.bts .seg button,.bts .chip{border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer}
-      .bts .seg button.on,.bts .chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}.bts .seg button:disabled{opacity:.45;cursor:not-allowed}
-      .bts small,.bts .mut{color:var(--color-secondary);font-size:.8rem}.bts input[type=search]{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--stroke-line);background:transparent;color:inherit;margin:6px 0}
-      .bts .rows{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}.bts .row{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:.85rem;cursor:pointer;text-align:left}
-      .bts .row.on{outline:2px solid var(--accent)}.bts .tag{font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke-line);color:var(--color-secondary)}
-      .bts .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.bts .stat{background:var(--bg-elevated);border-radius:10px;padding:8px;text-align:center}.bts .stat b{display:block;font-size:1.2rem}
-      .bts .hist{display:flex;flex-direction:column;gap:4px;margin-top:8px}.bts .hist div{display:flex;justify-content:space-between;font-size:.85rem;border-bottom:1px solid var(--stroke-line);padding:5px 0}.bts .w{color:#22c55e}.bts .l{color:#ef4444}
-      .bts .go{display:flex;gap:8px;flex-wrap:wrap}.bts .arenas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.bts .ar{height:54px;border-radius:10px;border:2px solid var(--stroke-line);color:#fff;font-size:.75rem;display:flex;align-items:flex-end;padding:5px;cursor:pointer;text-shadow:0 1px 3px #000}.bts .ar.on{border-color:var(--accent)}.bts .ar.lock{filter:grayscale(1);opacity:.55;cursor:not-allowed}`;
+    el.textContent = `.bts{display:flex;flex-direction:column;gap:18px;color:var(--color-ink);text-align:left;max-height:calc(100vh - 150px);overflow:auto;padding:2px 2px 84px;position:relative}
+      .bts h3{margin:0;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--color-secondary);font-weight:700}
+      .bts small,.bts .mut{color:var(--color-secondary);font-size:.8rem;margin:0}
+      .bts-hero{display:flex;flex-direction:column;gap:4px}.bts-hero b{font-size:1.35rem;letter-spacing:-.01em}
+      .bts-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+      .bts-mode{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;font:inherit;cursor:pointer;transition:transform .18s,border-color .18s}
+      .bts-mode:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent)}.bts-mode:disabled{opacity:.55;cursor:default}
+      .bts-mode.day{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--bg-surface)),var(--bg-surface));border-color:color-mix(in srgb,var(--accent) 55%,var(--stroke-line))}
+      .bts-mode b{font-size:1.05rem}.bts-mode .pill{align-self:flex-start;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+      .bts-mode .pill.gh{background:transparent;color:var(--color-secondary);border:1px solid var(--stroke-line)}
+      .bts-sec{display:flex;flex-direction:column;gap:10px}
+      .bts-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      .bts-lv button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;font:inherit;cursor:pointer}
+      .bts-lv button b{font-size:.95rem}.bts-lv .dots{display:flex;gap:4px}.bts-lv .dots i{width:9px;height:9px;border-radius:50%;background:var(--stroke-line)}
+      .bts-lv button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg-surface))}.bts-lv button.on .dots i.f{background:var(--accent)}.bts-lv .dots i.f{background:var(--color-secondary)}
+      .bts .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--stroke-line);align-self:flex-start}
+      .bts .seg button{border:0;background:transparent;color:var(--color-secondary);border-radius:999px;padding:8px 16px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+      .bts .seg button.on{background:var(--accent);color:var(--on-accent)}
+      .bts-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+      .bts-slot{aspect-ratio:3/4;border-radius:12px;border:1.5px dashed var(--stroke-line);background:var(--bg-surface);color:var(--color-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font:inherit;font-size:.66rem;line-height:1.15;text-align:center;overflow:hidden;cursor:pointer}
+      .bts-slot.f{border-style:solid;border-color:var(--accent);color:var(--color-ink);background:color-mix(in srgb,var(--accent) 10%,var(--bg-surface))}
+      .bts-slot b{font-size:.74rem;word-break:break-word}.bts-slot span{opacity:.75}
+      .bts .chip{align-self:flex-start;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.88rem;cursor:pointer}
+      .bts input[type=search]{width:100%;font:inherit;padding:10px 14px;border-radius:999px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;box-sizing:border-box}
+      .bts .rows{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
+      .bts .row{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;border-radius:12px;padding:9px 12px;font:inherit;font-size:.88rem;cursor:pointer;text-align:left}
+      .bts .row.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg-surface))}
+      .bts .tag{font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke-line);color:var(--color-secondary);white-space:nowrap}
+      .bts .arenas{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+      .bts .ar{flex:0 0 132px;height:72px;scroll-snap-align:start;border-radius:14px;border:2px solid transparent;color:#fff;font:inherit;font-size:.78rem;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7);display:flex;align-items:flex-end;padding:8px 10px;text-align:left;cursor:pointer;background-size:cover}
+      .bts .ar.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}.bts .ar.lock{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
+      .bts details{border:1px solid var(--stroke-line);border-radius:16px;background:var(--bg-surface);padding:12px 14px}.bts summary{cursor:pointer;font-weight:700;font-size:.9rem}
+      .bts .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:10px}.bts .stat{background:var(--bg-elevated);border-radius:12px;padding:8px;text-align:center}.bts .stat b{display:block;font-size:1.15rem}
+      .bts .hist{display:flex;flex-direction:column;gap:2px;margin-top:8px}.bts .hist div{display:flex;justify-content:space-between;font-size:.85rem;border-bottom:1px solid var(--stroke-line);padding:6px 0}.bts .w{color:#22c55e}.bts .l{color:#ef4444}
+      .bts-bar{position:sticky;bottom:0;margin-top:auto;padding:12px 0 2px;background:linear-gradient(to top,var(--bg-core,#09090b) 70%,transparent);display:flex;gap:8px}
+      .bts-bar .cta-btn{flex:1;border-radius:999px;justify-content:center}
+      @media(prefers-reduced-motion:reduce){.bts-mode{transition:none}}`;
     document.head.appendChild(el);
   }
   const btDoc = () => { const d = window.MACards && window.MACards.mine ? window.MACards.mine() : null; return (d && d.bt) || {}; };
@@ -195,27 +229,57 @@
     const list = picking ? mine.filter((c) => !q || (c.brand + " " + c.model).toLowerCase().includes(q)).sort((a, b) => (a.brand + a.model).localeCompare(b.brand + b.model)).slice(0, 60) : [];
     const RL = { common: "Série", rare: "Sport", epic: "Élite", legendary: "Prestige", shiny: "Apex", mythic: "Héritage" };
     const last = (bt.last || []).slice(0, 15).map((x) => { const d = new Date(x.t); const dt = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); return `<div><span>${esc(dt)} · IA ${esc((LEVELS[x.lv] || LEVELS.normal).label.toLowerCase())}${x.dl ? " · défi du jour" : ""}</span><b class="${x.r === "w" ? "w" : x.r === "l" ? "l" : ""}">${x.me} – ${x.ai} ${x.r === "w" ? "Victoire" : x.r === "l" ? "Défaite" : "Nul"}</b></div>`; }).join("");
+    const LV = { easy: ["Facile", "Adversaire distrait", 1], normal: ["Normal", "Duel équilibré", 2], hard: ["Difficile", "Cartes fortes, réponses justes", 3] };
+    const dd = dailyDone(), nSel = deckCars.length;
+    const slots = [0, 1, 2, 3, 4].map((i) => { const c = deckCars[i]; return c ? `<button type="button" class="bts-slot f" data-su-card="${esc(c.id)}" aria-label="Retirer ${esc(c.brand + " " + c.model)}"><b>${esc(c.brand)}</b><span>${esc(c.model)}</span></button>` : `<button type="button" class="bts-slot" data-su-pick aria-label="Ajouter une carte">+<span>Carte ${i + 1}</span></button>`; }).join("");
     ov.querySelector(".bt").innerHTML = `<div class="bts">
-      <div class="bts-sec"><h3>Niveau de l'IA</h3><div class="seg" role="group" aria-label="Niveau de l'IA">${Object.keys(LEVELS).map((k) => `<button type="button" data-su-level="${k}" class="${cfg.level === k ? "on" : ""}">${LEVELS[k].label}</button>`).join("")}</div>
-        <small>Facile : adversaire plus faible et moins malin. Difficile : cartes plus fortes et réponses plus justes.</small></div>
-      <div class="bts-sec"><h3>Ta main</h3><div class="seg"><button type="button" data-su-deck="rand" class="${cfg.useDeck ? "" : "on"}">Aléatoire</button><button type="button" data-su-deck="custom" class="${cfg.useDeck ? "on" : ""}">Mes 5 cartes</button></div>
-        ${cfg.useDeck ? `<p class="mut">${deckCars.length} / 5 choisies${deckCars.length ? " : " + deckCars.map((c) => esc(c.brand + " " + c.model)).join(", ") : ""}</p><button type="button" class="chip" data-su-pick>${picking ? "Fermer la liste" : "Choisir mes cartes"}</button>
-        ${picking ? `<input type="search" data-su-q placeholder="Rechercher dans tes cartes…" value="${esc(pickQ)}" aria-label="Rechercher"><div class="rows">${list.map((c) => `<button type="button" class="row ${cfg.deck.includes(c.id) ? "on" : ""}" data-su-card="${esc(c.id)}"><span>${esc(c.brand + " " + c.model)}</span><span class="tag">${RL[rarOf(c)] || ""}</span></button>`).join("") || '<p class="mut">Aucune carte trouvée.</p>'}</div>${mine.length > 60 ? '<small>Seules les 60 premières sont affichées : utilise la recherche.</small>' : ""}` : ""}` : ""}</div>
-      <div class="bts-sec"><h3>Fond d'arène</h3><div class="arenas">${Object.keys(arenas).map((k) => { const a = arenas[k], ok = (a.v || 0) <= wins; return `<button type="button" class="ar ${cfg.arena === k ? "on" : ""} ${ok ? "" : "lock"}" style="background:${a.bg}" data-su-arena="${k}" ${ok ? "" : "disabled"}>${esc(a.name)}${ok ? "" : " · " + a.v + " victoires"}</button>`; }).join("")}</div></div>
-      <div class="go"><button type="button" class="cta-btn fill-btn" data-su-go="free">Lancer la bataille</button><button type="button" class="cta-btn btn-ghost" data-su-go="daily" ${dailyDone() ? "disabled" : ""}>${dailyDone() ? "Défi du jour relevé" : `Défi du jour · +${DAILY_DUST} cristaux`}</button></div>
-      <div class="bts-sec"><h3>Ton historique</h3><div class="stats"><div class="stat"><b>${wins}</b><small>Victoires</small></div><div class="stat"><b>${Number(bt.l) || 0}</b><small>Défaites</small></div><div class="stat"><b>${Number(bt.best) || 0}</b><small>Meilleure série</small></div><div class="stat"><b>${Number(bt.flawless) || 0}</b><small>Victoires 5-0</small></div><div class="stat"><b>${Number(bt.giant) || 0}</b><small>Géants abattus</small></div></div>
-        <div class="hist">${last || '<p class="mut">Aucune bataille enregistrée pour l\'instant.</p>'}</div></div>
+      <div class="bts-hero"><b>Bataille de cartes</b><small>5 manches contre l'IA : à toi de choisir la caractéristique qui fera mouche.</small></div>
+      <div class="bts-modes">
+        <button type="button" class="bts-mode day" data-su-go="daily" ${dd ? "disabled" : ""}><span class="pill">${dd ? "Relevé aujourd'hui" : "+" + DAILY_DUST + " cristaux"}</span><b>Défi du jour</b><small>Une seule tentative par jour, adversaire identique pour tous, récompense validée par le serveur.</small></button>
+        <button type="button" class="bts-mode" data-su-go="free"><span class="pill gh">Sans limite</span><b>Partie libre</b><small>Règle le niveau, ta main et l'arène ci-dessous. Pour l'entraînement.</small></button>
+      </div>
+      <div class="bts-sec"><h3>Niveau de l'IA</h3><div class="bts-lv" role="group" aria-label="Niveau de l'IA">${Object.keys(LEVELS).map((k) => `<button type="button" data-su-level="${k}" class="${cfg.level === k ? "on" : ""}"><b>${LV[k][0]}</b><span class="dots">${[1, 2, 3].map((n) => `<i class="${n <= LV[k][2] ? "f" : ""}"></i>`).join("")}</span><small>${LV[k][1]}</small></button>`).join("")}</div></div>
+      <div class="bts-sec"><h3>Ta main</h3><div class="seg" role="group" aria-label="Choix de la main"><button type="button" data-su-deck="rand" class="${cfg.useDeck ? "" : "on"}">Aléatoire</button><button type="button" data-su-deck="custom" class="${cfg.useDeck ? "on" : ""}">Mon deck</button></div>
+        ${cfg.useDeck ? `<div class="bts-slots">${slots}</div><p class="mut">${nSel} / 5 cartes${nSel < 3 ? " · 3 minimum" : ""}</p><button type="button" class="chip" data-su-pick>${picking ? "Fermer ma collection" : "Parcourir ma collection"}</button>
+        ${picking ? `<input type="search" data-su-q placeholder="Rechercher dans tes cartes…" value="${esc(pickQ)}" aria-label="Rechercher"><div class="rows">${list.map((c) => `<button type="button" class="row ${cfg.deck.includes(c.id) ? "on" : ""}" data-su-card="${esc(c.id)}"><span>${esc(c.brand + " " + c.model)}</span><span class="tag">${RL[rarOf(c)] || ""}</span></button>`).join("") || '<p class="mut">Aucune carte trouvée.</p>'}</div>${mine.length > 60 ? '<small>Seules les 60 premières sont affichées : utilise la recherche.</small>' : ""}` : ""}` : `<p class="mut">Cinq cartes tirées au hasard dans ta collection à chaque partie.</p>`}</div>
+      <div class="bts-sec"><h3>Arène</h3><div class="arenas">${Object.keys(arenas).map((k) => { const a = arenas[k], ok = (a.v || 0) <= wins; return `<button type="button" class="ar ${cfg.arena === k ? "on" : ""} ${ok ? "" : "lock"}" style="background:${a.bg}" data-su-arena="${k}" ${ok ? "" : "disabled"}>${esc(a.name)}${ok ? "" : " · " + a.v + " victoires"}</button>`; }).join("")}</div></div>
+      <details><summary>Mon historique · ${wins} victoire${wins > 1 ? "s" : ""}</summary><div class="stats"><div class="stat"><b>${wins}</b><small>Victoires</small></div><div class="stat"><b>${Number(bt.l) || 0}</b><small>Défaites</small></div><div class="stat"><b>${Number(bt.best) || 0}</b><small>Meilleure série</small></div><div class="stat"><b>${Number(bt.flawless) || 0}</b><small>Victoires 5-0</small></div><div class="stat"><b>${Number(bt.giant) || 0}</b><small>Géants abattus</small></div></div>
+        <div class="hist">${last || '<p class="mut">Aucune bataille enregistrée pour l\'instant.</p>'}</div></details>
+      <div class="bts-bar"><button type="button" class="cta-btn fill-btn" data-su-go="free">Lancer la partie libre</button></div>
     </div>`;
     saveCfg();
     const f = ov.querySelector("[data-su-go]"); if (f && !picking) f.focus({ preventScroll: true });
   }
   async function launch(daily) {
     if (daily && dailyDone()) { C.toast("Tu as déjà relevé le défi du jour.", "err"); return; }
-    if (daily && window.MAGameAPI) { try { await window.MAGameAPI.call("battleDailyStart", {}); } catch (e) { C.toast(e.message || "Défi du jour indisponible.", "err"); return; } }
+    if (daily) { await launchDaily(); return; }
     const g = newGame({ level: cfg.level, deck: cfg.useDeck ? cfg.deck : null, daily });
     if (!g) { C.toast("Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100).", "err"); return; }
     if (cfg.useDeck && cfg.deck.length < 3) { C.toast("Choisis au moins 3 cartes, ou repasse en main aléatoire.", "err"); return; }
     st = g; scr = "game"; applyArena(); view();
+  }
+  /** défi du jour : les mains et les réponses de l'adversaire viennent du serveur ; ici on ne fait qu'afficher et envoyer « quelle carte, quelle caractéristique » */
+  async function launchDaily() {
+    if (!window.MAGameAPI) { C.toast("Défi du jour indisponible.", "err"); return; }
+    if (cfg.useDeck && cfg.deck.length < 3) { C.toast("Choisis au moins 3 cartes, ou repasse en main aléatoire.", "err"); return; }
+    let r; try { r = await window.MAGameAPI.call("battleDailyStart", cfg.useDeck && cfg.deck.length >= 3 ? { deck: cfg.deck } : {}); } catch (e) { C.toast(e.message || "Défi du jour indisponible.", "err"); return; }
+    const by = (id) => (C.carsById && C.carsById.get(id)) || C.cars.find((c) => c.id === id);
+    const hand = (r.hand || []).map(by), foes = (r.foes || []).map(by);
+    if (!ov || hand.length < 3 || hand.some((c) => !c) || foes.some((c) => !c)) { C.toast("Défi du jour indisponible : réessaie dans un instant.", "err"); return; }
+    buildMeta();
+    const g = { hand, foes, used: new Set(r.used || []), foeUsed: new Set(r.foeUsed || []), res: (r.res || []).slice(), round: Number(r.round) || 0, me: Number(r.me) || 0, ai: Number(r.ai) || 0, pick: -1, foePick: -1, stat: "", shown: false, msg: "", cls: "", first: "me", leader: "me", level: "normal", daily: true, server: true };
+    AI_SKILL = LEVELS.normal.skill; startRound(g);
+    st = g; scr = "game"; applyArena(); view();
+  }
+  /** un tour du défi du jour : le serveur choisit la réponse de l'adversaire ; le résultat affiché est celui du serveur */
+  async function playServer(k) {
+    const g = st; if (!g || g.busy) return; g.busy = true;
+    try {
+      const r = await window.MAGameAPI.call("battleDailyPlay", { idx: g.pick, stat: k });
+      if (st !== g) return;
+      g.stat = k; g.foePick = r.foeIdx; g.srv = r.done ? r : null; resolve();
+    } catch (e) { C.toast(e.message || "Coup refusé par le serveur.", "err"); g.pick = -1; }
+    g.busy = false; if (st === g && ov) view();
   }
   function applyArena() { const G = window.MAGameCore, a = G && G.ARENAS && G.ARENAS[cfg.arena]; if (ov) ov.querySelector(".tcg-stage").style.background = a && a.bg ? a.bg : ""; }
 
@@ -263,7 +327,7 @@
         st.pick = Number(h.dataset.h);
         if (st.leader === "ai") resolve();   // l'adversaire a déjà joué : ta réponse règle la manche
         view();
-      } else if (s && st.pick >= 0 && !st.shown && st.leader === "me") { play(s.dataset.stat); view(); }
+      } else if (s && st.pick >= 0 && !st.shown && st.leader === "me") { if (st.server) { playServer(s.dataset.stat); return; } play(s.dataset.stat); view(); }
     });
     ov.addEventListener("input", (e) => { const q = e.target.closest("[data-su-q]"); if (q && scr === "setup") { pickQ = q.value; const pos = q.selectionStart; setupView(); const n = ov && ov.querySelector("[data-su-q]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) { /* stockage ou API indisponible : sans effet */ } } } });
     setupView();
