@@ -2,6 +2,10 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
+## 2026-12-03 — Fil d'actualité, MOTORAUTO PRO et défi du jour
+
+La marque n'apparaît plus en double dans le fil quand un pilote tire une carte. Les administrateurs ajoutent désormais une fiche directement depuis la page PRO d'une voiture. Le défi du jour de la bataille est maintenant validé par le serveur, et les cristaux et l'historique de chaque pilote sont privés.
+
 ## 2026-11-23 — Campagne : un globe à parcourir, des packs et des cartes refaits
 
 Une nouvelle Campagne arrive dans Jouer : un globe interactif (ou une carte plate zoomable sur les appareils lents) où chaque pays est un chapitre. Le premier, la France, enchaîne six épreuves : des quiz et des batailles de cartes contre l'IA, jusqu'au boss de l'Hexagone. Chaque épreuve rapporte de 1 à 3 étoiles et débloque la suivante ; l'Italie, l'Allemagne, le Japon, les États-Unis, le Royaume-Uni et la Suède arrivent ensuite. Les packs et les cartes prennent un nouveau style aux angles coupés, jusque dans l'ouverture : le pack déchiré avec ses ondes de choc, les cartes empilées que l'on retourne une à une, un tout révéler vers l'avant et un final plus spectaculaire pour les cartes Prestige et Apex. Les packs thématiques ont chacun leur motif (damier du Mans, soleil levant JDM, étoiles des muscle cars…). Les pastilles IC et IP apparaissent sur les fiches et le comparateur, et tu filtres tes favoris du Garage par IC et IP.

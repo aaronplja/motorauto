@@ -161,7 +161,7 @@
     const byCat = new Map(); list.forEach((m) => { const k = m.cat || ""; (byCat.get(k) || byCat.set(k, []).get(k)).push(m); });
     const known = new Set((cats || []).map((c) => c.id));
     const order = (cats || []).filter((c) => byCat.has(c.id)).concat(Array.from(byCat.keys()).filter((k) => !known.has(k)).map((k) => ({ id: k, label: k, subs: [] })));
-    box.innerHTML = `<header class="mp-car"><h3 data-no-i18n>${C.esc(carName(car))}</h3><a class="link-more" href="#/voiture/${encodeURIComponent(car.id)}">${T("Fiche de la voiture")}&nbsp;➔</a></header>` +
+    box.innerHTML = `<header class="mp-car"><h3 data-no-i18n>${C.esc(carName(car))}</h3><a class="link-more" href="#/voiture/${encodeURIComponent(car.id)}">${T("Fiche de la voiture")}&nbsp;➔</a>${C.isAdmin ? `<button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="${C.esc(car.id)}">Ajouter une fiche</button>` : ""}</header>` +
       (order.length ? order.map((c) => {
         const mods = byCat.get(c.id).slice().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "fr"));
         const subLabel = (id) => { const s = (c.subs || []).find((x) => x.id === id); return s ? s.label : ""; };
@@ -233,6 +233,8 @@
     document.addEventListener("ma:route", () => paintChip());
     setTimeout(() => { loadConfig().then(() => loadSub()).then(paintChip).catch(() => {}); }, 1500);
     document.addEventListener("click", (e) => {
+      const add = e.target.closest("[data-mp-add]");
+      if (add && C.isAdmin) { try { sessionStorage.setItem("ma_pro_goto", add.dataset.mpAdd); } catch (_) { /* ignoré */ } location.hash = "#/admin/pro"; return; }
       const b = e.target.closest("[data-mp]");
       if (b) { if (b.dataset.mp === "login") C.requireLogin(); else act(b.dataset.mp); return; }
       const o = e.target.closest("[data-mp-car]");

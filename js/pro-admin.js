@@ -403,7 +403,7 @@
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; if (window.MAPro) await window.MAPro.reload(); await loadAll(); render(); if (view === "access") loadAccess(true).then(render); } });
+    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; if (window.MAPro) await window.MAPro.reload(); await loadAll(); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
     const root = () => $("admin-pro");
     document.addEventListener("click", (e) => { if (root() && root().contains(e.target)) onClick(e); });
     document.addEventListener("input", (e) => { if (root() && root().contains(e.target)) onInput(e); });

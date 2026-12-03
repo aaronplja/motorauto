@@ -469,7 +469,7 @@
       try {
         if (!r.test && r.cards) {
           const top = r.cards.filter((c) => ["legendary", "shiny", "mythic"].indexOf(c.rarity) >= 0)[0];
-          if (top) { const pool = await getPool(), car = pool.byId.get(top.id); await feedPost(caller.uid, "a tiré " + (car ? (car.brand ? car.brand + " " : "") + String(car.model || car.name || "").replace(/\s*\(.*$/, "") : "une carte") + " (" + core.RAR[top.rarity].label + ") dans un pack !", "#/voiture/" + encodeURIComponent(top.id)); }
+          if (top) { const pool = await getPool(), car = pool.byId.get(top.id); await feedPost(caller.uid, "a tiré " + (car ? (() => { const b = String(car.brand || "").trim(), m = String(car.model || car.name || "").replace(/\s*\(.*$/, "").trim(); return b && m.toLowerCase().startsWith(b.toLowerCase()) ? m : (b ? b + " " : "") + m; })() : "une carte") + " (" + core.RAR[top.rarity].label + ") dans un pack !", "#/voiture/" + encodeURIComponent(top.id)); }
         }
       } catch (_) { /* facultatif */ }
       return r;
