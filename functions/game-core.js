@@ -1735,8 +1735,19 @@ Le Cheval cabré|Ferrari|2
   /** 6 essais ; chaque erreur révèle un indice de plus ; moins il y a eu d'indices, plus la récompense est grande */
   const DEVINE = { max: 6, reward: [30, 22, 16, 11, 7, 4], season: [8, 7, 6, 5, 4, 3], streakStep: 2, streakMax: 5 };
   const devinePool = (list) => (list || []).filter((c) => c && c.id && c.name && c.brand && c.power > 0 && c.speed > 0 && c.zero > 0 && c.year > 1900 && String(c.id).indexOf("~") < 0 && !isLivery(c.id) && !isCircuit(c.id) && !/ \/ | & |\(/.test(c.name) && countryOf(c.brand) !== "xx").sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  /** la voiture du jour (day = « AAAA-MM-JJ », heure de Paris) */
-  function devineCar(day, list) { const p = devinePool(list); return p.length ? p[Math.floor(seeded("devine|" + day)() * p.length)] : null; }
+  /** 4 difficultés : nombre d'essais, gain (multiplicateur), indices donnés d'avance (bias > 0) ou retardés (bias < 0), et type de voiture tirée (faciles = répandues, expert = rares) */
+  const DEVINE_LV = { easy: { label: "Facile", max: 8, mult: 0.6, bias: 2, tiers: ["common", "rare"] }, medium: { label: "Moyen", max: 6, mult: 1, bias: 0, tiers: null }, hard: { label: "Difficile", max: 5, mult: 1.5, bias: -1, tiers: null }, expert: { label: "Expert", max: 4, mult: 2.2, bias: -2, tiers: ["epic", "legendary", "shiny", "mythic"] } };
+  const devineLevel = (k) => (DEVINE_LV[k] ? k : "medium");
+  /** gain en cristaux (ou points de saison) pour une victoire à l'essai n, selon la difficulté */
+  function devineGain(level, n, season) { const L = DEVINE_LV[devineLevel(level)], base = season ? DEVINE.season : DEVINE.reward, i = Math.round((Math.max(1, n) - 1) * 5 / Math.max(1, L.max - 1)); return Math.max(1, Math.round(base[Math.min(5, i)] * (season ? Math.sqrt(L.mult) : L.mult))); }
+  /** stade d'indices (0 à 5) après n essais ratés */
+  const devineStage = (level, n) => Math.max(0, Math.min(5, n + DEVINE_LV[devineLevel(level)].bias));
+  /** la voiture du jour (day = « AAAA-MM-JJ », heure de Paris) ; rar = raretés (id -> palier) pour les difficultés « facile » et « expert » */
+  function devineCar(day, list, level, rar) {
+    let p = devinePool(list); const k = devineLevel(level), L = DEVINE_LV[k];
+    if (L.tiers && rar) { const q = p.filter((c) => L.tiers.indexOf(rar.get(c.id)) >= 0); if (q.length >= 20) p = q; }
+    return p.length ? p[Math.floor(seeded("devine|" + day + (k === "medium" ? "" : "|" + k))() * p.length)] : null;
+  }
   /** indices visibles au stade 0 (aucune erreur) à 5 (cinq erreurs) : pays et catégorie, décennie, puissance, vitesse et 0 à 100, lettres, marque et photo */
   function devineHints(car, stage) {
     const s = Math.max(0, Math.min(5, stage | 0)), band = (v, w) => { const lo = Math.floor(v / w) * w; return lo + "–" + (lo + w); };
@@ -1887,7 +1898,7 @@ Le Cheval cabré|Ferrari|2
     brandFacts, clubGoalTarget, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
     LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish,
     ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, adventToday, adventReward, adventLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
-    ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
+    ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
     DROP_IC, DROP_IP, dropTable, IP_LEVELS, IC_LEVELS, ECH_NAMES, ECH_RAR, indexOf, ipOf, icOf, echOf, SHINY, CARD_WEIGHT, oddsOf, dropRates, PIN_EPIC, PIN_LEGENDARY, PRESTIGE_PACK_RX, isPrestige, CHALLENGES, DAILY, FEATURED, CARD_CHALS, CARD_GOALS, cardChalCars, featuredItems, autoFeatured, weekChallenges, dailyChallenge, PERFECT_WEEK_BONUS, THEMES
   };
 });

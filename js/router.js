@@ -171,7 +171,7 @@
   // ----- Jouer : trois onglets (Cartes / Mini-jeux / Communauté) et, dessous, les sous-onglets du groupe ; la même barre est posée sur chaque sous-page
   const PLAY_SUBS = {
     cartes: [],
-    minijeux: [["Quiz", "#/quiz", (r) => r.name === "quizgame" && !r.params.mode], ["Devine", "#/quiz/devine", (r) => r.name === "quizgame" && r.params.mode === "devine"], ["Vrai ou faux", "#/quiz/vraifaux", (r) => r.name === "quizgame" && r.params.mode === "vraifaux"], ["Plus ou moins", "#/plusmoins", (r) => r.name === "plusmoins"], ["Duel", "#/duel", (r) => r.name === "duel"], ["Frise", "#/frise", (r) => r.name === "timeline"], ["Bataille", "#/jouer/minijeux", () => false, "data-battle-tile"]],
+    minijeux: [["Bataille", "#/jouer/minijeux", () => false, "data-battle-tile"], ["Devine", "#/quiz/devine", (r) => r.name === "quizgame" && r.params.mode === "devine"], ["Duel", "#/duel", (r) => r.name === "duel"]],
     troc: [],
     communaute: [["Défis", "#/jouer/defis", (r) => r.name === "play" && (r.params.tab === "defis" || r.params.tab === "concours")], ["Succès", "#/succes", (r) => r.name === "achievements"]]
   };

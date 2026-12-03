@@ -274,7 +274,7 @@
     if (pg) {
       const h = pg.querySelector(".page-title"), sub = pg.querySelector(".page-sub");
       if (h) h.textContent = T(qz.mode === "devine" ? "Devine la voiture" : qz.mode === "vf" ? "Vrai ou faux" : "Quiz");
-      if (sub) sub.textContent = T(qz.mode === "devine" ? "Une voiture mystère par jour : six essais, un indice de plus après chaque erreur." : qz.mode === "vf" ? "Dix affirmations : vraies ou fausses ?" : "Marques, histoire, moteurs, sport auto : choisis ta catégorie et ton niveau.");
+      if (sub) sub.textContent = T(qz.mode === "devine" ? "Une voiture mystère par jour et par difficulté : un indice de plus après chaque erreur." : qz.mode === "vf" ? "Dix affirmations : vraies ou fausses ?" : "Marques, histoire, moteurs, sport auto : choisis ta catégorie et ton niveau.");
     }
     dv.s = null; dv.err = ""; dv.msg = ""; dv.pool = null; dv.brand = "";
     qz.err = ""; qz.rows = null; qz.cRows = null; if (ch.timer) { clearInterval(ch.timer); ch.timer = 0; } if (qz.state !== "play") qz.state = "menu";
@@ -285,21 +285,24 @@
   // ====================================================================== DEVINE LA VOITURE
   /** une voiture mystère par jour, la même pour tous : 6 essais, un indice de plus après chaque erreur, plus de cristaux si on trouve avec peu d'indices.
    *  La partie est tenue par le serveur (quizSubmit, op « devine » / « devineGuess ») : la voiture n'est révélée qu'à la fin. */
-  let dv = { s: null, busy: false, err: "", msg: "", pool: null, brand: "" };
+  let dv = { s: null, busy: false, err: "", msg: "", pool: null, brand: "", level: (() => { try { const v = localStorage.getItem("ma_dv_lv"); return ["easy", "medium", "hard", "expert"].indexOf(v) >= 0 ? v : "medium"; } catch (_) { return "medium"; } })() };
   const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const HINT = { country: "Pays d'origine", category: "Catégorie", decade: "Décennie", power: "Puissance", speed: "Vitesse maximale", zero: "0 à 100 km/h", letters: "Lettres dans le nom", initial: "Initiale de la marque", brand: "Marque" };
   const hintVal = (h) => (h.k === "decade" ? T("années") + " " + h.v : h.k === "power" ? h.v + " " + (lang() === "fr" ? "ch" : "hp") : h.k === "speed" ? h.v + " km/h" : h.k === "zero" ? h.v + " s" : h.k === "country" || h.k === "category" ? T(h.v) : h.v);
   async function dvLoad() {
     dv.busy = true; dv.err = "";
-    try { dv.s = await window.MAGameAPI.call("quizSubmit", { op: "devine" }); }
+    try { dv.s = await window.MAGameAPI.call("quizSubmit", { op: "devine", level: dv.level }); }
     catch (e) { dv.err = (e && e.message) || T("Impossible de charger la partie."); }
     dv.busy = false; if (qz.mode === "devine" && qz.state === "menu") qzRender();
   }
   function dvRender(root, tabs) {
+    tabs = tabs || "";
     if (!dv.s && !dv.busy && !dv.err) dvLoad();
     if (dv.err) { root.innerHTML = `${tabs}<div class="empty-note error">${C.esc(dv.err)}</div><button type="button" class="cta-btn btn-ghost" data-dv-retry>${T("Réessayer")}</button>`; return; }
     if (!dv.s) { root.innerHTML = `${tabs}<div class="empty-note" aria-busy="true">${T("Chargement…")}</div>`; return; }
-    const s = dv.s, ph = s.hints.find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
+    const s = dv.s, lvBar = `<div class="seg-switch dv-lv" role="group" aria-label="${T("Difficulté")}">${(s.levels || []).map((l) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}" aria-pressed="${l.k === dv.level}">${T(l.label)}${l.done ? " ✓" : ""}</button>`).join("")}</div>`;
+    tabs = tabs + lvBar;
+    const ph = s.hints.find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
     const chip = (ok, l) => `<span class="dv-chip ${ok ? "ok" : "ko"}">${T(l)}</span>`;
     const tr = (t) => `<li class="dv-try${t.ok ? " ok" : ""}"><b>${C.esc(t.name)}</b>${t.ok ? "" : `<span class="dv-fb">${chip(t.brand, "Marque")}${chip(t.country, "Pays")}${chip(t.category, "Catégorie")}<span class="dv-chip ${t.year === 0 ? "ok" : "ko"}">${t.year === 0 ? T("même époque") : t.year > 0 ? "↑ " + T("plus récente") : "↓ " + T("plus ancienne")}</span><span class="dv-chip ${t.power === 0 ? "ok" : "ko"}">${t.power === 0 ? T("puissance proche") : t.power > 0 ? "↑ " + T("plus puissante") : "↓ " + T("moins puissante")}</span></span>`}</li>`;
     const ans = s.answer && car(s.answer.id), aimg = ans && C.safeUrl(ans.image || "");
@@ -320,7 +323,7 @@
       ${pimg && !s.done ? `<div class="dv-photo"><img src="${C.esc(pimg)}" alt="${T("Photo floutée de la voiture mystère")}" decoding="async"></div>` : ""}
       ${end}${form}
       ${s.tries.length ? `<ol class="dv-tries">${s.tries.map(tr).join("")}</ol>` : ""}
-      ${rw}<p class="lap-meta">${T("Une voiture par jour, la même pour tous. Chaque erreur donne un indice de plus : moins tu en utilises, plus tu gagnes de cristaux.")}</p></section>`;
+      ${rw}<p class="lap-meta">${T("Une voiture par jour et par difficulté, la même pour tous. Facile : voitures répandues et indices dès le départ. Expert : voitures rares, peu d'essais, plus de cristaux.")}</p></section>`;
     const inp = root.querySelector(lockFam ? ".dv-model" : ".dv-brand"); if (inp && !s.done && !dv.busy && window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) { try { inp.focus({ preventScroll: true }); } catch (_) { /* ignoré */ } }
   }
   const fmtN = (str, a) => String(str).replace(/\{(\d)\}/g, (m, i) => (a && a[i] !== undefined ? a[i] : m));
@@ -365,7 +368,7 @@
     if (dv.busy || !dv.s || dv.s.done) return;
     dv.busy = true; dv.msg = ""; dv.brand = ""; qzRender();
     try {
-      const r = await window.MAGameAPI.call("quizSubmit", { op: "devineGuess", guess: id });
+      const r = await window.MAGameAPI.call("quizSubmit", { op: "devineGuess", guess: id, level: dv.level });
       dv.s = r;
       if (r.doc) { window.MACards.applyDoc(r.doc); document.dispatchEvent(new CustomEvent("ma:cards")); }
       if (r.done && window.MAGame) window.MAGame.invalidate();
@@ -437,6 +440,7 @@
       if ((b = t.closest("[data-pm-pick]"))) { pmPick(b.dataset.pmPick); return; }
       if ((b = t.closest("[data-dv-pick]"))) { dvGuess(b.dataset.dvPick); return; }
       if ((b = t.closest("[data-dv-brand]"))) { dvSetBrand(b.dataset.dvBrand); return; }
+      { const lv = t.closest("[data-dv-lv]"); if (lv) { dv.level = lv.dataset.dvLv; try { localStorage.setItem("ma_dv_lv", dv.level); } catch (_) { /* ignoré */ } dv.s = null; dv.brand = ""; dv.msg = ""; qzRender(); return; } }
       if (t.closest("[data-dv-retry]")) { dv.err = ""; dv.s = null; qzRender(); return; }
       if (t.closest("[data-dv-share]")) { dvShare(); return; }
       if ((b = t.closest("[data-qz-start]"))) { qzBegin(b.dataset.qzStart, Number(b.dataset.level) || 1); return; }

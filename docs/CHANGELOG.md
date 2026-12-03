@@ -2,9 +2,9 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-03 — Fil d'actualité, MOTORAUTO PRO et défi du jour
+## 2026-12-03 — Jouer allégé, Devine la voiture en 4 difficultés, MOTORAUTO PRO
 
-La marque n'apparaît plus en double dans le fil quand un pilote tire une carte. Les administrateurs ajoutent désormais une fiche directement depuis la page PRO d'une voiture. Le défi du jour de la bataille est maintenant validé par le serveur, et les cristaux et l'historique de chaque pilote sont privés.
+Jouer se simplifie : les jeux sont Bataille, Devine la voiture et Duel, et les défis de la semaine et à cartes disparaissent (Quiz, Vrai ou faux et Plus ou moins reviennent dans la Campagne). Devine la voiture se joue en Facile, Moyen, Difficile ou Expert : plus c'est dur, moins il y a d'essais, plus la voiture est rare et plus tu gagnes de cristaux. La marque n'apparaît plus en double dans le fil quand un pilote tire une carte. Les administrateurs ajoutent désormais une fiche directement depuis la page PRO d'une voiture. Le défi du jour de la bataille est maintenant validé par le serveur, et les cristaux et l'historique de chaque pilote sont privés.
 
 ## 2026-11-23 — Campagne : un globe à parcourir, des packs et des cartes refaits
 

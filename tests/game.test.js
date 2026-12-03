@@ -639,6 +639,17 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     }
   }
 
+  // ---- Devine la voiture : 4 difficultés
+  {
+    const L = core.DEVINE_LV;
+    ok(Object.keys(L).join() === "easy,medium,hard,expert", "4 difficultés");
+    ok(L.easy.max > L.medium.max && L.medium.max > L.hard.max && L.hard.max > L.expert.max, "moins d'essais quand c'est plus dur");
+    ok(core.devineGain("expert", 1) > core.devineGain("medium", 1) && core.devineGain("medium", 1) > core.devineGain("easy", 1), "plus dur = plus de cristaux");
+    ok(core.devineGain("easy", 8) >= 1 && core.devineGain("expert", 4) >= 1, "gain minimum 1");
+    ok(core.devineStage("easy", 0) > core.devineStage("medium", 0) && core.devineStage("expert", 0) === 0, "indices d'avance en facile, retardés en expert");
+    ok(core.devineLevel("n'importe quoi") === "medium", "difficulté inconnue = moyen");
+  }
+
   console.log(fails ? "\n" + fails + " ÉCHEC(S) sur " + n : "\nTOUT OK (" + n + " vérifications)");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

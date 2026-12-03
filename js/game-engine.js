@@ -1184,7 +1184,7 @@
     }
 
     // ---------------------------------------------------------------- compteurs de jeu supplémentaires (fusion, marché, Plus ou moins, quiz)
-    const blankStats = () => ({ bpDay: { day: "", dust: 0 }, bpPack: "", bpPair: null, fuse: 0, sold: 0, bought: 0, pmBest: 0, pmStreak: 0, pmPair: null, pmDay: { day: "", dust: 0 }, quizDone: 0, quizPerfect: 0, quizL3: 0, quizBest: {}, quizPts: 0, quizDay: { day: "", dust: 0 }, wishAt: 0, devine: null, devStreak: 0, devLast: "", devWins: 0 });
+    const blankStats = () => ({ bpDay: { day: "", dust: 0 }, bpPack: "", bpPair: null, fuse: 0, sold: 0, bought: 0, pmBest: 0, pmStreak: 0, pmPair: null, pmDay: { day: "", dust: 0 }, quizDone: 0, quizPerfect: 0, quizL3: 0, quizBest: {}, quizPts: 0, quizDay: { day: "", dust: 0 }, wishAt: 0, devine: null, devLv: null, devStreak: 0, devLast: "", devWins: 0 });
     async function readStats(tx, uid) { const s = await tx.get(col("gstats").doc(uid)); return s.exists ? Object.assign(blankStats(), s.data()) : blankStats(); }
     function writeStats(tx, uid, g) { g.updatedAt = ts(); tx.set(col("gstats").doc(uid), g); }
     const dayOf = (g, key) => { const today = core.dayKey(now()); if (!g[key] || g[key].day !== today) g[key] = { day: today, dust: 0 }; return g[key]; };
@@ -1294,39 +1294,45 @@
     /** question telle qu'elle part vers le site (sans les détails de correction de l'entraînement) */
     const slim = (qs) => qs.map((q) => { const r = { q: q.q, o: q.o, a: q.a, k: q.k }; if (q.m) r.m = q.m; return r; });
     // ---------------------------------------------------------------- « Devine la voiture » : voiture mystère du jour, 6 essais, indices progressifs
-    /** op « devine » = état de la partie du jour ; op « devineGuess » = une proposition (id de voiture). La voiture n'est révélée qu'à la fin de la partie. */
+    /** op « devine » = état de la partie du jour pour une difficulté (data.level : easy | medium | hard | expert) ; op « devineGuess » = une proposition (id de voiture).
+     *  Une partie par jour et par difficulté ; la voiture n'est révélée qu'à la fin de la partie. */
     async function devineRun(caller, data, pool) {
-      const uid = caller.uid, guess = data.op === "devineGuess" ? str(data.guess, 80) : "", byId = new Map(pool.list.map((c) => [c.id, c]));
+      const uid = caller.uid, guess = data.op === "devineGuess" ? str(data.guess, 80) : "", byId = new Map(pool.list.map((c) => [c.id, c])), lvk = core.devineLevel(data.level), LV = core.DEVINE_LV[lvk];
       return db.runTransaction(async (tx) => {
         const g = await readStats(tx, uid), d = guess ? await readCol(tx, uid) : null, today = core.dayKey(now());
-        let dv = g.devine && g.devine.day === today ? g.devine : null, dirty = false;
+        let all = g.devLv && g.devLv.day === today ? g.devLv : { day: today };
+        if (lvk === "medium" && !all.medium && g.devine && g.devine.day === today) all.medium = g.devine;   // partie du jour commencée avant les difficultés
+        let dv = all[lvk] || null, dirty = false;
         if (!dv) {
-          const c = core.devineCar(today, pool.list);
+          const c = core.devineCar(today, pool.list, lvk, pool.rar);
           if (!c) fail("unavailable", "Catalogue indisponible, réessaie dans un instant.");
           dv = { day: today, t: c.id, g: [], done: false, won: false, reward: 0, streak: 0 }; dirty = true;
         }
-        const car = byId.get(dv.t) || core.devineCar(today, pool.list);
+        const car = byId.get(dv.t) || core.devineCar(today, pool.list, lvk, pool.rar);
         if (guess) {
-          if (dv.done) fail("failed-precondition", "Tu as déjà joué aujourd'hui : reviens demain.");
+          if (dv.done) fail("failed-precondition", "Tu as déjà joué à cette difficulté aujourd'hui : reviens demain.");
           const gc = byId.get(guess);
           if (!gc || dv.g.indexOf(guess) >= 0) fail("invalid-argument", "Voiture inconnue ou déjà proposée.");
           dv.g.push(guess); dirty = true;
           const n = dv.g.length;
           if (gc.id === car.id) {
             const yesterday = core.dayKey(now() - 86400000);
-            g.devStreak = g.devLast === yesterday ? (Number(g.devStreak) || 0) + 1 : 1; g.devLast = today; g.devWins = (Number(g.devWins) || 0) + 1;
-            const bonus = Math.min(g.devStreak - 1, core.DEVINE.streakMax) * core.DEVINE.streakStep, gain = core.DEVINE.reward[n - 1] + bonus;
+            if (g.devLast !== today) { g.devStreak = g.devLast === yesterday ? (Number(g.devStreak) || 0) + 1 : 1; g.devLast = today; }   // la série compte les jours, pas les difficultés
+            g.devWins = (Number(g.devWins) || 0) + 1;
+            const bonus = Math.min(g.devStreak - 1, core.DEVINE.streakMax) * core.DEVINE.streakStep, gain = core.devineGain(lvk, n) + bonus;
             dv.done = dv.won = true; dv.reward = gain; dv.streak = g.devStreak;
-            dustMove(d, gain, "Devine la voiture");
-            core.seasonAdd(d, core.DEVINE.season[n - 1], null, now());
+            dustMove(d, gain, "Devine la voiture (" + LV.label.toLowerCase() + ")");
+            core.seasonAdd(d, core.devineGain(lvk, n, true), null, now());
             writeCol(tx, uid, d);
-          } else if (n >= core.DEVINE.max) { dv.done = true; g.devStreak = 0; dv.streak = 0; }
+          } else if (n >= LV.max) { dv.done = true; if (g.devLast !== today) g.devStreak = 0; dv.streak = 0; }
         }
-        if (dirty) { g.devine = dv; writeStats(tx, uid, g); }
+        if (dirty) { all[lvk] = dv; g.devLv = all; writeStats(tx, uid, g); }
         const yest = core.dayKey(now() - 86400000), streak = dv.done ? dv.streak : (g.devLast === today || g.devLast === yest ? Number(g.devStreak) || 0 : 0);
+        const lvDone = {}; Object.keys(core.DEVINE_LV).forEach((k) => { const x = k === lvk ? dv : all[k]; lvDone[k] = !!(x && x.done); });
         return {
-          day: today, max: core.DEVINE.max, n: dv.g.length, done: dv.done, won: dv.won, reward: dv.reward || 0, streak, rewards: core.DEVINE.reward,
-          hints: core.devineHints(car, dv.done ? 5 : Math.min(5, dv.g.length)),
+          day: today, level: lvk, levels: Object.keys(core.DEVINE_LV).map((k) => ({ k, label: core.DEVINE_LV[k].label, max: core.DEVINE_LV[k].max, done: lvDone[k] })),
+          max: LV.max, n: dv.g.length, done: dv.done, won: dv.won, reward: dv.reward || 0, streak, rewards: Array.from({ length: LV.max }, (_, i) => core.devineGain(lvk, i + 1)),
+          hints: core.devineHints(car, dv.done ? 5 : core.devineStage(lvk, dv.g.length)),
           tries: dv.g.map((id) => { const c = byId.get(id); return Object.assign({ id, name: c ? c.name : id, ok: id === car.id }, c && id !== car.id ? core.devineFeedback(car, c) : {}); }),
           answer: dv.done ? { id: car.id, name: car.name } : null,
           doc: d ? view(d) : undefined
