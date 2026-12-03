@@ -110,8 +110,11 @@
   const carName = (c) => (c.brand + " " + c.model).trim();
   function renderExplorer() {
     const root = $("pro-explorer"); if (!root) return;
+    let eng = null; try { const k = sessionStorage.getItem("ma_pro_engine"); if (k && window.MA) eng = window.MA.buildEngineIndex(C.cars).get(k) || null; } catch (_) { eng = null; }
+    const engCars = []; if (eng) { const seen = new Set(); eng.cars.forEach((x) => { if (!seen.has(x.car.id)) { seen.add(x.car.id); engCars.push(x.car); } }); if (!selCar && engCars[0]) selCar = engCars[0].id; }
     const car = selCar && C.carsById.get(selCar);
-    root.innerHTML = `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
+    const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="mp-eng-cars">${engCars.slice(0, 14).map((c) => `<button type="button" class="chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
+    root.innerHTML = engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
       <input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"><div id="mp-res" class="mp-res" role="listbox"></div></div>
       <div id="mp-mods">${car ? `<div class="empty-note">${T("Chargement…")}</div>` : `<div class="empty-note">${T("Cherche une voiture pour voir ses modifications.")}</div>`}</div>`;
     if (car) showMods(car.id);
@@ -222,6 +225,7 @@
   }
   async function enter() {
     await loadConfig(); await loadSub(true); paintAll(); waitActivation();
+    try { sessionStorage.removeItem("ma_pro_engine"); } catch (_) { /* ignoré */ }
   }
 
   window.MAPro = { modHtml: (m, l) => modHtml(m, l), carName: (c) => carName(c), access: () => (C ? access() : { kind: "out", ok: false }), cats: () => cats || defaults(), cfg: () => cfg, reload: async () => { await loadConfig(true); paintAll(); }, defaults, modsCache, fetchMods };

@@ -43,16 +43,16 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=358d1c5494","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=a7c1f02f79"></script>
+  <script defer src="js/bundle1.min.js?v=a6b15ff689"></script>
   <script defer src="js/bundle2.min.js?v=cc12e2b805"></script>
-  <script defer src="js/bundle3.min.js?v=a4fa196f9b"></script>
+  <script defer src="js/bundle3.min.js?v=460804d34a"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
   <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=e7eca1630b">
+  <link rel="stylesheet" href="css/bundle.min.css?v=92bf316822">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#3fbf82));background:var(--sp-bg);color:var(--sp-ink)}
 html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-items:center;align-content:center;justify-items:center;gap:1.2rem;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -121,7 +121,7 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
     <h2 class="vl-title" id="vl-title">L'archive <em>vivante</em> de l'automobile.</h2>
     <p class="vl-lead">Écrite par ceux qui conduisent : chaque fiche est comparée, commentée, jouée.</p>
     <div class="vl-grid">
-      <a class="vl-item" href="#/catalogue"><small>LIRE</small><b>Les fiches, une à une</b></a>
+      <a class="vl-item" href="#/catalogue/vehicules"><small>LIRE</small><b>Les fiches, une à une</b></a>
       <a class="vl-item" href="#/jouer"><small>JOUER</small><b>Cartes, quiz et défis</b></a>
       <a class="vl-item" href="#/classement"><small>PARTAGER</small><b>Ton garage et tes chronos</b></a>
       <a class="vl-item" href="#/chat"><small>DISCUTER</small><b>Le salon des pilotes</b></a>
@@ -256,6 +256,12 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
   </section>
 </div>
 
+  <div class="page page-layer" id="page-cathub" data-page="cathub">
+  <div class="stage-shell page-wrap">
+    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Le catalogue</h1><p class="page-sub">Les voitures, leurs moteurs et la presse d'époque.</p></div></header>
+    <div id="cathub-root"></div>
+  </div>
+  </div>
   <div class="page" id="page-catalog" data-page="catalog">
   <main class="stage-shell page-wrap" id="main-catalog-view">
     <aside class="cat-side">
@@ -362,6 +368,21 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
   </main>
 </div>
 
+  <div class="page page-layer" id="page-engines" data-page="engines">
+  <div class="stage-shell page-wrap">
+    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
+    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Les moteurs</h1><p class="page-sub" id="engines-sub">Chaque moteur du catalogue, avec les voitures qui le partagent.</p></div></header>
+    <div class="catalog-search"><input type="search" id="engines-q" class="search-input" placeholder="Rechercher un moteur, un code, une architecture…" aria-label="Rechercher un moteur" autocomplete="off"></div>
+    <div id="engines-root"></div>
+  </div>
+  </div>
+  <div class="page page-layer" id="page-magazines" data-page="magazines">
+  <div class="stage-shell page-wrap">
+    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
+    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Les magazines</h1><p class="page-sub">La presse automobile d'époque, numéro par numéro.</p></div></header>
+    <div id="magazines-root"></div>
+  </div>
+  </div>
   <div class="page page-layer" id="page-community" data-page="community">
   <div class="stage-shell page-wrap">
     <header class="page-head">
@@ -492,7 +513,7 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
 
   <div class="page page-layer" id="vehicle-modal" data-page="car">
   <div class="stage-shell page-wrap sheet-wrap">
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Retour au catalogue</a>
+    <a class="back-link" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules">← Retour au catalogue</a>
     <article class="vehicle-sheet page-box">
       <div id="vehicle-detail-content"></div>
     </article>
@@ -846,14 +867,14 @@ html.splash-on #splash{display:grid;position:fixed;inset:0;z-index:99999;place-i
 
   <div class="page page-layer" id="page-brand" data-page="brand">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
+    <a class="back-link" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules">← Catalogue</a>
     <div id="brand-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-engine" data-page="engine">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
+    <a class="back-link" href="#/catalogue/moteurs" data-back="#/catalogue/moteurs">← Moteurs</a>
     <div id="engine-root"></div>
   </div>
   </div>

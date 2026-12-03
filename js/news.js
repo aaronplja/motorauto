@@ -41,7 +41,7 @@
   }
   function item(n) {
     const k = KINDS[n.kind] || KINDS.site, t = pick(n), fresh = String(n.date || "") > (window.__maNewsSeen || "");
-    const tags = (n.brands || []).map((b) => `<a class="wish-chip" href="#/catalogue">${C.esc(b)}</a>`).concat((n.cars || []).map((id) => { const c = C.carsById.get(id); return `<a class="wish-chip" href="#/voiture/${encodeURIComponent(id)}">${C.esc(c ? c.brand + " " + c.model : id)}</a>`; })).join("");
+    const tags = (n.brands || []).map((b) => `<a class="wish-chip" href="#/catalogue/vehicules">${C.esc(b)}</a>`).concat((n.cars || []).map((id) => { const c = C.carsById.get(id); return `<a class="wish-chip" href="#/voiture/${encodeURIComponent(id)}">${C.esc(c ? c.brand + " " + c.model : id)}</a>`; })).join("");
     let date = n.date || ""; try { date = new Date(n.date + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "long", year: "numeric" }); } catch (_) { /* brut */ }
     return `<article class="nw-item${fresh ? " fresh" : ""}${n.published === false ? " draft" : ""}"><header><span class="nw-kind">${T(k[0])}</span><time>${C.esc(date)}</time>${fresh ? `<em class="nw-new">${T("Nouveau")}</em>` : ""}${n.published === false ? `<em class="nw-draft">${T("Brouillon")}</em>` : ""}</header>
       <h3>${C.esc(t.title)}</h3><div class="nw-body">${body(t.body)}</div>${tags ? `<div class="wish-list nw-tags">${tags}</div>` : ""}

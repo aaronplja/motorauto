@@ -2954,7 +2954,7 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         const input = Router.is("catalog") ? $("catalog-search-input") : $("global-search-input");
-        if (!Router.is("catalog") && !Router.is("home")) { Router.go("/catalogue"); setTimeout(() => { const i = $("catalog-search-input"); i.focus(); i.select(); }, 60); return; }
+        if (!Router.is("catalog") && !Router.is("home")) { Router.go("/catalogue/vehicules"); setTimeout(() => { const i = $("catalog-search-input"); i.focus(); i.select(); }, 60); return; }
         input.scrollIntoView({ block: "center", behavior: "smooth" });
         input.focus();
         input.select();

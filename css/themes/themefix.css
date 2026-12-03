@@ -513,3 +513,17 @@ html[data-native-platform="android"]::after {
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-core, #09090b) 72%, transparent), color-mix(in srgb, var(--bg-core, #09090b) 38%, transparent));
   -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
 }
+
+/* catalogue : moteurs et magazines */
+.eng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.eng-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:var(--color-ink);text-decoration:none;min-width:0;transition:transform .18s,border-color .18s}
+.eng-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.eng-card b{font-size:1rem;overflow-wrap:anywhere}.eng-card small{color:var(--color-secondary)}.eng-card em{font-style:normal;font-size:.8rem;color:var(--color-secondary);margin-top:auto}
+.eng-tags{display:flex;flex-wrap:wrap;gap:4px}.eng-tags i{font-style:normal;font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke-line);color:var(--color-secondary)}
+.mag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
+.mag-card{display:flex;flex-direction:column;gap:6px;color:var(--color-ink);text-decoration:none;min-width:0}
+.mag-card img,.mag-ph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--bg-elevated);display:grid;place-items:center;color:var(--color-secondary)}
+.mag-card small,.mag-card em{color:var(--color-secondary);font-style:normal;font-size:.8rem}
+@media (prefers-reduced-motion:reduce){.eng-card{transition:none}}
+.mp-eng{margin-bottom:12px}.mp-eng small{display:block;margin-bottom:6px;color:var(--color-secondary)}.mp-eng-cars{display:flex;flex-wrap:wrap;gap:6px}
+.mp-eng-cars .chip{border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.82rem;cursor:pointer}.mp-eng-cars .chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
