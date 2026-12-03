@@ -785,7 +785,7 @@ service cloud.firestore {
       allow read: if isOwner(cid);
       allow create, update: if isOwner(cid)
         && request.resource.data.keys().hasOnly(['done', 'updatedAt'])
-        && request.resource.data.done is map && request.resource.data.done.size() <= 120
+        && request.resource.data.done is map && request.resource.data.done.size() <= 640
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }

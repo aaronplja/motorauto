@@ -1,0 +1,111 @@
+/**
+ * MOTORAUTO — Campagne : une histoire différente par pays ET par difficulté (facile, moyen, difficile, expert).
+ * STORY[pays][difficulté] = { t: titre, i: introduction, a: [[titre, texte] × 3 actes], o: conclusion }.
+ * Les actes s'affichent avant les épreuves 1, 8 et 15 ; la conclusion apparaît quand le chapitre est terminé dans cette difficulté.
+ */
+(function () {
+  "use strict";
+  const S = (t, i, a, o) => ({ t, i, a, o });
+  const STORY = {
+    fr: {
+      easy: S("Les premiers tours de roue", "Tu débarques en France avec un carnet vierge et l'envie d'apprendre. Une vieille 2CV t'attend devant la gare : ton guide, un mécanicien bavard, te promet de t'apprendre l'automobile à la française, tout en douceur.",
+        [["Le garage de Marcel", "Entre deux cafés, Marcel te montre les voitures qui ont fait rouler tout un pays : Citroën, Renault, Peugeot."], ["La route des vacances", "Cap sur le sud, vitres ouvertes. Chaque étape est l'occasion de reconnaître un modèle croisé sur la route."], ["Le circuit de la Sarthe", "Tu arrives au Mans pour ton premier vrai week-end de course. Marcel est fier : tu n'es déjà plus un débutant."]],
+        "Tu repars avec ton premier carnet rempli. Marcel te serre la main : « Tu as l'œil. Reviens quand tu veux un défi plus sérieux. »"),
+      medium: S("Le carnet du reporter", "Un magazine t'a confié un reportage : raconter l'automobile française à ses lecteurs. Tu as une semaine, un appareil photo et un rédacteur en chef pressé. Les fiches doivent être exactes : un quiz raté et c'est le papier qui saute.",
+        [["Salon de Paris", "Les constructeurs se disputent la une. Il faut faire le tri entre légendes et effets d'annonce."], ["Les ateliers d'Alpine", "À Dieppe, on te montre l'A110 et son héritage rallye. Tes questions doivent être au niveau."], ["La nuit des Hunaudières", "Reportage de nuit au Mans : pas le droit à l'erreur, le numéro part à l'imprimerie à l'aube."]],
+        "Ton article fait la couverture. Le rédacteur en chef t'appelle déjà pour la suite : l'Italie, peut-être ?"),
+      hard: S("La Bugatti introuvable", "Un collectionneur français prétend posséder une voiture que personne n'a jamais vue. Il t'invite chez lui, mais pose une condition : prouver que tu connais l'histoire de l'automobile hexagonale mieux que lui.",
+        [["Le manoir", "La première épreuve est un interrogatoire courtois. Les pièges sont dans les détails."], ["La vente aux enchères", "Des experts, des pièges et des faux. Rien ne sert de deviner : il faut savoir."], ["La clé du hangar", "Dernière ligne droite : le collectionneur ne te laissera pas ouvrir la porte avant d'avoir battu ses meilleurs pilotes."]],
+        "La porte s'ouvre. Sous la bâche, une voiture que tu n'oublieras jamais. Le collectionneur sourit : « Peu de gens y arrivent. »"),
+      expert: S("Légende du Mans", "L'ACO te propose une dernière épreuve : devenir la référence incontestée de l'automobile française. Ici, pas de seconde chance, pas de temps mort. Les meilleurs te guettent, les questions sont celles qu'on ne pose qu'aux spécialistes.",
+        [["Qualifications", "Chaque réponse compte. Les réflexes se forgent sous la pression du chronomètre."], ["La nuit de l'endurance", "Fatigue, doutes, adversaires coriaces : tiens le rythme pendant les heures sombres."], ["Le dernier relais", "Tout se joue sur le fil. Un seul faux pas et la victoire t'échappe."]],
+        "Le drapeau à damier tombe. Tu fais désormais partie des rares à avoir tout compris de la France automobile."),
+    },
+    it: {
+      easy: S("Premier voyage à Maranello", "Tu atterris à Bologne avec un guide souriant, Giulia, qui t'emmène visiter les ateliers où naissent les voitures les plus belles du monde. Tu écoutes, tu apprends, tu t'émerveilles.",
+        [["Les ateliers rouges", "Giulia te présente les mythes de Maranello. Pas d'examen, juste du plaisir."], ["Sant'Agata", "Le taureau de Lamborghini t'attend dans une autre vallée, avec ses propres légendes."], ["La route des Alpes", "Un col, des virages, un moteur qui chante : Giulia te laisse enfin choisir la bande-son."]],
+        "Giulia t'offre un café serré : « Tu as compris l'essentiel : ici, une voiture se regarde, s'écoute et se ressent. »"),
+      medium: S("La Mille Miglia, version reporter", "Tu suis une reconstitution de la Mille Miglia pour un magazine. Chaque étape te met face à des voitures et des histoires qu'il faut raconter sans erreur.",
+        [["Brescia au départ", "Les équipages s'alignent. Tu dois reconnaître chaque modèle au premier regard."], ["Florence et Rome", "Entre musées et départementales, les anecdotes de course s'enchaînent."], ["L'arrivée à Brescia", "La foule, le bruit, les moteurs : ton récit doit être aussi vivant que la course."]],
+        "Ton reportage est publié à Milan comme à Paris. On te demande déjà de commenter la prochaine édition."),
+      hard: S("Le rival de Modène", "Un rival t'a défié : il affirme connaître l'automobile italienne mieux que quiconque. Le pari se joue sur un week-end, entre Modène, Turin et Naples.",
+        [["Le défi à Modène", "Le premier round se joue sur les marques de prestige. Pas de cadeau."], ["Turin, capitale du design", "Carrozzerie, studios, prototypes : le rival tend ses pièges."], ["Le duel final", "Sur une route de montagne vide, il ne reste que vous deux et vos connaissances."]],
+        "Le rival s'incline et te tend les clés d'une vieille sportive : « Prends-en soin, tu l'as gagnée. »"),
+      expert: S("Le Grand Prix des maîtres", "L'Italie te réserve sa dernière épreuve : un Grand Prix du savoir où chaque faute coûte une place. Les meilleurs connaisseurs de Maranello, Sant'Agata et Modène se sont réunis pour te juger.",
+        [["Grille de départ", "Tu commences au fond de la grille : seule la précision te fera remonter."], ["Monza", "Vitesse pure, pression maximale. Le moindre doute te fait perdre un rang."], ["Le podium", "Dernier virage : une victoire se mérite jusqu'à la ligne."]],
+        "Tu montes sur la plus haute marche. L'Italie te reconnaît : tu es désormais un maître de la passione."),
+    },
+    de: {
+      easy: S("Bienvenue en Bavière", "Un ingénieur sympathique, Klaus, t'accueille à Munich pour ta première visite. Il t'explique que l'automobile allemande est affaire de précision, mais qu'on peut l'aborder sans stress.",
+        [["La visite d'usine", "Klaus te montre comment on construit une berline qui dure des décennies."], ["L'autoroute sans limite", "Sur un tronçon libre, il t'apprend à lire une fiche technique en roulant."], ["Le Nürburgring", "Premier tour en passager de l'Enfer vert : tu en ressors un grand sourire."]],
+        "Klaus te remet un badge de visiteur : « Tu as bien travaillé. La prochaine fois, je ne serai pas aussi gentil. »"),
+      medium: S("Chronique de Stuttgart", "Tu couvres l'actualité des constructeurs de Stuttgart et de Wolfsburg pour un magazine. Dates, modèles, records : tout doit être juste.",
+        [["Le musée", "Entre les pionniers de 1886 et les sportives modernes, tu retraces l'histoire."], ["Les essais d'hiver", "Dans la neige du nord, les ingénieurs testent leurs prototypes. Tu notes tout."], ["Le chrono à l'Eifel", "Le tour de référence tombe : tes chiffres doivent être irréprochables."]],
+        "Ton dossier est cité par la rédaction de Munich. On te propose de revenir l'an prochain."),
+      hard: S("L'ingénieur et le chronomètre", "Un ingénieur en chef parie que tu ne sais rien des moteurs allemands. Il te soumet des épreuves de plus en plus pointues, de Zuffenhausen à Ingolstadt.",
+        [["L'atelier moteur", "Bloc, cylindrée, suralimentation : pas de place pour l'à-peu-près."], ["Le banc d'essai", "Les chiffres s'enchaînent, les adversaires aussi."], ["La Nordschleife de nuit", "Une dernière boucle seul dans l'obscurité : concentration maximale."]],
+        "L'ingénieur te serre la main longuement : « Respect. Peu de gens m'ont battu sur mon terrain. »"),
+      expert: S("Le tour parfait", "L'Allemagne te lance un ultime défi : réussir le tour parfait de la Nordschleife du savoir. Une erreur de trajectoire, et tout est à refaire.",
+        [["Warm-up", "L'échauffement est déjà un examen. Les pneus ne sont pas encore à température, toi si."], ["La section du Karussell", "Virage après virage, le rythme ne peut plus faiblir."], ["La Döttinger Höhe", "La grande ligne droite finale : tout se joue sur le sang-froid."]],
+        "Le chrono s'arrête sur un temps que peu de gens battront. Tu es une référence de l'automobile allemande."),
+    },
+    jp: {
+      easy: S("Premier matin à Tokyo", "Tu arrives à Tokyo à l'aube. Ton hôte, Yuki, collectionne les voitures kei et te promet un tour tranquille des légendes japonaises : tu n'as qu'à ouvrir grands les yeux.",
+        [["Les petites kei", "Yuki te présente ces mini-voitures si malignes qu'elles font sourire tout le monde."], ["Les années 90", "Les sportives de ton enfance défilent. Quelle époque !"], ["Le col d'Hakone", "Au sommet, Yuki éteint le moteur et vous profitez de la vue."]],
+        "Yuki te remet un autocollant : « Bienvenue dans la famille JDM. »"),
+      medium: S("Carnets de Yokohama", "Tu prépares un reportage sur la scène JDM. Garages, drifts nocturnes, importateurs : il faut tout recouper pour que les passionnés te lisent.",
+        [["Daikoku", "Sur le célèbre parking, tu croises des voitures que tu connais seulement de nom."], ["L'atelier de réglage", "Les préparateurs te livrent leurs secrets, à condition de bien poser les questions."], ["Le drift de minuit", "Un concours improvisé : ton regard décide du verdict."]],
+        "Ton papier est partagé dans tout Tokyo. Les passionnés te saluent dans la rue."),
+      hard: S("Le défi du Skyline", "Un ancien pilote d'usine te met au défi : prouver que tu connais l'âge d'or des sportives japonaises. Au programme, des détails que seuls les initiés connaissent.",
+        [["Le garage secret", "Dans un hangar de banlieue, les légendes sont alignées. À toi de les nommer."], ["La route de Nagano", "Un col en nuit brumeuse, des questions de plus en plus pointues."], ["Le dernier virage", "Sans filet : une erreur et le pilote te renvoie chez toi."]],
+        "Le pilote hoche la tête. « Tu mérites ta place. » Il te remet les clés d'une légende."),
+      expert: S("La voie du drift", "Le Japon te réserve son épreuve ultime : la voie du drift, où précision et sang-froid ne font qu'un. Les maîtres te regardent, impassibles.",
+        [["Les qualifications", "Chaque réponse est une trajectoire. Une seule erreur et tu sors de la piste."], ["La bataille", "Face à face avec les meilleurs : il n'y a plus de marge."], ["La finale", "Sous les projecteurs, un dernier passage. Respire."]],
+        "Les maîtres s'inclinent. Tu as compris l'âme de l'automobile japonaise."),
+    },
+    us: {
+      easy: S("Route 66, premier jour", "Tu démarres ton road trip à Chicago dans un pick-up prêté par un cousin éloigné. Il te promet des burgers, de la musique et de belles voitures à chaque arrêt.",
+        [["Detroit, Motor City", "Les usines qui ont fait rouler l'Amérique ouvrent leurs portes."], ["Les diners", "Dans chaque restaurant, une voiture de collection sur le parking."], ["Le désert de l'Ouest", "Sous un soleil immense, les muscle cars se révèlent."]],
+        "Tu arrives à Santa Monica, le sourire aux lèvres. « Le prochain voyage, c'est à toi de choisir la route. »"),
+      medium: S("Chronique du drag strip", "Un magazine de Detroit t'envoie couvrir la saison des courses de dragsters. Chaque piste a son histoire, chaque voiture a son chrono.",
+        [["Pomona", "Les moteurs rugissent. Tu notes noms, chiffres et records."], ["Indianapolis", "La plus célèbre des 500 miles te tend ses secrets."], ["Daytona", "Le banking vertigineux : encore une soirée de reportage."]],
+        "Ton dossier fait la une de la revue. On te surnomme « le gars qui sait tout » au paddock."),
+      hard: S("Le pari de Detroit", "Un vieux mécanicien de Detroit parie ton pick-up contre sa Mustang : tu dois prouver que tu connais l'histoire américaine mieux que lui.",
+        [["La vieille usine", "Le mécanicien te teste sur les débuts de l'industrie."], ["Le garage de Shelby", "Des chiffres, des noms, des pièges : l'Amérique ne pardonne pas."], ["La ligne droite", "Dernier face-à-face sur un quart de mile, la connaissance contre la connaissance."]],
+        "Il te lance les clés de la Mustang : « T'as gagné ça au culot et au savoir. »"),
+      expert: S("Le quart de mile", "Le championnat des experts s'ouvre à Bonneville. Un quart de mile pour prouver que tu es le meilleur : une seconde d'hésitation et la ligne d'arrivée s'éloigne.",
+        [["Le burnout", "Les pneus chauffent, la pression monte, les questions fusent."], ["La mi-course", "Les rivaux sont à ta hauteur. Tiens ton couloir."], ["Le drapeau", "À l'arrivée, le moindre millième compte."]],
+        "Le chrono affiche un temps de légende. Tu entres au Hall of Fame."),
+    },
+    gb: {
+      easy: S("Thé et roadsters", "Tu poses ta valise dans un village anglais. Ton hôte, Margaret, te promet un tour doux des campagnes, des petites sportives et de l'élégance britannique.",
+        [["Le garage de Margaret", "Des Mini, des roadsters, un bruit de moteur qui fait sourire."], ["Les routes de campagne", "Entre haies et brume, tu reconnais les silhouettes."], ["Goodwood", "Une grande fête de voitures anciennes : ton premier festival."]],
+        "Margaret te sert une dernière tasse de thé. « Tu reviens quand tu veux. »"),
+      medium: S("Silverstone, édition de presse", "Tu couvres le Grand Prix de Grande-Bretagne pour un journal. Histoire des constructeurs, anecdotes de piste, records : tes lecteurs sont exigeants.",
+        [["Le paddock", "Dans le brouhaha, tu dois retrouver les noms qui comptent."], ["Le musée de Gaydon", "Des voitures de légende racontent des décennies de style."], ["La course", "Le dimanche, chaque seconde compte."]],
+        "Ton papier est cité à la télévision. Le rédacteur en chef te félicite."),
+      hard: S("L'énigme de Woking", "Un ingénieur de Woking te soumet une énigme : reconnaître un prototype dont personne n'a vu les plans. Pour y arriver, il faut tout connaître des marques britanniques.",
+        [["Les bureaux d'étude", "Des plans, des croquis, des indices à recouper."], ["Le circuit privé", "Chaque réponse te rapproche de la vérité."], ["La révélation", "Il faut tout donner dans les dernières questions."]],
+        "Le voile tombe : un prototype que tu es l'un des seuls à avoir identifié. L'ingénieur te remet un badge d'honneur."),
+      expert: S("La coupe du Roi", "La coupe du Roi est le trophée des plus fins connaisseurs de l'automobile britannique. Tu entres dans une salle où chaque question est un piège élégant.",
+        [["La manche d'ouverture", "Une entrée tranquille, mais le ton est donné."], ["Le défi des gentlemen", "Style, flegme et connaissances : tout est jugé."], ["La finale", "Dernière question, dernier souffle."]],
+        "On te remet le trophée dans un silence respectueux. Tu es l'un des grands noms de la scène britannique."),
+    },
+    se: {
+      easy: S("Première neige à Göteborg", "Tu arrives en Suède en plein hiver. Ton guide, Elsa, t'explique que la sécurité n'est pas un détail ici : c'est une façon de vivre, et une affaire de voitures.",
+        [["L'usine de Torslanda", "Elsa te montre comment on construit des voitures pensées pour protéger."], ["Les routes enneigées", "Sur la glace, tu apprends à lire une fiche technique."], ["Le lac gelé", "Une piste de glace pour finir ta journée en beauté."]],
+        "Elsa te sert un chocolat chaud : « Tu as le sens de la route. »"),
+      medium: S("Dossier sécurité", "Un magazine te charge d'un dossier sur l'histoire de la sécurité automobile. Volvo, Saab, Koenigsegg : chaque marque a sa pierre à poser.",
+        [["Le centre d'essais", "Des crash-tests au ralenti : chaque détail compte."], ["Trollhättan", "L'histoire de Saab, des avions aux voitures."], ["Ängelholm", "Les hypercars de Koenigsegg, un autre monde."]],
+        "Ton dossier est cité dans une conférence à Stockholm. Elsa t'envoie un message de félicitations."),
+      hard: S("Le défi de l'ingénieur", "Un ingénieur de Volvo te met au défi : retrouver l'origine d'une innovation suédoise qui a changé l'automobile. Les indices sont dispersés dans trois villes.",
+        [["Les archives", "Un classeur, des photos, des chiffres à recouper."], ["La piste d'essai", "L'ingénieur te teste en conditions réelles."], ["La découverte", "Un dernier indice, une dernière question."]],
+        "Tu as retrouvé l'invention : l'ingénieur t'applaudit. « Tu aurais ta place chez nous. »"),
+      expert: S("Le cercle polaire", "Tu es invité au cercle polaire pour la dernière épreuve : une course d'endurance sur glace, entre précision et sang-froid. Les meilleurs connaisseurs de la Suède t'attendent.",
+        [["Le départ à −20 °C", "Dès les premières questions, la pression est maximale."], ["La nuit blanche", "Au cœur de l'été polaire, le soleil ne se couche pas : toi non plus."], ["L'arrivée", "Le dernier virage glissant. Un seul faux pas et tu repars de zéro."]],
+        "Tu franchis l'arrivée sous l'aurore. Tu es désormais un maître de l'automobile suédoise."),
+    }
+  };
+  const api = { STORY, of: (ch, lv) => (STORY[ch] && STORY[ch][lv]) || null };
+  if (typeof module === "object" && module.exports) module.exports = api; else window.MA.register("CampaignStory", api);
+})();

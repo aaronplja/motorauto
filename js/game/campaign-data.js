@@ -303,41 +303,56 @@
   const FULL = ["q0", "b:easy", "v0", "g", "q1", "p", "b:n1", "q2", "o", "v1", "b:n2", "q3", "g", "q4", "p", "b:hard", "v2", "q5", "o", "b:boss"];
   /** la France garde ses six premières épreuves (identifiants fr-1 à fr-6 : la progression existante reste valable) */
   const FR_HEAD = ["q0", "b:easy", "q1", "b:n1", "q2", "b:hard"], FR_TAIL = ["v0", "g", "q3", "p", "v1", "q4", "o", "b:n2", "q5", "g", "v2", "p", "o", "b:boss"];
-  function build(ch) {
-    const C = CONTENT[ch.id], seq = ch.id === "fr" ? FR_HEAD.concat(FR_TAIL) : FULL, out = [];
+  /** 4 difficultés : Facile, Moyen, Difficile, Expert. Chacune rejoue tous les chapitres avec une autre histoire et des règles plus dures.
+   *  suffix : fin des identifiants d'épreuve (Facile garde les anciens identifiants : la progression existante reste valable).
+   *  choices : nombre de réponses d'un quiz ; pct : part de bonnes réponses pour la 1re étoile ; time : secondes par question (0 = sans limite) ;
+   *  gap : écart minimal entre deux voitures comparées (plus grand = plus facile) ; skill, bias : réglage de l'IA des batailles. */
+  const LEVELS = [
+    { id: "easy", label: "Facile", suffix: "", choices: 3, pct: 0.5, time: 0, gap: 1.5, yearGap: 25, skill: -0.08, bias: -0.06, blurb: "Trois réponses par question, aucun chrono, une IA indulgente." },
+    { id: "medium", label: "Moyen", suffix: "~m", choices: 4, pct: 0.6, time: 0, gap: 1.25, yearGap: 10, skill: 0, bias: 0, blurb: "Quatre réponses, sans chrono, une IA équilibrée." },
+    { id: "hard", label: "Difficile", suffix: "~h", choices: 4, pct: 0.7, time: 20, gap: 1.15, yearGap: 6, skill: 0.12, bias: 0.05, blurb: "20 secondes par question, des voitures plus proches, une IA affûtée." },
+    { id: "expert", label: "Expert", suffix: "~x", choices: 4, pct: 0.8, time: 12, gap: 1.08, yearGap: 3, skill: 0.22, bias: 0.1, blurb: "12 secondes par question, des écarts infimes, une IA redoutable." }
+  ];
+  const levelOf = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+  function build(ch, lv) {
+    const C = CONTENT[ch.id], seq = ch.id === "fr" ? FR_HEAD.concat(FR_TAIL) : FULL, out = [], L = levelOf(lv), sx = L.suffix;
     seq.forEach((tok, i) => {
-      const id = ch.id + "-" + (i + 1), k = tok.slice(1);
-      if (tok[0] === "q") { const z = C.quiz[+k]; out.push({ id, type: "quiz", title: z.title, sub: z.sub, qs: z.qs }); }
-      else if (tok[0] === "v") out.push({ id, type: "vf", title: "Vrai ou faux", sub: "Quatre affirmations à trancher", items: C.vf[+k] });
-      else if (tok === "g") out.push({ id, type: "guess", country: ch.id, title: "Devine la voiture", sub: "Une photo, quatre propositions" });
-      else if (tok === "p") out.push({ id, type: "pm", country: ch.id, title: "La plus puissante", sub: "Laquelle a le plus de chevaux ?" });
-      else if (tok === "o") out.push({ id, type: "old", country: ch.id, title: "La plus ancienne", sub: "Laquelle est sortie en premier ?" });
-      else { const b = BATTLE_TITLES[tok.slice(2)], lv = tok.slice(2); out.push({ id, type: "battle", title: b[0], sub: b[1], level: lv === "easy" ? "easy" : lv === "hard" || lv === "boss" ? "hard" : "normal", boss: lv === "boss" }); }
+      const id = ch.id + "-" + (i + 1) + sx, k = tok.slice(1), base = { id, chId: ch.id, diff: L.id };
+      if (tok[0] === "q") { const z = C.quiz[+k]; out.push(Object.assign(base, { type: "quiz", title: z.title, sub: z.sub, qs: z.qs })); }
+      else if (tok[0] === "v") out.push(Object.assign(base, { type: "vf", title: "Vrai ou faux", sub: "Quatre affirmations à trancher", items: C.vf[+k] }));
+      else if (tok === "g") out.push(Object.assign(base, { type: "guess", country: ch.id, title: "Devine la voiture", sub: "Une photo, quatre propositions" }));
+      else if (tok === "p") out.push(Object.assign(base, { type: "pm", country: ch.id, title: "La plus puissante", sub: "Laquelle a le plus de chevaux ?" }));
+      else if (tok === "o") out.push(Object.assign(base, { type: "old", country: ch.id, title: "La plus ancienne", sub: "Laquelle est sortie en premier ?" }));
+      else { const b = BATTLE_TITLES[tok.slice(2)], bl = tok.slice(2); out.push(Object.assign(base, { type: "battle", title: b[0], sub: b[1], level: bl === "easy" ? "easy" : bl === "hard" || bl === "boss" ? "hard" : "normal", boss: bl === "boss" })); }
     });
     return out;
   }
-  CHAPTERS.forEach((ch) => { ch.trials = build(ch); });
+  CHAPTERS.forEach((ch) => { ch.by = {}; LEVELS.forEach((L) => { ch.by[L.id] = build(ch, L.id); }); ch.trials = ch.by.easy; });
+  /** épreuves d'un chapitre dans une difficulté */
+  const trialsOf = (ch, lv) => (ch.by && ch.by[levelOf(lv).id]) || ch.trials;
 
-  /** étoiles d'un quiz selon le nombre de bonnes réponses (0 = raté) ; il faut au moins 60 % de bonnes réponses */
-  const quizStars = (ok, n) => (ok >= n ? 3 : ok >= Math.ceil(n * 0.75) ? 2 : ok >= Math.ceil(n * 0.6) ? 1 : 0);
+  /** étoiles d'un quiz selon le nombre de bonnes réponses (0 = raté) ; pct = part minimale pour la 1re étoile (0,6 par défaut) */
+  const quizStars = (ok, n, pct) => (ok >= n ? 3 : ok >= Math.ceil(n * Math.max(0.75, (pct || 0.6) + 0.15)) ? 2 : ok >= Math.ceil(n * (pct || 0.6)) ? 1 : 0);
   /** étoiles d'une bataille en 3 manches : 1 = victoire, 2 = victoire sans manche perdue, 3 = 3-0 ; 0 = défaite ou égalité */
   const battleStars = (me, ai) => (me > ai ? (ai === 0 ? (me >= 3 ? 3 : 2) : 1) : 0);
   const byId = (id) => CHAPTERS.find((c) => c.id === id) || null;
   /** épreuve débloquée si la précédente du chapitre est validée (≥ 1 étoile) */
-  const unlocked = (ch, i, done) => i === 0 || (done[ch.trials[i - 1].id] || 0) > 0;
-  const chapterStars = (ch, done) => ch.trials.reduce((s, t) => s + (done[t.id] || 0), 0);
-  const chapterDone = (ch, done) => ch.trials.length > 0 && ch.trials.every((t) => (done[t.id] || 0) > 0);
+  const unlocked = (ch, i, done, lv) => i === 0 || (done[trialsOf(ch, lv)[i - 1].id] || 0) > 0;
+  const chapterStars = (ch, done, lv) => trialsOf(ch, lv).reduce((s, t) => s + (done[t.id] || 0), 0);
+  const chapterDone = (ch, done, lv) => { const ts = trialsOf(ch, lv); return ts.length > 0 && ts.every((t) => (done[t.id] || 0) > 0); };
   /** première épreuve jouable pas encore validée (pour la mettre en avant) */
-  const nextTrial = (ch, done) => ch.trials.findIndex((t, i) => !(done[t.id] > 0) && unlocked(ch, i, done));
-  /** chapitre commencé (au moins une étoile) mais pas terminé : il faut le finir avant d'en ouvrir un autre */
-  const current = (done) => CHAPTERS.find((c) => chapterStars(c, done) > 0 && !chapterDone(c, done)) || null;
-  /** un chapitre peut être joué s'il est en cours, ou si aucun autre chapitre n'est en cours */
-  const canPlay = (ch, done) => { const cur = current(done); return !cur || cur.id === ch.id; };
-  /** réglage de l'IA d'une bataille : de plus en plus adroite et avec des cartes plus fortes au fil de l'histoire (et d'un pays à l'autre) */
+  const nextTrial = (ch, done, lv) => trialsOf(ch, lv).findIndex((t, i) => !(done[t.id] > 0) && unlocked(ch, i, done, lv));
+  /** une difficulté s'ouvre quand tous les pays sont terminés dans la précédente (Facile est toujours ouverte) */
+  const levelUnlocked = (lv, done) => { const k = LEVELS.findIndex((l) => l.id === levelOf(lv).id); return k <= 0 || CHAPTERS.filter((c) => c.trials.length).every((c) => chapterDone(c, done, LEVELS[k - 1].id)); };
+  /** histoire commencée (au moins une étoile) mais pas terminée : { ch, lv } ; il faut la finir avant d'en ouvrir une autre */
+  const current = (done) => { for (const c of CHAPTERS) for (const L of LEVELS) if (chapterStars(c, done, L.id) > 0 && !chapterDone(c, done, L.id)) return Object.assign({}, c, { ch: c, lv: L.id }); return null; };
+  /** un chapitre peut être joué dans une difficulté s'il est en cours, ou si aucune autre histoire n'est en cours (et que la difficulté est ouverte) */
+  const canPlay = (ch, done, lv) => { const cur = current(done), L = levelOf(lv).id; return levelUnlocked(L, done) && (!cur || (cur.id === ch.id && cur.lv === L)); };
+  /** réglage de l'IA d'une bataille : de plus en plus adroite et avec des cartes plus fortes au fil de l'histoire (et d'un pays à l'autre), et selon la difficulté */
   const battleSetup = (ch, trial) => {
-    const bs = ch.trials.filter((t) => t.type === "battle"), k = Math.max(0, bs.findIndex((t) => t.id === trial.id)), p = bs.length > 1 ? k / (bs.length - 1) : 0, ci = Math.max(0, CHAPTERS.indexOf(ch));
-    return { skill: Math.min(0.75, 0.05 + 0.45 * p + 0.025 * ci + (trial.boss ? 0.08 : 0)), bias: -0.1 + 0.18 * p + 0.01 * ci + (trial.boss ? 0.04 : 0) };
+    const L = levelOf(trial.diff), bs = trialsOf(ch, L.id).filter((t) => t.type === "battle"), k = Math.max(0, bs.findIndex((t) => t.id === trial.id)), p = bs.length > 1 ? k / (bs.length - 1) : 0, ci = Math.max(0, CHAPTERS.indexOf(ch));
+    return { skill: Math.max(0.02, Math.min(0.9, 0.05 + 0.45 * p + 0.025 * ci + (trial.boss ? 0.08 : 0) + L.skill)), bias: -0.1 + 0.18 * p + 0.01 * ci + (trial.boss ? 0.04 : 0) + L.bias };
   };
-  const api = { battleSetup, current, canPlay, CHAPTERS, quizStars, battleStars, byId, unlocked, chapterStars, chapterDone, nextTrial };
+  const api = { LEVELS, levelOf, trialsOf, levelUnlocked, battleSetup, current, canPlay, CHAPTERS, quizStars, battleStars, byId, unlocked, chapterStars, chapterDone, nextTrial };
   if (typeof module === "object" && module.exports) module.exports = api; else window.MA.register("CampaignData", api);
 })();

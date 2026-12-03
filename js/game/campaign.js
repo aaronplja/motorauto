@@ -7,7 +7,16 @@
 (function () {
   "use strict";
   const D = window.MACampaignData;
-  const RAD = Math.PI / 180, KEY = "ma.campaign.v1", MODE_KEY = "ma.campaign.mode";
+  const RAD = Math.PI / 180, KEY = "ma.campaign.v1", MODE_KEY = "ma.campaign.mode", LV_KEY = "ma.campaign.level";
+  const ST = () => window.MACampaignStory;
+  let lvl = "easy";
+  /** étoiles de toute la campagne : [obtenues, possibles] sur les 4 difficultés */
+  const globalStars = () => [D.CHAPTERS.reduce((s, c) => s + D.LEVELS.reduce((n, L) => n + D.chapterStars(c, done, L.id), 0), 0), D.CHAPTERS.reduce((s, c) => s + c.trials.length * 3 * D.LEVELS.length, 0)];
+  /** difficulté proposée à l'ouverture d'un chapitre : l'histoire en cours, sinon la première difficulté ouverte où ce pays n'est pas terminé */
+  function defaultLevel(ch) {
+    const cur = D.current(done); if (cur && cur.id === ch.id) return cur.lv;
+    const L = D.LEVELS.find((l) => D.levelUnlocked(l.id, done) && !D.chapterDone(ch, done, l.id)); return L ? L.id : "easy";
+  }
   const FLAT_LAT = [84, -58];
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   let C = null, lastDraw = 0, done = {}, sel = "fr", mode = "globe", geo = null, geoLoading = null, pins = [], col = null;
@@ -106,7 +115,7 @@
     pins = [];
     D.CHAPTERS.forEach((ch) => {
       const q = proj(ch.lon, ch.lat, S); if (!q[2]) return;
-      const isSel = ch.id === sel, playable = ch.trials.length > 0, fin = D.chapterDone(ch, done), r = dpr * (isSel ? 9 : 6.5);
+      const isSel = ch.id === sel, playable = ch.trials.length > 0, fin = D.chapterDone(ch, done, lvl), r = dpr * (isSel ? 9 : 6.5);
       pins.push({ id: ch.id, x: q[0] / dpr, y: q[1] / dpr, r: Math.max(16, r / dpr + 8) });
       if (isSel) { const t = (performance.now() % 1600) / 1600; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * dpr * 14, 0, 7); ctx.strokeStyle = ch.color; ctx.globalAlpha = 1 - t; ctx.lineWidth = dpr * 2; ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = fin ? "#f5c04a" : playable ? "#fff" : "rgba(255,255,255,.55)"; ctx.fill();
@@ -208,23 +217,31 @@
   function panel() {
     const el = document.getElementById("cp-panel"); if (!el) return;
     const ch = D.byId(sel); if (!ch) { el.innerHTML = ""; return; }
-    const e = C.esc, total = ch.trials.length * 3, got = D.chapterStars(ch, done);
-    const head = `<header class="cp-head"><span class="cp-dot" style="--c:${ch.color}"></span><div><h2>${e(T(ch.name))}</h2><small>${e(ch.era)}</small></div>${ch.trials.length ? `<span class="cp-total" title="${T("Étoiles obtenues")}">${star(true)}<b>${got}</b> / ${total}</span>` : ""}</header><p class="cp-blurb">${e(ch.blurb)}</p>`;
-    if (!ch.trials.length) { el.innerHTML = head + `<div class="cp-soon">${ICO.lock}<div><b>${T("Chapitre bientôt disponible")}</b><small>${T("Les épreuves arrivent dans une prochaine mise à jour.")}</small></div></div>`; return; }
-    const nx = D.canPlay(ch, done) ? D.nextTrial(ch, done) : -1, cur = D.current(done), lockedBy = cur && cur.id !== ch.id ? cur : null;
-    el.innerHTML = head + `${lockedBy ? `<p class="cp-lockmsg">${T("Termine d'abord ton histoire en cours")} : <b>${e(T(lockedBy.name))}</b>.</p>` : ""}<ol class="cp-trials">${ch.trials.map((t, i) => {
-      const s = done[t.id] || 0, open = D.unlocked(ch, i, done) && D.canPlay(ch, done);
-      return `<li><button type="button" class="cp-trial${s ? " done" : ""}${i === nx ? " next" : ""}${open ? "" : " locked"}${t.boss ? " boss" : ""}" data-trial="${e(t.id)}" ${open ? "" : "disabled"}>
+    if (!D.levelUnlocked(lvl, done)) lvl = "easy";
+    const e = C.esc, L = D.levelOf(lvl), trials = D.trialsOf(ch, lvl), total = trials.length * 3, got = D.chapterStars(ch, done, lvl), sty = ST() && ST().of(ch.id, lvl);
+    const head = `<header class="cp-head"><span class="cp-dot" style="--c:${ch.color}"></span><div><h2>${e(T(ch.name))}</h2><small>${e(ch.era)}</small></div>${trials.length ? `<span class="cp-total" title="${T("Étoiles obtenues")}">${star(true)}<b>${got}</b> / ${total}</span>` : ""}</header>`;
+    if (!trials.length) { el.innerHTML = head + `<p class="cp-blurb">${e(ch.blurb)}</p><div class="cp-soon">${ICO.lock}<div><b>${T("Chapitre bientôt disponible")}</b><small>${T("Les épreuves arrivent dans une prochaine mise à jour.")}</small></div></div>`; return; }
+    const cur = D.current(done), playOk = D.canPlay(ch, done, lvl), nx = playOk ? D.nextTrial(ch, done, lvl) : -1;
+    const lockedBy = cur && !(cur.id === ch.id && cur.lv === lvl) ? cur : null;
+    const prevOf = (id) => { const k = D.LEVELS.findIndex((l) => l.id === id); return k > 0 ? D.LEVELS[k - 1].label : ""; };
+    const lvBar = `<div class="cp-lv" role="group" aria-label="${T("Difficulté")}">${D.LEVELS.map((l) => { const open = D.levelUnlocked(l.id, done), fin = D.chapterDone(ch, done, l.id); return `<button type="button" class="cp-lvb${l.id === lvl ? " on" : ""}${open ? "" : " locked"}" data-cplv="${l.id}" aria-pressed="${l.id === lvl}" ${open ? "" : `title="${e(T("Termine tous les pays en") + " " + T(prevOf(l.id)))}"`}>${open ? "" : ICO.lock}<span>${C.esc(T(l.label))}</span>${fin ? star(true) : ""}</button>`; }).join("")}</div>
+      <p class="cp-lvhint">${D.levelUnlocked(lvl, done) ? e(T(L.blurb)) : e(T("Termine tous les pays en") + " " + T(prevOf(lvl)) + " " + T("pour ouvrir cette difficulté."))}</p>`;
+    const story = sty ? `<div class="cp-story"><h3>${e(sty.t)}</h3><p>${e(sty.i)}</p></div>` : `<p class="cp-blurb">${e(ch.blurb)}</p>`;
+    const actAt = { 0: 0, 7: 1, 14: 2 };
+    el.innerHTML = head + lvBar + story + `${lockedBy ? `<p class="cp-lockmsg">${T("Termine d'abord ton histoire en cours")} : <b>${e(T(lockedBy.name))}</b> (${C.esc(T(D.levelOf(lockedBy.lv).label))}).</p>` : ""}<ol class="cp-trials">${trials.map((t, i) => {
+      const s = done[t.id] || 0, open = D.unlocked(ch, i, done, lvl) && playOk;
+      const act = sty && actAt[i] !== undefined && sty.a[actAt[i]] ? `<li class="cp-act"><b>${e(T("Acte"))} ${actAt[i] + 1} · ${e(sty.a[actAt[i]][0])}</b><small>${e(sty.a[actAt[i]][1])}</small></li>` : "";
+      return act + `<li><button type="button" class="cp-trial${s ? " done" : ""}${i === nx ? " next" : ""}${open ? "" : " locked"}${t.boss ? " boss" : ""}" data-trial="${e(t.id)}" ${open ? "" : "disabled"}>
         <i class="cp-ti" aria-hidden="true">${open ? ICO[t.type] : ICO.lock}</i>
         <span class="cp-tt"><b>${e(t.title)}</b><small>${e(t.sub)}</small></span>
         <span class="cp-stars" role="img" aria-label="${s} / 3">${[1, 2, 3].map((n) => star(n <= s)).join("")}</span></button></li>`;
-    }).join("")}</ol>${D.chapterDone(ch, done) ? `<p class="cp-win">${T("Chapitre terminé : bravo !")}</p>` : ""}`;
+    }).join("")}</ol>${D.chapterDone(ch, done, lvl) ? `<div class="cp-win"><b>${T("Chapitre terminé : bravo !")}</b>${sty ? `<p>${e(sty.o)}</p>` : ""}</div>` : ""}`;
     const nb = el.querySelector(".cp-trial.next"), ls = el.querySelector(".cp-trials");
     if (nb && ls && ls.scrollHeight > ls.clientHeight) ls.scrollTop = Math.max(0, nb.offsetTop - ls.offsetTop - 8);
   }
   function select(id) {
     const ch = D.byId(id); if (!ch) return;
-    sel = id; panel(); flyTo(ch); kick();
+    sel = id; lvl = defaultLevel(ch); panel(); flyTo(ch); kick();
     const t = document.getElementById("cp-panel"); if (t && window.matchMedia && matchMedia("(max-width: 800px)").matches) t.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "nearest" });
   }
 
@@ -232,7 +249,7 @@
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const pick = (a, n) => shuffle(a).slice(0, n);
   function play(trial) {
-    const pc = D.CHAPTERS.find((c) => c.trials.includes(trial)); if (pc && !D.canPlay(pc, done)) { C.toast("Termine d'abord l'histoire en cours.", "err"); return; }
+    const pc = D.byId(trial.chId); if (pc && !D.canPlay(pc, done, trial.diff)) { C.toast("Termine d'abord l'histoire en cours.", "err"); return; }
     if (trial.type === "battle") { runBattle(trial, pc || D.byId(sel)); return; }
     runItems(trial, () => makeItems(trial));
   }
@@ -324,7 +341,8 @@
   }
   /** questions d'une épreuve ; renvoie null si le catalogue ne permet pas de la tirer */
   function makeItems(trial) {
-    if (trial.type === "quiz") return trial.qs.map((q) => ({ q: q.q, opts: shuffle(q.a.map((t, i) => ({ t, good: i === 0 }))) }));
+    const LV = D.levelOf(trial.diff), nch = LV.choices;
+    if (trial.type === "quiz") return trial.qs.map((q) => ({ q: q.q, opts: shuffle(q.a.map((t, i) => ({ t, good: i === 0 })).filter((o, i) => i === 0 || i <= nch - 1 || nch >= 4)) }));
     if (trial.type === "vf") return shuffle(trial.items).map((it) => ({ q: it.q, opts: [{ t: T("Vrai"), good: it.ok }, { t: T("Faux"), good: !it.ok }] }));
     const G = window.MAGameCore; if (!G || !Array.isArray(C.cars)) return null;
     const url = (c) => C.safeUrl ? C.safeUrl(c.image) : "";
@@ -333,14 +351,15 @@
     if (trial.type === "guess") {
       const names = Array.from(new Set(pool.map(label))); if (pool.length < 8 || names.length < 8) return null;
       return pick(pool, 5).map((c) => {
-        const wrong = pick(names.filter((n) => n !== label(c)), 3);
+        const same = names.filter((n) => n !== label(c) && n.split(" ")[0] === (c.brand || "").split(" ")[0]), others = names.filter((n) => n !== label(c) && same.indexOf(n) < 0);
+        const wrong = (LV.id === "hard" || LV.id === "expert" ? pick(same, 2).concat(pick(others, 3)) : pick(others, 3)).slice(0, nch - 1);
         return { q: T("Quelle est cette voiture ?"), img: url(c), opts: shuffle([{ t: label(c), good: true }].concat(wrong.map((t) => ({ t, good: false })))) };
       });
     }
     const key = trial.type === "pm" ? (c) => Number(c.stats && c.stats.power) || 0 : (c) => G.yearOf(c) || 0;
     const ok = pool.filter((c) => key(c) > 0); if (ok.length < 10) return null;
     const better = trial.type === "pm" ? (x, y) => x > y : (x, y) => x < y;
-    const near = trial.type === "pm" ? (x, y) => Math.max(x, y) / Math.min(x, y) < 1.25 : (x, y) => Math.abs(x - y) < 10;
+    const near = trial.type === "pm" ? (x, y) => Math.max(x, y) / Math.min(x, y) < LV.gap : (x, y) => Math.abs(x - y) < LV.yearGap;
     const out = [], used = new Set();
     for (let tries = 0; tries < 400 && out.length < 5; tries++) {
       const [x, y] = pick(ok, 2); if (!x || !y || used.has(x.id) || used.has(y.id) || near(key(x), key(y))) continue;
@@ -356,37 +375,48 @@
     const qs = make();
     if (!qs || !qs.length) { C.toast("Le catalogue n'est pas prêt : réessaie dans un instant.", "err"); return; }
     const e = C.esc;
-    let items = qs, i = 0, ok = 0, locked = false;
+    let items = qs, i = 0, ok = 0, locked = false, tmr = 0;
+    const LV = D.levelOf(trial.diff);
     const ov = document.createElement("div");
     ov.className = "cp-run"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", trial.title);
     document.body.appendChild(ov); document.body.classList.add("tcg-open");
-    const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); document.body.classList.remove("tcg-open"); panel(); };
+    const close = () => { clearTimeout(tmr); document.removeEventListener("keydown", onKey); ov.remove(); document.body.classList.remove("tcg-open"); panel(); };
     const onKey = (ev) => { if (ev.key === "Escape") close(); };
     document.addEventListener("keydown", onKey);
     const view = () => {
+      clearTimeout(tmr);
       if (i >= items.length) {
-        const s = D.quizStars(ok, items.length), fresh = award(trial, s);
+        const s = D.quizStars(ok, items.length, LV.pct), fresh = award(trial, s);
         ov.innerHTML = `<div class="cp-card cp-end"><h3>${s ? T("Épreuve validée !") : T("Pas tout à fait…")}</h3><div class="cp-bigstars">${[1, 2, 3].map((n) => star(n <= s)).join("")}</div>
-          <p>${ok} / ${items.length} ${T("bonnes réponses")}${s ? "" : " · " + T("il en faut au moins") + " " + Math.ceil(items.length * 0.6)}${fresh && s ? " · " + T("nouveau record") : ""}</p>
+          <p>${ok} / ${items.length} ${T("bonnes réponses")}${s ? "" : " · " + T("il en faut au moins") + " " + Math.ceil(items.length * LV.pct)}${fresh && s ? " · " + T("nouveau record") : ""}</p>
           <div class="cp-actions"><button type="button" class="cta-btn fill-btn" data-cp="close">${T("Continuer")}</button><button type="button" class="cta-btn btn-ghost" data-cp="again">${T("Rejouer")}</button></div></div>`;
         return;
       }
       const q = items[i], pic = !!q.pic;
-      ov.innerHTML = `<div class="cp-card"><div class="cp-qhead"><span>${C.esc(trial.title)}</span><span>${i + 1} / ${items.length}</span></div><div class="xp-bar small"><i style="width:${Math.round((i / items.length) * 100)}%"></i></div>
+      ov.innerHTML = `<div class="cp-card"><div class="cp-qhead"><span>${C.esc(trial.title)} · ${C.esc(T(LV.label))}</span><span>${i + 1} / ${items.length}</span></div><div class="xp-bar small"><i style="width:${Math.round((i / items.length) * 100)}%"></i></div>${LV.time ? `<div class="cp-timer" role="timer" aria-label="${LV.time} s"><i></i></div>` : ""}
         <h3 class="cp-q">${e(q.q)}</h3>${q.img ? `<img class="cp-qimg" src="${e(q.img)}" alt="" draggable="false">` : ""}
         <div class="cp-opts${pic ? " pics" : ""}">${q.opts.map((o, k) => `<button type="button" class="cp-opt${pic ? " pic" : ""}" data-k="${k}">${o.img ? `<img src="${e(o.img)}" alt="" draggable="false">` : ""}<span>${e(o.t)}</span>${o.reveal ? `<em hidden>${e(o.reveal)}</em>` : ""}</button>`).join("")}</div>
         <div class="cp-actions"><button type="button" class="cta-btn btn-ghost" data-cp="close">${T("Quitter")}</button></div></div>`;
       locked = false;
+      if (LV.time) {
+        const bar = ov.querySelector(".cp-timer i");
+        if (bar) { bar.style.transition = "none"; bar.style.width = "100%"; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = "width " + LV.time + "s linear"; bar.style.width = "0%"; })); }
+        tmr = setTimeout(() => { if (locked || !ov.isConnected || i >= items.length) return; settle(-1); }, LV.time * 1000);
+      }
+    };
+    /** valide la réponse k (-1 = temps écoulé) : bonne réponse en vert, puis question suivante */
+    const settle = (k) => {
+      if (locked || i >= items.length) return;
+      locked = true; clearTimeout(tmr); const q = items[i];
+      ov.querySelectorAll(".cp-opt").forEach((n, j) => { n.disabled = true; const r = n.querySelector("em"); if (r) r.hidden = false; if (q.opts[j].good) n.classList.add("good"); else if (j === k) n.classList.add("bad"); });
+      if (k >= 0 && q.opts[k].good) ok++;
+      setTimeout(() => { if (!ov.isConnected) return; i++; view(); }, q.pic ? 1500 : 900);
     };
     ov.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-cp],[data-k]"); if (!b) return;
       if (b.dataset.cp === "close") { close(); return; }
       if (b.dataset.cp === "again") { const n = make(); if (n) items = n; i = 0; ok = 0; view(); return; }
-      if (locked || i >= items.length) return;
-      locked = true; const q = items[i], k = Number(b.dataset.k);
-      ov.querySelectorAll(".cp-opt").forEach((n, j) => { n.disabled = true; const r = n.querySelector("em"); if (r) r.hidden = false; if (q.opts[j].good) n.classList.add("good"); else if (j === k) n.classList.add("bad"); });
-      if (q.opts[k].good) ok++;
-      setTimeout(() => { if (!ov.isConnected) return; i++; view(); }, q.pic ? 1500 : 900);
+      settle(Number(b.dataset.k));
     });
     view();
     const f = ov.querySelector(".cp-opt"); if (f) f.focus({ preventScroll: true });
@@ -402,7 +432,7 @@
   }
   function shell() {
     const root = document.getElementById("campaign-root"); if (!root) return;
-    const total = D.CHAPTERS.reduce((s, c) => s + c.trials.length * 3, 0), got = D.CHAPTERS.reduce((s, c) => s + D.chapterStars(c, done), 0);
+    const [got, total] = globalStars();
     root.innerHTML = `<div class="cp-layout">
       <section class="cp-stage-wrap" aria-label="${T("Carte du monde")}">
         <div class="cp-bar"><div class="seg-switch" role="group" aria-label="${T("Affichage")}"><button type="button" class="seg-btn" data-cpmode="globe" aria-pressed="false">${T("Globe")}</button><button type="button" class="seg-btn" data-cpmode="flat" aria-pressed="false">${T("Carte plate")}</button></div>
@@ -416,8 +446,10 @@
       const m = ev.target.closest("[data-cpmode]"); if (m) { setMode(m.dataset.cpmode); return; }
       const z = ev.target.closest("[data-cpz]");
       if (z) { const c = cv(), w = c.clientWidth / 2, h = c.clientHeight / 2; if (z.dataset.cpz === "reset") { view.k = 1; view.fk = 1; view.fx = 0; view.fy = 13; tween = null; } else zoomAt(z.dataset.cpz === "in" ? 1.5 : 1 / 1.5, w, h); kick(); return; }
+      const lb = ev.target.closest("[data-cplv]");
+      if (lb) { if (!D.levelUnlocked(lb.dataset.cplv, done)) { const k = D.LEVELS.findIndex((l) => l.id === lb.dataset.cplv); C.toast(T("Termine tous les pays en") + " " + T(D.LEVELS[k - 1].label) + " " + T("pour ouvrir cette difficulté."), "err"); return; } lvl = lb.dataset.cplv; try { localStorage.setItem(LV_KEY, lvl); } catch (_) { /* ignoré */ } panel(); draw(); return; }
       const t = ev.target.closest("[data-trial]"); if (!t) return;
-      const ch = D.byId(sel), trial = ch && ch.trials.find((x) => x.id === t.dataset.trial); if (trial) play(trial);
+      const ch = D.byId(sel), trial = ch && D.trialsOf(ch, lvl).find((x) => x.id === t.dataset.trial); if (trial) play(trial);
     });
     setMode(mode); panel();
     loadGeo().then(() => { const l = document.getElementById("cp-load"); if (l) l.remove(); kick(); }).catch(() => { const l = document.getElementById("cp-load"); if (l) l.textContent = T("Carte indisponible : les chapitres restent accessibles ci-dessous."); });
@@ -429,7 +461,7 @@
     mode = m === "flat" || m === "globe" ? m : slow || reduce() ? "flat" : "globe";
     colors(); shell(); kick();
     if (mode === "globe") { const ch = D.byId(sel); if (ch) { view.lon = ch.lon - 40; view.lat = 20; view.k = 1; flyTo(ch); } }
-    loadRemote().then(() => { if (active) { panel(); const g = document.querySelector(".cp-global"); if (g) { const total = D.CHAPTERS.reduce((s, c) => s + c.trials.length * 3, 0); g.innerHTML = `${star(true)} <b>${D.CHAPTERS.reduce((s, c) => s + D.chapterStars(c, done), 0)}</b> / ${total}`; } } });
+    loadRemote().then(() => { if (active) { panel(); const g = document.querySelector(".cp-global"); if (g) { const [got, total] = globalStars(); g.innerHTML = `${star(true)} <b>${got}</b> / ${total}`; } } });
   }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; const r = document.getElementById("campaign-root"); if (r) r.innerHTML = ""; }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });

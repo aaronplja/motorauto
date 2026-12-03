@@ -40,5 +40,30 @@ const it = D.byId("it");
 ok(D.canPlay(fr, {}) && D.canPlay(it, {}), "rien en cours : tous les chapitres sont ouverts");
 ok(D.current({ "fr-1": 2 }).id === "fr" && D.canPlay(fr, { "fr-1": 2 }) && !D.canPlay(it, { "fr-1": 2 }), "un chapitre commencé verrouille les autres");
 ok(D.current(Object.fromEntries(fr.trials.map((t) => [t.id, 1]))) === null && D.canPlay(it, Object.fromEntries(fr.trials.map((t) => [t.id, 1]))), "chapitre terminé : les autres se rouvrent");
+// difficultés : 4 niveaux, identifiants distincts, déblocage par niveau, histoires
+const S = require("../js/game/campaign-story.js");
+ok(D.LEVELS.map((l) => l.id).join() === "easy,medium,hard,expert", "4 difficultés");
+D.CHAPTERS.forEach((ch) => {
+  const all = new Set();
+  D.LEVELS.forEach((L) => {
+    const ts = D.trialsOf(ch, L.id); ok(ts.length === ch.trials.length && ts.every((x) => x.diff === L.id && x.chId === ch.id), ch.id + "/" + L.id + " : épreuves marquées");
+    ts.forEach((x) => { ok(!all.has(x.id), x.id + " : identifiant unique entre difficultés"); all.add(x.id); });
+    const s = S.of(ch.id, L.id); ok(s && s.t && s.i && s.o && s.a.length === 3 && s.a.every((a) => a[0] && a[1]), ch.id + "/" + L.id + " : histoire complète");
+  });
+  ok(new Set(D.LEVELS.map((L) => S.of(ch.id, L.id).i)).size === 4, ch.id + " : une histoire différente par difficulté");
+  ok(ch.trials[0].id === ch.id + "-1", ch.id + " : Facile garde les anciens identifiants");
+});
+ok(D.levelUnlocked("easy", {}) && !D.levelUnlocked("medium", {}) && !D.levelUnlocked("expert", {}), "seule Facile est ouverte au départ");
+const allEasy = Object.fromEntries(D.CHAPTERS.flatMap((c) => D.trialsOf(c, "easy").map((x) => [x.id, 1])));
+ok(D.levelUnlocked("medium", allEasy) && !D.levelUnlocked("hard", allEasy), "Moyen s'ouvre quand tous les pays sont finis en Facile");
+const almost = Object.assign({}, allEasy); delete almost["se-20"];
+ok(!D.levelUnlocked("medium", almost), "un seul pays non terminé garde Moyen fermé");
+ok(!D.canPlay(fr, {}, "medium") && D.canPlay(fr, allEasy, "medium"), "on ne joue pas une difficulté fermée");
+ok(D.canPlay(fr, { "fr-1~m": 1 }, "medium") === false, "difficulté fermée : jouer impossible même si une étoile traîne");
+const startedM = Object.assign({}, allEasy, { "fr-1~m": 2 });
+ok(D.current(startedM).lv === "medium" && D.canPlay(fr, startedM, "medium") && !D.canPlay(it, startedM, "medium") && !D.canPlay(fr, startedM, "easy"), "une histoire commencée verrouille les autres pays et difficultés");
+const sk = (lv) => D.battleSetup(fr, D.trialsOf(fr, lv).find((x) => x.type === "battle")).skill;
+ok(sk("easy") < sk("medium") && sk("medium") < sk("hard") && sk("hard") < sk("expert") && sk("expert") <= 0.9, "l'IA se durcit avec la difficulté");
+ok(D.quizStars(3, 5, 0.5) === 1 && D.quizStars(3, 5, 0.8) === 0 && D.quizStars(4, 5, 0.8) === 1 && D.quizStars(5, 5, 0.8) === 3, "seuils d'étoiles par difficulté");
 console.log(fails ? fails + " ÉCHEC(S) sur " + n : "OK " + n + " vérifications (campagne)");
 process.exit(fails ? 1 : 0);
