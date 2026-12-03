@@ -300,7 +300,7 @@
     if (!dv.s && !dv.busy && !dv.err) dvLoad();
     if (dv.err) { root.innerHTML = `${tabs}<div class="empty-note error">${C.esc(dv.err)}</div><button type="button" class="cta-btn btn-ghost" data-dv-retry>${T("Réessayer")}</button>`; return; }
     if (!dv.s) { root.innerHTML = `${tabs}<div class="empty-note" aria-busy="true">${T("Chargement…")}</div>`; return; }
-    const s = dv.s, lvBar = `<div class="seg-switch dv-lv" role="group" aria-label="${T("Difficulté")}">${(s.levels || []).map((l) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}" aria-pressed="${l.k === dv.level}">${T(l.label)}${l.done ? " ✓" : ""}</button>`).join("")}</div>`;
+    const s = dv.s, lvBar = `<div class="seg-switch dv-lv" role="group" aria-label="${T("Difficulté")}">${(s.levels || []).map((l) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}" aria-pressed="${l.k === dv.level}">${C.esc(T(l.label))}${l.done ? " ✓" : ""}</button>`).join("")}</div>`;
     tabs = tabs + lvBar;
     const ph = s.hints.find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
     const chip = (ok, l) => `<span class="dv-chip ${ok ? "ok" : "ko"}">${T(l)}</span>`;
