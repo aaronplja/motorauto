@@ -451,3 +451,16 @@ html .hub-grid .hub-tile.hub-art-c { min-height: 12.5rem; }
 .hub-art-c > .hub-art.hub-art-tall { top: .4rem; height: 94%; max-width: 56%; right: 1.1rem; }
 /* Menu Communauté */
 .hub-art .f-soft { fill: color-mix(in srgb, var(--accent) 28%, var(--bg-core)); }
+
+/* Bouton « Pass de saison » : fond illustré (deux billets), couleurs du thème */
+html .ssn-cta { overflow: hidden; min-height: 5.8rem; padding: 1rem 1.2rem; border-radius: 22px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); transition: transform .3s var(--ease-out), border-color .2s, box-shadow .3s; }
+html .ssn-cta::before { display: none; }
+html .ssn-cta:hover, html .ssn-cta:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow); }
+.ssn-cta .ssn-cta-tx { position: relative; z-index: 1; max-width: 52%; }
+.ssn-cta .ssn-cta-tx b { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.01em; }
+.ssn-cta .ssn-cta-tx small { font-size: .82rem; opacity: 1; color: var(--color-muted); }
+.ssn-cta .ssn-cta-bar { max-width: 14rem; height: 7px; margin-top: .5rem; background: color-mix(in srgb, var(--accent) 16%, var(--bg-core)); }
+.ssn-cta .ssn-cta-bar u { background: var(--accent); }
+.ssn-cta .hub-art.hub-art-pass { right: .8rem; top: 50%; height: 92%; max-width: 54%; }
+.ssn-cta .ssn-cta-badge { position: absolute; top: .6rem; right: .7rem; z-index: 2; background: var(--accent); color: var(--on-accent, #fff); }
+@media (max-width: 520px) { .ssn-cta .ssn-cta-tx b { font-size: 1.25rem; } }

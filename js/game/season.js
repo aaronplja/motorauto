@@ -96,7 +96,8 @@
     const sn = seasonState(), tier = G.passTier(sn);
     const pct = tier >= G.PASS_TIERS ? 100 : Math.round(100 * (sn.pts % G.PASS_STEP) / G.PASS_STEP);
     const cl = sn.claimed || []; let ready = 0; for (let i = 1; i <= tier; i++) if (cl.indexOf(i) < 0) ready++;
-    const html = '<a class="ssn-cta" href="#/pass"><span class="ssn-cta-ic">🏆</span><span class="ssn-cta-tx"><b>' + T("Pass de saison") + '</b><small>' + T("Niveau") + " " + tier + " / " + G.PASS_TIERS + '</small><i class="ssn-cta-bar"><u style="width:' + pct + '%"></u></i></span>' + (ready ? '<em class="ssn-cta-badge">' + ready + "</em>" : '<span class="ssn-cta-go">›</span>') + "</a>";
+    const HA = window.MAEmoji && window.MAEmoji.hubArt;
+    const html = '<a class="ssn-cta" href="#/pass">' + (HA && HA.pass ? HA.pass(G.PASS_TIERS) : '<span class="ssn-cta-ic">🏆</span>') + '<span class="ssn-cta-tx"><b>' + T("Pass de saison") + '</b><small>' + T("Niveau") + " " + tier + " / " + G.PASS_TIERS + '</small><i class="ssn-cta-bar"><u style="width:' + pct + '%"></u></i></span>' + (ready ? '<em class="ssn-cta-badge">' + ready + "</em>" : "") + "</a>";
     els.forEach((e) => { e.innerHTML = html; });
   }
   const refresh = () => { drawCta(); if (root() && C && C.Router.is("pass")) draw(); };
