@@ -464,3 +464,34 @@ html .ssn-cta:hover, html .ssn-cta:focus-visible { transform: translateY(-3px); 
 .ssn-cta .hub-art.hub-art-pass { right: .8rem; top: 50%; height: 92%; max-width: 54%; }
 .ssn-cta .ssn-cta-badge { position: absolute; top: .6rem; right: .7rem; z-index: 2; background: var(--accent); color: var(--on-accent, #fff); }
 @media (max-width: 520px) { .ssn-cta .ssn-cta-tx b { font-size: 1.25rem; } }
+
+/* Boutique, Cartes, Jeux : boutons illustrés (couleurs du thème) */
+.hub-art .s-tail { stroke: #8c2a22; }
+.hub-art.hub-art-b { right: .9rem; max-width: 52%; }
+/* Cartes : bandeaux Boutique, Fusion, Comprendre les cartes */
+html .cg-hubbtns .cg-shopbtn.cg-artbtn { position: relative; overflow: hidden; min-height: 6.4rem; padding: 1rem 1.2rem; border-radius: 22px; color: var(--color-ink); background: var(--bg-elevated); border: 1px solid var(--stroke-line); box-shadow: none; gap: 0; align-items: center; transition: transform .3s var(--ease-out, ease), border-color .3s ease, box-shadow .3s ease; }
+html .cg-hubbtns .cg-shopbtn.cg-artbtn:hover, html .cg-hubbtns .cg-shopbtn.cg-artbtn:focus-visible { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow, var(--accent)); }
+.cg-artbtn .cg-sb-t { position: relative; z-index: 1; flex: 0 1 50%; max-width: 50%; }
+html .cg-hubbtns .cg-artbtn .cg-sb-t b { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
+.cg-artbtn .cg-sb-t small { font-size: .78rem; opacity: 1; color: var(--color-muted); line-height: 1.3; }
+.cg-hubbtns .cg-artbtn > .hub-art { top: 50%; transform: translateY(-50%); height: 88%; right: .9rem; max-width: 48%; }
+.cg-hubbtns .cg-artbtn > .hub-art.hub-art-b { height: 84%; max-width: 54%; }
+html .cg-hubbtns .cg-artbtn.has-pack::after { top: .75rem; left: 1.2rem; right: auto; margin: 0; width: 11px; height: 11px; background: #e5322d; box-shadow: 0 0 0 3px var(--bg-elevated); z-index: 2; }
+/* Cartes : Albums, Raretés, Ma vitrine */
+.cg-hb.cg-hb-art { position: relative; overflow: hidden; justify-content: flex-end; min-height: 9.8rem; padding: .9rem .85rem; background: var(--bg-elevated); gap: .1rem; }
+.cg-hb-art > .hub-art { top: .6rem; right: auto; left: 50%; transform: translateX(-50%); height: 50%; max-width: 78%; }
+.cg-hb-art > .hub-art.hub-art-wide { max-width: 90%; }
+.cg-hb-art b { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: clamp(1.05rem, 4.6vw, 1.3rem); line-height: 1.05; letter-spacing: -.01em; }
+.cg-hb-art small { font-size: .72rem; }
+/* Boutique : pack du jour et pack bonus */
+html .cg-free .cg-gift.cg-gift-art { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; text-align: left; min-height: 9.8rem; padding: .9rem 1rem; gap: .1rem; background: var(--bg-elevated); }
+html .cg-free .cg-gift.cg-gift-art.ready { background: var(--bg-elevated); }
+.cg-gift-art > .hub-art { top: .6rem; right: .7rem; transform: none; height: 54%; max-width: 70%; }
+.cg-gift-art b { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: 1.3rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
+.cg-gift-art small { font-size: .74rem; line-height: 1.3; color: var(--color-muted); }
+.cg-gift-art.off > .hub-art { opacity: .45; filter: grayscale(.5); }
+/* Boutique : roue du jour */
+.cg-wheelblk { position: relative; overflow: hidden; min-height: 9.5rem; }
+.cg-wheelblk > .hub-art.hub-art-wheel { top: auto; bottom: 0; right: 0; transform: none; height: auto; width: 46%; max-width: none; }
+.cg-wheelblk .cg-bh, .cg-wheelblk .wh-row { position: relative; z-index: 1; max-width: 54%; }
+html .cg-wheelblk .wh-row { flex-direction: column; align-items: flex-start; gap: .6rem; }

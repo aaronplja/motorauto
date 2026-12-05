@@ -124,7 +124,7 @@
   </svg>`; };
   const cardsTile = (sub) => `<a class="hub-tile hub-full hub-art-tile" href="#/jouer/cartes">${cardsArt()}<span class="hub-txt"><b>${T("Cartes")}</b><small>${sub}</small></span></a>`;
   /** tuile illustrée (Campagne, Boutique, Jeux, Échanges, Défis) : dessin dans js/game/hub-art.js, titre en bas à gauche */
-  const artTile = (key, href, title, sub, badge, cls) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return `<a class="hub-tile hub-art-tile ${key === "globe" ? "hub-full" : "hub-art-s"} ${cls || ""}" href="${href}">${A && A[key] ? A[key]() : ""}<span class="hub-txt"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`; };
+  const artTile = (key, href, title, sub, badge, cls, attrs) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return `<a class="hub-tile hub-art-tile ${key === "globe" ? "hub-full" : "hub-art-s"} ${cls || ""}" href="${href}"${attrs ? " " + attrs : ""}>${A && A[key] ? A[key]() : ""}<span class="hub-txt"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`; };
   /** pages d'accueil des trois onglets de Jouer : de grandes tuiles, comme avant */
   async function renderHub(group) {
     group = group === "apercu" || group === "minijeux" || group === "cartes" || group === "troc" ? group : "communaute";
@@ -148,9 +148,9 @@
         ${tile("#/marche", HUBI.market, T("Marché"), T("Achète et vends."), "")}
         ${tile("#/souhaits", HUBI.wish, T("Souhaits"), T("Cartes recherchées."), "")}
       </div>` : group === "minijeux" ? `<div class="hub-grid">
-        ${tile("#/quiz/devine", HUBI.guess, T("Devine la voiture"), T("Une voiture par jour."), "")}
-        ${tile("#/duel", "🏁", "Duel", T("Course en duel."), "")}
-        <a class="hub-tile" href="#/jouer/minijeux" data-battle-tile role="button"><i class="hub-ico hub-ico-svg" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="21" height="30" rx="4" transform="rotate(-14 15.5 24)"/><rect x="22" y="9" width="21" height="30" rx="4" transform="rotate(14 32.5 24)" fill="var(--accent)" stroke="var(--accent)"/><path d="M26.5 14l-5 10h6l-4 10" stroke="#fff" stroke-width="2.6"/></svg></i><b>Bataille</b><small>Contre l'IA ou un joueur.</small></a>
+        ${artTile("devine", "#/quiz/devine", T("Devine la voiture"), T("Une voiture par jour."), "")}
+        ${artTile("duel", "#/duel", "Duel", T("Course en duel."), "")}
+        ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "", 'data-battle-tile role="button"')}
       </div>` : `<div class="hub-grid">
         ${artTile("defis", "#/jouer/defis", "Défis", T("Remplis tes objectifs."), st.chalBadge)}
         ${tile("#/jouer/communautaires", "📸", "Défis communautaires", T("Concours des pilotes."), "")}

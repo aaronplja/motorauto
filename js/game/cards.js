@@ -309,8 +309,8 @@
   function wheelHtml() {
     if (!doc || !C.user) return "";
     const ready = doc.wheelDay !== day();
-    return `<section class="cg-block cg-wheelblk" aria-label="Roue du jour"><header class="cg-bh"><h3>Roue du jour</h3><span class="cg-sub">1 tour gratuit par jour · ${ready ? "prêt !" : "reviens dans <b data-nextday>" + leftToday() + "</b>"}</span></header>
-      <div class="wh-row"><span class="wh-mini" aria-hidden="true">🎡</span><p class="tcg-hint">Cristaux, pack bonus, gel de série, points de saison… et parfois une carte Sport ou Élite.</p><button type="button" class="cta-btn fill-btn" data-wheel ${ready && !busy ? "" : "disabled"}>${ready ? "Tourner la roue" : "Déjà tournée"}</button></div></section>`;
+    return `<section class="cg-block cg-wheelblk" aria-label="Roue du jour">${window.MAEmoji && window.MAEmoji.hubArt ? window.MAEmoji.hubArt.roue() : ""}<header class="cg-bh"><h3>Roue du jour</h3><span class="cg-sub">1 tour gratuit par jour · ${ready ? "prêt !" : "reviens dans <b data-nextday>" + leftToday() + "</b>"}</span></header>
+      <div class="wh-row"><p class="tcg-hint">Cristaux, pack bonus, gel de série, points de saison… et parfois une carte Sport ou Élite.</p><button type="button" class="cta-btn fill-btn" data-wheel ${ready && !busy ? "" : "disabled"}>${ready ? "Tourner la roue" : "Déjà tournée"}</button></div></section>`;
   }
   function wheelOpen() {
     if (busy || !C.requireLogin()) return;
@@ -897,10 +897,11 @@
   }
   function shopHtml() {
     const rows = packRows(), canDaily = doc.lastPack !== day();
+    const GA = (key, fb) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[key] ? A[key]() : `<span class="cg-gi">${fb}</span>`; };
         return `<button type="button" class="cg-shopbtn cg-fusbtn cg-ratesbtn" data-rates><span class="cg-sb-ico">${ICN('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}</span><span class="cg-sb-t"><b>Taux et garanties</b><small>chances de drop, packs garantis</small></span><span class="cg-sb-go" aria-hidden="true">›</span></button>
         <div class="cg-free">
-        <button type="button" class="cg-gift ${canDaily ? "ready" : "off"}" data-pack="daily" ${canDaily && !busy ? "" : "disabled"} aria-label="Pack du jour"><span class="cg-gi">🎁</span><b>${canDaily ? "Pack du jour" : "Reviens demain"}</b><small>${canDaily ? "3 cartes gratuites" : "déjà ouvert"}</small></button>
-        <button type="button" class="cg-gift bonus ${doc.bonus ? "ready" : "off"}" data-pack="bonus" ${doc.bonus && !busy ? "" : "disabled"} aria-label="Pack bonus"><span class="cg-gi">★</span><b>${doc.bonus} pack${doc.bonus > 1 ? "s" : ""} bonus</b><small>badges, défis, parrainage</small></button>
+        <button type="button" class="cg-gift cg-gift-art ${canDaily ? "ready" : "off"}" data-pack="daily" ${canDaily && !busy ? "" : "disabled"} aria-label="Pack du jour">${GA("packJour", "🎁")}<b>${canDaily ? "Pack du jour" : "Reviens demain"}</b><small>${canDaily ? "3 cartes gratuites." : "Déjà ouvert."}</small></button>
+        <button type="button" class="cg-gift cg-gift-art bonus ${doc.bonus ? "ready" : "off"}" data-pack="bonus" ${doc.bonus && !busy ? "" : "disabled"} aria-label="Pack bonus">${GA("packBonus", "★")}<b>${doc.bonus} pack${doc.bonus > 1 ? "s" : ""} bonus</b><small>Gagnés en jouant.</small></button>
         ${adventBtnHtml()}
       </div>${wheelHtml()}${adventHtml()}${packStatsHtml()}${offersHtml(rows)}${missionsHtml()}
       ${window.MAAcc.o("packs", "Packs par pays", "3 voitures du pays, dont 1 Sport ou mieux · Circuit : 3 circuits · Prestige : Élite ou mieux · les doublons rapportent des cristaux", true, "cg-block", "Packs par pays")}<div class="cg-packgrid">${rows.map((r) => packTileHtml(r)).join("")}</div>${window.MAAcc.c}`;
@@ -934,13 +935,16 @@
     const nRar = ORDER.filter((r) => C.cars.some((c) => rarityOf(c) === r)).length;
     const nShow = ((showcase && showcase.ids) || []).filter((id) => isOwned(id) && cardObj(id)).length;
     const packReady = !!doc && (doc.lastPack !== day() || doc.bonus > 0 || doc.wheelDay !== day());
+    const A = (window.MAEmoji && window.MAEmoji.hubArt) || {};
+    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
+    const wide = (cls, attrs, key, ico, t, sub, tag) => `<${tag || "a"} ${tag === "button" ? 'type="button" ' : ""}class="cg-shopbtn cg-artbtn ${cls}" ${attrs}>${A[key] ? A[key]() : `<span class="cg-sb-ico">${ICN(ico)}</span>`}<span class="cg-sb-t"><b>${t}</b><small>${sub}</small></span></${tag || "a"}>`;
     return `<div class="cg-hubbtns">
-      <a class="cg-hb" href="#/jouer/albums">${ICN('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>')}<b>Albums</b><small>${full} / ${sets.length} complets</small></a>
-      <a class="cg-hb" href="#/jouer/raretes">${ICN('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}<b>Raretés</b><small>${nRar} niveaux</small></a>
-      <a class="cg-hb" href="#/jouer/vitrine">${ICN('<path d="M5 4h14v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14M9 21h6"/>')}<b>Ma vitrine</b><small>${nShow} / 6 exposées</small></a>
-    <a class="cg-shopbtn${packReady ? " has-pack" : ""}" href="#/jouer/boutique"><span class="cg-sb-ico">${ICN('<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>')}</span><span class="cg-sb-t"><b>Boutique</b></span><span class="cg-sb-go" aria-hidden="true">›</span></a>
-    <a class="cg-shopbtn cg-fusbtn" href="#/fusion"><span class="cg-sb-ico">${ICN('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/><circle cx="12" cy="20" r="1.4"/>')}</span><span class="cg-sb-t"><b>Fusion</b><small>5 doublons → 1 carte au-dessus</small></span><span class="cg-sb-go" aria-hidden="true">›</span></a>
-    <button type="button" class="cg-shopbtn cg-fusbtn cg-guidebtn" data-card-guide><span class="cg-sb-ico">${ICN('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6"/>')}</span><span class="cg-sb-t"><b>Comprendre les cartes</b><small>IC, IP, échelons, couleurs</small></span><span class="cg-sb-go" aria-hidden="true">›</span></button>
+      ${hb("#/jouer/albums", "albums", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>', "Albums", "Tes séries.")}
+      ${hb("#/jouer/raretes", "raretes", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', "Raretés", "Tous les niveaux.")}
+      ${hb("#/jouer/vitrine", "vitrine", '<path d="M5 4h14v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14M9 21h6"/>', "Ma vitrine", "Expose tes cartes.")}
+      ${wide(packReady ? "has-pack" : "", 'href="#/jouer/boutique"', "boutique", '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', "Boutique", "Achète packs et cartes.")}
+      ${wide("", 'href="#/fusion"', "fusion", '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/>', "Fusion", "Fusionne tes doublons.")}
+      ${wide("cg-guidebtn", "data-card-guide", "comprendre", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/>', "Comprendre les cartes", "IC, IP et échelons.", "button")}
     </div>`;
   }
   /** page Raretés : un bouton par rareté ; un clic affiche les cartes de cette rareté */
