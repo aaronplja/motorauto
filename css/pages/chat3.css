@@ -264,8 +264,8 @@ html[data-anim="reduced"] .chat-rv { animation: none !important; }
 .conv-item.conv-art:hover { background: var(--bg-elevated); border-color: var(--accent); box-shadow: 0 14px 26px -18px var(--glow, var(--accent)); }
 .conv-item.conv-art.active { background: var(--bg-elevated); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .conv-item.conv-art.active::before, .conv-item.conv-art::after { display: none; }
-.conv-item.conv-art .conv-name { position: relative; z-index: 1; max-width: 60%; font-size: 1.32rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: var(--color-ink); }
-.conv-item.conv-art .conv-sub { position: relative; z-index: 1; max-width: 60%; font-size: .78rem; line-height: 1.2; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-item.conv-art .conv-name { flex: none; width: auto; text-align: left; position: relative; z-index: 1; max-width: 60%; font-size: 1.32rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: var(--color-ink); }
+.conv-item.conv-art .conv-sub { flex: none; text-align: left; position: relative; z-index: 1; max-width: 60%; font-size: .78rem; line-height: 1.2; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .conv-item.conv-art .unread-pip { position: absolute; top: .6rem; left: 1rem; z-index: 2; }
 .conv-art-svg { position: absolute; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 150 / 62; pointer-events: none; overflow: hidden; }
 .conv-art-svg .ca-bgf { fill: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated)); }

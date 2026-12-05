@@ -513,3 +513,6 @@ html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-ar
 .salon-btn .salon-t b { font-size: 1.55rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
 .salon-btn .salon-t small { font-size: .8rem; line-height: 1.25; color: var(--color-muted); }
 .hub-art.salon-art { right: .8rem; top: 50%; transform: translateY(-50%); height: 72%; width: auto; aspect-ratio: 110 / 80; max-width: 42%; }
+.page-head-actions .salon-btn { justify-content: flex-start; align-items: flex-end; text-align: left; flex: 0 1 auto; }
+.salon-btn .salon-t { text-align: left; justify-items: start; }
+@media (max-width: 700px) { .page-head-actions .salon-btn { flex: 1 1 100%; } }
