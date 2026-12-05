@@ -175,6 +175,12 @@
 
   /** n'écrit dans le DOM que si le contenu a changé (évite de recharger les avatars et de faire clignoter les listes) */
   function setHtml(el, html) { if (el.__h === html) return; el.__h = html; el.innerHTML = html; }
+  // Illustrations des tuiles « Salon général » (globe) et « Salons de clubs » (blason) : couleurs du thème via les classes .ca-*
+  const SALON_ART = {
+    globe: `<svg class="conv-art-svg" viewBox="170 0 150 62" aria-hidden="true" focusable="false"><defs><clipPath id="ca-globe-clip"><circle cx="258" cy="31" r="62"/></clipPath></defs><g transform="translate(268 39) rotate(-16) scale(1.2) translate(-258 -31)"><circle cx="258" cy="31" r="62" class="ca-bgf"/><g clip-path="url(#ca-globe-clip)" class="ca-grid"><ellipse cx="258" cy="31" rx="8" ry="62"/><ellipse cx="258" cy="31" rx="22" ry="62"/><ellipse cx="258" cy="31" rx="46" ry="62"/><path d="M196 31H320M204 1H312M204 61H312M218 -17H298M218 79H298"/></g><circle cx="258" cy="31" r="62" class="ca-ring"/><circle cx="258" cy="31" r="69" class="ca-ring2"/></g></svg>`,
+    club: `<svg class="conv-art-svg" viewBox="170 0 150 62" aria-hidden="true" focusable="false"><g transform="translate(246 39) rotate(12) scale(.8) translate(-258 -31)"><path d="M206 63Q198 29 210 1M310 63Q318 29 306 1" class="ca-lau"/><path d="M223 -7H293V29Q293 57 258 73Q223 57 223 29Z" class="ca-bgf"/><path d="M223 -7H258V27H223ZM258 27H293V29Q293 57 258 73Z" class="ca-ac"/><path d="M258 -7V73M223 27H293" class="ca-cut"/><path d="M223 -7H293V29Q293 57 258 73Q223 57 223 29Z" class="ca-ring"/><circle cx="258" cy="29" r="7" class="ca-hub"/><path d="M244 -9L241 -24L251 -16L258 -28L265 -16L275 -24L272 -9Z" class="ca-ac ca-crown"/></g></svg>`
+  };
+
   function renderLists() {
     const q = normalize(state.filter.trim());
     const match = (name) => !q || normalize(name).includes(q);
@@ -187,6 +193,15 @@
       const unread = MA.unread.has(MA.chatKey(c)) && !isActive(c.type, c.id);
       const del = state.isAdmin && c.type === "channel"
         ? `<button type="button" class="conv-del" data-action="delete-channel" data-id="${esc(c.id)}" aria-label="Supprimer le canal ${esc(c.name)}" title="Supprimer ce canal">&times;</button>` : "";
+      const art = c.type === "global" ? "globe" : c.type === "club" ? "club" : "";
+      if (art) {
+        return `<div class="conv-item conv-art conv-art-${art} ${isActive(c.type, c.id) ? "active" : ""} ${unread ? "has-unread" : ""}" role="button" tabindex="0" data-action="open" data-type="${c.type}" data-id="${esc(c.id)}">
+        ${SALON_ART[art]}
+        <span class="conv-name">${esc(c.name)}</span>
+        <span class="conv-sub">${art === "globe" ? "Tous les pilotes" : "Salon du club"}</span>
+        ${unread ? `<span class="unread-pip" aria-label="Nouveaux messages"></span>` : ""}
+      </div>`;
+      }
       return `<div class="conv-item ${isActive(c.type, c.id) ? "active" : ""} ${unread ? "has-unread" : ""}" role="button" tabindex="0" data-action="open" data-type="${c.type}" data-id="${esc(c.id)}">
         <span class="conv-ico">${esc(c.icon)}</span>
         <span class="conv-name">${esc(c.name)}</span>

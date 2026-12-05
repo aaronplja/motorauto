@@ -505,3 +505,11 @@ html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-ar
 .cg-ratesbtn.cg-artbtn .cg-sb-t b { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
 .cg-ratesbtn.cg-artbtn > .hub-art { position: absolute; top: 50%; right: .9rem; transform: translateY(-50%); height: 80%; max-width: 40%; }
 .hub-art .s-ink { stroke: var(--color-ink); }
+
+/* Bouton « Ouvrir le salon » : tuile illustrée (bulle de discussion) */
+.salon-btn { position: relative; display: flex; align-items: center; overflow: hidden; min-width: 15.5rem; min-height: 5rem; padding: .9rem 1.1rem; border-radius: 22px; color: var(--color-ink); background: var(--bg-elevated); border: 1px solid var(--stroke-line); text-decoration: none; transition: transform .3s var(--ease-out, ease), border-color .3s ease, box-shadow .3s ease; }
+.salon-btn:hover, .salon-btn:focus-visible { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow, var(--accent)); transform: translateY(-1px); }
+.salon-btn .salon-t { position: relative; z-index: 1; display: grid; gap: .15rem; max-width: 62%; }
+.salon-btn .salon-t b { font-size: 1.2rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
+.salon-btn .salon-t small { font-size: .72rem; line-height: 1.25; color: var(--color-muted); }
+.hub-art.salon-art { right: .8rem; top: 50%; transform: translateY(-50%); height: 72%; width: auto; aspect-ratio: 110 / 80; max-width: 42%; }
