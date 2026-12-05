@@ -516,3 +516,7 @@ html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-ar
 .page-head-actions .salon-btn { justify-content: flex-start; align-items: flex-end; text-align: left; flex: 0 1 auto; }
 .salon-btn .salon-t { text-align: left; justify-items: start; }
 @media (max-width: 700px) { .page-head-actions .salon-btn { flex: 1 1 100%; } }
+/* « Ouvrir le salon » : mêmes marges internes que les tuiles illustrées du dessous, texte collé à gauche */
+html .page-head-actions .salon-btn { padding: 1.1rem 1.2rem; justify-content: flex-start; text-align: left; }
+html .page-head-actions .salon-btn .salon-t { margin: 0; padding: 0; text-align: left; justify-items: start; }
+html .page-head-actions .salon-btn .salon-t b, html .page-head-actions .salon-btn .salon-t small { display: block; margin: 0; text-align: left; }

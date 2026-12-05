@@ -36,3 +36,7 @@
 
 /* le bouton « ? » est posé en haut à droite de l'en-tête de page : on lui réserve sa place pour qu'il ne recouvre jamais le texte (petits écrans) */
 @media (max-width: 640px) { .page-head:has(> .guide-help) > :not(.page-head-actions):not(.guide-help) { padding-right: 50px; } }
+
+/* bouton « ? » de la barre du haut (aide de la page affichée) */
+.icon-btn.guide-top-btn { font: 800 1rem/1 var(--font-display, inherit); color: var(--color-secondary); }
+.icon-btn.guide-top-btn:hover, .icon-btn.guide-top-btn:focus-visible { color: var(--accent); }

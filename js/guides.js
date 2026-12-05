@@ -137,7 +137,14 @@
   function decorate(route) {
     const page = document.querySelector(".page.page-on") || document.querySelector(".modal-layer.active"); if (!page) return;
     page.querySelectorAll(".guide-help").forEach((b) => b.remove());
-    const key = keyOf(route); if (!key) return;
+    const key = keyOf(route);
+    const top = document.getElementById("guide-btn");   // bouton « ? » de la barre du haut : suit la page affichée
+    const isPage = page.classList.contains("page");
+    if (top) {
+      top.hidden = !(isPage && key);
+      if (!top.dataset.bound) { top.dataset.bound = "1"; top.addEventListener("click", () => { const k = keyOf((window.Router && window.Router.current()) || route); if (k) open(k, true); }); }
+    }
+    if (!key || (isPage && top)) return;
     const gauge = page.querySelector("#hero-gauge");
     if (gauge) {   // accueil : le compteur ouvre le tutoriel (plus de bouton « ? » séparé)
       if (!gauge.dataset.guide) {
