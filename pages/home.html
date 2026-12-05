@@ -6,7 +6,7 @@
     <p class="vl-lead">Écrite par ceux qui conduisent : chaque fiche est comparée, commentée, jouée.</p>
     <div class="vl-grid">
       <a class="vl-item" href="#/catalogue/vehicules"><small>LIRE</small><b>Les fiches, une à une</b></a>
-      <a class="vl-item" href="#/jouer"><small>JOUER</small><b>Cartes, quiz et défis</b></a>
+      <a class="vl-item" href="#/jouer"><small>JOUER</small><b>Cartes, campagne et défis</b></a>
       <a class="vl-item" href="#/classement"><small>PARTAGER</small><b>Ton garage et tes chronos</b></a>
       <a class="vl-item" href="#/chat"><small>DISCUTER</small><b>Le salon des pilotes</b></a>
     </div>
@@ -43,13 +43,6 @@
           <div class="search-suggestions-dropdown" id="search-suggestions" aria-hidden="true"></div>
         </div>
 
-        <div class="quick-chips" aria-label="Recherches rapides">
-          <button type="button" class="quick-chip" data-action="quick-search" data-q="Rallye">Rallye</button>
-          <button type="button" class="quick-chip" data-action="quick-search" data-q="Turbo">Turbo</button>
-          <button type="button" class="quick-chip" data-action="quick-search" data-q="V6">V6</button>
-          <button type="button" class="quick-chip" data-action="quick-search" data-q="Traction">Traction</button>
-          <button type="button" class="quick-chip" data-action="quick-search" data-q="Break">Break</button>
-        </div>
 
         <dl class="hero-stats">
           <div><dt>Véhicules</dt><dd id="stat-cars">0</dd></div>
@@ -102,6 +95,17 @@
 
 
 
+  <!-- ============ À LA UNE ============ -->
+  <section class="stage-shell home-section home-news" id="home-news" aria-labelledby="hn-title">
+    <div class="hn-head"><h2 id="hn-title">À la une</h2><a class="hn-all" href="#/nouveautes" id="hn-latest"><span id="hn-latest-t">Toutes les nouveautés</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+    <div class="hn-grid">
+      <a class="hn-tile" href="#/campagne"><small>Campagne</small><b>Un globe, quatre difficultés</b><span>Une histoire différente pour chaque pays</span></a>
+      <a class="hn-tile" href="#/jouer/minijeux"><small>Bataille</small><b>Multijoueur</b><span>Un pilote est cherché pour toi, une IA sinon</span></a>
+      <a class="hn-tile" href="#/jouer/communautaires"><small>Communauté</small><b>Défis communautaires</b><span>Concours photo et cartes créées par les pilotes</span></a>
+      <a class="hn-tile" href="#/catalogue"><small>Catalogue</small><b>Véhicules, moteurs, magazines</b><span>Des fiches moteurs qui suivent les modifications PRO</span></a>
+    </div>
+  </section>
+
   <section class="stage-shell home-section home-contest" id="home-contest" hidden></section>
 
 
@@ -134,7 +138,6 @@
       </div>
       <div class="cta-actions">
         <button type="button" class="cta-btn fill-btn" data-action="open-auth">Créer un compte</button>
-        <a class="cta-btn btn-ghost" href="#/chat">Ouvrir le salon</a>
       </div>
     </div>
   </section>

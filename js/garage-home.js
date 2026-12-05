@@ -141,16 +141,25 @@
         <a class="gh-card gh-chal-link" href="#/jouer/defis"><span class="gh-lab">${T("Défi du jour")}</span><b>${T("Relève le défi")}</b><small>${T("Gagne des cristaux et de l'XP")}</small><i class="gh-go" aria-hidden="true">→</i></a>
       </div>
       <div class="gh-friends" id="gh-friends" hidden></div>
-      <div class="gh-links"><a href="#/quiz">${icon("🎯")}${T("Quiz")}</a><a href="#/duel">${icon("⚔")}${T("Duel")}</a><a class="gh-chal-link" href="#/jouer/defis">${icon("🏆")}${T("Défis")}</a><a href="#/jouer/echanges">${icon("🔄")}${T("Échanges")}</a></div>`;
+      <div class="gh-links"><a href="#/campagne">${icon("🗺")}${T("Campagne")}</a><a href="#/jouer/minijeux">${icon("⚔")}${T("Bataille")}</a><a class="gh-chal-link" href="#/jouer/defis">${icon("🏆")}${T("Défis")}</a><a href="#/jouer/communautaires">${icon("📸")}${T("Communautaires")}</a><a href="#/jouer/echanges">${icon("🔄")}${T("Échanges")}</a></div>`;
     homeAcc(true);
     document.documentElement.classList.add("ma-garage");
     countdown(!canDaily && !(bonus > 0));
     friends();
   }
+  /** « À la une » : titre de la dernière nouveauté publiée */
+  function latestNews() {
+    const t = document.getElementById("hn-latest-t"); if (!t) return;
+    try {
+      const seed = (window.MA_NEWS_SEED || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+      const ti = seed && seed.fr && seed.fr.title; if (ti) t.textContent = (T("Dernière nouveauté")) + " : " + ti;
+    } catch (_) { /* libellé par défaut */ }
+  }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     skeleton();
-    ctx.Router.register("home", { enter: () => { last = ""; setTimeout(paint, 250); } });
+    ctx.Router.register("home", { enter: () => { last = ""; setTimeout(paint, 250); latestNews(); } });
+    latestNews();
     setTimeout(paint, 1500);
     setInterval(() => { if (document.getElementById("page-home") && !document.hidden) paint(); }, 4000);
   });

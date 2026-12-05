@@ -163,7 +163,7 @@
       if (!c || c.status !== "open") { box.hidden = true; box.innerHTML = ""; return; }
       let n = 0; try { n = (await C.db.collection("contest_entries").where("contest", "==", c.id).where("status", "==", "approved").limit(300).get()).size; } catch (_) { if (window.MAErrors) window.MAErrors.report("silencieux", _); }
       const esc = C.esc;
-      box.innerHTML = `<a class="home-contest-card" href="#/jouer/concours"><span class="hc-ico" aria-hidden="true">📸</span><div><small>Concours photo · ${esc(endText(c))}</small><b>« ${esc(c.theme)} »</b>${c.desc ? `<span>${esc(String(c.desc).slice(0, 110))}</span>` : ""}<em>${n} photo${n > 1 ? "s" : ""} en lice</em></div><i class="hc-go">Participer ➔</i></a>`;
+      box.innerHTML = `<a class="home-contest-card" href="#/jouer/communautaires"><span class="hc-ico" aria-hidden="true">📸</span><div><small>Concours photo · ${esc(endText(c))}</small><b>« ${esc(c.theme)} »</b>${c.desc ? `<span>${esc(String(c.desc).slice(0, 110))}</span>` : ""}<em>${n} photo${n > 1 ? "s" : ""} en lice</em></div><i class="hc-go">Participer ➔</i></a>`;
       box.hidden = false;
     } catch (_) { box.hidden = true; }
   }

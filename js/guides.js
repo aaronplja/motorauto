@@ -7,6 +7,18 @@
 (function () {
   "use strict";
   const G = {
+    "quizgame/devine": ["Devine la voiture", "Une voiture mystère par jour : des indices t'aident à la trouver en six essais.", ["Choisis ton niveau : Facile, Moyen, Difficile ou Expert", "Plus le niveau est haut, moins les indices sont généreux et plus les gains sont élevés", "Un seul essai quotidien par niveau"]],
+    "campaign": ["La Campagne", "Un globe à parcourir : chaque pays est un chapitre fait d'épreuves (quiz, vrai ou faux, plus ou moins, bataille…) et d'une histoire.", ["Choisis la difficulté avant de commencer un pays : Facile, Moyen, Difficile, Expert", "Termine tous les pays à une difficulté pour débloquer la suivante", "Chaque pays raconte une histoire différente selon la difficulté", "Les étoiles gagnées comptent pour ta progression globale"]],
+    "cathub": ["Le catalogue", "Trois parties : les véhicules, les moteurs et les magazines de l'époque.", ["Véhicules : toutes les fiches voitures", "Moteurs : de vraies fiches techniques qui tiennent compte des modifications PRO", "Magazines : les numéros d'époque, ajoutés au fil du temps"]],
+    "engines": ["Les moteurs", "Chaque moteur a sa fiche : caractéristiques, voitures équipées et modifications possibles.", ["Cherche un moteur par nom ou par marque", "Le bouton PRO – Modifications moteur ouvre les modifications publiées pour ce moteur", "Touche une voiture équipée pour ouvrir sa fiche"]],
+    "magazines": ["Les magazines", "Les magazines de l'époque, à feuilleter et à retrouver par numéro.", ["Les numéros sont ajoutés au fil du temps", "Touche une couverture pour la consulter"]],
+    "play/communautaires": ["Les défis communautaires", "Deux défis par mois, jugés par la communauté : le concours photo et le défi de cartes.", ["Concours photo : une participation par pilote, un vote par pilote", "Défi de cartes : crée une carte (photo, marque, modèle, chiffres) sur le thème du mois", "La carte la plus votée entre dans les packs et son créateur en reçoit un exemplaire", "On ne peut pas voter pour soi, mais le vote reste modifiable jusqu'à la fin du mois"]],
+    "play/communaute": ["Défis et succès", "Les défis de la semaine, les défis communautaires et tes succès.", ["Les défis de la semaine changent chaque lundi", "Les défis communautaires réunissent le concours photo et le défi de cartes", "Chaque succès a une récompense à récupérer"]],
+    "leaderboard": ["Les classements", "Chronos, circuits, voitures, pilotes et collections : les meilleurs de la communauté.", ["Chaque classement a son onglet", "Les trois premiers gagnent un cadre"]],
+    "community/apercu": ["La communauté", "Le fil, les voitures des pilotes, les sorties et la carte au même endroit.", ["Touche une tuile pour ouvrir une section", "Réagis et commente pour échanger"]],
+    "about": ["À propos", "Qui est derrière MOTORAUTO et comment le site est fait.", ["Une idée ou un bug : la page Contact te permet d'écrire à l'éditeur"]],
+    "legal": ["Mentions et documents légaux", "Mentions légales, confidentialité, conditions d'utilisation et cookies.", ["Choisis le document dans la liste", "Pour toute demande sur tes données, utilise la page Contact"]],
+    "notfound": ["Page introuvable", "Cette adresse n'existe pas ou plus.", ["Reviens à l'accueil ou utilise la recherche", "Une page manquante ? Signale-la depuis Contact"]],
     "home": ["Bienvenue sur MOTORAUTO", "L'archive vivante des sportives de route, écrite par ceux qui les conduisent. Chaque fiche voiture est comparable, chaque pilote a son garage et tout se joue en cartes.", ["Cherche une voiture, au clavier ou à la voix sur mobile", "Découvre la voiture du jour", "La barre flottante en bas (ou en haut sur ordinateur) te mène partout : Catalogue, Jouer, Pilotes, Moi", "Touche le compte-tours pour rouvrir cette aide"]],
     "catalog": ["Le catalogue", "Toutes les fiches techniques réunies au même endroit : puissance, couple, 0 à 100, vitesse maxi, motorisations et histoire de chaque modèle.", ["Filtre par marque, catégorie ou transmission", "Touche une fiche pour voir tous les détails", "Coche plusieurs voitures pour les comparer côte à côte", "La frise chronologique raconte toute l'histoire de l'automobile"]],
     "compare": ["La comparaison", "Plusieurs voitures côte à côte, chiffre par chiffre : le meilleur de chaque ligne est mis en avant.", ["Ajoute ou retire des voitures sans quitter la page", "Partage la comparaison avec un lien", "Les valeurs estimées sont signalées"]],
@@ -30,7 +42,7 @@
     "club": ["Ton club", "Le fil, les membres, les sorties et le défi de la semaine de ce club.", ["Les points de chaque membre comptent pour le club", "Les règles du club sont affichées en haut", "Le chat du club est réservé à ses membres"]],
     "market": ["Les annonces", "Les petites annonces des pilotes : voitures, pièces et accessoires.", ["Contacte le vendeur en message privé", "Reste prudent : ne paie jamais avant d'avoir vu le produit", "Signale toute annonce suspecte"]],
     "chat": ["Le salon et les messages", "Le salon des pilotes pour discuter en direct, et tes messages privés. Les cadres et les titres s'affichent à côté des pseudos.", ["Change de discussion avec la liste (ou la flèche de retour sur mobile)", "Une cloche te prévient des nouveaux messages", "Signale un message inapproprié depuis son menu"]],
-    "play": ["Bienvenue dans Jouer", "Le coin jeu de MOTORAUTO : collectionne des cartes de voitures, relève les défis et la saison, joue aux quiz et affronte les autres pilotes.", ["Quatre groupes : Cartes, Jeux, Échanges et Défis, chacun avec ses sous-onglets", "Un pack gratuit et une carte offerte t'attendent chaque jour", "Les défis changent chaque lundi, la saison dure un mois"]],
+    "play": ["Bienvenue dans Jouer", "Le coin jeu de MOTORAUTO : collectionne des cartes de voitures, relève les défis et la saison, avance dans la Campagne et affronte les autres pilotes.", ["Quatre groupes : Cartes, Jeux, Échanges et Défis, chacun avec ses sous-onglets", "Un pack gratuit et une carte offerte t'attendent chaque jour", "La Campagne se joue en quatre difficultés, pays par pays", "Les défis changent chaque lundi, la saison dure un mois"]],
     "play/cartes": ["Tes cartes", "Ouvre des packs, complète des albums et fais monter le niveau de tes cartes. Chaque carte a un IC (collection) et un IP (performance) : plus ils sont hauts, plus la carte est précieuse.", ["Collection, Boutique et Fusion sont les sous-onglets de ce groupe", "Les doublons se transforment en cristaux", "Complète un album pour gagner une carte Héritage"]],
     "play/collection": ["Ta collection", "Toutes tes cartes, tes albums par pays, par marque ou par décennie, et ta vitrine de 6 cartes visible sur ton profil.", ["Trie par rareté, niveau, puissance ou doublons d'abord", "Touche une carte pour l'améliorer ou la verrouiller", "♻️ Recycler transforme tes doublons en cristaux, en gardant toujours un exemplaire", "Ta voiture du garage peut devenir une carte unique"]],
     "play/boutique": ["La boutique", "Là où tu récupères tes cartes : cadeaux du jour, packs par pays et offres, à ouvrir avec tes cristaux.", ["Le pack du jour et la carte du jour sont gratuits : touche la carte face cachée pour la révéler", "Les packs bonus viennent des badges, des défis et du parrainage", "La chance garantie se remplit à chaque pack : rare, épique puis légendaire", "Tes cristaux se gagnent avec les doublons, le quiz et les défis"]],
@@ -38,14 +50,14 @@
     "play/echanges": ["Les échanges", "Échange un doublon contre le doublon d'un autre pilote. Seuls les exemplaires en trop peuvent être échangés.", ["L'onglet Pilotes propose les échanges possibles", "Le mode lot envoie jusqu'à 5 propositions d'un coup", "Ta liste « Je donne » et « Je cherche » est visible sur ton profil"]],
     "cardmarket": ["Le marché de cartes", "Vends tes doublons ou achète les cartes qui te manquent, en cristaux.", ["Une petite commission de 10 % est prélevée sur chaque vente", "Tu peux avoir 8 annonces en même temps", "Les prix restent dans une fourchette fixée selon la rareté"]],
     "wishfeed": ["Souhaits et échanges", "Qui cherche quoi, qui propose quoi : le fil des listes de souhaits des pilotes.", ["Ajoute les cartes qui te manquent à tes souhaits", "Propose un échange en un geste quand une carte te correspond"]],
-    "play/minijeux": ["Les mini-jeux", "Quiz, Plus ou moins, Duel et Bataille de cartes : des parties courtes qui rapportent des cristaux et des points de saison.", ["Quiz et Plus ou moins ont un plafond de gains par jour", "La Bataille se joue avec tes propres cartes"]],
+    "play/minijeux": ["Les jeux", "Bataille de cartes, Devine la voiture et Duel : des parties courtes qui rapportent des cristaux et des points de saison.", ["La Bataille a un mode multijoueur : un autre pilote est cherché, et une IA te défie après 20 secondes", "Devine la voiture propose quatre niveaux, de Facile à Expert", "Le Quiz, Vrai ou faux et Plus ou moins se jouent maintenant dans la Campagne"]],
     "quizgame": ["Le quiz", "10 questions : choisis ta catégorie et ton niveau, de Facile à Expert.", ["3 cristaux par bonne réponse, 60 par jour au maximum", "Chaque quiz rapporte aussi des points de saison", "Les catégories vont des marques au rallye en passant par l'électrique"]],
     "plusmoins": ["Plus ou moins", "Deux voitures, une seule bonne réponse : laquelle a la plus grande valeur ? Chaque série réussie te rapproche d'une récompense.", ["Des cristaux aux paliers 5, 10, 20 et 30", "Une erreur arrête la série", "Le gain journalier est plafonné"]],
     "duel": ["Le mode duel", "Choisis deux voitures (catalogue, communauté ou les tiennes) et regarde-les s'affronter en 0 à 100 km/h et sur 400 mètres.", ["Les résultats s'appuient sur les chiffres des fiches", "Les valeurs estimées sont signalées", "Partage ton duel avec un lien"]],
     "play/defis": ["Défis de la semaine", "Des défis chaque lundi et un défi du jour, avec des packs bonus à la clé.", ["Récupère chaque défi validé pour gagner des packs bonus", "Le défi de clubs oppose chaque semaine deux clubs de taille proche", "Les défis changent chaque lundi"]],
-    "achievements": ["Les succès", "Tous tes badges et ta progression. Certains donnent un pack bonus, un cadre ou un titre.", ["Touche un badge pour voir comment l'obtenir", "Équipe tes cadres et titres favoris depuis ton profil"]],
+    "achievements": ["Les succès", "Tous tes badges et ta progression. Chaque succès a une récompense adaptée : carte, packs ou cristaux.", ["Touche un badge pour voir comment l'obtenir et sa récompense", "Récupère la récompense en un clic depuis sa fiche", "Équipe tes cadres et titres favoris depuis ton profil"]],
     "pass": ["Pass de saison", "Une saison d'un mois, renouvelée à la fin du mois avec un pass gratuit de 30 paliers, des quêtes enchaînées, des gels de série, des cadres et des titres.", ["Chaque pack, quiz ou visite rapporte des points de saison", "Récupère chaque palier gagné, ou tout d'un coup", "Un gel de série (2 au maximum) protège ta série si tu rates un jour", "Équipe un cadre et un titre : ils s'affichent dans le chat et les classements"]],
-    "play/concours": ["Le concours photo", "Chaque mois, envoie ta plus belle photo de voiture. La communauté vote et le gagnant reçoit une carte spéciale.", ["Une seule participation par pilote", "Vote pour les photos que tu préfères", "Le thème du mois est affiché en haut"]],
+    "play/concours": ["Les défis communautaires", "Deux défis par mois, jugés par la communauté : le concours photo et le défi de cartes.", ["Concours photo : une participation par pilote, un vote par pilote", "Défi de cartes : crée une carte sur le thème du mois, la plus votée entre dans les packs"]],
     "leaderboard/chronos": ["Les chronos", "Le classement des meilleurs temps réalisés par les pilotes sur les circuits.", ["Choisis un circuit pour voir son top", "Ajoute ton temps depuis ton garage", "Seuls les temps validés apparaissent"]],
     "leaderboard/circuits": ["Les circuits", "Tous les circuits référencés, avec leurs caractéristiques et les records de la communauté.", ["Ouvre un circuit pour voir sa fiche", "Compare les temps par voiture", "Retrouve ton meilleur tour"]],
     "leaderboard/voitures": ["Les voitures les plus aimées", "Le palmarès des voitures selon les likes, les notes et les commentaires de la communauté.", ["Bascule entre likes et notes", "Les voitures de pilotes sont incluses", "Ouvre une fiche pour voter à ton tour"]],
@@ -74,7 +86,7 @@
 
   const read = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { return {}; } };
   const keep = () => { try { localStorage.setItem(LS, JSON.stringify(off)); } catch (_) { /* navigation privée */ } };
-  const keyOf = (r) => { const n = r.name, t = r.params && r.params.tab; return G[n + "/" + t] ? n + "/" + t : G[n] ? n : ""; };
+  const keyOf = (r) => { const n = r.name, t = r.params && (r.params.tab || r.params.mode); return G[n + "/" + t] ? n + "/" + t : G[n] ? n : ""; };
   async function loadRemote() {
     if (!user || !C) return;
     try {
@@ -123,7 +135,7 @@
     close();
   }
   function decorate(route) {
-    const page = document.querySelector(".page.page-on"); if (!page) return;
+    const page = document.querySelector(".page.page-on") || document.querySelector(".modal-layer.active"); if (!page) return;
     page.querySelectorAll(".guide-help").forEach((b) => b.remove());
     const key = keyOf(route); if (!key) return;
     const gauge = page.querySelector("#hero-gauge");
@@ -137,7 +149,8 @@
       }
       return;
     }
-    const host = page.querySelector(".page-head"); if (!host) return;
+    const host = page.querySelector(".page-head") || page.querySelector(".stage-shell, .page-wrap, .modal-card, .modal-content, .dialog") || page; if (!host) return;
+    if (!host.classList.contains("page-head") && getComputedStyle(host).position === "static") host.style.position = "relative";
     const b = document.createElement("button"); b.type = "button"; b.className = "guide-help"; b.setAttribute("aria-label", "Afficher l'aide de cette page"); b.title = "Aide"; b.textContent = "?";
     b.addEventListener("click", () => open(keyOf((window.Router && window.Router.current()) || route) || key, true));
     host.appendChild(b);
@@ -172,6 +185,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root) done(); });
   document.addEventListener("ma:route", (e) => { if (C) onRoute(e.detail); });
+  window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.ma === "guide" && G.chat) open("chat", true); });
   document.addEventListener("ma:auth", (e) => { user = e.detail && e.detail.user || null; loadRemote(); });
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {

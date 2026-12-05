@@ -251,3 +251,10 @@ body:has(#chat-app:not([data-view="list"])) #mobile-touch-bar { display: none !i
 .avatar, .msg > .avatar { flex: none; }
 /* le défilement est déjà recalé à la main à chaque rendu : on coupe l'ancrage automatique du navigateur, qui corrigeait une seconde fois et faisait trembler la liste */
 #chat-messages-container, .msg-scroll { overflow-anchor: none; }
+
+/* apparition douce (js/chat/chat-reveal.js) : même mouvement que les autres pages */
+@keyframes chatRv { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-rv { animation: chatRv .46s cubic-bezier(.22, .9, .3, 1) var(--rvd, 0ms) backwards; }
+}
+html[data-anim="reduced"] .chat-rv { animation: none !important; }

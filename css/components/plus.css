@@ -363,3 +363,14 @@ html.eco .season-fx { display: none; }
 .season-admin small { display: block; color: var(--color-muted); margin-bottom: .2rem; }
 /* mobile : le liseré de saison est supprimé (il se collait sous la barre d'état du téléphone) ; les particules suffisent */
 @media (max-width: 820px), (display-mode: standalone) { html[data-season]::before { display: none; } }
+/* accueil : « À la une » (nouveautés mises en avant) */
+.home-news .hn-head { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.home-news h2 { margin: 0; font-size: 1.35rem; }
+.hn-all { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; color: var(--accent-ink, var(--accent)); font-weight: 700; font-size: .85rem; text-decoration: none; }
+.hn-all span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.hn-tile { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: 1rem 1.1rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
+.hn-tile:hover, .hn-tile:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
+.hn-tile small { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+.hn-tile b { font-size: 1.1rem; line-height: 1.2; }
+.hn-tile span { color: var(--color-muted); font-size: .85rem; line-height: 1.35; }
