@@ -136,7 +136,7 @@
         <a class="hub-tile" href="#/jouer/minijeux" data-battle-tile role="button"><i class="hub-ico hub-ico-svg" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="21" height="30" rx="4" transform="rotate(-14 15.5 24)"/><rect x="22" y="9" width="21" height="30" rx="4" transform="rotate(14 32.5 24)" fill="var(--accent)" stroke="var(--accent)"/><path d="M26.5 14l-5 10h6l-4 10" stroke="#fff" stroke-width="2.6"/></svg></i><b>Bataille</b><small>Contre l'IA ou contre un joueur, avec tes cartes</small></a>
       </div>` : `<div class="hub-grid">
         ${tile("#/jouer/defis", "🎯", "Défis", st.chal, st.chalBadge)}
-        ${tile("#/jouer/concours", "📸", "Concours photo", st.contest, "")}
+        ${tile("#/jouer/communautaires", "📸", "Défis communautaires", st.contest, "")}
         ${tile("#/succes", HUBI.ach, T("Succès"), T("Tes badges et ta progression"), "")}
       </div>`;
       // pas de re-dessin identique (sinon les tuiles rejouent leur animation d'entrée : effet de clignotement)
@@ -144,7 +144,7 @@
       const again = root.dataset.h !== undefined;
       root.dataset.h = html; root.classList.toggle("hub-redraw", again); root.innerHTML = html;
     };
-    const st = { chal: G.weekChallenges(G.weekKey(Date.now())).length + " défis chaque lundi et un défi du jour", chalBadge: "", contest: "Thème du mois, vote de la communauté", cards: "Tes cartes, albums et vitrine", shop: "Pack du jour, packs par pays", shopBadge: "", trade: "Échange tes doublons avec les pilotes", tradeBadge: "" };
+    const st = { chal: G.weekChallenges(G.weekKey(Date.now())).length + " défis chaque lundi et un défi du jour", chalBadge: "", contest: "Concours photo et cartes créées par les pilotes", cards: "Tes cartes, albums et vitrine", shop: "Pack du jour, packs par pays", shopBadge: "", trade: "Échange tes doublons avec les pilotes", tradeBadge: "" };
     draw(st);
     if (group === "apercu") {
       if (window.MAReferral) window.MAReferral.mount(root);
@@ -219,7 +219,7 @@
       clearInterval(tick);
       setTimeout(paintShopDot, 80);
       if (p.tab === "apercu" || p.tab === "minijeux" || p.tab === "troc" || p.tab === "communaute") renderHub(p.tab);
-      else if (p.tab === "defis" || p.tab === "concours") { renderChallenges(); await loadWeekly(true); renderChallenges(); paintChalDot(); tick = setInterval(() => { const el = document.getElementById("chal-left"); if (el && weekly) el.textContent = remaining(weekly.endsAt - Date.now()); else clearInterval(tick); }, 30000); }
+      else if (p.tab === "defis") { renderChallenges(); await loadWeekly(true); renderChallenges(); paintChalDot(); tick = setInterval(() => { const el = document.getElementById("chal-left"); if (el && weekly) el.textContent = remaining(weekly.endsAt - Date.now()); else clearInterval(tick); }, 30000); }
     } });
     document.addEventListener("ma:auth", () => { weekly = null; weeklyAt = 0; const cur = ["apercu", "minijeux", "troc", "communaute"].find((k) => ctx.Router.is("play", { tab: k })); if (cur) renderHub(cur); else if (ctx.Router.is("play", { tab: "defis" })) { renderChallenges(); loadWeekly(true).then(renderChallenges).catch(() => {}); } });
     document.addEventListener("click", (e) => { const c = e.target.closest("[data-chal-claim]"); if (c) claim(c.dataset.chalClaim); });

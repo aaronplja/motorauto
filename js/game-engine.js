@@ -1139,13 +1139,45 @@
       const action = data && data.action, month = /^[\w-]{4,40}$/.test(str(data && data.month, 40)) ? data.month : core.monthKey(now());
       if (action === "open") return openContest(month, data.theme);
       if (action === "close") return closeContest(month);
+      if (action === "cc-close") return closeCardChallenge(month);
       if (action === "theme") { await col("contests").doc(month).update({ theme: str(data.theme, 80) }); return { ok: true }; }
       fail("invalid-argument", "Action inconnue.");
+    }
+    // ---------------------------------------------------------------- défi communautaire de cartes (mensuel)
+    /** clôture le défi du mois : la carte la plus votée entre dans le catalogue (donc dans les packs) ; récompenses pour le podium */
+    async function closeCardChallenge(month) {
+      month = str(month, 10);
+      if (!/^\d{4}-\d{2}$/.test(month)) fail("invalid-argument", "Mois invalide.");
+      const ref = col("cc_challenges").doc(month), cs = await ref.get();
+      if (cs.exists && cs.data().status === "closed") return { month, skipped: true };
+      const [er, vr] = await Promise.all([col("cc_entries").where("month", "==", month).limit(500).get(), col("cc_votes").where("month", "==", month).limit(5000).get()]);
+      const entries = er.docs.map((d) => Object.assign({ id: d.id }, d.data())), tally = new Map(); entries.forEach((e) => tally.set(e.id, 0));
+      vr.docs.forEach((d) => { const v = d.data(), e = entries.find((x) => x.id === v.entry); if (e && v.uid !== e.uid) tally.set(e.id, tally.get(e.id) + 1); });
+      const ranked = entries.map((e) => ({ e, votes: tally.get(e.id) })).sort((a, b) => b.votes - a.votes || tsMs(a.e.createdAt) - tsMs(b.e.createdAt));
+      const results = ranked.slice(0, 3).map((r) => ({ entry: r.e.id, uid: r.e.uid, name: str(r.e.name, 40), image: str(r.e.image, 500), brand: str(r.e.brand, 30), model: str(r.e.model, 40), votes: r.votes }));
+      const win = ranked[0] && ranked[0].votes > 0 ? ranked[0].e : null, label = core.monthLabel(month), cid = "comm-" + month;
+      if (win) {
+        const num = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || lo));
+        await col("motorauto_catalog").doc(cid).set({ brand: str(win.brand, 30), model: str(win.model, 40), category: "Communauté", years: String(month.slice(0, 4)), image: str(win.image, 500), community: true, creatorUid: win.uid, creatorName: str(win.name, 40), challenge: month,
+          phases: [{ name: "Carte communautaire", engines: [{ power: num(win.power, 20, 2500), speed: num(win.speed, 60, 500), zeroToHundred: num(win.zero, 1.5, 30) }] }], createdAt: ts() });
+        poolCache.at = 0;
+        await db.runTransaction(async (tx) => { const d = await readCol(tx, win.uid); d.owned[cid] = (d.owned[cid] || 0) + 1; core.histAdd(d, cid, "gift", now()); dustMove(d, 300, "Défi communautaire de " + label); writeCol(tx, win.uid, d); });
+        await notify(win.uid, { name: "MOTORAUTO" }, "🏆 Ta carte remporte le défi communautaire de " + label + " : elle entre dans les packs !", "#/jouer/communautaires");
+      }
+      const dustTo = [0, 150, 80];
+      for (let i = 1; i < results.length; i++) {
+        if (!results[i].votes) continue;
+        await db.runTransaction(async (tx) => { const d = await readCol(tx, results[i].uid); dustMove(d, dustTo[i], "Défi communautaire de " + label); writeCol(tx, results[i].uid, d); });
+        await notify(results[i].uid, { name: "MOTORAUTO" }, "🎴 " + (i + 1) + "e du défi communautaire de " + label + " : +" + dustTo[i] + " cristaux", "#/jouer/communautaires");
+      }
+      await ref.set({ month, theme: core.ccTheme(month), status: "closed", winnerEntry: win ? win.id : "", winnerUid: win ? win.uid : "", winnerCard: win ? cid : "", results, entries: entries.length, totalVotes: vr.docs.length, closedAt: ts() }, { merge: true });
+      return { month, winner: win ? win.uid : null, results };
     }
     /** appelé le 1er du mois : clôture le concours du mois précédent et ouvre le nouveau */
     async function monthlyContest() {
       const nowMonth = core.monthKey(now()), prev = core.monthKey(now() - 20 * 86400000);
       if (prev !== nowMonth) { const p = await col("contests").doc(prev).get(); if (p.exists && p.data().status === "open") await closeContest(prev); }
+      try { if (prev !== nowMonth) await closeCardChallenge(prev); } catch (e) { /* le défi de cartes se clôture aussi à la main depuis l'administration */ }
       const r = await openContest(nowMonth);
       try { await broadcastType("📸 Le concours photo du mois est ouvert : envoie jusqu'à 3 photos !", "#/jouer/concours", "contest"); } catch (_) { /* annonce facultative */ }
       return r;
@@ -1825,7 +1857,7 @@
       return { status: "done" };
     }
 
-    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, claimBadgeReward, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
+    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, claimBadgeReward, closeCardChallenge, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
   }
   return { createGame, GameError };
 });

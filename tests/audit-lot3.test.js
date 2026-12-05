@@ -12,7 +12,7 @@ ok("anciennes adresses redirigées, jamais supprimées", () => {
 });
 ok("play : entrée en tuiles (apercu), pages Cartes / Albums / Raretés / Vitrine, plus de barre Collection/Boutique", () => {
   const r = read("js/router.js");
-  assert(/tabs: \["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "concours"\]/.test(r));
+  assert(/tabs: \["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "concours", "communautaires"\]/.test(r));
   assert(/play: "apercu"/.test(r), "#/jouer ouvre l'écran à tuiles");
   assert(!/\["Boutique", "#\/jouer\/boutique"/.test(r), "la barre Collection/Boutique est retirée");
 });

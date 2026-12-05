@@ -16,7 +16,7 @@
     { name: "car", re: /^\/voiture\/([^/]+)\/?$/, keys: ["id"] },
     { name: "commcar", re: /^\/voiture-pilote\/([^/]+)\/?$/, keys: ["id"] },
     { name: "community", re: /^\/communaute(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "fil", "voitures", "pilotes", "evenements", "carte"] },
-    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "concours"] },
+    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "concours", "communautaires"] },
     { name: "pilotes", re: /^\/pilotes\/?$/, keys: [] },
     { name: "chat", re: /^\/chat(?:\/(.+?))?\/?$/, keys: ["sub"] },
     { name: "leaderboard", re: /^\/classement(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["chronos", "circuits", "voitures", "pilotes", "collection"] },
@@ -68,7 +68,7 @@
   // barres d'onglets : une seule définition, dessinée dans chaque page de la section (nav[data-section])
   const SECTIONS = {
     pilotes: { page: "pilotes", items: [] },
-    play: { page: "play", items: [["apercu", "Jouer"], ["cartes", "Cartes"], ["echanges", "Échanges"], ["defis", "Défis"], ["concours", "Concours"]] },
+    play: { page: "play", items: [["apercu", "Jouer"], ["cartes", "Cartes"], ["echanges", "Échanges"], ["defis", "Défis"], ["communautaires", "Communautaires"]] },
     community: { page: "community", items: [["fil", "Fil"], ["pilotes", "Pilotes"], ["voitures", "Garages"], ["evenements", "Sorties"], ["clubs", "Clubs", "/clubs", ["clubs", "club"]], ["classement", "Classement", "/classement", ["leaderboard", "circuit"]]] },
     leaderboard: { page: "leaderboard", items: [["chronos", "Chronos"], ["circuits", "Circuits"], ["voitures", "Modèles"], ["pilotes", "Pilotes"], ["collection", "Cartes"]] },
     infos: { page: "about", items: [["about", "À propos", "/a-propos", ["about"]], ["news", "Nouveautés", "/nouveautes", ["news"]], ["contact", "Contact", "/contact", ["contact"]], ["legal", "Légal", "/legal/mentions", ["legal"]]] },
@@ -179,10 +179,10 @@
     cartes: [],
     minijeux: [["Bataille", "#/jouer/minijeux", () => false, "data-battle-tile"], ["Devine", "#/quiz/devine", (r) => r.name === "quizgame" && r.params.mode === "devine"], ["Duel", "#/duel", (r) => r.name === "duel"]],
     troc: [],
-    communaute: [["Défis", "#/jouer/defis", (r) => r.name === "play" && (r.params.tab === "defis" || r.params.tab === "concours")], ["Succès", "#/succes", (r) => r.name === "achievements"]]
+    communaute: [["Défis", "#/jouer/defis", (r) => r.name === "play" && r.params.tab === "defis"], ["Communautaires", "#/jouer/communautaires", (r) => r.name === "play" && (r.params.tab === "communautaires" || r.params.tab === "concours")], ["Succès", "#/succes", (r) => r.name === "achievements"]]
   };
   function playGroup(r) {
-    if (r.name === "play") return { apercu: "cartes", cartes: "cartes", albums: "cartes", raretes: "cartes", vitrine: "cartes", collection: "cartes", boutique: "cartes", echanges: "troc", minijeux: "minijeux", communaute: "communaute", defis: "communaute", concours: "communaute" }[r.params.tab] || "cartes";
+    if (r.name === "play") return { apercu: "cartes", cartes: "cartes", albums: "cartes", raretes: "cartes", vitrine: "cartes", collection: "cartes", boutique: "cartes", echanges: "troc", minijeux: "minijeux", communaute: "communaute", defis: "communaute", concours: "communaute", communautaires: "communaute" }[r.params.tab] || "cartes";
     return { fusion: "cartes", cardmarket: "troc", wishfeed: "troc", plusmoins: "minijeux", quizgame: "minijeux", duel: "minijeux", timeline: "minijeux", achievements: "communaute" }[r.name] || "cartes";
   }
   // ---- Pilotes : le grand espace des profils. 4 onglets (Profil · Garage · Communauté · Classement) et, dessous, les sous-onglets du groupe.
@@ -229,7 +229,7 @@
     let back = ["Jouer", "#/jouer"], subs = [];
     if (route.name === "play") {
       if (t === "albums" || t === "raretes" || t === "vitrine" || t === "collection") back = ["Cartes", "#/jouer/cartes"];
-      else if (t === "defis" || t === "concours") subs = PLAY_SUBS.communaute;
+      else if (t === "defis" || t === "concours" || t === "communautaires") subs = PLAY_SUBS.communaute;
     } else {
       const g = playGroup(route);
       if (g === "cartes") back = ["Cartes", "#/jouer/cartes"];

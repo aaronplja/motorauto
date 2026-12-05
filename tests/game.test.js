@@ -598,6 +598,19 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     const cur = db.raw("card_battles", inv.id);
     if (cur.status === "active") { const w2 = cur.leader === "a" ? B2 : B1; await G.battleClaim(w2 === B1 ? B2 : B1, { id: inv.id }).catch(() => {}); }
     inv = await G.battleInvite(B1, { to: "b2" }); await G.battleRespond(B2, { id: inv.id, accept: false }); ok(db.raw("card_battles", inv.id).status === "declined", "invitation refusée");
+    // défi communautaire de cartes
+    {
+      const M = "2031-03", mk = (u, n, extra) => db.seed("cc_entries", M + "_" + u, Object.assign({ month: M, uid: u, name: "Pilote_" + u, image: "https://firebasestorage.googleapis.com/x/" + u, brand: "Peugeot", model: "Test " + n, power: 300, speed: 280, zero: 4.5, desc: "", createdAt: n }, extra || {}));
+      mk("b1", 1); mk("b2", 2); mk("b3", 3);
+      db.seed("cc_votes", M + "_b1", { month: M, uid: "b1", entry: M + "_b2" }); db.seed("cc_votes", M + "_b2", { month: M, uid: "b2", entry: M + "_b2" }); db.seed("cc_votes", M + "_b3", { month: M, uid: "b3", entry: M + "_b2" });
+      ok(core.ccTheme(M).length > 3, "défi de cartes : un thème par mois");
+      const r = await G.closeCardChallenge(M);
+      ok(r.winner === "b2", "défi de cartes : la carte la plus votée gagne (le vote pour soi ne compte pas)");
+      const cat = db.raw("motorauto_catalog", "comm-" + M); ok(cat && cat.community === true && cat.phases[0].engines[0].power === 300, "défi de cartes : la gagnante entre au catalogue");
+      ok(db.raw("collections", "b2").owned["comm-" + M] === 1, "défi de cartes : le créateur reçoit sa carte");
+      ok(db.raw("cc_challenges", M).status === "closed", "défi de cartes : clôturé");
+      const again = await G.closeCardChallenge(M); ok(again.skipped === true, "défi de cartes : on ne clôt qu'une fois");
+    }
     // récompenses de succès
     {
       const rw = (id) => core.badgeReward(core.BADGES.find((x) => x.id === id));
