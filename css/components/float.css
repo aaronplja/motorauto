@@ -180,7 +180,7 @@ html .play-bar.inner .play-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; ma
 
 /* ---- Fusion : même en-tête que Collection et Boutique, seul le contenu change quand on passe d'un onglet à l'autre ---- */
 .play-sec-head { margin: .2rem 0 1rem; }
-.play-sec-title { font: 400 clamp(1.5rem, 3.4vw, 2rem)/1.1 'Instrument Serif', Georgia, serif; margin: 0; color: var(--color-ink); }
+.play-sec-title { font: 400 clamp(1.5rem, 3.4vw, 2rem)/1.1 'Unbounded', 'Arial Black', sans-serif; margin: 0; color: var(--color-ink); }
 .play-sec-sub { margin: .25rem 0 0; color: var(--color-secondary); font-size: .92rem; max-width: 65ch; }
 
 /* ---------- Connexion / inscription : carte pleine, en-tête centré, onglets et champs en pilules ---------- */

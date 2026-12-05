@@ -229,7 +229,7 @@
 .cg-gback { aspect-ratio: 5 / 7; border-radius: 12px; display: grid; place-items: center; border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, var(--bg-surface)) 0 7px, color-mix(in srgb, var(--accent) 12%, var(--bg-surface)) 7px 14px);
   box-shadow: 0 10px 22px -12px var(--accent); }
-.cg-gback i { font: 400 2.2rem/1 'Instrument Serif', Georgia, serif; font-style: normal; color: var(--accent-ink, var(--accent)); }
+.cg-gback i { font: 400 2.2rem/1 'Unbounded', 'Arial Black', sans-serif; font-style: normal; color: var(--accent-ink, var(--accent)); }
 .cg-gift.cg-daycard.ready .cg-gback { animation: cgNod 2.6s ease-in-out infinite; }
 @keyframes cgNod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
 .cg-gift.cg-daycard.done { opacity: 1; cursor: default; }

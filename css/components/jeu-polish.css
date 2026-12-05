@@ -106,7 +106,7 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
 .cg-shopbtn:hover, .cg-shopbtn:focus-visible { transform: translateY(-2px); }
 .cg-sb-ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
 .cg-sb-t { flex: 1 1 auto; min-width: 0; display: grid; gap: .1rem; }
-.cg-sb-t b { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: 1.7rem; line-height: 1; }
+.cg-sb-t b { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.7rem; line-height: 1; }
 .cg-sb-t small { font-size: .8rem; opacity: .9; }
 .cg-sb-go { flex: none; font-size: 1.8rem; line-height: 1; opacity: .85; }
 .cg-shopbtn.has-pack::after { content: ""; position: absolute; top: 12px; right: 18px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .3); }
@@ -117,7 +117,7 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
 .cg-rargrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .8rem 0; }
 .cg-rarbtn { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; min-width: 0; padding: .95rem 1rem; border-radius: 24px; background: var(--bg-surface); border: 1px solid var(--stroke-line); color: var(--color-ink); cursor: pointer; text-align: left; transition: transform .2s ease, border-color .2s ease; }
 .cg-rarbtn:hover, .cg-rarbtn:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
-.cg-rarbtn b { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: 1.7rem; line-height: 1; }
+.cg-rarbtn b { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.7rem; line-height: 1; }
 .cg-rarbtn .cg-gauge { width: 100%; }
 .cg-rarhead { display: flex; align-items: center; gap: .7rem; margin: .8rem 0; }
 .cg-rarhead em { margin-left: auto; font-style: normal; color: var(--color-secondary); font-weight: 700; }

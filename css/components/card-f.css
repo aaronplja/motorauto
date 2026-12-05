@@ -39,7 +39,7 @@ html .tcg.tcg-tilting .tcg-holo { opacity: .38; }
 html .tcg .tcg-body { position: absolute; inset: var(--pho) 0 0 var(--band); height: auto; max-height: none; z-index: 2; padding: 3.2cqw 5.4cqw 0 4.6cqw; justify-content: flex-start; gap: 0; background: var(--fz); }
 html .tcg .tcg-body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .9cqw; background: linear-gradient(90deg, var(--ic), var(--ip)); }
 html .tcg .tcg-brand { font-size: max(5px, 3.5cqw); font-weight: 800; letter-spacing: .16em; color: rgba(255, 255, 255, .55); }
-html .tcg .tcg-name { margin-top: .6cqw; font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: max(7px, 7.2cqw); line-height: 1.04; letter-spacing: 0; text-shadow: none; -webkit-line-clamp: 2; }
+html .tcg .tcg-name { margin-top: .6cqw; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: max(7px, 7.2cqw); line-height: 1.04; letter-spacing: 0; text-shadow: none; -webkit-line-clamp: 2; }
 /* trois jauges */
 html .tcg .tcg-stats { display: grid; grid-template-columns: 1fr; gap: 2.5cqw; margin-top: 2.4cqw; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
 html .tcg .tcg-stats span { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: .8cqw; row-gap: 1.1cqw; padding: 0; min-width: 0; }
