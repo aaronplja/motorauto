@@ -442,3 +442,10 @@ html .hub-grid .hub-tile.hub-art-s { flex-direction: column; justify-content: fl
 .hub-art.hub-art-xl { top: .45rem; right: .45rem; height: 74%; max-width: 64%; }
 /* Moteurs : le piston est un dessin en hauteur, il occupe presque toute la hauteur du bouton */
 .hub-art.hub-art-tall { top: .35rem; height: 84%; right: 1rem; }
+/* Menu Catalogue : illustrations plus grandes, texte limité à la moitié gauche pour ne jamais passer dessus */
+html .hub-grid .hub-tile.hub-art-c { min-height: 12.5rem; }
+.hub-art-c .hub-txt { max-width: 50%; }
+.hub-art-c .hub-txt small { -webkit-line-clamp: 3; }
+.hub-art-c > .hub-art.hub-art-s { top: .6rem; right: .7rem; height: 64%; max-width: 78%; }
+.hub-art-c > .hub-art.hub-art-xl { top: .5rem; height: 88%; max-width: 58%; }
+.hub-art-c > .hub-art.hub-art-tall { top: .4rem; height: 94%; max-width: 56%; right: 1.1rem; }
