@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Carte du jeu « F » : bande en dégradé IC -> IP à gauche (IC en haut, rareté à la verticale, IP en bas),
+   photo collée à la bande et aux bords de la carte, nom, trois jauges de stats, échelon.
+   Toutes les tailles sont en cqw (largeur de la carte) : la carte garde ses proportions partout.
+   Pour les cartes sans double indice (circuits, éditions spéciales, livrées, « ma voiture »),
+   la bande prend les couleurs de la rareté.
+   ========================================================================== */
+html .tcg { --ic: var(--rc); --ip: var(--rc2); --band: 22cqw; --pho: 75cqw; --fz: #13201a; background: var(--fz); }
+html #tcg-grid .tcg { background: var(--fz); }
+/* anneau dégradé qui suit la silhouette */
+html .tcg::before { content: ""; position: absolute; inset: 0; z-index: 8; padding: 0; border-radius: 0; pointer-events: none; -webkit-mask: none; mask: none;
+  background: linear-gradient(180deg, var(--ic), var(--ip));
+  clip-path: polygon(evenodd, 0 0, 91% 0, 100% 5.5%, 100% 100%, 9% 100%, 0 94.5%, 0 0, 1.5% 1.1%, 90.6% 1.1%, 98.5% 6.4%, 98.5% 98.9%, 9.4% 98.9%, 1.5% 93.6%, 1.5% 1.1%); }
+html .tcg .tcg-edge { display: none; }
+/* bande */
+html .tcg .tcg-diag, html .tcg.tcg-mythic.tcg-dual .tcg-diag { position: absolute; inset: 0 auto 0 0; width: var(--band); z-index: 1; border-radius: 0; box-sizing: border-box; border-right: .9cqw solid rgba(255, 255, 255, .35);
+  background: linear-gradient(180deg, var(--ic), var(--ip)); }
+html .tcg .tcg-pill { position: absolute; inset: 0 auto 0 0; width: calc(var(--band) - .9cqw); top: 0; right: auto; z-index: 6; display: block; filter: none; pointer-events: none; }
+html .tcg .tcg-pill > span { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: 0; clip-path: none; background: none; }
+html .tcg .tcg-pic { top: 4.6cqw; flex-direction: column; gap: .6cqw; color: #fff; }
+html .tcg .tcg-pip { bottom: 6.4cqw; flex-direction: column-reverse; gap: .6cqw; color: #fff; }
+html .tcg .tcg-pip:is(.ip-I, .ip-II, .ip-III, .ip-V, .ip-VI, .ip-VII) { color: #2a2400; }
+html .tcg .tcg-pic.ic-Z, html .tcg .tcg-pic.ic-A, html .tcg .tcg-pic.ic-E { color: #16231c; background: none; }
+html .tcg .tcg-pill small { font-size: max(4px, 3.5cqw); letter-spacing: .16em; opacity: .95; font-weight: 800; }
+html .tcg .tcg-pill b { font-size: 19cqw; line-height: .95; font-weight: 800; }
+html .tcg .tcg-pip[data-l="2"] b { font-size: 14cqw; }
+html .tcg .tcg-pip[data-l="3"] b { font-size: 10.5cqw; }
+html .tcg .tcg-pip[data-l="4"] b { font-size: 8cqw; }
+/* rareté à la verticale au milieu de la bande */
+html .tcg .tcg-rar, html .tcg-dual:not(.tcg-mythic) .tcg-rar { display: block; position: absolute; left: calc((var(--band) - .9cqw) / 2); top: 50%; right: auto; z-index: 6; transform: translate(-50%, -50%) rotate(-90deg); width: max-content; max-width: 62cqw;
+  padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; overflow: visible; font-size: max(5px, 3.9cqw); font-weight: 800; letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+/* photo collée à la bande et aux bords */
+html .tcg .tcg-art { inset: 0 0 auto var(--band); width: auto; height: var(--pho); z-index: 1; border-radius: 0; background: #0e1320; }
+html .tcg .tcg-art::after, html .tcg-dual .tcg-art::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent 84%, rgba(19, 32, 26, .85)); }
+/* l'effet holographique reste sur la photo : la bande et le corps gardent leurs couleurs */
+html .tcg .tcg-holo { inset: 0 0 auto var(--band); height: var(--pho); opacity: .18; }
+html .tcg.tcg-tilting .tcg-holo { opacity: .38; }
+/* corps */
+html .tcg .tcg-body { position: absolute; inset: var(--pho) 0 0 var(--band); height: auto; max-height: none; z-index: 2; padding: 3.2cqw 5.4cqw 0 4.6cqw; justify-content: flex-start; gap: 0; background: var(--fz); }
+html .tcg .tcg-body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .9cqw; background: linear-gradient(90deg, var(--ic), var(--ip)); }
+html .tcg .tcg-brand { font-size: max(5px, 3.5cqw); font-weight: 800; letter-spacing: .16em; color: rgba(255, 255, 255, .55); }
+html .tcg .tcg-name { margin-top: .6cqw; font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: max(7px, 7.2cqw); line-height: 1.04; letter-spacing: 0; text-shadow: none; -webkit-line-clamp: 2; }
+/* trois jauges */
+html .tcg .tcg-stats { display: grid; grid-template-columns: 1fr; gap: 2.5cqw; margin-top: 2.4cqw; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
+html .tcg .tcg-stats span { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: .8cqw; row-gap: 1.1cqw; padding: 0; min-width: 0; }
+html .tcg .tcg-stats em { font-style: normal; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .tcg .tcg-stats b { font-size: max(6px, 4.7cqw); font-weight: 800; color: #fff; line-height: 1.1; text-align: right; overflow: visible; }
+html .tcg .tcg-stats u { text-decoration: none; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
+html .tcg .tcg-stats i { position: relative; grid-column: 1 / -1; left: auto; bottom: auto; height: 2.3cqw; min-height: 1px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+html .tcg .tcg-stats i::after { background: linear-gradient(90deg, var(--ic), var(--ip)); }
+/* circuits : trois valeurs en ligne */
+html .tcg .tcg-cstats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
+html .tcg .tcg-cstats span { display: grid; grid-template-columns: 1fr; text-align: left; }
+html .tcg .tcg-cstats b { text-align: left; font-size: max(6px, 4.4cqw); overflow: hidden; text-overflow: ellipsis; }
+html .tcg .tcg-note { font-size: max(5px, 3.6cqw); }
+/* échelon */
+html .tcg .tcg-pips { top: auto; bottom: 4.2cqw; left: calc(var(--band) + 4.6cqw); z-index: 5; gap: 1.4cqw; filter: none; }
+html .tcg .tcg-pips i { width: 2.6cqw; height: 2.6cqw; background: rgba(255, 255, 255, .18); }
+html .tcg .tcg-pips i.on { background: #fff; }
+/* pastilles qui flottent sur la photo (à droite de la bande) */
+html .tcg .tcg-no, html .tcg-mythic.tcg-dual .tcg-no { top: 2.4cqw; left: calc(var(--band) + 2.4cqw); right: auto; }
+html .tcg .tcg-pics { left: calc(var(--band) + 2.4cqw); top: 11cqw; }
+html .tcg .tcg-new-pill { left: calc(var(--band) + 2.4cqw); bottom: calc(140cqw - var(--pho) + 2.4cqw); }
+html .tcg-dual .tcg-dup { top: 11cqw; }
+html .tcg-dual .tcg-wish { top: 21cqw; }
+/* petites cartes : les libellés des jauges disparaissent, seules les valeurs restent */
+@container (max-width: 150px) {
+  html .tcg .tcg-stats em { display: none; }
+  html .tcg .tcg-stats span { grid-template-columns: 1fr auto; }
+  html .tcg .tcg-stats b { grid-column: 1; text-align: left; }
+  html .tcg .tcg-stats u { grid-column: 2; }
+}
