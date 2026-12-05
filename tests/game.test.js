@@ -598,6 +598,18 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     const cur = db.raw("card_battles", inv.id);
     if (cur.status === "active") { const w2 = cur.leader === "a" ? B2 : B1; await G.battleClaim(w2 === B1 ? B2 : B1, { id: inv.id }).catch(() => {}); }
     inv = await G.battleInvite(B1, { to: "b2" }); await G.battleRespond(B2, { id: inv.id, accept: false }); ok(db.raw("card_battles", inv.id).status === "declined", "invitation refusée");
+    // recherche d'adversaire (file d'attente serveur)
+    await rejects(G.battleQueue(B3, { action: "join" }), "failed-precondition", "file : il faut 3 cartes complètes");
+    let qr = await G.battleQueue(B1, { action: "join" }); ok(qr.status === "waiting", "file : seul, on attend");
+    qr = await G.battleQueue(B1, { action: "join" }); ok(qr.status === "waiting", "file : rafraîchir ne crée pas de partie");
+    const qm = await G.battleQueue(B2, { action: "join" }); ok(qm.status === "matched" && qm.id, "file : deux pilotes qui cherchent sont appariés");
+    const qb = db.raw("card_battles", qm.id); ok(qb.status === "active" && qb.queue === true && qb.uids.indexOf("b1") >= 0 && qb.uids.indexOf("b2") >= 0 && qb.n >= 3, "file : bataille active créée avec mains équilibrées");
+    qr = await G.battleQueue(B1, { action: "join" }); ok(qr.status === "matched" && qr.id === qm.id, "file : le premier pilote récupère la partie");
+    qr = await G.battleQueue(B1, { action: "join" }); ok(qr.status === "waiting", "file : nouvelle recherche après appariement");
+    qr = await G.battleQueue(B1, { action: "leave" }); ok(qr.status === "left", "file : annuler la recherche");
+    NOW += 30000; qr = await G.battleQueue(B2, { action: "join" }); ok(qr.status === "waiting", "file : une recherche annulée n'apparie personne");
+    await G.battleQueue(B2, { action: "leave" });
+
     // défi du jour joué par le serveur : le score ne vient plus du navigateur
     {
       await rejects(G.battleDailyPlay(B2, { idx: 0, stat: "power" }), "failed-precondition", "défi du jour : pas de partie en cours");

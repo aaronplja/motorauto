@@ -1660,6 +1660,43 @@
       await ref.update({ status: "active", n, profile: bal.profile, round: 0, leader: rng() < 0.5 ? "a" : "b", phase: "lead", lead: null, used: { a: [], b: [] }, score: { a: 0, b: 0 }, last: null, hist: [], turnAt: now(), startedAt: now() });
       return { status: "active" };
     }
+    // ---------------------------------------------------------------- bataille multijoueur : recherche d'adversaire (file d'attente serveur)
+    const QUEUE_FRESH_MS = 12000;   // une recherche sans signe de vie depuis 12 s est ignorée
+    /** rejoint / rafraîchit la recherche, essaie d'apparier avec un autre pilote qui cherche ; renvoie { status: "waiting" | "matched", id? } */
+    async function battleQueue(caller, data) {
+      const act = str(data && data.action, 10) || "join", q = col("battle_queue"), mine = q.doc(caller.uid);
+      if (act === "leave") {
+        const s = await mine.get(), x = s.exists ? s.data() : null;
+        await mine.delete().catch(() => {});
+        if (x && x.status === "matched" && x.battleId && now() - (x.matchedAt || 0) < 60000) return { status: "matched", id: x.battleId };
+        return { status: "left" };
+      }
+      if (await isMuted(caller.uid)) fail("permission-denied", "Tu ne peux pas lancer de bataille pour le moment.");
+      const cur = await mine.get(), c0 = cur.exists ? cur.data() : null;
+      if (c0 && c0.status === "matched" && c0.battleId && now() - (c0.matchedAt || 0) < 60000) { await mine.delete().catch(() => {}); return { status: "matched", id: c0.battleId }; }
+      const pool = await getPool(), ha = await battleHand(caller.uid, pool);
+      if (ha.length < 3) fail("failed-precondition", "Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100).");
+      const t = now(), since = c0 && c0.status === "waiting" ? c0.since : t;
+      await mine.set({ uid: caller.uid, status: "waiting", since, at: t, name: (await nameOf(caller.uid)) || str(caller.name, 40) || "Pilote" });
+      const others = (await q.where("status", "==", "waiting").get()).docs.map((d) => d.data()).filter((x) => x.uid !== caller.uid && t - x.at < QUEUE_FRESH_MS).sort((x, y) => x.since - y.since);
+      for (const o of others) {
+        const hb = await battleHand(o.uid, pool), bal = balancedHands(ha, hb, pool, 5);
+        if (!bal) continue;
+        const bref = col("card_battles").doc(), n = bal.profile.length, myName = (await nameOf(caller.uid)) || "Pilote";
+        const ok = await db.runTransaction(async (tx) => {
+          const m = await tx.get(mine), r = await tx.get(q.doc(o.uid));
+          if (!m.exists || m.data().status !== "waiting" || !r.exists || r.data().status !== "waiting") return false;
+          tx.update(mine, { status: "matched", battleId: bref.id, matchedAt: t });
+          tx.update(q.doc(o.uid), { status: "matched", battleId: bref.id, matchedAt: t });
+          tx.set(bref, { a: o.uid, b: caller.uid, uids: [o.uid, caller.uid], names: { a: o.name || "Pilote", b: myName }, mode: "auto", size: n, createdAt: t, expiresAt: t + BATTLE_INVITE_MS, queue: true, status: "active", n, profile: bal.profile, round: 0, leader: rng() < 0.5 ? "a" : "b", phase: "lead", lead: null, used: { a: [], b: [] }, score: { a: 0, b: 0 }, last: null, hist: [], turnAt: t, startedAt: t });
+          tx.set(bref.collection("hands").doc(o.uid), { ids: bal.a });
+          tx.set(bref.collection("hands").doc(caller.uid), { ids: bal.b });
+          return true;
+        });
+        if (ok) { await mine.delete().catch(() => {}); return { status: "matched", id: bref.id }; }
+      }
+      return { status: "waiting", since };
+    }
     const BR = { round: 6, win: 15, draw: 5, dayCap: 120, pairCap: 3, packRounds: 4 };
     /** fin normale d'une partie : cristaux selon les manches gagnées (plafonnés par jour et par adversaire), 1 pack bonus par jour pour une victoire nette */
     async function settleBattle(ref, b, score, winner) {
@@ -1756,7 +1793,7 @@
       return { status: "done" };
     }
 
-    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
+    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
   }
   return { createGame, GameError };
 });
