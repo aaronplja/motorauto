@@ -413,3 +413,25 @@ html .hub-grid-main > .hub-tile.hub-art-tile { min-height: 10rem; }
 .hub-art .ha3p1 { fill: var(--accent); }
 .hub-art .ha3p2 { fill: var(--color-ink); }
 @media (max-width: 520px) { .hub-art-tile .hub-txt b { font-size: 1.5rem; } .hub-art { max-width: 58%; } }
+
+/* ==== Illustrations des boutons de Jouer (Campagne, Boutique, Jeux, Échanges, Défis) : couleurs du thème ==== */
+.hub-art .f-ac { fill: var(--accent); }
+.hub-art .f-acd { fill: color-mix(in srgb, var(--accent) 82%, #000); }
+.hub-art .f-bg { fill: var(--bg-core); }
+.hub-art .f-pale { fill: color-mix(in srgb, var(--accent) 20%, var(--bg-core)); }
+.hub-art .f-on { fill: color-mix(in srgb, var(--on-accent, #fff) 72%, var(--accent)); }
+.hub-art .f-ink { fill: var(--color-ink); }
+.hub-art .f-none { fill: none; }
+.hub-art .s-ac { stroke: var(--accent); }
+.hub-art .s-acd { stroke: color-mix(in srgb, var(--accent) 70%, #000); }
+.hub-art .s-on { stroke: color-mix(in srgb, var(--on-accent, #fff) 72%, var(--accent)); }
+.hub-art .s-bg { stroke: var(--bg-core); }
+.hub-art .s-bgs { stroke: var(--bg-elevated); }
+/* grand globe : déborde du bouton, seule une partie se voit */
+.hub-art.hub-art-globe { right: 0; top: 0; bottom: 0; transform: none; height: 100%; max-width: none; overflow: hidden; }
+/* petites tuiles : dessin en haut à droite, titre en bas à gauche sur toute la largeur */
+html .hub-grid .hub-tile.hub-art-s { flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: 10.6rem; padding: 1rem 1.1rem; }
+.hub-art-s .hub-txt { max-width: 100%; }
+.hub-art-s .hub-txt b { font-size: 1.35rem; }
+.hub-art-s .hub-txt small { font-size: .74rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hub-art.hub-art-s { right: .7rem; top: .7rem; transform: none; height: 54%; width: auto; max-width: 78%; }

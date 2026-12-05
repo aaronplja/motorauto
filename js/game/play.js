@@ -123,6 +123,8 @@
       <polygon class="ha3in" points="-71,-101 60.6,-101 71,-92 71,101 -60.6,101 -71,92"/></g>
   </svg>`; };
   const cardsTile = (sub) => `<a class="hub-tile hub-full hub-art-tile" href="#/jouer/cartes">${cardsArt()}<span class="hub-txt"><b>${T("Cartes")}</b><small>${sub}</small></span></a>`;
+  /** tuile illustrée (Campagne, Boutique, Jeux, Échanges, Défis) : dessin dans js/game/hub-art.js, titre en bas à gauche */
+  const artTile = (key, href, title, sub, badge, cls) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return `<a class="hub-tile hub-art-tile ${key === "globe" ? "hub-full" : "hub-art-s"} ${cls || ""}" href="${href}">${A && A[key] ? A[key]() : ""}<span class="hub-txt"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`; };
   /** pages d'accueil des trois onglets de Jouer : de grandes tuiles, comme avant */
   async function renderHub(group) {
     group = group === "apercu" || group === "minijeux" || group === "cartes" || group === "troc" ? group : "communaute";
@@ -132,17 +134,17 @@
     const draw = (st) => {
       const html = group === "apercu" ? `<div class="hub-grid hub-grid-main">
         ${cardsTile(st.cards)}
-        ${tile("#/campagne", HUBI.globe, T("Campagne"), T("Parcours le monde, chapitre après chapitre"), "", "hub-full hub-slim")}
-        ${tile("#/jouer/boutique", HUBI.shop, T("Boutique"), st.shop, st.shopBadge)}
-        ${tile("#/jouer/minijeux", HUBI.games, T("Jeux"), T("Bataille, Devine la voiture, Duel"), "")}
-        ${tile("#/jouer/echanges", HUBI.swap, T("Échanges"), st.trade, st.tradeBadge)}
-        ${tile("#/jouer/defis", HUBI.target, T("Défis"), st.chal, st.chalBadge)}
+        ${artTile("globe", "#/campagne", T("Campagne"), T("Parcours le monde, chapitre après chapitre"), "")}
+        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), st.shop, st.shopBadge)}
+        ${artTile("jeux", "#/jouer/minijeux", T("Jeux"), T("Bataille, Devine la voiture, Duel"), "")}
+        ${artTile("echanges", "#/jouer/echanges", T("Échanges"), st.trade, st.tradeBadge)}
+        ${artTile("defis", "#/jouer/defis", T("Défis"), st.chal, st.chalBadge)}
       </div>` : group === "cartes" ? `<div class="hub-grid">
         ${tile("#/jouer/collection", "🎴", T("Collection"), st.cards, "", "hub-feature")}
-        ${tile("#/jouer/boutique", HUBI.shop, T("Boutique"), st.shop, st.shopBadge)}
+        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), st.shop, st.shopBadge)}
         ${tile("#/fusion", HUBI.fusion, T("Fusion"), T("5 doublons → 1 carte au-dessus"), "")}
       </div>` : group === "troc" ? `<div class="hub-grid">
-        ${tile("#/jouer/echanges", "🔄", "Échanges", st.trade, st.tradeBadge, "hub-feature")}
+        ${artTile("echanges", "#/jouer/echanges", "Échanges", st.trade, st.tradeBadge, "hub-feature")}
         ${tile("#/marche", HUBI.market, T("Marché"), T("Vends et achète des cartes"), "")}
         ${tile("#/souhaits", HUBI.wish, T("Souhaits"), T("Qui cherche quoi, qui propose quoi"), "")}
       </div>` : group === "minijeux" ? `<div class="hub-grid">
@@ -150,7 +152,7 @@
         ${tile("#/duel", "🏁", "Duel", "0-100 km/h et 400 m en course", "")}
         <a class="hub-tile" href="#/jouer/minijeux" data-battle-tile role="button"><i class="hub-ico hub-ico-svg" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="21" height="30" rx="4" transform="rotate(-14 15.5 24)"/><rect x="22" y="9" width="21" height="30" rx="4" transform="rotate(14 32.5 24)" fill="var(--accent)" stroke="var(--accent)"/><path d="M26.5 14l-5 10h6l-4 10" stroke="#fff" stroke-width="2.6"/></svg></i><b>Bataille</b><small>Contre l'IA ou contre un joueur, avec tes cartes</small></a>
       </div>` : `<div class="hub-grid">
-        ${tile("#/jouer/defis", "🎯", "Défis", st.chal, st.chalBadge)}
+        ${artTile("defis", "#/jouer/defis", "Défis", st.chal, st.chalBadge)}
         ${tile("#/jouer/communautaires", "📸", "Défis communautaires", st.contest, "")}
         ${tile("#/succes", HUBI.ach, T("Succès"), T("Tes badges et ta progression"), "")}
       </div>`;
