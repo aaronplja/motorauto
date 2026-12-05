@@ -598,6 +598,24 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     const cur = db.raw("card_battles", inv.id);
     if (cur.status === "active") { const w2 = cur.leader === "a" ? B2 : B1; await G.battleClaim(w2 === B1 ? B2 : B1, { id: inv.id }).catch(() => {}); }
     inv = await G.battleInvite(B1, { to: "b2" }); await G.battleRespond(B2, { id: inv.id, accept: false }); ok(db.raw("card_battles", inv.id).status === "declined", "invitation refusée");
+    // récompenses de succès
+    {
+      const rw = (id) => core.badgeReward(core.BADGES.find((x) => x.id === id));
+      ok(rw("card100").card === "rare" && !rw("card100").dust, "succès collection : une carte");
+      ok(rw("b-Peugeot").brand === "Peugeot" && rw("b-Peugeot").card === "rare", "succès marque : une carte de la marque");
+      ok(rw("opened10").packs === 1 && rw("opened500").packs === 3, "succès packs : des packs bonus");
+      ok(core.BADGES.filter((b) => b.tier === "diamond").every((b) => core.badgeReward(b).card === "legendary" && core.badgeReward(b).packs === 2), "succès diamant : carte Prestige + 2 packs");
+      ok(core.BADGES.every((b) => { const r = core.badgeReward(b); return r.dust > 0 || r.packs > 0 || r.card; }), "chaque succès a une récompense");
+      await rejects(G.claimBadgeReward(B3, { id: "zzz" }), "not-found", "récompense : succès inconnu");
+      db.seed("gstats", "b1", { fuse: 1 }); const sy = await G.syncCollection(B1), bid1 = (sy.doc.claimed || [])[0];
+      if (bid1) {
+        const before = db.raw("collections", "b1"), cr = await G.claimBadgeReward(B1, { id: bid1 }), after = db.raw("collections", "b1");
+        ok(cr.reward && (cr.reward.dust > 0 || cr.reward.packs > 0 || cr.reward.card), "récompense versée : " + JSON.stringify(cr.reward));
+        ok((after.bclaimed || []).indexOf(bid1) >= 0 && (after.dust > before.dust || after.bonus > before.bonus || after.count > before.count), "récompense : bien créditée");
+        await rejects(G.claimBadgeReward(B1, { id: bid1 }), "failed-precondition", "récompense : une seule fois");
+      }
+      await rejects(G.claimBadgeReward(B3, { id: "card400" }), "failed-precondition", "récompense : succès non obtenu");
+    }
     // recherche d'adversaire (file d'attente serveur)
     await rejects(G.battleQueue(B3, { action: "join" }), "failed-precondition", "file : il faut 3 cartes complètes");
     let qr = await G.battleQueue(B1, { action: "join" }); ok(qr.status === "waiting", "file : seul, on attend");

@@ -51,7 +51,7 @@
     async function isKnownCard(pool, id) { return pool.byId.has(id) || (core.isSpecial(id) && !!(await specialCard(id))); }
 
     // ---------------------------------------------------------------- petits utilitaires
-    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, advent: d.advent || null, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
+    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bclaimed: d.bclaimed || [], bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, advent: d.advent || null, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
     /** historique des cristaux (40 dernières lignes) : [{t: date, n: variation, w: motif}] */
     function dustMove(d, n, why) {
       if (!n) return;
@@ -1660,6 +1660,38 @@
       await ref.update({ status: "active", n, profile: bal.profile, round: 0, leader: rng() < 0.5 ? "a" : "b", phase: "lead", lead: null, used: { a: [], b: [] }, score: { a: 0, b: 0 }, last: null, hist: [], turnAt: now(), startedAt: now() });
       return { status: "active" };
     }
+    // ---------------------------------------------------------------- récompenses de succès (une seule fois par succès, rétroactives)
+    async function claimBadgeReward(caller, data) {
+      const uid = caller.uid, id = str(data && data.id, 60), b = core.BADGES.find((x) => x.id === id);
+      if (!b) fail("not-found", "Succès inconnu.");
+      const pool = await getPool(), snap = await col("collections").doc(uid).get();
+      const cur = snap.exists ? Object.assign(core.blankCollection(), snap.data()) : core.blankCollection();
+      core.recount(cur);
+      const stats = await gatherStats(uid, cur, pool.list.length);
+      if (stats.badges.indexOf(id) < 0) fail("failed-precondition", "Ce succès n'est pas encore obtenu.");
+      const rw = core.badgeReward(b);
+      return db.runTransaction(async (tx) => {
+        const d = await readCol(tx, uid), done = d.bclaimed || [];
+        if (done.indexOf(id) >= 0) fail("failed-precondition", "Récompense déjà récupérée.");
+        let cardId = "", dust = rw.dust, packs = rw.packs;
+        if (rw.card) {
+          const brand = String(rw.brand || "").toLowerCase(), own = d.owned || {};
+          const fits = (c, rar) => c && !(own[c.id] > 0) && !core.isExtra(c.id) && (!rar || pool.rar.get(c.id) === rar) && (!brand || String(c.brand || "").toLowerCase() === brand);
+          let list = pool.list.filter((c) => fits(c, rw.card));
+          if (!list.length && brand) list = pool.list.filter((c) => fits(c, ""));
+          if (!list.length && !brand) list = pool.list.filter((c) => fits(c, "") && pool.rar.get(c.id) === "common");
+          if (list.length) { list.sort((x, y) => (x.id < y.id ? -1 : 1)); cardId = list[core.hashStr("badge-" + uid + "-" + id) % list.length].id; }
+          else { dust = BADGE_FALLBACK[b.tier || ""] || 100; }   // plus de carte à offrir dans ce thème : cristaux à la place
+        }
+        if (cardId) { d.owned[cardId] = (d.owned[cardId] || 0) + 1; core.histAdd(d, cardId, "badge", now()); }
+        if (dust) dustMove(d, dust, "Succès : " + b.label);
+        if (packs) d.bonus = (d.bonus || 0) + packs;
+        d.bclaimed = done.concat([id]).slice(-300);
+        writeCol(tx, uid, d);
+        return { doc: view(d), reward: { dust, packs, card: cardId } };
+      });
+    }
+    const BADGE_FALLBACK = { "": 100, silver: 300, gold: 800, diamond: 1500 };
     // ---------------------------------------------------------------- bataille multijoueur : recherche d'adversaire (file d'attente serveur)
     const QUEUE_FRESH_MS = 12000;   // une recherche sans signe de vie depuis 12 s est ignorée
     /** rejoint / rafraîchit la recherche, essaie d'apparier avec un autre pilote qui cherche ; renvoie { status: "waiting" | "matched", id? } */
@@ -1793,7 +1825,7 @@
       return { status: "done" };
     }
 
-    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
+    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, claimBadgeReward, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
   }
   return { createGame, GameError };
 });

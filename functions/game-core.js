@@ -1893,10 +1893,25 @@ Le Cheval cabré|Ferrari|2
   BADGES.forEach((b) => { const r = REV[b.id]; if (r) { b.goal = r[0]; b.label = r[1]; b.desc = r[2]; } else if (b.id.indexOf("b-") === 0) { const k = b.id.slice(2), n = BRAND_GOAL[k] || 10; b.goal = n; b.desc = "Posséder " + n + " cartes " + k + " différentes"; } });
   const setBrandsTotal = (n) => { if (n > 0) BRANDS_TOTAL = n | 0; };
 
+
+  // ------------------------------------------------------------------ récompenses de succès (en plus du pack bonus déjà donné à l'obtention) : adaptées au thème, graduées par palier
+  const BR_DUST = { "": 50, silver: 150, gold: 400 }, BR_RAR = { "": "common", silver: "rare", gold: "epic", diamond: "legendary" };
+  /** { dust, packs, card: rareté|"", brand } d'un succès : collection → carte, marque → carte de la marque, packs ouverts → packs, raretés → cristaux (+1 pack à l'or), diamant → carte Prestige + 2 packs */
+  function badgeReward(b) {
+    const id = String(b && b.id || ""), t = b && b.tier || "", r = { dust: 0, packs: 0, card: "", brand: "" };
+    if (t === "diamond") { r.card = BR_RAR.diamond; r.packs = 2; return r; }
+    const base = BR_DUST[t] || 50;
+    if (id.indexOf("b-") === 0) { r.card = BR_RAR[t] || "common"; r.brand = id.slice(2); }
+    else if (/^(card|brands|sets)/.test(id)) r.card = BR_RAR[t] || "common";
+    else if (/^opened/.test(id)) r.packs = t === "gold" ? 3 : t === "silver" ? 2 : 1;
+    else if (/^(epic|leg|shiny|mythic)/.test(id)) { r.dust = Math.round(base * 1.5); r.packs = t === "gold" ? 1 : 0; }
+    else r.dust = base;
+    return r;
+  }
   return {
     TZ, dayKey, monthKey, weekKey, weekStart, weekEnd, parisMidnight, monthLabel,
     brandFacts, clubGoalTarget, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
-    LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish,
+    LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish, badgeReward, hashStr,
     ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, adventToday, adventReward, adventLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
     ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
     DROP_IC, DROP_IP, dropTable, IP_LEVELS, IC_LEVELS, ECH_NAMES, ECH_RAR, indexOf, ipOf, icOf, echOf, SHINY, CARD_WEIGHT, oddsOf, dropRates, PIN_EPIC, PIN_LEGENDARY, PRESTIGE_PACK_RX, isPrestige, CHALLENGES, DAILY, FEATURED, CARD_CHALS, CARD_GOALS, cardChalCars, featuredItems, autoFeatured, weekChallenges, dailyChallenge, PERFECT_WEEK_BONUS, THEMES

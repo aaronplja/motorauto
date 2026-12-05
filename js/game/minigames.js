@@ -405,6 +405,16 @@
       <p class="ac-hint">${T("Touche un succès pour voir son détail.")}</p>
       <div class="badge-grid" role="list">${sorted.map(({ b, i }) => `<button type="button" class="badge-tile ac-tile ${i.on ? "on " + b.tier : "off"}" role="listitem" data-ac-open="${C.esc(b.id)}" aria-label="${C.esc(b.label)}"><i aria-hidden="true">${b.icon}</i><b>${C.esc(b.label)}</b><span class="ac-bar" aria-hidden="true"><u style="width:${i.pct}%"></u></span><small>${i.on ? T("Obtenu") : `${window.MAGame.nf(i.cur)} / ${window.MAGame.nf(i.goal)}`}</small></button>`).join("") || `<p class="ac-hint">${T("Aucun succès dans cette sélection.")}</p>`}</div>`;
   }
+  const RW_RAR = { common: "Série", rare: "Sport", epic: "Élite", legendary: "Prestige" };
+  /** texte de la récompense d'un succès */
+  function rwText(b) {
+    const r = window.MAGame.badgeReward(b), p = [];
+    if (r.card) p.push(r.brand ? T("1 carte") + " " + r.brand + " (" + T(RW_RAR[r.card] || r.card) + ")" : T("1 carte") + " " + T(RW_RAR[r.card] || r.card));
+    if (r.dust) p.push(r.dust + " " + T("cristaux"));
+    if (r.packs) p.push(r.packs + " " + T(r.packs > 1 ? "packs bonus" : "pack bonus"));
+    return p.join(" + ");
+  }
+  const rwDone = (id) => { const d = window.MACards && window.MACards.mine && window.MACards.mine(); return !!(d && (d.bclaimed || []).indexOf(id) >= 0); };
   function acSheet(id) {
     const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), b = window.MAGame.BADGES.find((x) => x.id === id); if (!b) return;
     const i = acInfo(b, s, earned), nf = window.MAGame.nf;
@@ -415,6 +425,8 @@
       <p class="ac-state ${i.on ? "ok" : ""}">${i.on ? T("Succès obtenu") : T("À débloquer")} · ${tierName(b.tier)}</p>
       <p class="ac-d">${C.esc(b.desc)}</p>
       <div class="ac-prog"><span class="ac-bar big"><u style="width:${i.pct}%"></u></span><small>${nf(i.cur)} / ${nf(i.goal)} · ${i.pct} %</small></div>
+      <p class="ac-rw"><b>${T("Récompense")}</b> : ${C.esc(rwText(b))}</p>
+      ${i.on && !rwDone(b.id) ? `<button type="button" class="cta-btn fill-btn" data-ac-claim="${C.esc(b.id)}">${T("Récupérer")}</button>` : i.on ? `<p class="ac-state ok">${T("Récompense récupérée")}</p>` : ""}
       ${i.on ? "" : `<p class="ac-left">${T("Encore")} <b>${nf(Math.max(0, i.goal - i.cur))}</b> ${T("pour le débloquer.")}</p>`}</div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); document.removeEventListener("keydown", key); };
@@ -460,6 +472,10 @@
       if ((b = t.closest("[data-ac-f]"))) { ac.filter = b.dataset.acF; acRender(); }
       else if ((b = t.closest("[data-ac-t]"))) { ac.tier = b.dataset.acT; acRender(); }
       else if ((b = t.closest("[data-ac-open]"))) { if (C.user) acSheet(b.dataset.acOpen); }
+      else if ((b = t.closest("[data-ac-claim]"))) {
+        const id = b.dataset.acClaim; b.disabled = true;
+        window.MAGameAPI.call("claimBadgeReward", { id }).then((r) => { window.MACards.applyDoc(r.doc); document.querySelectorAll(".ac-sheet").forEach((n) => n.remove()); C.toast("🎁 " + T("Récompense récupérée : ") + rwText(window.MAGame.BADGES.find((x) => x.id === id)), "ok"); acRender(); }).catch((e) => { b.disabled = false; C.toast(e.message, "err"); });
+      }
     });
     document.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList) return;

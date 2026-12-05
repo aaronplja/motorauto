@@ -217,7 +217,7 @@
     } catch (e) { /* silencieux */ }
   }
 
-  window.MAGame = { BADGES, LEVELS, levelOf, loadAll, statsOf, blockHtml, levelHtml, badgeGridHtml, day: () => day(), nf, finish,
+  window.MAGame = { BADGES, badgeReward: G.badgeReward, LEVELS, levelOf, loadAll, statsOf, blockHtml, levelHtml, badgeGridHtml, day: () => day(), nf, finish,
     earned: (uid) => statsOf(uid).badges, invalidate: () => { cache.at = 0; } };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
