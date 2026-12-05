@@ -451,5 +451,3 @@ html .hub-grid .hub-tile.hub-art-c { min-height: 12.5rem; }
 .hub-art-c > .hub-art.hub-art-tall { top: .4rem; height: 94%; max-width: 56%; right: 1.1rem; }
 /* Menu Communauté */
 .hub-art .f-soft { fill: color-mix(in srgb, var(--accent) 28%, var(--bg-core)); }
-/* Boutons illustrés (Jouer, Catalogue, Communauté) : seul le titre est affiché */
-.hub-art-tile .hub-txt small { display: none; }
