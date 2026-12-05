@@ -18,11 +18,13 @@
   function hub() {
     const root = $("cathub-root"); if (!root) return;
     const nEng = window.MA && C.cars ? window.MA.buildEngineIndex(C.cars).size : 0;
-    const tile = (href, ico, t, s) => `<a class="hub-tile" href="${href}"><i class="hub-ico hub-ico-svg" aria-hidden="true">${ico}</i><b>${t}</b><small>${s}</small></a>`;
+    const HA = window.MAEmoji && window.MAEmoji.hubArt;
+    /** tuile illustrée (dessin dans js/game/hub-art.js, couleurs du thème) ; sans dessin : l'ancienne icône */
+    const tile = (href, ico, t, s, key) => HA && HA[key] ? `<a class="hub-tile hub-art-tile hub-art-s" href="${href}">${HA[key]()}<span class="hub-txt"><b>${t}</b><small>${s}</small></span></a>` : `<a class="hub-tile" href="${href}"><i class="hub-ico hub-ico-svg" aria-hidden="true">${ico}</i><b>${t}</b><small>${s}</small></a>`;
     root.innerHTML = `<div class="hub-grid">
-      ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", (C.cars.length ? C.cars.length + " fiches" : "Toutes les fiches") + ", filtres, comparateur")}
-      ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", (nEng ? nEng + " moteurs" : "Tous les moteurs") + " et les voitures qui les partagent")}
-      ${tile("#/catalogue/magazines", ICO.mag, "Magazines", MAGAZINES.length ? MAGAZINES.length + " numéros d'époque" : "La presse d'époque, bientôt")}
+      ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", (C.cars.length ? C.cars.length + " fiches" : "Toutes les fiches") + ", filtres, comparateur", "vehicules")}
+      ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", (nEng ? nEng + " moteurs" : "Tous les moteurs") + " et les voitures qui les partagent", "moteurs")}
+      ${tile("#/catalogue/magazines", ICO.mag, "Magazines", MAGAZINES.length ? MAGAZINES.length + " numéros d'époque" : "La presse d'époque, bientôt", "magazines")}
     </div>`;
   }
   // ---- moteurs

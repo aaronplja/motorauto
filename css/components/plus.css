@@ -435,3 +435,6 @@ html .hub-grid .hub-tile.hub-art-s { flex-direction: column; justify-content: fl
 .hub-art-s .hub-txt b { font-size: 1.35rem; }
 .hub-art-s .hub-txt small { font-size: .74rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hub-art.hub-art-s { right: .7rem; top: .7rem; transform: none; height: 54%; width: auto; max-width: 78%; }
+.hub-art .f-tail { fill: #d94a3d; }
+.hub-art .s-pale { stroke: color-mix(in srgb, var(--accent) 20%, var(--bg-core)); }
+.hub-art .s-soft { stroke: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated)); }
