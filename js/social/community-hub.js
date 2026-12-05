@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
-  const tile = (href, ico, title, sub, cls) => `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${T(title)}</b><small>${T(sub)}</small></a>`;
+  /** tuile illustrée (dessin dans js/game/hub-art.js, couleurs du thème) ; sans dessin : l'ancienne icône */
+  const tile = (href, ico, title, sub, cls, key) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[key] ? `<a class="hub-tile hub-art-tile hub-art-s ${cls || ""}" href="${href}">${A[key]()}<span class="hub-txt"><b>${T(title)}</b><small>${T(sub)}</small></span></a>` : `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${T(title)}</b><small>${T(sub)}</small></a>`; };
   const SV = (d) => `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const I = {
     fil: SV('<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>'),
@@ -16,22 +17,22 @@
   };
   const HUBS = {
     apercu: () => `<div class="hub-grid hub-grid-main">
-      ${tile("#/communaute/fil", I.fil, "Fil", "Ce que font les pilotes que tu suis")}
-      ${tile("#/communaute/pilotes", I.membres, "Membres", "Trouve un pilote, suis-le, découvre son profil")}
-      ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures partagées par la communauté")}
-      ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club, son fil privé et le défi de clubs")}
-      ${tile("#/communaute/evenements", I.sorties, "Sorties", "Balades, rassemblements, journées circuit")}
-      ${tile("#/classement/chronos", I.classement, "Classement", "Chronos, circuits, modèles, pilotes, cartes")}
+      ${tile("#/communaute/fil", I.fil, "Fil", "Ce que font les pilotes que tu suis", "", "fil")}
+      ${tile("#/communaute/pilotes", I.membres, "Membres", "Trouve un pilote, suis-le, découvre son profil", "", "membres")}
+      ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures partagées par la communauté", "", "garages")}
+      ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club, son fil privé et le défi de clubs", "", "clubs")}
+      ${tile("#/communaute/evenements", I.sorties, "Sorties", "Balades, rassemblements, journées circuit", "", "sorties")}
+      ${tile("#/classement/chronos", I.classement, "Classement", "Chronos, circuits, modèles, pilotes, cartes", "", "classement")}
     </div>`,
     pilotes: () => `<div class="hub-grid">
-      ${tile("#/communaute/pilotes", "👥", "Liste des pilotes", "Trouve un pilote, suis-le, découvre son profil", "hub-feature")}
-      ${tile("#/communaute/voitures", "🚗", "Voitures des pilotes", "Les voitures partagées par la communauté")}
-      ${tile("#/communaute/fil", "📰", "Fil d'actualité", "Ce que font les pilotes que tu suis")}
+      ${tile("#/communaute/pilotes", "👥", "Liste des pilotes", "Trouve un pilote, suis-le, découvre son profil", "hub-feature", "membres")}
+      ${tile("#/communaute/voitures", "🚗", "Voitures des pilotes", "Les voitures partagées par la communauté", "", "garages")}
+      ${tile("#/communaute/fil", "📰", "Fil d'actualité", "Ce que font les pilotes que tu suis", "", "fil")}
       ${tile("#/chat", "💬", "Salon", "Discute en direct avec les pilotes")}
     </div>`,
     clubs: () => `<div class="hub-grid">
-      ${tile("#/clubs", "🛡️", "Clubs", "Rejoins un club, son fil privé et le défi de clubs", "hub-feature")}
-      ${tile("#/communaute/evenements", "📅", "Sorties", "Balades, rassemblements, journées circuit, salons")}
+      ${tile("#/clubs", "🛡️", "Clubs", "Rejoins un club, son fil privé et le défi de clubs", "hub-feature", "clubs")}
+      ${tile("#/communaute/evenements", "📅", "Sorties", "Balades, rassemblements, journées circuit, salons", "", "sorties")}
       ${tile("#/communaute/carte", "🗺️", "Carte", "Les sorties et les clubs près de chez toi")}
     </div>`,
     classements: () => `<div class="hub-grid">
