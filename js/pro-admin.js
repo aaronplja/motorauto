@@ -16,6 +16,8 @@
   let users = null, grants = [], subs = [], pickUid = "", pickName = "", accessLoaded = false, accessErr = false;
   const FKEY = "ma_pro_form_v1", FOREVER = Date.UTC(2100, 0, 1);
   const $ = (id) => document.getElementById(id);
+  /** zone d'affichage : l'éditeur intégré à la page PRO quand il est ouvert depuis elle, sinon l'onglet Administration › PRO */
+  const rootEl = () => { const e = $("pro-editor"); return e && e.dataset.on === "1" ? e : $("admin-pro"); };
   const esc = (s) => C.esc(String(s == null ? "" : s));
   const STATUS = window.MA_PRO_STATUS || [], LEVELS = window.MA_PRO_LEVELS || [];
   const cats = () => (window.MAPro ? window.MAPro.cats() : window.MA_PRO_DEFAULT_CATS || []);
@@ -48,7 +50,7 @@
     try { all = (await C.db.collection("pro_mods").limit(2000).get()).docs.map((d) => Object.assign({ id: d.id }, d.data())); }
     catch (e) { all = []; C.toast("Lecture impossible : publie le fichier firestore.rules complet.", "err"); }
   }
-  async function refresh(id) { const s = await C.db.collection("pro_mods").doc(id).get(); const i = all.findIndex((x) => x.id === id); if (!s.exists) { if (i >= 0) all.splice(i, 1); return; } const m = Object.assign({ id }, s.data()); if (i >= 0) all[i] = m; else all.push(m); }
+  async function refresh(id) { try { document.dispatchEvent(new CustomEvent("ma:pro-changed")); } catch (_) { /* ignoré */ } const s = await C.db.collection("pro_mods").doc(id).get(); const i = all.findIndex((x) => x.id === id); if (!s.exists) { if (i >= 0) all.splice(i, 1); return; } const m = Object.assign({ id }, s.data()); if (i >= 0) all[i] = m; else all.push(m); }
   const carMods = () => all.filter((m) => m.carId === carId);
   const done = (m) => FIELDS.filter((k) => String(m[k] || "").trim()).length;
   const nameOfCar = (id) => { const c = C.carsById.get(id); return c ? carName(c) : id; };
@@ -250,11 +252,11 @@
   }
 
   function render() {
-    const root = $("admin-pro"); if (!root || !C.isAdmin) return;
+    const root = rootEl(); if (!root || !C.isAdmin) return;
     root.setAttribute("data-no-i18n", "");   // l'espace admin reste en français : ni les rubriques ni les fiches saisies ne sont traduites
     const open = Array.from(root.querySelectorAll("details[data-pa-sec][open]")).map((d) => d.dataset.paSec);
     const pane = view === "review" ? reviewHtml() : view === "access" ? accessHtml() : view === "cats" ? catsEditorHtml() : view === "cfg" ? settingsHtml() : fichesHtml();
-    root.innerHTML = `<div class="mpa">${tabsHtml()}<div class="mpa-pane" role="tabpanel">${pane}</div></div>`;
+    root.innerHTML = `${root.id === "pro-editor" ? `<div class="mp-ed-head"><b>Éditeur de fiches PRO</b><button type="button" class="cta-btn btn-ghost compact-btn" data-mp-editor-close>Fermer l'éditeur</button></div>` : ""}<div class="mpa">${tabsHtml()}<div class="mpa-pane" role="tabpanel">${pane}</div></div>`;
     open.forEach((k) => { const d = root.querySelector(`details[data-pa-sec="${k}"]`); if (d) d.open = true; });
     counts();
   }
@@ -401,10 +403,28 @@
     if (t.id === "pa-sub" && form) { readForm(); render(); }
   }
 
+
+  /** ouvre l'éditeur directement dans la page PRO : carId (facultatif), editId = fiche à modifier, sinon nouvelle fiche pour la voiture */
+  async function openInPro(opts) {
+    if (!C || !C.isAdmin) return;
+    const ed = $("pro-editor"); if (!ed) return;
+    opts = opts || {};
+    if (window.MAPro) await window.MAPro.reload().catch(() => {});
+    if (!all.length) await loadAll();
+    ed.dataset.on = "1"; ed.hidden = false;
+    view = "fiches"; filter = "all"; copyFor = "";
+    if (opts.editId) { const m = all.find((x) => x.id === opts.editId); if (m) { carId = m.carId; catId = m.cat || catId; form = Object.assign(blank(), m); const v = engines().get(m.engineKey); form.engineLabel = v ? v.label : ""; } }
+    else if (opts.carId) { carId = opts.carId; const c0 = cats(); if (!catId || !c0.some((c) => c.id === catId)) catId = c0[0] ? c0[0].id : ""; form = null; if (catId) openNew(""); }
+    render();
+    if (ed.scrollIntoView) ed.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function closeInPro() { const ed = $("pro-editor"); if (ed) { ed.dataset.on = ""; ed.hidden = true; ed.innerHTML = ""; } }
+  if (window.MAPro) window.MAPro.admin = { open: openInPro, close: closeInPro };
+
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; if (window.MAPro) await window.MAPro.reload(); await loadAll(); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
-    const root = () => $("admin-pro");
+    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; { const pe = $("pro-editor"); if (pe) { pe.dataset.on = ""; } } if (window.MAPro) await window.MAPro.reload(); await loadAll(); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
+    const root = rootEl;
     document.addEventListener("click", (e) => { if (root() && root().contains(e.target)) onClick(e); });
     document.addEventListener("input", (e) => { if (root() && root().contains(e.target)) onInput(e); });
     document.addEventListener("change", (e) => { if (root() && root().contains(e.target)) onChange(e); });

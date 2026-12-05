@@ -105,6 +105,14 @@
       <p class="mp-fine">${T("La base est en cours de constitution : de nouvelles modifications sont publiées après relecture. Les informations restent des conseils généraux et ne remplacent jamais l'avis d'un professionnel.")}</p>`;
   }
 
+  /** administrateur : l'éditeur de fiches s'ouvre ici, dans la page PRO (plus besoin de passer par l'administration) */
+  async function openEditor(opts) {
+    try { if (window.MALazy) await window.MALazy.load("admin"); } catch (_) { /* ignoré */ }
+    if (!(window.MAPro && window.MAPro.admin)) { C.toast("Éditeur indisponible : recharge la page.", "err"); return; }
+    await window.MAPro.admin.open(opts);
+  }
+  document.addEventListener("ma:pro-changed", () => { modsCache.clear(); if (selCar && $("mp-mods")) showMods(selCar); });
+
   // ---------------------------------------------------------------- explorateur
   const norm = (s) => (C.normalize ? C.normalize(s) : String(s).toLowerCase());
   const carName = (c) => (c.brand + " " + c.model).trim();
@@ -114,7 +122,7 @@
     const engCars = []; if (eng) { const seen = new Set(); eng.cars.forEach((x) => { if (!seen.has(x.car.id)) { seen.add(x.car.id); engCars.push(x.car); } }); if (!selCar && engCars[0]) selCar = engCars[0].id; }
     const car = selCar && C.carsById.get(selCar);
     const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="mp-eng-cars">${engCars.slice(0, 14).map((c) => `<button type="button" class="chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
-    root.innerHTML = engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
+    root.innerHTML = (C.isAdmin && !car ? `<div class="mp-admin-bar"><button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="">Éditeur de fiches PRO</button></div>` : "") + engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
       <input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"><div id="mp-res" class="mp-res" role="listbox"></div></div>
       <div id="mp-mods">${car ? `<div class="empty-note">${T("Chargement…")}</div>` : `<div class="empty-note">${T("Cherche une voiture pour voir ses modifications.")}</div>`}</div>`;
     if (car) showMods(car.id);
@@ -144,7 +152,7 @@
     const esc = C.esc, swap = m.sub === "swap-moteur" || !!m.engineKey;
     const rows = FIELDS.map(([k, l]) => { const v = k === "difficulty" ? (LEVEL[m[k]] || "") : m[k]; return v ? `<div><dt>${T(l)}</dt><dd data-no-i18n>${k === "difficulty" ? T(v) : esc(v)}</dd></div>` : ""; }).join("");
     return `<article class="mp-mod ${m.status !== "published" ? "mp-mod-draft" : ""}">
-      <header><h4 data-no-i18n>${esc(m.title || "")}</h4>${C.isAdmin ? `<span class="mp-status mp-${esc(m.status)}">${T(STATUS[m.status] || m.status)}</span>` : `<span class="mp-status mp-published">${T("Relu et publié")}</span>`}</header>
+      <header><h4 data-no-i18n>${esc(m.title || "")}</h4>${C.isAdmin ? `<span class="mp-status mp-${esc(m.status)}">${T(STATUS[m.status] || m.status)}</span><button type="button" class="cta-btn btn-ghost compact-btn" data-mp-edit="${esc(m.id)}">Modifier</button>` : `<span class="mp-status mp-published">${T("Relu et publié")}</span>`}</header>
       ${subLabel ? `<p class="mp-sub" data-no-i18n>${esc(subLabel)}</p>` : ""}
       ${m.description ? `<p class="mp-desc" data-no-i18n>${esc(m.description).replace(/\n/g, "<br>")}</p>` : ""}
       ${rows ? `<dl class="mp-fields">${rows}</dl>` : ""}
@@ -238,7 +246,10 @@
     setTimeout(() => { loadConfig().then(() => loadSub()).then(paintChip).catch(() => {}); }, 1500);
     document.addEventListener("click", (e) => {
       const add = e.target.closest("[data-mp-add]");
-      if (add && C.isAdmin) { try { sessionStorage.setItem("ma_pro_goto", add.dataset.mpAdd); } catch (_) { /* ignoré */ } location.hash = "#/admin/pro"; return; }
+      if (add && C.isAdmin) { openEditor({ carId: add.dataset.mpAdd }); return; }
+      const ed = e.target.closest("[data-mp-edit]");
+      if (ed && C.isAdmin) { openEditor({ editId: ed.dataset.mpEdit }); return; }
+      if (e.target.closest("[data-mp-editor-close]")) { if (window.MAPro.admin) window.MAPro.admin.close(); return; }
       const b = e.target.closest("[data-mp]");
       if (b) { if (b.dataset.mp === "login") C.requireLogin(); else act(b.dataset.mp); return; }
       const o = e.target.closest("[data-mp-car]");
