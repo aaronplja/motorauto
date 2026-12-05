@@ -374,3 +374,42 @@ html.eco .season-fx { display: none; }
 .hn-tile small { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
 .hn-tile b { font-size: 1.1rem; line-height: 1.2; }
 .hn-tile span { color: var(--color-muted); font-size: .85rem; line-height: 1.35; }
+
+/* ==== Bouton « Cartes » de Jouer : illustration (cartes à la forme du site + berline de référence), tout suit le thème ==== */
+html .hub-tile.hub-art-tile { display: flex; align-items: flex-end; overflow: hidden; min-height: 10rem; padding: 1.1rem 1.2rem; background: var(--bg-elevated); }
+html .hub-grid-main > .hub-tile.hub-art-tile { min-height: 10rem; }
+.hub-art-tile .hub-txt { position: relative; z-index: 1; display: grid; gap: .2rem; max-width: 52%; }
+.hub-art-tile .hub-txt b { font-size: 1.7rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
+.hub-art-tile .hub-txt small { font-size: .82rem; }
+.hub-art { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); height: calc(100% - .8rem); width: auto; aspect-ratio: 342 / 248; max-width: 62%; pointer-events: none; overflow: visible; }
+.hub-art * { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.hub-art .ha-dots { fill: color-mix(in srgb, var(--accent) 28%, var(--bg-elevated)); }
+/* carte du fond, à gauche : pleine couleur du thème */
+.hub-art .ha1 { fill: var(--accent); stroke: color-mix(in srgb, var(--accent) 70%, #000); stroke-width: 2; }
+.hub-art .ha1w { fill: color-mix(in srgb, var(--accent) 82%, #000); }
+.hub-art .ha1c, .hub-art .ha2c { fill: none; stroke-width: 2; }
+.hub-art .ha1c { stroke: color-mix(in srgb, var(--on-accent, #fff) 72%, var(--accent)); }
+.hub-art .ha1b { fill: color-mix(in srgb, var(--on-accent, #fff) 72%, var(--accent)); }
+.hub-art .ha1t { fill: color-mix(in srgb, var(--accent) 82%, #000); }
+/* carte du fond, à droite : teinte claire du thème */
+.hub-art .ha2 { fill: color-mix(in srgb, var(--accent) 16%, var(--bg-surface)); stroke: var(--accent); stroke-width: 2; }
+.hub-art .ha2w { fill: color-mix(in srgb, var(--accent) 28%, var(--bg-surface)); }
+.hub-art .ha2c { stroke: var(--accent); }
+.hub-art .ha2b { fill: var(--accent); }
+.hub-art .ha2t { fill: color-mix(in srgb, var(--accent) 38%, var(--bg-surface)); }
+/* carte de devant : fond de page, bandeau et pastilles aux couleurs du thème, feu arrière resté rouge */
+.hub-art .ha3 { fill: var(--bg-core); stroke: var(--accent); stroke-width: 2.2; }
+.hub-art .ha3band { fill: var(--accent); }
+.hub-art .ha3in { fill: none; stroke: var(--accent); stroke-width: .6; opacity: .35; }
+.hub-art .ha3w { fill: color-mix(in srgb, var(--accent) 14%, var(--bg-core)); stroke: var(--accent); stroke-width: 1; }
+.hub-art .ha3c { stroke: var(--accent); stroke-width: 2.4; }
+.hub-art .ha3a { fill: var(--bg-core); }
+.hub-art .ha3g { fill: color-mix(in srgb, var(--accent) 20%, var(--bg-core)); }
+.hub-art .ha3l { fill: #d94a3d; }
+.hub-art .ha3o { fill: var(--bg-core); }
+.hub-art .ha3h { fill: color-mix(in srgb, var(--accent) 22%, var(--bg-core)); }
+.hub-art .ha3b { fill: var(--accent); }
+.hub-art .ha3t { fill: color-mix(in srgb, var(--accent) 26%, var(--bg-core)); }
+.hub-art .ha3p1 { fill: var(--accent); }
+.hub-art .ha3p2 { fill: var(--color-ink); }
+@media (max-width: 520px) { .hub-art-tile .hub-txt b { font-size: 1.5rem; } .hub-art { max-width: 58%; } }

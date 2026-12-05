@@ -35,14 +35,18 @@
   const FIELDS = ["description", "gain", "difficulty", "cost", "compat", "risks", "homolog"];
   const LABEL = { description: "description", gain: "gain / effet", difficulty: "difficulté", cost: "coût", compat: "compatibilité", risks: "risques", homolog: "homologation" };
 
-  // ------------------------------------------------------------ silhouette générique (côté, 400 × 200) avec repères cliquables
+  // ------------------------------------------------------------ voiture de référence du site (window.MAEmoji.car) avec repères cliquables
+  // Les repères sont enregistrés pour un repère 400 × 200 : ils sont recalés ici sur la voiture de référence (roues à x 104/296 → 155/502).
   function carSvg(list) {
-    const pins = list.map((c, i) => !c.pin ? "" : `<g class="mpa-pin${c.id === catId ? " on" : ""}" role="button" tabindex="0" data-pa-cat="${esc(c.id)}" aria-label="${esc(c.label)}"><circle cx="${c.pin[0]}" cy="${c.pin[1]}" r="15"/><text x="${c.pin[0]}" y="${c.pin[1]}">${i + 1}</text><title>${esc(c.label)}</title></g>`).join("");
-    return `<svg class="mpa-svg" viewBox="0 0 400 200" role="img" aria-label="Silhouette d'automobile : touche un repère pour choisir une catégorie">
-      <path class="car-body" d="M14 150 L14 124 Q14 112 30 108 L78 98 Q112 62 150 58 L236 58 Q276 60 304 94 L360 104 Q386 110 386 128 L386 150 Z"/>
-      <path class="car-win" d="M104 96 Q130 70 156 68 L196 68 L196 96 Z M206 68 L236 68 Q262 70 282 96 L206 96 Z"/>
-      <circle class="car-wheel" cx="104" cy="150" r="30"/><circle class="car-wheel" cx="296" cy="150" r="30"/>
-      <line x1="0" y1="181" x2="400" y2="181" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>${pins}</svg>`;
+    const K = window.MAEmoji.car;
+    const px = (x) => Math.round(Math.max(84, Math.min(590, 155 + (x - 104) * 1.672))), py = (y) => Math.round(292 + (y - 150) * 1.967);
+    const pins = list.map((c, i) => !c.pin ? "" : `<g class="mpa-pin${c.id === catId ? " on" : ""}" role="button" tabindex="0" data-pa-cat="${esc(c.id)}" aria-label="${esc(c.label)}"><circle cx="${px(c.pin[0])}" cy="${py(c.pin[1])}" r="22"/><text x="${px(c.pin[0])}" y="${py(c.pin[1])}">${i + 1}</text><title>${esc(c.label)}</title></g>`).join("");
+    return `<svg class="mpa-svg" viewBox="40 92 600 270" role="img" aria-label="Silhouette d'automobile : touche un repère pour choisir une catégorie">
+      <path class="car-body" d="${K.body}"/>
+      <path class="car-win" d="${K.win}"/>
+      <path class="car-tail" d="${K.tail}"/>
+      ${K.wheels.map((w) => `<circle class="car-wheel" cx="${w[0]}" cy="${w[1]}" r="${K.wr}"/><circle class="car-hub" cx="${w[0]}" cy="${w[1]}" r="${K.hr}"/>`).join("")}
+      <line x1="40" y1="348" x2="640" y2="348" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>${pins}</svg>`;
   }
 
   // ------------------------------------------------------------ données

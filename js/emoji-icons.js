@@ -44,6 +44,9 @@ function start(){
     if(!q){ q=true; (window.requestAnimationFrame||setTimeout)(flush); }
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.MAEmoji={html:function(e){return html(e)||e;},fix:fix,has:function(e){return !!MAP[e];}};
+/* Voiture de référence du site (berline vue de côté, nez à gauche) : UN SEUL dessin, repris partout (bouton Cartes, schéma PRO…).
+   Repère de dessin : x 56–620, y 111–343 ; roues : centres [155,292] et [502,292], rayon 50 (moyeu 24). */
+var CAR={body:"M104 293 L64 288 Q55 270 60 246 Q64 214 100 203 Q165 188 233 177 L252 160 Q276 132 310 122 Q334 112 374 111 L452 112 Q497 114 518 138 Q530 156 534 178 Q572 188 596 201 Q614 216 612 242 Q626 258 619 274 Q614 292 600 293 Z",win:"M255 178 Q278 150 313 134 L383 130 L381 178 Z M388 130 L452 129 Q483 132 493 162 Q496 174 490 180 L387 180 Z",tail:"M586 216 L604 216 Q614 217 616 232 L616 244 Q612 250 604 250 L586 250 Z",wheels:[[155,292],[502,292]],wr:50,hr:24};
+window.MAEmoji={html:function(e){return html(e)||e;},fix:fix,has:function(e){return !!MAP[e];},car:CAR};
 if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
 })();
