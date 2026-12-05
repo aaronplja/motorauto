@@ -440,3 +440,5 @@ html .hub-grid .hub-tile.hub-art-s { flex-direction: column; justify-content: fl
 .hub-art .s-soft { stroke: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated)); }
 /* Magazines : l'illustration est plus grande que les autres (elle remplit la moitié droite du bouton) */
 .hub-art.hub-art-xl { top: .45rem; right: .45rem; height: 74%; max-width: 64%; }
+/* Moteurs : le piston est un dessin en hauteur, il occupe presque toute la hauteur du bouton */
+.hub-art.hub-art-tall { top: .35rem; height: 84%; right: 1rem; }
