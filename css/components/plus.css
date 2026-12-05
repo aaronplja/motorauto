@@ -495,3 +495,6 @@ html .cg-free .cg-gift.cg-gift-art.ready { background: var(--bg-elevated); }
 .cg-wheelblk > .hub-art.hub-art-wheel { top: auto; bottom: 0; right: 0; transform: none; height: auto; width: 46%; max-width: none; }
 .cg-wheelblk .cg-bh, .cg-wheelblk .wh-row { position: relative; z-index: 1; max-width: 54%; }
 html .cg-wheelblk .wh-row { flex-direction: column; align-items: flex-start; gap: .6rem; }
+
+/* Moteurs : courroie, plus petite */
+.hub-art-c > .hub-art.hub-art-m { top: .8rem; right: .9rem; height: 54%; max-width: 70%; }
