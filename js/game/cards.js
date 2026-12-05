@@ -471,6 +471,20 @@
     return overlay;
   }
 
+  /** écran de récompense : montre la carte obtenue (si elle est nouvelle pour le pilote) et les cristaux ou packs reçus */
+  function showReward(o) {
+    const car = o.card ? cardObj(o.card) : null, chips = [];
+    if (o.dust) chips.push(`+${o.dust} cristaux`);
+    if (o.packs) chips.push(`+${o.packs} ${o.packs > 1 ? "packs bonus" : "pack bonus"}`);
+    const html = `<div class="tcg-stage rw3"><h2>${C.esc(o.title || "Récompense")}</h2>${o.sub ? `<p class="tcg-hint">${C.esc(o.sub)}</p>` : ""}
+      ${car ? `<div class="rw3-card" data-r="${rarityOf(car)}">${cardHtml(car, { owned: true, count: 1 })}</div><p class="rw3-name"><b>${C.esc((car.brand + " " + car.model).trim())}</b><small>${C.esc((RAR[rarityOf(car)] || {}).label || "")} · nouvelle carte</small></p>` : ""}
+      ${chips.length ? `<div class="rw3-chips">${chips.map((c) => `<span>${C.esc(c)}</span>`).join("")}</div>` : ""}
+      <button type="button" class="cta-btn fill-btn" data-close>Super</button></div>`;
+    const ov = mountOverlay("reward", o.title || "Récompense", html);
+    const b = ov.querySelector("[data-close]"); if (b) b.focus();
+    ov.addEventListener("click", (ev) => { if (ev.target === ov || ev.target.closest("[data-close]")) closeOverlay(); });
+  }
+
   // ------------------------------------------------------------------ mémoire locale : vues, tri, cartes « NEW »
   const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* ignoré */ } } };
   let seen = null;
@@ -936,7 +950,8 @@
     const nShow = ((showcase && showcase.ids) || []).filter((id) => isOwned(id) && cardObj(id)).length;
     const packReady = !!doc && (doc.lastPack !== day() || doc.bonus > 0 || doc.wheelDay !== day());
     const A = (window.MAEmoji && window.MAEmoji.hubArt) || {};
-    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
+    const albumsReady = !!(claims && allSets().some((x) => x.ids.length && x.ids.every((id) => countOf(id) > 0) && !claims[x.id]));
+    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art${key === "albums" && albumsReady ? " has-dot" : ""}" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
     const wide = (cls, attrs, key, ico, t, sub, tag) => `<${tag || "a"} ${tag === "button" ? 'type="button" ' : ""}class="cg-shopbtn cg-artbtn ${cls}" ${attrs}>${A[key] ? A[key]() : `<span class="cg-sb-ico">${ICN(ico)}</span>`}<span class="cg-sb-t"><b>${t}</b><small>${sub}</small></span></${tag || "a"}>`;
     return `<div class="cg-hubbtns">
       ${hb("#/jouer/albums", "albums", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>', "Albums", "Tes séries.")}
@@ -1327,7 +1342,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { showReward, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

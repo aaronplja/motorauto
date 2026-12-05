@@ -24,6 +24,16 @@
     document.documentElement.toggleAttribute("data-chal-ready", n > 0);
     document.dispatchEvent(new CustomEvent("ma:chalready", { detail: n }));
   }
+  /** points rouges : récompenses de succès obtenues mais pas encore récupérées */
+  function paintBadgeDot() {
+    let n = 0;
+    try {
+      const d = C.user && window.MACards && window.MACards.mine ? window.MACards.mine() : null;
+      if (d && window.MAGame) { const done = new Set(d.bclaimed || []); n = window.MAGame.statsOf(C.user.uid).badges.filter((id) => !done.has(id)).length; }
+    } catch (_) { n = 0; }
+    document.documentElement.toggleAttribute("data-badge-ready", n > 0);
+    paintShopDot();
+  }
   async function loadWeekly(force) {
     if (!C.user) { weekly = null; return null; }
     if (!force && weekly && Date.now() - weeklyAt < 20000) return weekly;
@@ -206,7 +216,8 @@
     if (!C.user || !window.MACards) { if (pd) pd.hidden = true; return; }
     let d = null; try { d = await window.MACards.load(); } catch (_) { return; }
     const on = !!d && (d.lastPack !== G.dayKey() || d.bonus > 0);
-    if (pd) pd.hidden = !on;
+    const root = document.documentElement;
+    if (pd) pd.hidden = !(on || root.hasAttribute("data-chal-ready") || root.hasAttribute("data-badge-ready"));
     if (!a) return;
     a.classList.toggle("has-dot", on); a.title = on ? "Ton pack du jour t'attend !" : "";
   }
@@ -242,10 +253,13 @@
     document.addEventListener("click", (e) => { const c = e.target.closest("[data-chal-claim]"); if (c) claim(c.dataset.chalClaim); });
     document.addEventListener("ma:duel-done", () => log("duel"));
     document.addEventListener("ma:shared", () => log("share"));
-    document.addEventListener("ma:cards", () => { weeklyAt = 0; paintShopDot(); });
+    document.addEventListener("ma:cards", () => { weeklyAt = 0; paintShopDot(); paintBadgeDot(); });
+    document.addEventListener("ma:chalready", () => paintShopDot());
+    document.addEventListener("ma:game", () => paintBadgeDot());
+    document.addEventListener("ma:badgeclaim", () => paintBadgeDot());
     document.addEventListener("ma:auth", () => { setTimeout(() => { if (C.user) loadWeekly(true).then(paintChalDot); else paintChalDot(); }, 1500); });
     setTimeout(() => { if (C.user) loadWeekly().then(paintChalDot).catch(() => {}); }, 4000);
-    document.addEventListener("ma:route", () => setTimeout(paintShopDot, 120));
+    document.addEventListener("ma:route", () => setTimeout(() => { paintShopDot(); paintBadgeDot(); }, 120));
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-battle-tile]"); if (!b) return;

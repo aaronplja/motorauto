@@ -156,16 +156,18 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bl-toast { border-radius: 22px; }
 
 /* ---------- préparation (partie libre, défi du jour, deck, arène) ---------- */
-.bts { display: grid; gap: 18px; min-width: 0; padding-bottom: 84px; color: var(--color-ink); text-align: left; }
+.bts { display: grid; gap: 18px; min-width: 0; padding-bottom: .4rem; color: var(--color-ink); text-align: left; }
 .bts h3 { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--color-muted); }
 .bts small, .bts .mut { margin: 0; font-size: .8rem; color: var(--color-muted); }
 .bts-hero { display: grid; gap: 6px; text-align: center; }
 .bts-hero b { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 2.2rem; line-height: 1.05; }
-.bts-modes { display: grid; grid-template-columns: 1fr; gap: 10px; }
-.bts-mode { position: relative; overflow: hidden; display: grid; align-content: center; gap: .35rem; min-height: 8.2rem; padding: 1rem 1.2rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: inherit; text-align: left; font: inherit; cursor: pointer; transition: transform .25s, border-color .25s, box-shadow .25s; }
-.bts-mode:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--accent); }
-.bts-mode:disabled { opacity: .55; cursor: default; }
+.bts-modes { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.bts-mode { position: relative; overflow: hidden; display: grid; align-content: center; justify-items: start; gap: .4rem; min-height: 9.4rem; padding: 1rem 1.2rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: inherit; text-align: left; transition: border-color .3s ease, box-shadow .3s ease; }
+.bts-mode:hover { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--accent); }
 .bts-mode.day { border-color: color-mix(in srgb, var(--accent) 55%, var(--stroke-line)); background: color-mix(in srgb, var(--accent) 8%, var(--bg-elevated)); }
+.bts-go { margin-top: .3rem; justify-self: start; border-radius: 999px; padding-inline: 1.6rem; }
+.bts-go:disabled { opacity: .55; cursor: default; }
+.bts-or { justify-self: center; align-self: center; padding: .1rem .9rem; font-size: .76rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--color-muted); }
 .bts-mode b { max-width: 58%; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.7rem; line-height: 1.05; }
 .bts-mode small { max-width: 58%; line-height: 1.35; }
 .bts-mode .pill { justify-self: start; padding: 3px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .72rem; font-weight: 800; }
@@ -206,8 +208,13 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bts .w { color: var(--bt-win, #3fae78); } .bts .l { color: var(--bt-lose, #e0584d); }
 .bts-bar { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: auto; padding: 14px 0 2px; background: linear-gradient(to top, var(--bg-core) 68%, transparent); }
 .bts-bar .cta-btn { flex: 1; justify-content: center; border-radius: 999px; }
-@media (min-width: 560px) { .bts-modes { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 560px) { .bts-modes { grid-template-columns: 1fr auto 1fr; gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .bts-mode, .bat .bl-mode, .bgm-stat, .bgm-pick { transition: none; } }
 
 /* Police des titres (Unbounded) : plus de faux gras ni de contour ajouté pour épaissir */
 .gh-title, .gh-num, .gh-cta-t { -webkit-text-stroke: 0; }
+
+/* liste des pilotes : seuls ceux en ligne peuvent être défiés */
+.bat .bl-user.off { opacity: .5; cursor: default; filter: grayscale(.6); }
+.bat .bl-user.on small { color: var(--accent); font-weight: 700; }
+.bat .bl-user small { display: block; font-size: .76rem; color: var(--color-muted); }

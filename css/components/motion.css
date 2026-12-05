@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Points rouges (récompenses à récupérer), écran de récompense et animations douces sur tout le site.
+   Aucune règle !important : les styles existants restent prioritaires quand ils définissent déjà une transition.
+   ========================================================================== */
+
+/* ---- points rouges ---- */
+html[data-badge-ready] :is(.hub-tile[href="#/succes"], .play-subtabs a[href="#/succes"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]),
+html[data-chal-ready] :is(.hub-tile[href="#/jouer/defis"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]),
+.cg-hb.has-dot { position: relative; }
+html[data-badge-ready] :is(.hub-tile[href="#/succes"], .play-subtabs a[href="#/succes"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"])::after,
+html[data-chal-ready] :is(.hub-tile[href="#/jouer/defis"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"])::after,
+.cg-hb.has-dot::after { content: ""; position: absolute; top: .55rem; right: .55rem; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px var(--bg-elevated, var(--bg-core)); animation: maDotPulse 1.8s ease-in-out infinite; pointer-events: none; }
+html[data-badge-ready] .play-subtabs a[href="#/succes"]::after { top: -3px; right: -3px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg-core); }
+html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
+html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after { top: 4px; right: 6px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--bg-core); }
+@keyframes maDotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+
+/* ---- écran de récompense : la carte obtenue ---- */
+.tcg-overlay .rw3 { display: grid; gap: 14px; justify-items: center; text-align: center; width: min(100%, 360px); margin: 0 auto; padding: 1rem 0; color: var(--color-ink); }
+.rw3 h2 { margin: 0; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.9rem; line-height: 1.1; }
+.rw3-card { width: min(62vw, 240px); animation: rw3In .7s cubic-bezier(.2, 1.2, .3, 1) both; filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.rw3-card .tcg { width: 100%; }
+.rw3-name { margin: 0; display: grid; gap: 2px; animation: rw3Up .5s ease .35s both; } .rw3-name small { color: var(--color-muted); }
+.rw3-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; animation: rw3Up .5s ease .5s both; }
+.rw3-chips span { padding: .45rem 1rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-weight: 800; font-size: .9rem; }
+.rw3 .cta-btn { animation: rw3Up .5s ease .6s both; }
+@keyframes rw3In { from { opacity: 0; transform: translateY(24px) scale(.82) rotateY(40deg); } to { opacity: 1; transform: none; } }
+@keyframes rw3Up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---- animations douces partout ---- */
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, summary, input, select, textarea, [role="button"], [role="tab"], label) { transition: transform .28s cubic-bezier(.22, 1, .36, 1), background-color .28s ease, border-color .28s ease, box-shadow .28s ease, color .22s ease, opacity .28s ease, filter .28s ease; }
+  :where(.hub-tile, .hub-art-tile, .cg-hb, .cg-shopbtn, .cg-gift, .badge-tile, .dk-t, .bl-user, .bgm-pl, .bgm-row, .tcg, .flip, .chip, .page-tab) { transition: transform .32s cubic-bezier(.22, 1, .36, 1), background-color .3s ease, border-color .3s ease, box-shadow .3s ease, opacity .3s ease, filter .3s ease; }
+  :where(.tcg-overlay, .ac-sheet, .modal-layer, .bl-toast) { transition: opacity .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .ac-sheet, .bl-toast { animation: maFadeIn .3s ease both; }
+  .bgm-hand { scroll-behavior: smooth; }
+  .bgm-sc { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1), color .3s ease; }
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size .32s cubic-bezier(.22, 1, .36, 1), content-visibility .32s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+@keyframes maFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes maRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cg-hb.has-dot::after, html[data-badge-ready] *::after, html[data-chal-ready] *::after { animation: none; } }

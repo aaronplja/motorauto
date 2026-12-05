@@ -116,7 +116,8 @@
     const draw = () => {
       const q = (($("#bl-q", ov) || {}).value || "").trim().toLowerCase(), list = $("#bl-list", ov); if (!list) return;
       const rows = users.filter((u) => !q || u.name.toLowerCase().includes(q)).slice(0, 60);
-      list.innerHTML = rows.length ? rows.map((u) => `<button type="button" class="bl-user" data-to="${C.esc(u.id)}">${u.avatar ? `<img src="${C.esc(u.avatar)}" alt="" loading="lazy" data-fallback="avatar">` : `<i class="bl-av"></i>`}<span><b>${C.esc(u.name)}</b><small>${online.has(u.id) ? "● En ligne" : "Hors ligne : il verra l'invitation à son retour (2 min)"}</small></span></button>`).join("") : `<p class="tcg-hint">Aucun pilote trouvé.</p>`;
+      const row = (u) => { const on = online.has(u.id), av = u.avatar ? `<img src="${C.esc(u.avatar)}" alt="" loading="lazy" data-fallback="avatar">` : `<i class="bl-av"></i>`, nm = `<span><b>${C.esc(u.name)}</b><small>${on ? "En ligne" : "Hors ligne : défi impossible"}</small></span>`; return on ? `<button type="button" class="bl-user on" data-to="${C.esc(u.id)}">${av}${nm}</button>` : `<div class="bl-user off" aria-disabled="true">${av}${nm}</div>`; };
+      list.innerHTML = rows.length ? rows.map(row).join("") : `<p class="tcg-hint">Aucun pilote trouvé.</p>`;
     };
     draw(); const q = $("#bl-q", ov); if (q) q.addEventListener("input", draw);
   }
@@ -339,11 +340,36 @@
     window.MACards.load().catch(() => {}).then(() => watch(id));
   }
 
+  // ------------------------------------------------------------------ défi depuis le profil d'un pilote (uniquement s'il est en ligne)
+  const hashUid = () => { const m = /#\/pilote\/([^/?#]+)/.exec(location.hash || ""); return m ? decodeURIComponent(m[1]) : ""; };
+  async function paintChallenge(uid) {
+    const b = document.getElementById("pub-battle-btn"); if (!b) return;
+    uid = uid || hashUid();
+    if (!uid || !C.user || uid === C.user.uid) { b.hidden = true; return; }
+    b.hidden = false; b.dataset.uid = uid;
+    const p = window.MAPresence ? await window.MAPresence.get(uid).catch(() => null) : null;
+    if (b.dataset.uid !== uid) return;
+    const on = !!(p && p.online);
+    b.disabled = !on; b.classList.toggle("fill-btn", on); b.classList.toggle("btn-ghost", !on);
+    b.textContent = on ? "Défier en bataille" : "Hors ligne : défi impossible";
+    b.title = on ? "" : "Ce pilote n'est pas en ligne : tu ne peux pas lui proposer de bataille.";
+  }
+  async function challenge(uid) {
+    if (!C.user) { if (C.requireLogin) C.requireLogin(); return; }
+    const p = window.MAPresence ? await window.MAPresence.get(uid).catch(() => null) : null;
+    if (!(p && p.online)) { C.toast("Ce pilote n'est pas en ligne : tu ne peux pas lui proposer de bataille.", "err"); paintChallenge(uid); return; }
+    try { await window.MACards.load(); } catch (_) { /* ignoré */ }
+    shell("Bataille"); pickStart(uid);
+  }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     if (window.MABattle) { aiOpen = window.MABattle.open; window.MABattle.open = chooser; }
     document.addEventListener("ma:auth", () => { setTimeout(() => { watchIncoming(); openFromLink(); }, 900); });
     if (C.user) { watchIncoming(); openFromLink(); }
+    ctx.Router.register("pilot", { enter: (p) => { setTimeout(() => paintChallenge(p && p.uid), 300); } });
+    document.addEventListener("ma:profile-ready", (e) => paintChallenge(e.detail && e.detail.uid));
+    document.addEventListener("ma:auth", () => setTimeout(() => paintChallenge(), 1200));
+    document.addEventListener("click", (e) => { const t = e.target.closest("[data-battle-challenge]"); if (t && !t.disabled) { e.preventDefault(); challenge(t.dataset.uid || hashUid()); } });
   });
   window.MABattleLive = { _test: { setDb: (d) => { C = Object.create(C, { db: { value: d } }); } }, alertOn, setAlert, open: chooser, watch: (id) => { shell(); watch(id); } };
 })();

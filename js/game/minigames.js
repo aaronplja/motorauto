@@ -474,7 +474,7 @@
       else if ((b = t.closest("[data-ac-open]"))) { if (C.user) acSheet(b.dataset.acOpen); }
       else if ((b = t.closest("[data-ac-claim]"))) {
         const id = b.dataset.acClaim; b.disabled = true;
-        window.MAGameAPI.call("claimBadgeReward", { id }).then((r) => { window.MACards.applyDoc(r.doc); document.querySelectorAll(".ac-sheet").forEach((n) => n.remove()); C.toast("🎁 " + T("Récompense récupérée : ") + rwText(window.MAGame.BADGES.find((x) => x.id === id)), "ok"); acRender(); }).catch((e) => { b.disabled = false; C.toast(e.message, "err"); });
+        window.MAGameAPI.call("claimBadgeReward", { id }).then((r) => { window.MACards.applyDoc(r.doc); document.querySelectorAll(".ac-sheet").forEach((n) => n.remove()); const bd = window.MAGame.BADGES.find((x) => x.id === id), rw = r.reward || {}; C.toast(T("Récompense récupérée : ") + rwText(bd), "ok"); window.MACards.showReward({ title: T("Récompense récupérée"), sub: bd ? bd.label : "", card: rw.card, dust: rw.dust, packs: rw.packs }); document.dispatchEvent(new CustomEvent("ma:badgeclaim")); acRender(); }).catch((e) => { b.disabled = false; C.toast(e.message, "err"); });
       }
     });
     document.addEventListener("input", (e) => {

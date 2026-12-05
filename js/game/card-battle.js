@@ -194,8 +194,9 @@
     ov.querySelector(".bt").innerHTML = `<div class="bts">
       <div class="bts-hero"><b>Bataille de cartes</b><small>5 manches contre l'IA : à toi de choisir la caractéristique qui fera mouche.</small></div>
       <div class="bts-modes">
-        <button type="button" class="bts-mode day" data-su-go="daily" ${dd ? "disabled" : ""}>${HA("defis")}<span class="pill">${dd ? "Relevé aujourd'hui" : "+" + DAILY_DUST + " cristaux"}</span><b>Défi du jour</b><small>Une seule tentative par jour, adversaire identique pour tous, récompense validée par le serveur.</small></button>
-        <button type="button" class="bts-mode" data-su-go="free">${HA("bataille")}<span class="pill gh">Sans limite</span><b>Partie libre</b><small>Règle le niveau, ta main et l'arène ci-dessous. Pour l'entraînement.</small></button>
+        <div class="bts-mode day">${HA("defis")}<span class="pill">${dd ? "Relevé aujourd'hui" : "+" + DAILY_DUST + " cristaux"}</span><b>Défi du jour</b><small>Une seule tentative par jour, adversaire identique pour tous, récompense validée par le serveur.</small><button type="button" class="cta-btn fill-btn bts-go" data-su-go="daily" ${dd ? "disabled" : ""}>${dd ? "Déjà relevé" : "Lancer"}</button></div>
+        <span class="bts-or" aria-hidden="true">ou</span>
+        <div class="bts-mode">${HA("bataille")}<span class="pill gh">Sans limite</span><b>Partie libre</b><small>Règle le niveau, ta main et l'arène ci-dessous. Pour l'entraînement.</small><button type="button" class="cta-btn fill-btn bts-go" data-su-go="free">Lancer</button></div>
       </div>
       <div class="bts-sec"><h3>Niveau de l'IA</h3><div class="bts-lv" role="group" aria-label="Niveau de l'IA">${Object.keys(LEVELS).map((k) => `<button type="button" data-su-level="${k}" class="${cfg.level === k ? "on" : ""}"><b>${LV[k][0]}</b><span class="dots">${[1, 2, 3].map((n) => `<i class="${n <= LV[k][2] ? "f" : ""}"></i>`).join("")}</span><small>${LV[k][1]}</small></button>`).join("")}</div></div>
       <div class="bts-sec"><h3>Ta main</h3><div class="seg" role="group" aria-label="Choix de la main"><button type="button" data-su-deck="rand" class="${cfg.useDeck ? "" : "on"}">Aléatoire</button><button type="button" data-su-deck="custom" class="${cfg.useDeck ? "on" : ""}">Mon deck</button></div>
@@ -204,7 +205,6 @@
       <div class="bts-sec"><h3>Arène</h3><div class="arenas">${Object.keys(arenas).map((k) => { const a = arenas[k], ok = (a.v || 0) <= wins; return `<button type="button" class="ar ${cfg.arena === k ? "on" : ""} ${ok ? "" : "lock"}" style="--tint:${ARENA_TINT[k] || "var(--accent)"}" data-su-arena="${k}" ${ok ? "" : "disabled"}>${esc(a.name)}${ok ? "" : " · " + a.v + " victoires"}</button>`; }).join("")}</div></div>
       <details><summary>Mon historique · ${wins} victoire${wins > 1 ? "s" : ""}</summary><div class="stats"><div class="stat"><b>${wins}</b><small>Victoires</small></div><div class="stat"><b>${Number(bt.l) || 0}</b><small>Défaites</small></div><div class="stat"><b>${Number(bt.best) || 0}</b><small>Meilleure série</small></div><div class="stat"><b>${Number(bt.flawless) || 0}</b><small>Victoires 5-0</small></div><div class="stat"><b>${Number(bt.giant) || 0}</b><small>Géants abattus</small></div></div>
         <div class="hist">${last || '<p class="mut">Aucune bataille enregistrée pour l\'instant.</p>'}</div></details>
-      <div class="bts-bar"><button type="button" class="cta-btn fill-btn" data-su-go="free">Lancer la partie libre</button></div>
     </div>`;
     saveCfg();
     const f = ov.querySelector("[data-su-go]"); if (f && !picking) f.focus({ preventScroll: true });

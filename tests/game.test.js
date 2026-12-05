@@ -550,9 +550,13 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     await db.collection("collections").doc("b3").set(Object.assign({}, core.blankCollection(), { owned: { [full[0].id]: 1 } }));
     ["b1", "b2", "b3"].forEach((u) => db.seed("users", u, { username: "Pilote_" + u }));
     const B1 = { uid: "b1" }, B2 = { uid: "b2" }, B3 = { uid: "b3" };
+    for (const u of ["b1", "b2", "b3"]) await db.collection("presence").doc(u).set({ at: db.ts() });   // les pilotes sont en ligne
     await rejects(G.battleInvite(B1, { to: "b1" }), "invalid-argument", "bataille : pas contre soi-même");
     await rejects(G.battleInvite(B1, { to: "zzz" }), "not-found", "bataille : pilote inconnu");
     await rejects(G.battleInvite(B1, { to: "b3" }), "failed-precondition", "bataille : adversaire sans 3 cartes");
+    await db.collection("presence").doc("b2").set({ at: db.ts(), hide: true });
+    await rejects(G.battleInvite(B1, { to: "b2" }), "failed-precondition", "bataille : pilote hors ligne ou présence masquée");
+    await db.collection("presence").doc("b2").set({ at: db.ts() });
     let inv = await G.battleInvite(B1, { to: "b2" });
     ok(inv.id && inv.expiresAt - NOW === 120000, "invitation valable 2 minutes");
     const msgs = db._col("private_chats/b1_b2/messages"); ok(msgs.size === 1 && Array.from(msgs.values())[0].battleId === inv.id, "invitation déposée dans le chat privé");

@@ -91,12 +91,14 @@
     async function requireAdmin(caller) { if (!(await deps.isAdmin(caller))) fail("permission-denied", "Réservé aux administrateurs."); }
 
     // ---------------------------------------------------------------- statistiques d'un pilote (identiques au calcul du site)
-    async function gatherStats(uid, c, total) {
+    async function gatherStats(uid, c, total, pool) {
       const s = core.BLANK_STATS();
       const q = (name, field) => col(name).where(field, "==", uid).limit(2000).get().then((r) => r.docs).catch(() => []);
-      const [laps, comments, likes, cars, events, rsvps, streak, entries, wins, gst] = await Promise.all([
+      const [laps, comments, likes, cars, events, rsvps, streak, entries, wins, gst, wl, fl, mentor] = await Promise.all([
         col("global_laps").limit(3000).get().then((r) => r.docs).catch(() => []), q("comments", "uid"), q("likes", "uid"), q("community_cars", "uid"),
-        q("events", "uid"), q("rsvps", "uid"), col("streaks").doc(uid).get().catch(() => null), q("contest_entries", "uid"), q("contests", "winnerUid"), col("gstats").doc(uid).get().catch(() => null)
+        q("events", "uid"), q("rsvps", "uid"), col("streaks").doc(uid).get().catch(() => null), q("contest_entries", "uid"), q("contests", "winnerUid"), col("gstats").doc(uid).get().catch(() => null),
+        col("wishlists").doc(uid).get().catch(() => null), col("follows").doc(uid).get().catch(() => null),
+        col("mentor_requests").where("mentorUid", "==", uid).where("status", "==", "accepted").limit(500).get().then((r) => r.size).catch(() => 0)
       ]);
       const byTrack = new Map(), tracks = new Set();
       laps.forEach((d) => {
@@ -115,6 +117,23 @@
       s.comments = comments.length; s.likes = likes.length; s.cars = cars.length; s.events = events.length; s.rsvps = rsvps.length;
       if (streak && streak.exists) { const x = streak.data(); s.days = x.days || 0; s.best = Math.max(x.best || 0, x.days || 0); s.last = x.last || ""; }
       s.cards = c.count || 0; s.specials = c.specials || 0; s.trades = c.trades || 0; s.chal = c.chal || 0;
+      // mêmes compteurs que le site (marques, raretés, albums, niveaux de carte, souhaits, suivis, parrainages) : sinon un succès « obtenu » à l'écran était refusé ici
+      s.opened = Number(c.opened) || 0; s.mentored = Number(mentor) || 0;
+      s.wish = wl && wl.exists && Array.isArray(wl.data().ids) ? wl.data().ids.length : 0;
+      if (fl && fl.exists) { const x = fl.data(); s.follows = (x.cars || []).length + (x.brands || []).length; }
+      if (pool && pool.list) {
+        const byId = new Map(pool.list.map((x) => [x.id, x])), owned = c.owned || {}, lv = c.lv || {};
+        try { core.setBrandsTotal(new Set(pool.list.map((x) => core.familyOf(x.brand))).size); } catch (_) { /* ignoré */ }
+        Object.keys(owned).forEach((id) => {
+          if (!(owned[id] > 0) || core.isSpecial(id)) return;
+          const car = byId.get(id); if (!car) return;
+          const fam = core.familyOf(car.brand); s.byBrand[fam] = (s.byBrand[fam] || 0) + 1;
+          const r = pool.rar && pool.rar.get(id); if (r) s.rar[r] = (s.rar[r] || 0) + 1;
+        });
+        s.brandsOwned = Object.keys(s.byBrand).length;
+        Object.keys(lv).forEach((id) => { if (lv[id] > 1) s.upgraded++; if (lv[id] > s.maxlv) s.maxlv = lv[id]; });
+        if (s.cards > 0) { try { s.sets = core.setsOf(pool.list).filter((st) => st.ids.every((id) => owned[id] > 0)).length; } catch (_) { /* ignoré */ } }
+      }
       s.entries = entries.filter((d) => d.data().status === "approved").length; s.wins = wins.length;
       if (gst && gst.exists) { const x = gst.data(); s.fuse = Number(x.fuse) || 0; s.sold = Number(x.sold) || 0; s.bought = Number(x.bought) || 0; s.pm = Number(x.pmBest) || 0; s.quizDone = Number(x.quizDone) || 0; s.quizPerfect = Number(x.quizPerfect) || 0; s.quizL3 = Number(x.quizL3) || 0; s.quizPts = Number(x.quizPts) || 0; }
       return core.finish(s, total);
@@ -126,7 +145,7 @@
       const snap = await col("collections").doc(uid).get();
       const cur = snap.exists ? Object.assign(core.blankCollection(), snap.data()) : core.blankCollection();
       core.recount(cur);
-      const stats = await gatherStats(uid, cur, pool.list.length);
+      const stats = await gatherStats(uid, cur, pool.list.length, pool);
       let fresh = 0;
       const out = await db.runTransaction(async (tx) => {
         const d = await readCol(tx, uid);
@@ -1644,6 +1663,9 @@
       const toName = await nameOf(to);
       if (!toName) fail("not-found", "Pilote introuvable.");
       if (await isMuted(caller.uid)) fail("permission-denied", "Tu ne peux pas envoyer d'invitation pour le moment.");
+      // pas de défi à un pilote hors ligne (présence récente et non masquée)
+      const pr = await col("presence").doc(to).get().catch(() => null), px = pr && pr.exists ? pr.data() : null, pat = px && px.at && px.at.toMillis ? px.at.toMillis() : 0;
+      if (!px || px.hide || !pat || now() - pat > 5 * 60000) fail("failed-precondition", toName + " n'est pas en ligne : tu ne peux pas lui proposer de bataille.");
       const pool = await getPool(), mine = await battleHand(caller.uid, pool), his = await battleHand(to, pool);
       if (mine.length < 3) fail("failed-precondition", "Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100).");
       if (his.length < 3) fail("failed-precondition", toName + " n'a pas encore 3 cartes complètes : la bataille est impossible.");
@@ -1699,7 +1721,7 @@
       const pool = await getPool(), snap = await col("collections").doc(uid).get();
       const cur = snap.exists ? Object.assign(core.blankCollection(), snap.data()) : core.blankCollection();
       core.recount(cur);
-      const stats = await gatherStats(uid, cur, pool.list.length);
+      const stats = await gatherStats(uid, cur, pool.list.length, pool);
       if (stats.badges.indexOf(id) < 0) fail("failed-precondition", "Ce succès n'est pas encore obtenu.");
       const rw = core.badgeReward(b);
       return db.runTransaction(async (tx) => {
