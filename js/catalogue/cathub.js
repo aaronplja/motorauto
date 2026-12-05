@@ -21,9 +21,9 @@
     /** tuile illustrée (dessin dans js/game/hub-art.js, couleurs du thème) ; sans dessin : l'ancienne icône */
     const tile = (href, ico, t, s, key) => HA && HA[key] ? `<a class="hub-tile hub-art-tile hub-art-s hub-art-c" href="${href}">${HA[key]()}<span class="hub-txt"><b>${t}</b><small>${s}</small></span></a>` : `<a class="hub-tile" href="${href}"><i class="hub-ico hub-ico-svg" aria-hidden="true">${ico}</i><b>${t}</b><small>${s}</small></a>`;
     root.innerHTML = `<div class="hub-grid">
-      ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", "Catalogue de voitures.", "vehicules")}
-      ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Catalogue de moteurs.", "moteurs")}
-      ${tile("#/catalogue/magazines", ICO.mag, "Magazines", "Revues, catalogues, etc.", "magazines")}
+      ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", "Toutes les voitures.", "vehicules")}
+      ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Tous les moteurs.", "moteurs")}
+      ${tile("#/catalogue/magazines", ICO.mag, "Magazines", "Revues d'époque.", "magazines")}
     </div>`;
   }
   // ---- moteurs

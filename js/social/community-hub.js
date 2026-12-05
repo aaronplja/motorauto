@@ -17,30 +17,30 @@
   };
   const HUBS = {
     apercu: () => `<div class="hub-grid hub-grid-main">
-      ${tile("#/communaute/fil", I.fil, "Fil", "Actualité, entre pilotes.", "", "fil")}
-      ${tile("#/communaute/pilotes", I.membres, "Membres", "Retrouvez-vous entre vous.", "", "membres")}
-      ${tile("#/communaute/voitures", I.garages, "Garages", "Voitures de pilotes.", "", "garages")}
-      ${tile("#/clubs", I.clubs, "Clubs", "Clubs entre passionnés.", "", "clubs")}
-      ${tile("#/communaute/evenements", I.sorties, "Sorties", "Rassemblements, etc.", "", "sorties")}
-      ${tile("#/classement/chronos", I.classement, "Classement", "Chronos, records, etc.", "", "classement")}
+      ${tile("#/communaute/fil", I.fil, "Fil", "L'actualité des pilotes.", "", "fil")}
+      ${tile("#/communaute/pilotes", I.membres, "Membres", "Retrouve les pilotes.", "", "membres")}
+      ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures des pilotes.", "", "garages")}
+      ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club.", "", "clubs")}
+      ${tile("#/communaute/evenements", I.sorties, "Sorties", "Rassemblements et balades.", "", "sorties")}
+      ${tile("#/classement/chronos", I.classement, "Classement", "Chronos et records.", "", "classement")}
     </div>`,
     pilotes: () => `<div class="hub-grid">
-      ${tile("#/communaute/pilotes", "👥", "Liste des pilotes", "Retrouvez-vous entre vous.", "hub-feature", "membres")}
-      ${tile("#/communaute/voitures", "🚗", "Voitures des pilotes", "Voitures de pilotes.", "", "garages")}
-      ${tile("#/communaute/fil", "📰", "Fil d'actualité", "Actualité, entre pilotes.", "", "fil")}
-      ${tile("#/chat", "💬", "Salon", "Discute en direct avec les pilotes")}
+      ${tile("#/communaute/pilotes", "👥", "Liste des pilotes", "Retrouve les pilotes.", "hub-feature", "membres")}
+      ${tile("#/communaute/voitures", "🚗", "Voitures des pilotes", "Les voitures des pilotes.", "", "garages")}
+      ${tile("#/communaute/fil", "📰", "Fil d'actualité", "L'actualité des pilotes.", "", "fil")}
+      ${tile("#/chat", "💬", "Salon", "Discute en direct.")}
     </div>`,
     clubs: () => `<div class="hub-grid">
-      ${tile("#/clubs", "🛡️", "Clubs", "Clubs entre passionnés.", "hub-feature", "clubs")}
-      ${tile("#/communaute/evenements", "📅", "Sorties", "Rassemblements, etc.", "", "sorties")}
-      ${tile("#/communaute/carte", "🗺️", "Carte", "Les sorties et les clubs près de chez toi")}
+      ${tile("#/clubs", "🛡️", "Clubs", "Rejoins un club.", "hub-feature", "clubs")}
+      ${tile("#/communaute/evenements", "📅", "Sorties", "Rassemblements et balades.", "", "sorties")}
+      ${tile("#/communaute/carte", "🗺️", "Carte", "Sorties près de chez toi.")}
     </div>`,
     classements: () => `<div class="hub-grid">
-      ${tile("#/classement/chronos", "⏱️", "Chronos", "Les meilleurs temps par circuit", "hub-feature")}
-      ${tile("#/classement/circuits", "🏁", "Circuits", "Tous les circuits et leurs records")}
-      ${tile("#/classement/voitures", "🚘", "Voitures", "Les voitures préférées de la communauté")}
-      ${tile("#/classement/pilotes", "🏆", "Pilotes", "Le classement d'XP et de niveau")}
-      ${tile("#/classement/collection", "🎴", "Cartes", "Les plus beaux collectionneurs")}
+      ${tile("#/classement/chronos", "⏱️", "Chronos", "Meilleurs temps.", "hub-feature")}
+      ${tile("#/classement/circuits", "🏁", "Circuits", "Circuits et records.")}
+      ${tile("#/classement/voitures", "🚘", "Voitures", "Voitures préférées.")}
+      ${tile("#/classement/pilotes", "🏆", "Pilotes", "XP et niveau.")}
+      ${tile("#/classement/collection", "🎴", "Cartes", "Collectionneurs.")}
     </div>`
   };
   function draw() { Object.keys(HUBS).forEach((k) => { const el = document.getElementById("comm-hub-" + k); if (el) el.innerHTML = HUBS[k](); }); }

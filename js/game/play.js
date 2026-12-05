@@ -133,28 +133,28 @@
     const tile = (href, ico, title, sub, badge, cls) => `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${title}</b><small>${sub}</small>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`;
     const draw = (st) => {
       const html = group === "apercu" ? `<div class="hub-grid hub-grid-main">
-        ${cardsTile(T("Votre collection."))}
+        ${cardsTile(T("Ta collection."))}
         ${artTile("globe", "#/campagne", T("Campagne"), T("Avance dans l'histoire."), "")}
-        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète tes packs et cartes."), st.shopBadge)}
-        ${artTile("jeux", "#/jouer/minijeux", T("Jeux"), T("Mini-jeux et bien plus."), "")}
+        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète packs et cartes."), st.shopBadge)}
+        ${artTile("jeux", "#/jouer/minijeux", T("Jeux"), T("Mini-jeux et batailles."), "")}
         ${artTile("echanges", "#/jouer/echanges", T("Échanges"), T("Échange tes doublons."), st.tradeBadge)}
-        ${artTile("defis", "#/jouer/defis", T("Défis"), T("Remplis des objectifs."), st.chalBadge)}
+        ${artTile("defis", "#/jouer/defis", T("Défis"), T("Remplis tes objectifs."), st.chalBadge)}
       </div>` : group === "cartes" ? `<div class="hub-grid">
-        ${tile("#/jouer/collection", "🎴", T("Collection"), st.cards, "", "hub-feature")}
-        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète tes packs et cartes."), st.shopBadge)}
-        ${tile("#/fusion", HUBI.fusion, T("Fusion"), T("5 doublons → 1 carte au-dessus"), "")}
+        ${tile("#/jouer/collection", "🎴", T("Collection"), T("Albums et vitrine."), "", "hub-feature")}
+        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète packs et cartes."), st.shopBadge)}
+        ${tile("#/fusion", HUBI.fusion, T("Fusion"), T("Fusionne tes doublons."), "")}
       </div>` : group === "troc" ? `<div class="hub-grid">
         ${artTile("echanges", "#/jouer/echanges", "Échanges", T("Échange tes doublons."), st.tradeBadge, "hub-feature")}
-        ${tile("#/marche", HUBI.market, T("Marché"), T("Vends et achète des cartes"), "")}
-        ${tile("#/souhaits", HUBI.wish, T("Souhaits"), T("Qui cherche quoi, qui propose quoi"), "")}
+        ${tile("#/marche", HUBI.market, T("Marché"), T("Achète et vends."), "")}
+        ${tile("#/souhaits", HUBI.wish, T("Souhaits"), T("Cartes recherchées."), "")}
       </div>` : group === "minijeux" ? `<div class="hub-grid">
-        ${tile("#/quiz/devine", HUBI.guess, T("Devine la voiture"), T("Une voiture mystère par jour, six essais"), "")}
-        ${tile("#/duel", "🏁", "Duel", "0-100 km/h et 400 m en course", "")}
-        <a class="hub-tile" href="#/jouer/minijeux" data-battle-tile role="button"><i class="hub-ico hub-ico-svg" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="21" height="30" rx="4" transform="rotate(-14 15.5 24)"/><rect x="22" y="9" width="21" height="30" rx="4" transform="rotate(14 32.5 24)" fill="var(--accent)" stroke="var(--accent)"/><path d="M26.5 14l-5 10h6l-4 10" stroke="#fff" stroke-width="2.6"/></svg></i><b>Bataille</b><small>Contre l'IA ou contre un joueur, avec tes cartes</small></a>
+        ${tile("#/quiz/devine", HUBI.guess, T("Devine la voiture"), T("Une voiture par jour."), "")}
+        ${tile("#/duel", "🏁", "Duel", T("Course en duel."), "")}
+        <a class="hub-tile" href="#/jouer/minijeux" data-battle-tile role="button"><i class="hub-ico hub-ico-svg" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="21" height="30" rx="4" transform="rotate(-14 15.5 24)"/><rect x="22" y="9" width="21" height="30" rx="4" transform="rotate(14 32.5 24)" fill="var(--accent)" stroke="var(--accent)"/><path d="M26.5 14l-5 10h6l-4 10" stroke="#fff" stroke-width="2.6"/></svg></i><b>Bataille</b><small>Contre l'IA ou un joueur.</small></a>
       </div>` : `<div class="hub-grid">
-        ${artTile("defis", "#/jouer/defis", "Défis", T("Remplis des objectifs."), st.chalBadge)}
-        ${tile("#/jouer/communautaires", "📸", "Défis communautaires", st.contest, "")}
-        ${tile("#/succes", HUBI.ach, T("Succès"), T("Tes badges et ta progression"), "")}
+        ${artTile("defis", "#/jouer/defis", "Défis", T("Remplis tes objectifs."), st.chalBadge)}
+        ${tile("#/jouer/communautaires", "📸", "Défis communautaires", T("Concours des pilotes."), "")}
+        ${tile("#/succes", HUBI.ach, T("Succès"), T("Badges et progression."), "")}
       </div>`;
       // pas de re-dessin identique (sinon les tuiles rejouent leur animation d'entrée : effet de clignotement)
       if (root.dataset.h === html) return;
