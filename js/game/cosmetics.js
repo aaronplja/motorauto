@@ -55,8 +55,8 @@
     const f = frameOk(c.frame) ? c.frame : "";
     const cur = im.dataset.cosmF || "";
     if (cur === f) return;
-    im.classList.remove("cosm-f", ...Array.from(im.classList).filter((x) => x.indexOf("cf-") === 0));
-    if (f) { im.classList.add("cosm-f", "cf-" + f); if (G.FRAMES[f].base) im.classList.add("cf-" + G.FRAMES[f].base); im.style.setProperty("--cf", G.FRAMES[f].color); }
+    im.classList.remove("cosm-f", ...Array.from(im.classList).filter((x) => x.indexOf("cf-") === 0 || x.indexOf("cfx-") === 0)); im.style.removeProperty("--cf2");
+    if (f) { im.classList.add(...G.frameCls(f).split(" ")); im.style.setProperty("--cf", G.FRAMES[f].color); if (G.FRAMES[f].c2) im.style.setProperty("--cf2", G.FRAMES[f].c2); }
     im.dataset.cosmF = f;
   }
   function title(b, c) {

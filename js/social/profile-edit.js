@@ -23,7 +23,7 @@
     const el = $("pe-prev"); if (!el || !C.user) return;
     const eq = (window.MACosm && window.MACosm.get(C.user.uid)) || {}, av = ($("settings-avatar-preview") && $("settings-avatar-preview").getAttribute("src")) || (C.profile && C.profile.avatar) || "";
     const fr = eq.frame && G.FRAMES[eq.frame], ti = eq.title && G.TITLES[eq.title];
-    el.innerHTML = `<span class="pe-av${fr ? " cosm-f cf-" + eq.frame : ""}"${fr ? ` style="--cf:${fr.color}"` : ""}>${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ""}</span>
+    el.innerHTML = `<span class="pe-av${fr ? " " + G.frameCls(eq.frame) : ""}"${fr ? ` style="${G.frameVars(eq.frame)}"` : ""}>${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ""}</span>
       <div><b>${esc(($("settings-username") && $("settings-username").value) || (C.profile && C.profile.username) || "Pilote")}</b>${ti ? `<span class="cosm-title">${esc(T(G.TITLES[eq.title].name))}</span>` : `<small class="lap-meta">${T("Aucun titre équipé")}</small>`}</div>`;
   }
 

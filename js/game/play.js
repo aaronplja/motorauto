@@ -25,13 +25,23 @@
     document.dispatchEvent(new CustomEvent("ma:chalready", { detail: n }));
   }
   /** points rouges : récompenses de succès obtenues mais pas encore récupérées */
-  function paintBadgeDot() {
+  let badgeInit = "";
+  async function paintBadgeDot() {
+    const root = document.documentElement;
+    if (!C.user) { root.removeAttribute("data-badge-ready"); badgeInit = ""; return; }
+    // les succès et la collection se chargent une fois (puis restent en mémoire) : le point ne dépend plus de l'ordre d'arrivée des données
+    if (badgeInit !== C.user.uid) {
+      badgeInit = C.user.uid;
+      try { if (window.MACards && !(window.MACards.mine && window.MACards.mine())) await window.MACards.load(); } catch (_) { /* collection indisponible */ }
+      try { if (window.MAGame) await window.MAGame.loadAll(); } catch (_) { /* succès indisponibles */ }
+    }
     let n = 0;
     try {
-      const d = C.user && window.MACards && window.MACards.mine ? window.MACards.mine() : null;
+      const d = window.MACards && window.MACards.mine ? window.MACards.mine() : null;
       if (d && window.MAGame) { const done = new Set(d.bclaimed || []); n = window.MAGame.statsOf(C.user.uid).badges.filter((id) => !done.has(id)).length; }
     } catch (_) { n = 0; }
-    document.documentElement.toggleAttribute("data-badge-ready", n > 0);
+    root.toggleAttribute("data-badge-ready", n > 0);
+    if (window.MACards && window.MACards.albumDot) window.MACards.albumDot();
     paintShopDot();
   }
   async function loadWeekly(force) {
@@ -258,7 +268,8 @@
     document.addEventListener("ma:game", () => paintBadgeDot());
     document.addEventListener("ma:badgeclaim", () => paintBadgeDot());
     document.addEventListener("ma:auth", () => { setTimeout(() => { if (C.user) loadWeekly(true).then(paintChalDot); else paintChalDot(); }, 1500); });
-    setTimeout(() => { if (C.user) loadWeekly().then(paintChalDot).catch(() => {}); }, 4000);
+    setTimeout(() => { if (C.user) loadWeekly().then(paintChalDot).catch(() => {}); paintBadgeDot(); }, 4000);
+    document.addEventListener("ma:auth", () => { badgeInit = ""; setTimeout(paintBadgeDot, 2500); });
     document.addEventListener("ma:route", () => setTimeout(() => { paintShopDot(); paintBadgeDot(); }, 120));
   });
   document.addEventListener("click", (e) => {

@@ -791,6 +791,12 @@
     try { const s = await C.db.collection("set_claims").doc(C.user.uid).get(); claims = s.exists ? (s.data().done || {}) : {}; } catch (_) { claims = {}; }
     claimsUid = C.user.uid;
   }
+  /** point rouge « un album complet attend sa récompense » (attribut sur la page, lu par le CSS) */
+  async function albumDot() {
+    let n = 0;
+    try { await loadClaims(); if (C.user && doc && claims) n = allSets().filter((x) => x.ids.length && x.ids.every((id) => countOf(id) > 0) && !claims[x.id]).length; } catch (_) { n = 0; }
+    document.documentElement.toggleAttribute("data-album-ready", n > 0);
+  }
   const SC_BG = { carbon: "Carbone", sunset: "Coucher de soleil", night: "Nuit étoilée", garage: "Garage", neon: "Néon", gold: "Or" };
   async function loadShowcase(uid) {
     try { const s = await C.db.collection("showcases").doc(uid).get(); const d = s.exists ? s.data() : {}; return { ids: Array.isArray(d.ids) ? d.ids : [], cars: Array.isArray(d.cars) ? d.cars : [], bg: SC_BG[d.bg] ? d.bg : "" }; } catch (_) { return { ids: [], cars: [] }; }
@@ -950,8 +956,7 @@
     const nShow = ((showcase && showcase.ids) || []).filter((id) => isOwned(id) && cardObj(id)).length;
     const packReady = !!doc && (doc.lastPack !== day() || doc.bonus > 0 || doc.wheelDay !== day());
     const A = (window.MAEmoji && window.MAEmoji.hubArt) || {};
-    const albumsReady = !!(claims && allSets().some((x) => x.ids.length && x.ids.every((id) => countOf(id) > 0) && !claims[x.id]));
-    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art${key === "albums" && albumsReady ? " has-dot" : ""}" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
+    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
     const wide = (cls, attrs, key, ico, t, sub, tag) => `<${tag || "a"} ${tag === "button" ? 'type="button" ' : ""}class="cg-shopbtn cg-artbtn ${cls}" ${attrs}>${A[key] ? A[key]() : `<span class="cg-sb-ico">${ICN(ico)}</span>`}<span class="cg-sb-t"><b>${t}</b><small>${sub}</small></span></${tag || "a"}>`;
     return `<div class="cg-hubbtns">
       ${hb("#/jouer/albums", "albums", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>', "Albums", "Tes séries.")}
@@ -1031,7 +1036,7 @@
     if (busy) return; busy = true; renderHero();
     try {
       const r = await API("claimSets", {});
-      claims = r.done || claims; applyDoc(r.doc);
+      claims = r.done || claims; applyDoc(r.doc); albumDot();
       if (r.claimed && r.claimed.length) {
         C.toast("Album complété : " + r.claimed.map((x) => x.name).join(", ") + " · +" + r.total + " cristaux" + (r.legends && r.legends.length ? " · carte Héritage obtenue !" : ""), "ok");
         if (r.legends && r.legends.length) { buzz([30, 40, 60]); const lg = cardObj(r.legends[0]); if (lg) { busy = false; if (fromOverlay) closeOverlay(); showDetail(lg.id, [], {}); return; } }
@@ -1342,7 +1347,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { showReward, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

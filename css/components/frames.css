@@ -1,0 +1,16 @@
+/* Cadres d'avatar : styles supplémentaires (double et triple anneau, pointillés, alternance de deux couleurs).
+   Les couleurs viennent de --cf et --cf2 (posées par js/game/cosmetics.js). */
+html:root .cosm-f.cosm-f.cfx-duo { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--cf), 0 0 0 6px var(--cf2, var(--cf)), 0 0 12px 4px color-mix(in srgb, var(--cf) 35%, transparent); }
+html:root .cosm-f.cosm-f.cfx-tri { box-shadow: 0 0 0 2px var(--cf), 0 0 0 4px var(--bg-surface), 0 0 0 6px var(--cf2, var(--cf)), 0 0 14px 4px color-mix(in srgb, var(--cf) 40%, transparent); }
+html:root .cosm-f.cosm-f.cfx-dash { outline: 3px dashed var(--cf); outline-offset: 3px; box-shadow: 0 0 0 2px var(--bg-surface), 0 0 10px 2px color-mix(in srgb, var(--cf) 40%, transparent); }
+html:root .cosm-f.cosm-f.cfx-dot { outline: 3px dotted var(--cf); outline-offset: 3px; box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--cf2, transparent); }
+html:root .cosm-f.cosm-f.cfx-swap { animation: cfxSwap 2.8s ease-in-out infinite; }
+@keyframes cfxSwap {
+  0%, 100% { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--cf), 0 0 0 6px var(--cf2, var(--cf)), 0 0 14px 4px color-mix(in srgb, var(--cf) 50%, transparent); }
+  50% { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--cf2, var(--cf)), 0 0 0 6px var(--cf), 0 0 16px 5px color-mix(in srgb, var(--cf2, var(--cf)) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { html:root .cosm-f.cosm-f.cfx-swap { animation: none; } }
+/* sélecteur : de nombreux cadres et titres, la liste reste lisible */
+.ssn-cos-grid { max-height: 26rem; overflow-y: auto; padding: 4px 2px; scrollbar-width: thin; }
+.ssn-cos { transition: transform .25s ease, border-color .25s ease, background-color .25s ease; }
+.ssn-cos:not(.lock):hover { transform: translateY(-2px); border-color: var(--accent, #ff4d2e); }

@@ -3,16 +3,25 @@
    Aucune règle !important : les styles existants restent prioritaires quand ils définissent déjà une transition.
    ========================================================================== */
 
-/* ---- points rouges ---- */
-html[data-badge-ready] :is(.hub-tile[href="#/succes"], .play-subtabs a[href="#/succes"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]),
-html[data-chal-ready] :is(.hub-tile[href="#/jouer/defis"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]),
-.cg-hb.has-dot { position: relative; }
-html[data-badge-ready] :is(.hub-tile[href="#/succes"], .play-subtabs a[href="#/succes"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"])::after,
-html[data-chal-ready] :is(.hub-tile[href="#/jouer/defis"], .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"])::after,
-.cg-hb.has-dot::after { content: ""; position: absolute; top: .55rem; right: .55rem; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px var(--bg-elevated, var(--bg-core)); animation: maDotPulse 1.8s ease-in-out infinite; pointer-events: none; }
-html[data-badge-ready] .play-subtabs a[href="#/succes"]::after { top: -3px; right: -3px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg-core); }
+/* ---- points rouges (récompenses à récupérer) : tuiles de Jouer, onglets et albums ---- */
+:is(.hub-tile, .page-tab, .cg-hb) { --dot-top: .7rem; --dot-side: .7rem; }
+html[data-badge-ready] .hub-tile:is([href="#/jouer/defis"], [href="#/succes"]),
+html[data-chal-ready] .hub-tile[href="#/jouer/defis"],
+html[data-album-ready] .hub-tile[href="#/jouer/cartes"],
+html[data-badge-ready] .play-subtabs a[href="#/succes"],
+html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"],
+html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"],
+html[data-album-ready] .cg-hb[href="#/jouer/albums"] { position: relative; }
+html[data-badge-ready] .hub-tile:is([href="#/jouer/defis"], [href="#/succes"])::after,
+html[data-chal-ready] .hub-tile[href="#/jouer/defis"]::after,
+html[data-album-ready] .hub-tile[href="#/jouer/cartes"]::after,
+html[data-badge-ready] .play-subtabs a[href="#/succes"]::after,
 html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
-html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after { top: 4px; right: 6px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--bg-core); }
+html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
+html[data-album-ready] .cg-hb[href="#/jouer/albums"]::after { content: ""; position: absolute; top: var(--dot-top); left: var(--dot-side); z-index: 3; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px var(--bg-surface, var(--bg-core)); animation: maDotPulse 1.8s ease-in-out infinite; pointer-events: none; }
+html[data-badge-ready] .play-subtabs a[href="#/succes"]::after { top: -3px; right: -3px; left: auto; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg-core); }
+html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
+html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after { top: 4px; right: 6px; left: auto; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--bg-core); }
 @keyframes maDotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
 
 /* ---- écran de récompense : la carte obtenue ---- */
@@ -41,4 +50,4 @@ html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]
 }
 @keyframes maFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes maRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .cg-hb.has-dot::after, html[data-badge-ready] *::after, html[data-chal-ready] *::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-badge-ready] *::after, html[data-chal-ready] *::after, html[data-album-ready] *::after { animation: none; } }

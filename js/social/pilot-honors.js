@@ -20,7 +20,7 @@
   const frameTile = (id, f, on, equipped, uid) => {
     const av = avatarSrc();
     return `<div class="ph-tile ${on ? "on" : "off"}${equipped ? " eq" : ""}" title="${esc(on ? T(f.name) : T(window.MACosm.req("f", id)))}">
-      <span class="ph-av cosm-f cf-${id}" style="--cf:${f.color}">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>
+      <span class="ph-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>
       <b>${esc(T(f.name))}</b><small>${equipped ? T("Équipé") : on ? T("Débloqué") : esc(T(window.MACosm.req("f", id)))}</small></div>`;
   };
   const titleTile = (id, t, on, equipped) => `<div class="ph-tile ph-t ${on ? "on" : "off"}${equipped ? " eq" : ""}" title="${esc(on ? T(t.name) : T(window.MACosm.req("t", id)))}">

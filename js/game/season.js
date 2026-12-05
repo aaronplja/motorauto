@@ -15,7 +15,7 @@
 
   function frameDemo(id) {
     const f = G.FRAMES[id], av = (C.profile && C.profile.avatar) || "";
-    return `<span class="ssn-av cosm-f cf-${id}${f.base ? " cf-" + f.base : ""}" style="--cf:${f.color}">${av ? `<img src="${C.esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>`;
+    return `<span class="ssn-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${av ? `<img src="${C.esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>`;
   }
   function tierHtml(t, sn, tier) {
     const r0 = G.passReward(t), cs = (doc() && doc().cosm) || [], got = sn.claimed.indexOf(t) >= 0, r = Object.assign({}, r0, { frame: r0.frame ? G.shownVariant(cs, "f", r0.frame, got) : "", title: r0.title ? G.shownVariant(cs, "t", r0.title, got) : "" }), can = !got && tier >= t, big = r.frame || r.title || r.bonus || r.freeze || r.epic || r.circuit || r.choice;
