@@ -898,7 +898,7 @@
   function shopHtml() {
     const rows = packRows(), canDaily = doc.lastPack !== day();
     const GA = (key, fb) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[key] ? A[key]() : `<span class="cg-gi">${fb}</span>`; };
-        return `<button type="button" class="cg-shopbtn cg-fusbtn cg-ratesbtn" data-rates><span class="cg-sb-ico">${ICN('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}</span><span class="cg-sb-t"><b>Taux et garanties</b><small>chances de drop, packs garantis</small></span><span class="cg-sb-go" aria-hidden="true">›</span></button>
+        return `<button type="button" class="cg-shopbtn cg-fusbtn cg-ratesbtn cg-artbtn" data-rates>${GA("taux", `<span class="cg-sb-ico">${ICN('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}</span>`)}<span class="cg-sb-t"><b>Taux et garanties</b><small>Chances de drop, packs garantis.</small></span></button>
         <div class="cg-free">
         <button type="button" class="cg-gift cg-gift-art ${canDaily ? "ready" : "off"}" data-pack="daily" ${canDaily && !busy ? "" : "disabled"} aria-label="Pack du jour">${GA("packJour", "🎁")}<b>${canDaily ? "Pack du jour" : "Reviens demain"}</b><small>${canDaily ? "3 cartes gratuites." : "Déjà ouvert."}</small></button>
         <button type="button" class="cg-gift cg-gift-art bonus ${doc.bonus ? "ready" : "off"}" data-pack="bonus" ${doc.bonus && !busy ? "" : "disabled"} aria-label="Pack bonus">${GA("packBonus", "★")}<b>${doc.bonus} pack${doc.bonus > 1 ? "s" : ""} bonus</b><small>Gagnés en jouant.</small></button>

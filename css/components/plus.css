@@ -498,3 +498,9 @@ html .cg-wheelblk .wh-row { flex-direction: column; align-items: flex-start; gap
 
 /* Moteurs : courroie, plus petite */
 .hub-art-c > .hub-art.hub-art-m { top: .8rem; right: .9rem; height: 54%; max-width: 70%; }
+
+/* Boutique : bouton « Taux et garanties » illustré */
+html button.cg-shopbtn.cg-artbtn.cg-ratesbtn { position: relative; overflow: hidden; width: 100%; min-height: 6.4rem; padding: 1rem 1.2rem; border-radius: 22px; color: var(--color-ink); background: var(--bg-elevated); border: 1px solid var(--stroke-line); box-shadow: none; gap: 0; align-items: center; text-align: left; transition: transform .3s var(--ease-out, ease), border-color .3s ease, box-shadow .3s ease; }
+html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:focus-visible { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow, var(--accent)); }
+.cg-ratesbtn.cg-artbtn .cg-sb-t b { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
+.cg-ratesbtn.cg-artbtn > .hub-art { position: absolute; top: 50%; right: .9rem; transform: translateY(-50%); height: 80%; max-width: 40%; }

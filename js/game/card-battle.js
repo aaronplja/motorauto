@@ -174,52 +174,11 @@
   }
 
   // ------------------------------------------------------------------ écran de préparation
-  function css() {
-    if (document.getElementById("bt-setup-css")) return;
-    const el = document.createElement("style"); el.id = "bt-setup-css";
-    el.textContent = `.bts{display:flex;flex-direction:column;gap:18px;color:var(--color-ink);text-align:left;max-height:calc(100vh - 150px);overflow:auto;padding:2px 2px 84px;position:relative}
-      .bts h3{margin:0;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--color-secondary);font-weight:700}
-      .bts small,.bts .mut{color:var(--color-secondary);font-size:.8rem;margin:0}
-      .bts-hero{display:flex;flex-direction:column;gap:4px}.bts-hero b{font-size:1.35rem;letter-spacing:-.01em}
-      .bts-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-      .bts-mode{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;font:inherit;cursor:pointer;transition:transform .18s,border-color .18s}
-      .bts-mode:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent)}.bts-mode:disabled{opacity:.55;cursor:default}
-      .bts-mode.day{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--bg-surface)),var(--bg-surface));border-color:color-mix(in srgb,var(--accent) 55%,var(--stroke-line))}
-      .bts-mode b{font-size:1.05rem}.bts-mode .pill{align-self:flex-start;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
-      .bts-mode .pill.gh{background:transparent;color:var(--color-secondary);border:1px solid var(--stroke-line)}
-      .bts-sec{display:flex;flex-direction:column;gap:10px}
-      .bts-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-      .bts-lv button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;font:inherit;cursor:pointer}
-      .bts-lv button b{font-size:.95rem}.bts-lv .dots{display:flex;gap:4px}.bts-lv .dots i{width:9px;height:9px;border-radius:50%;background:var(--stroke-line)}
-      .bts-lv button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg-surface))}.bts-lv button.on .dots i.f{background:var(--accent)}.bts-lv .dots i.f{background:var(--color-secondary)}
-      .bts .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--stroke-line);align-self:flex-start}
-      .bts .seg button{border:0;background:transparent;color:var(--color-secondary);border-radius:999px;padding:8px 16px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
-      .bts .seg button.on{background:var(--accent);color:var(--on-accent)}
-      .bts-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-      .bts-slot{aspect-ratio:3/4;border-radius:12px;border:1.5px dashed var(--stroke-line);background:var(--bg-surface);color:var(--color-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font:inherit;font-size:.66rem;line-height:1.15;text-align:center;overflow:hidden;cursor:pointer}
-      .bts-slot.f{border-style:solid;border-color:var(--accent);color:var(--color-ink);background:color-mix(in srgb,var(--accent) 10%,var(--bg-surface))}
-      .bts-slot b{font-size:.74rem;word-break:break-word}.bts-slot span{opacity:.75}
-      .bts .chip{align-self:flex-start;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.88rem;cursor:pointer}
-      .bts input[type=search]{width:100%;font:inherit;padding:10px 14px;border-radius:999px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;box-sizing:border-box}
-      .bts .rows{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
-      .bts .row{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--stroke-line);background:var(--bg-surface);color:inherit;border-radius:12px;padding:9px 12px;font:inherit;font-size:.88rem;cursor:pointer;text-align:left}
-      .bts .row.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg-surface))}
-      .bts .tag{font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke-line);color:var(--color-secondary);white-space:nowrap}
-      .bts .arenas{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
-      .bts .ar{flex:0 0 132px;height:72px;scroll-snap-align:start;border-radius:14px;border:2px solid transparent;color:#fff;font:inherit;font-size:.78rem;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7);display:flex;align-items:flex-end;padding:8px 10px;text-align:left;cursor:pointer;background-size:cover}
-      .bts .ar.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}.bts .ar.lock{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
-      .bts details{border:1px solid var(--stroke-line);border-radius:16px;background:var(--bg-surface);padding:12px 14px}.bts summary{cursor:pointer;font-weight:700;font-size:.9rem}
-      .bts .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:10px}.bts .stat{background:var(--bg-elevated);border-radius:12px;padding:8px;text-align:center}.bts .stat b{display:block;font-size:1.15rem}
-      .bts .hist{display:flex;flex-direction:column;gap:2px;margin-top:8px}.bts .hist div{display:flex;justify-content:space-between;font-size:.85rem;border-bottom:1px solid var(--stroke-line);padding:6px 0}.bts .w{color:#22c55e}.bts .l{color:#ef4444}
-      .bts-bar{position:sticky;bottom:0;margin-top:auto;padding:12px 0 2px;background:linear-gradient(to top,var(--bg-core,#09090b) 70%,transparent);display:flex;gap:8px}
-      .bts-bar .cta-btn{flex:1;border-radius:999px;justify-content:center}
-      @media(prefers-reduced-motion:reduce){.bts-mode{transition:none}}`;
-    document.head.appendChild(el);
-  }
+  const HA = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const btDoc = () => { const d = window.MACards && window.MACards.mine ? window.MACards.mine() : null; return (d && d.bt) || {}; };
   const dailyDone = () => { const d = window.MACards.mine(); return !!(d && d.bdDay === dayKey()); };
   function setupView() {
-    if (!ov) return; css();
+    if (!ov) return;
     const G = window.MAGameCore, bt = btDoc(), wins = Number(bt.w) || 0, mine = myPool();
     const arenas = G && G.ARENAS ? G.ARENAS : { classic: { name: "Piste classique", v: 0, bg: "" } };
     if (!arenas[cfg.arena] || (arenas[cfg.arena].v || 0) > wins) cfg.arena = "classic";
@@ -231,18 +190,18 @@
     const last = (bt.last || []).slice(0, 15).map((x) => { const d = new Date(x.t); const dt = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); return `<div><span>${esc(dt)} · IA ${esc((LEVELS[x.lv] || LEVELS.normal).label.toLowerCase())}${x.dl ? " · défi du jour" : ""}</span><b class="${x.r === "w" ? "w" : x.r === "l" ? "l" : ""}">${x.me} – ${x.ai} ${x.r === "w" ? "Victoire" : x.r === "l" ? "Défaite" : "Nul"}</b></div>`; }).join("");
     const LV = { easy: ["Facile", "Adversaire distrait", 1], normal: ["Normal", "Duel équilibré", 2], hard: ["Difficile", "Cartes fortes, réponses justes", 3] };
     const dd = dailyDone(), nSel = deckCars.length;
-    const slots = [0, 1, 2, 3, 4].map((i) => { const c = deckCars[i]; return c ? `<button type="button" class="bts-slot f" data-su-card="${esc(c.id)}" aria-label="Retirer ${esc(c.brand + " " + c.model)}"><b>${esc(c.brand)}</b><span>${esc(c.model)}</span></button>` : `<button type="button" class="bts-slot" data-su-pick aria-label="Ajouter une carte">+<span>Carte ${i + 1}</span></button>`; }).join("");
+    const slots = [0, 1, 2, 3, 4].map((i) => { const c = deckCars[i]; return c ? `<button type="button" class="bts-slot f" data-su-card="${esc(c.id)}" aria-label="Retirer ${esc(c.brand + " " + c.model)}">${card(c)}</button>` : `<button type="button" class="bts-slot" data-su-pick aria-label="Ajouter une carte">+<span>Carte ${i + 1}</span></button>`; }).join("");
     ov.querySelector(".bt").innerHTML = `<div class="bts">
       <div class="bts-hero"><b>Bataille de cartes</b><small>5 manches contre l'IA : à toi de choisir la caractéristique qui fera mouche.</small></div>
       <div class="bts-modes">
-        <button type="button" class="bts-mode day" data-su-go="daily" ${dd ? "disabled" : ""}><span class="pill">${dd ? "Relevé aujourd'hui" : "+" + DAILY_DUST + " cristaux"}</span><b>Défi du jour</b><small>Une seule tentative par jour, adversaire identique pour tous, récompense validée par le serveur.</small></button>
-        <button type="button" class="bts-mode" data-su-go="free"><span class="pill gh">Sans limite</span><b>Partie libre</b><small>Règle le niveau, ta main et l'arène ci-dessous. Pour l'entraînement.</small></button>
+        <button type="button" class="bts-mode day" data-su-go="daily" ${dd ? "disabled" : ""}>${HA("defis")}<span class="pill">${dd ? "Relevé aujourd'hui" : "+" + DAILY_DUST + " cristaux"}</span><b>Défi du jour</b><small>Une seule tentative par jour, adversaire identique pour tous, récompense validée par le serveur.</small></button>
+        <button type="button" class="bts-mode" data-su-go="free">${HA("bataille")}<span class="pill gh">Sans limite</span><b>Partie libre</b><small>Règle le niveau, ta main et l'arène ci-dessous. Pour l'entraînement.</small></button>
       </div>
       <div class="bts-sec"><h3>Niveau de l'IA</h3><div class="bts-lv" role="group" aria-label="Niveau de l'IA">${Object.keys(LEVELS).map((k) => `<button type="button" data-su-level="${k}" class="${cfg.level === k ? "on" : ""}"><b>${LV[k][0]}</b><span class="dots">${[1, 2, 3].map((n) => `<i class="${n <= LV[k][2] ? "f" : ""}"></i>`).join("")}</span><small>${LV[k][1]}</small></button>`).join("")}</div></div>
       <div class="bts-sec"><h3>Ta main</h3><div class="seg" role="group" aria-label="Choix de la main"><button type="button" data-su-deck="rand" class="${cfg.useDeck ? "" : "on"}">Aléatoire</button><button type="button" data-su-deck="custom" class="${cfg.useDeck ? "on" : ""}">Mon deck</button></div>
         ${cfg.useDeck ? `<div class="bts-slots">${slots}</div><p class="mut">${nSel} / 5 cartes${nSel < 3 ? " · 3 minimum" : ""}</p><button type="button" class="chip" data-su-pick>${picking ? "Fermer ma collection" : "Parcourir ma collection"}</button>
         ${picking ? `<input type="search" data-su-q placeholder="Rechercher dans tes cartes…" value="${esc(pickQ)}" aria-label="Rechercher"><div class="rows">${list.map((c) => `<button type="button" class="row ${cfg.deck.includes(c.id) ? "on" : ""}" data-su-card="${esc(c.id)}"><span>${esc(c.brand + " " + c.model)}</span><span class="tag">${RL[rarOf(c)] || ""}</span></button>`).join("") || '<p class="mut">Aucune carte trouvée.</p>'}</div>${mine.length > 60 ? '<small>Seules les 60 premières sont affichées : utilise la recherche.</small>' : ""}` : ""}` : `<p class="mut">Cinq cartes tirées au hasard dans ta collection à chaque partie.</p>`}</div>
-      <div class="bts-sec"><h3>Arène</h3><div class="arenas">${Object.keys(arenas).map((k) => { const a = arenas[k], ok = (a.v || 0) <= wins; return `<button type="button" class="ar ${cfg.arena === k ? "on" : ""} ${ok ? "" : "lock"}" style="background:${a.bg}" data-su-arena="${k}" ${ok ? "" : "disabled"}>${esc(a.name)}${ok ? "" : " · " + a.v + " victoires"}</button>`; }).join("")}</div></div>
+      <div class="bts-sec"><h3>Arène</h3><div class="arenas">${Object.keys(arenas).map((k) => { const a = arenas[k], ok = (a.v || 0) <= wins; return `<button type="button" class="ar ${cfg.arena === k ? "on" : ""} ${ok ? "" : "lock"}" style="--tint:${ARENA_TINT[k] || "var(--accent)"}" data-su-arena="${k}" ${ok ? "" : "disabled"}>${esc(a.name)}${ok ? "" : " · " + a.v + " victoires"}</button>`; }).join("")}</div></div>
       <details><summary>Mon historique · ${wins} victoire${wins > 1 ? "s" : ""}</summary><div class="stats"><div class="stat"><b>${wins}</b><small>Victoires</small></div><div class="stat"><b>${Number(bt.l) || 0}</b><small>Défaites</small></div><div class="stat"><b>${Number(bt.best) || 0}</b><small>Meilleure série</small></div><div class="stat"><b>${Number(bt.flawless) || 0}</b><small>Victoires 5-0</small></div><div class="stat"><b>${Number(bt.giant) || 0}</b><small>Géants abattus</small></div></div>
         <div class="hist">${last || '<p class="mut">Aucune bataille enregistrée pour l\'instant.</p>'}</div></details>
       <div class="bts-bar"><button type="button" class="cta-btn fill-btn" data-su-go="free">Lancer la partie libre</button></div>
@@ -281,7 +240,12 @@
     } catch (e) { C.toast(e.message || "Coup refusé par le serveur.", "err"); g.pick = -1; }
     g.busy = false; if (st === g && ov) view();
   }
-  function applyArena() { const G = window.MAGameCore, a = G && G.ARENAS && G.ARENAS[cfg.arena]; if (ov) ov.querySelector(".tcg-stage").style.background = a && a.bg ? a.bg : ""; }
+  /** teinte de l'arène : une lueur en haut de l'écran, mélangée à la couleur du thème (plus de fond sombre figé) */
+  const ARENA_TINT = { classic: "", sunset: "#ff7a3c", neon: "#19d3ff", alpine: "#7fb8ff", lemans: "#ffcd46", gold: "#ffd75a" };
+  function applyArena() {
+    if (!ov) return; const t = ARENA_TINT[cfg.arena];
+    if (t) ov.style.setProperty("--bat-glow", `radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, ${t} 30%, transparent), transparent 70%)`); else ov.style.removeProperty("--bat-glow");
+  }
 
   function close() {
     if (!ov) return;
@@ -296,7 +260,7 @@
     if (!(o && o.camp) && myPool().length < 3) { C.toast("Il te faut au moins 3 cartes complètes (chevaux, vitesse max et 0 à 100) pour lancer une bataille.", "err"); return; }
     cfg = loadCfg(); scr = "setup"; st = null; picking = false; pickQ = "";
     ov = document.createElement("div");
-    ov.className = "tcg-overlay"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Bataille de cartes");
+    ov.className = "tcg-overlay bat"; ov.dataset.kind = "battle"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Bataille de cartes");
     ov.innerHTML = `<div class="tcg-stage"><div class="bt"></div><button type="button" class="cta-btn btn-ghost" data-bt="close">Quitter</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("tcg-open");
     document.addEventListener("keydown", onKey);
@@ -320,7 +284,7 @@
         if (a === "close") close();
         else if (a === "again" && campMake) { const g = newCampGame(campMake()); if (g) { st = g; applyArena(); view(); } }
         else if (a === "again") { const g = newGame({ level: cfg.level, deck: cfg.useDeck ? cfg.deck : null, daily: false }); if (g) { st = g; applyArena(); view(); } }
-        else if (a === "menu") { st = null; scr = "setup"; picking = false; ov.querySelector(".tcg-stage").style.background = ""; setupView(); }
+        else if (a === "menu") { st = null; scr = "setup"; picking = false; applyArena(); setupView(); }
         else if (a === "next") { st.round++; startRound(st); view(); }
         else if (a === "unpick" && !st.shown) { st.pick = -1; view(); }
       } else if (h && !st.shown && st.pick < 0 && !st.used.has(Number(h.dataset.h))) {

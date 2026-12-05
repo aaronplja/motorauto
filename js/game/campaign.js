@@ -315,7 +315,7 @@
     deal();
     if (g.hand.length < 3 || g.foes.length < 3) { C.toast("Pas assez de voitures dans le catalogue pour cette bataille.", "err"); return; }
     ov = document.createElement("div");
-    ov.className = "tcg-overlay on"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", trial.title);
+    ov.className = "tcg-overlay on bat"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", trial.title);
     ov.innerHTML = `<div class="tcg-stage"><div class="bt"></div><button type="button" class="cta-btn btn-ghost" data-act="close">${T("Quitter")}</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("tcg-open"); document.addEventListener("keydown", onKey);
     ov.addEventListener("click", (ev) => {

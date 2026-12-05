@@ -18,6 +18,7 @@
   const carOf = (id) => (C.carsById && C.carsById.get(id)) || C.cars.find((c) => c.id === id) || (window.MACards.cardObj && window.MACards.cardObj(id));   // livrées et éditions limitées ne sont pas dans la liste des voitures
   const card = (id) => { const c = carOf(id); return c ? window.MACards.cardHtml(c, { owned: true }) : `<div class="bt-hidden">?</div>`; };
   const val = (id, k) => { const c = carOf(id); return Number(c && c.stats && c.stats[k]) || 0; };
+  const HA = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const fmtT = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const call = (name, data) => window.MAGameAPI.call(name, data);
   const side = () => (bt && bt.a === C.user.uid ? "a" : "b"), other = () => (side() === "a" ? "b" : "a");
@@ -26,7 +27,7 @@
   function shell(label) {
     if (!ov) {
       ov = document.createElement("div");
-      ov.className = "tcg-overlay"; ov.dataset.kind = "battle"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label || "Bataille");
+      ov.className = "tcg-overlay bat"; ov.dataset.kind = "battle"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label || "Bataille");
       ov.innerHTML = `<div class="tcg-stage"><div class="bt bl"></div><button type="button" class="cta-btn btn-ghost" data-bl="close">Quitter</button></div>`;
       document.body.appendChild(ov); document.body.classList.add("tcg-open");
       document.addEventListener("keydown", onKey);
@@ -57,9 +58,9 @@
     const box = shell("Choisir le mode de bataille");
     box.innerHTML = `<h2>Bataille de cartes</h2><p class="tcg-hint">Choisis ton adversaire</p>
       <div class="bl-modes">
-        <button type="button" class="bl-mode" data-bl="ai"><b>Contre l'IA</b><small>Entraînement tout de suite, sans récompense</small></button>
-        <button type="button" class="bl-mode" data-bl="search"><b>Multijoueur</b><small>Un pilote qui cherche aussi t'est trouvé, sinon une IA te défie après 20 s</small></button>
-        <button type="button" class="bl-mode" data-bl="players"><b>Défier un pilote</b><small>Il reçoit une invitation dans le chat, vous jouez en direct</small></button>
+        <button type="button" class="bl-mode" data-bl="ai">${HA("bataille")}<b>Contre l'IA</b><small>Entraînement tout de suite, sans récompense.</small></button>
+        <button type="button" class="bl-mode" data-bl="search">${HA("duel")}<b>Multijoueur</b><small>Un pilote qui cherche aussi t'est trouvé, sinon une IA te défie après 20 s.</small></button>
+        <button type="button" class="bl-mode" data-bl="players">${HA("membres")}<b>Défier un pilote</b><small>Il reçoit une invitation dans le chat, vous jouez en direct.</small></button>
       </div>`;
   }
 
@@ -67,26 +68,37 @@
   // ------------------------------------------------------------------ recherche d'adversaire (file d'attente serveur, IA après 20 s)
   const SEARCH_MS = 20000;
   let sr = null;
-  function searchStop() { if (sr) { clearInterval(sr.t); sr = null; } }
+  function searchStop() { if (sr) { clearInterval(sr.t); clearInterval(sr.u); sr = null; } }
   async function searchStart() {
     if (busy) return;
     if (!C.user) { C.toast("Connecte-toi pour lancer une bataille.", "err"); return; }
     try { await window.MACards.load(); } catch (_) { /* ignoré */ }
-    const box = shell("Recherche d'adversaire"), t0 = Date.now();
-    sr = { t: null, t0, polling: false };
-    box.innerHTML = `<h2>Recherche d'un adversaire…</h2><p class="tcg-hint">Nous cherchons un autre pilote qui lance aussi une bataille.</p><div class="bl-clock" id="bl-sr">20</div><div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-bl="srcancel">Annuler</button></div>`;
+    const box = shell("Recherche d'adversaire"), t0 = Date.now(), secs = Math.round(SEARCH_MS / 1000);
+    sr = { t: null, u: null, t0, polling: false, ending: false };
+    box.innerHTML = `<div class="bls"><h2>Recherche d'un adversaire…</h2><p class="tcg-hint">Nous cherchons un autre pilote qui lance aussi une bataille.</p>
+      <div class="bls-ring" role="timer" aria-label="Temps de recherche" style="--d:${secs}s"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/></svg><div><b id="bl-sr">${secs}</b><small>secondes</small></div></div>
+      <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-bl="srcancel">Annuler</button></div></div>`;
     const found = (id) => { searchStop(); watch(id); };
+    // temps écoulé : dernière vérification de la file, puis une IA relève le défi
+    const finish = async () => {
+      if (!sr || sr.ending) return; sr.ending = true;
+      const r = await call("battleQueue", { action: "leave" }).catch(() => ({}));
+      searchStop();
+      if (r && r.status === "matched" && r.id) { watch(r.id); return; }
+      close(); C.toast("Aucun pilote disponible : une IA te défie.", "ok"); aiOpen();
+    };
+    // le réseau est interrogé toutes les 2,5 s, mais le compte à rebours s'affiche en continu : une seconde à la fois, sans à-coups
     const poll = async () => {
-      if (!sr || sr.polling) return; sr.polling = true;
-      try {
-        const left = SEARCH_MS - (Date.now() - t0);
-        const el = $("#bl-sr", ov); if (el) el.textContent = String(Math.max(0, Math.ceil(left / 1000)));
-        if (left <= 0) { const r = await call("battleQueue", { action: "leave" }).catch(() => ({})); searchStop(); if (r && r.status === "matched" && r.id) { watch(r.id); return; } close(); C.toast("Aucun pilote disponible : une IA te défie.", "ok"); aiOpen(); return; }
-        const r = await call("battleQueue", { action: "join" });
-        if (r && r.status === "matched" && r.id) found(r.id);
-      } catch (e) { searchStop(); close(); C.toast(e.message || "Recherche impossible.", "err"); }
+      if (!sr || sr.polling || sr.ending) return; sr.polling = true;
+      try { const r = await call("battleQueue", { action: "join" }); if (r && r.status === "matched" && r.id) found(r.id); }
+      catch (e) { searchStop(); close(); C.toast(e.message || "Recherche impossible.", "err"); return; }
       if (sr) sr.polling = false;
     };
+    sr.u = setInterval(() => {
+      if (!sr) return; const left = SEARCH_MS - (Date.now() - t0), el = $("#bl-sr", ov);
+      if (el) { const v = String(Math.max(0, Math.ceil(left / 1000))); if (el.textContent !== v) el.textContent = v; }
+      if (left <= 0) finish();
+    }, 200);
     sr.t = setInterval(poll, 2500); poll();
   }
   async function searchCancel() { searchStop(); const r = await call("battleQueue", { action: "leave" }).catch(() => ({})); if (r && r.status === "matched" && r.id) { watch(r.id); return; } close(); }
