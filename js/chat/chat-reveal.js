@@ -15,7 +15,7 @@
   const tagKids = (box, base, step, max) => { if (!box) return 0; const k = Array.prototype.slice.call(box.children, -max); k.forEach((c, i) => run(c, i, base, step)); return k.length; };
 
   // ---- ouverture du salon : en-tête, recherche, onglets, puis la liste dès qu'elle est remplie
-  function intro() {
+  function intro(now) {
     ["#chat-side .side-head", "#chat-side .side-search", "#chat-side .side-tabs"].forEach((s, i) => run(document.querySelector(s), i, 30, 60));
     const lists = [$("chat-channels-list"), $("chat-convs-list")].filter(Boolean);
     let done = false;
@@ -25,9 +25,15 @@
       let n = 0; lists.forEach((l) => { tagKids(l, 180 + n * 40, 45, 10); n += Math.min(l.children.length, 3); });
     };
     const mo = new MutationObserver(fill);
-    lists.forEach((l) => mo.observe(l, { childList: true }));
+    if (!now) lists.forEach((l) => mo.observe(l, { childList: true }));
     fill();
     setTimeout(() => { done = true; mo.disconnect(); }, 6000);
+  }
+  /** retour sur le salon (page gardée en mémoire par le site) : on rejoue l'apparition de ce qui est déjà affiché */
+  function replay() {
+    const app = $("chat-app"); if (!app) return;
+    if (app.dataset.view === "conv") { const m = $("chat-messages-container"), h = document.querySelector(".conv-head"); run(h, 0, 0, 0); tagKids(m, 90, 35, 10); return; }
+    intro(true);
   }
 
   // ---- ouverture d'une conversation : en-tête, puis les derniers messages déjà présents
@@ -51,6 +57,7 @@
     const g = $("guide-btn"); if (g) g.addEventListener("click", () => { try { window.parent.postMessage({ ma: "guide" }, location.origin); } catch (_) { /* hors cadre */ } });
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     intro(); conversation();
+    window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.ma === "chat-enter" && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) replay(); });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

@@ -113,7 +113,7 @@
   window.addEventListener("message", (e) => {
     if (e.origin !== location.origin || !frame || e.source !== win()) return;
     const d = e.data || {};
-    if (d.ma === "chat-ready") { ready = true; const l = $("chat-embed-load"); if (l) l.hidden = true; sync(); if (pending) { go(pending); pending = ""; } }
+    if (d.ma === "chat-ready") { ready = true; const l = $("chat-embed-load"); if (l) l.hidden = true; sync(); if (pending) { go(pending); pending = ""; } if (onChat) replay(); }
     else if (d.ma === "chat-view") { view = d.view; flag(); }
     else if (d.ma === "chat-pre") pre();
     else if (d.ma === "chat-focus") { hold = true; clearTimeout(preT); note("FOCUS"); fitKb(); }
@@ -149,6 +149,8 @@
   const later = () => { clearTimeout(st); st = setTimeout(() => { settle(); remeasure(); }, 60); };
   if (vv) { vv.addEventListener("resize", later); vv.addEventListener("scroll", later); }
   window.addEventListener("scroll", later, { passive: true });
+  /** le chat reste en mémoire : à chaque arrivée sur #/chat, la page intégrée rejoue son apparition douce */
+  function replay() { const w = win(); if (w) { try { w.postMessage({ ma: "chat-enter" }, location.origin); } catch (_) { /* cadre pas prêt */ } } }
   function go(sub) { const w = win(); if (w && sub && w.location.hash !== "#" + sub) w.location.hash = "#" + sub; }
 
   // préchargement : dès que le doigt / la souris s'approche de l'onglet Chat
@@ -158,7 +160,8 @@
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     ctx.Router.register("chat", {
       enter: (p) => {
-        onChat = true; make(p && p.sub ? p.sub : "");
+        const was = onChat; onChat = true; make(p && p.sub ? p.sub : "");
+        if (!was && ready) setTimeout(replay, 60);
         if (p && p.sub) { if (ready) go(p.sub); else pending = p.sub; }
         flag();
       }
