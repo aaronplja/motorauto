@@ -504,3 +504,4 @@ html button.cg-shopbtn.cg-artbtn.cg-ratesbtn { position: relative; overflow: hid
 html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:focus-visible { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow, var(--accent)); }
 .cg-ratesbtn.cg-artbtn .cg-sb-t b { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
 .cg-ratesbtn.cg-artbtn > .hub-art { position: absolute; top: 50%; right: .9rem; transform: translateY(-50%); height: 80%; max-width: 40%; }
+.hub-art .s-ink { stroke: var(--color-ink); }

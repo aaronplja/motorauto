@@ -42,8 +42,20 @@
   /** la berline de référence sur une route */
   art.vehicules = () => svg("hub-art-s", "88 30 210 108", "210/108", `<path d="M120 112 H292" class="f-none s-soft" stroke-width="2" stroke-linecap="round"/>${car("translate(92 8) scale(.3)", "f-bg", "s-ac", "f-pale", "f-pale")}<path d="M100 117 H292" class="f-none s-ac" stroke-width="2.4" stroke-linecap="round"/><path d="M150 126 H292 M190 135 H292" class="f-none s-soft" stroke-width="2" stroke-linecap="round"/>`);
   /** courroie de distribution entre deux poulies */
-  art.moteurs = () => { const x1 = 205, y1 = 96, r1 = 30, x2 = 262, y2 = 62, r2 = 17, d = Math.hypot(x2 - x1, y2 - y1), an = Math.atan2(y2 - y1, x2 - x1), off = Math.acos((r1 - r2) / d), pt = (x, y, r, a) => [(x + r * Math.cos(a)).toFixed(1), (y + r * Math.sin(a)).toFixed(1)], a1 = an + off, a2 = an - off, p1 = pt(x1, y1, r1, a1), p2 = pt(x2, y2, r2, a1), p3 = pt(x2, y2, r2, a2), p4 = pt(x1, y1, r1, a2), belt = `M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} A${r2} ${r2} 0 0 0 ${p3[0]} ${p3[1]} L${p4[0]} ${p4[1]} A${r1} ${r1} 0 1 0 ${p1[0]} ${p1[1]} Z`;
-    return svg("hub-art-s hub-art-m", "148 36 142 98", "142/98", `<path d="${belt}" class="f-none s-ac" stroke-width="5" stroke-linejoin="round"/><path d="${belt}" class="f-none s-ac" stroke-width="11" stroke-dasharray="3 4" stroke-linejoin="round"/><circle cx="${x1}" cy="${y1}" r="22" class="f-bg s-ac" stroke-width="2.4"/><circle cx="${x1}" cy="${y1}" r="9" class="f-pale s-ac" stroke-width="2.4"/><circle cx="${x1}" cy="${y1}" r="3" class="f-ac"/><circle cx="${x2}" cy="${y2}" r="10" class="f-bg s-ac" stroke-width="2.4"/><circle cx="${x2}" cy="${y2}" r="3.5" class="f-ac"/><path d="M158 56 v8 M154 60 h8" class="f-none s-tail" stroke-width="2" stroke-linecap="round"/>`); };
+  art.moteurs = () => {
+    const x1 = 205, y1 = 96, r1 = 30, x2 = 262, y2 = 62, r2 = 17, d = Math.hypot(x2 - x1, y2 - y1), an = Math.atan2(y2 - y1, x2 - x1), off = Math.acos((r1 - r2) / d);
+    const pt = (x, y, r, a) => [(x + r * Math.cos(a)).toFixed(1), (y + r * Math.sin(a)).toFixed(1)], a1 = an + off, a2 = an - off;
+    const p1 = pt(x1, y1, r1, a1), p2 = pt(x2, y2, r2, a1), p3 = pt(x2, y2, r2, a2), p4 = pt(x1, y1, r1, a2);
+    const belt = `M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} A${r2} ${r2} 0 0 0 ${p3[0]} ${p3[1]} L${p4[0]} ${p4[1]} A${r1} ${r1} 0 1 0 ${p1[0]} ${p1[1]} Z`;
+    const hex = (cx, cy, r) => `<polygon points="${[0, 1, 2, 3, 4, 5].map((i) => `${(cx + r * Math.cos((Math.PI / 3) * i)).toFixed(1)},${(cy + r * Math.sin((Math.PI / 3) * i)).toFixed(1)}`).join(" ")}" class="f-ac"/>`;
+    const holes = (cx, cy, R, n, r, rot) => Array.from({ length: n }, (_, i) => `<circle cx="${(cx + R * Math.cos(rot + (2 * Math.PI * i) / n)).toFixed(1)}" cy="${(cy + R * Math.sin(rot + (2 * Math.PI * i) / n)).toFixed(1)}" r="${r}" class="f-pale"/>`).join("");
+    const teeth = (cx, cy, r, n, w) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="f-none s-ac" stroke-width="${w}" stroke-dasharray="${((Math.PI * r) / n).toFixed(2)} ${((Math.PI * r) / n).toFixed(2)}"/>`;
+    const mark = (cx, cy, r, deg) => { const a = (deg * Math.PI) / 180; return `<path d="M${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)} L${(cx + (r - 6) * Math.cos(a)).toFixed(1)} ${(cy + (r - 6) * Math.sin(a)).toFixed(1)}" class="f-none s-ink" stroke-width="2" stroke-linecap="round"/>`; };
+    return svg("hub-art-s hub-art-m", "148 36 142 98", "142/98", `<path d="${belt}" class="f-none s-ac" stroke-width="2.2" stroke-linejoin="round"/><path d="${belt}" class="f-none s-ac" stroke-width="5" stroke-dasharray="1.4 3" stroke-linejoin="round" opacity=".7"/>`
+      + `<circle cx="${x1}" cy="${y1}" r="25" class="f-bg s-ac" stroke-width="2"/>${teeth(x1, y1, 22.5, 22, 3)}<circle cx="${x1}" cy="${y1}" r="15" class="f-none s-ac" stroke-width="1.4"/>${holes(x1, y1, 10, 5, 3.2, 0.2)}${hex(x1, y1, 3.4)}${mark(x1, y1, 24, -120)}`
+      + `<circle cx="${x2}" cy="${y2}" r="12" class="f-bg s-ac" stroke-width="2"/>${teeth(x2, y2, 10.5, 12, 2.4)}<circle cx="${x2}" cy="${y2}" r="4" class="f-pale s-ac" stroke-width="1.6"/>${mark(x2, y2, 12, -60)}`
+      + `<path d="M158 56 v8 M154 60 h8" class="f-none s-tail" stroke-width="2" stroke-linecap="round"/>`);
+  };
   /** deux magazines d'époque avec la berline en couverture */
   art.magazines = () => svg("hub-art-s hub-art-xl", "126 0 162 140", "162/140", mag(178, 66, -12, "f-ac", "s-acd", "f-bg", "f-on", "f-ac", "s-on", "f-acd", "f-acd") + mag(236, 72, 9, "f-bg", "s-ac", "f-ac", "f-ac", "f-bg", "s-ac", "f-pale", "f-pale"));
 
