@@ -1,0 +1,303 @@
+Lot de 300 voitures (brouillons cachés tant qu'il n'y a pas d'image).
+Deux façons de les publier : ajouter la photo par URL dans l'admin (bouton « Sans image »), ou déposer le JPG dans img/ avec le nom exact ci-dessous puis relancer le build.
+
+volkswagen-golf-gti-mk2-16v.jpg   <- Volkswagen Golf GTI Mk2 16V
+volkswagen-golf-g60-rallye.jpg   <- Volkswagen Golf G60 Rallye
+volkswagen-karmann-ghia.jpg   <- Volkswagen Karmann Ghia
+volkswagen-type-2-bulli-t1.jpg   <- Volkswagen Type 2 Bulli T1
+volkswagen-golf-gti-w12-650.jpg   <- Volkswagen Golf GTI W12-650
+volkswagen-xl1.jpg   <- Volkswagen XL1
+audi-tt-mk1-quattro-sport.jpg   <- Audi TT Mk1 Quattro Sport
+bmw-m3-crt.jpg   <- BMW M3 CRT
+mercedes-benz-g63-amg-6x6.jpg   <- Mercedes-Benz G63 AMG 6x6
+mercedes-benz-e500-w124.jpg   <- Mercedes-Benz E500 W124
+mercedes-benz-sl-65-amg-black-series.jpg   <- Mercedes-Benz SL 65 AMG Black Series
+mercedes-benz-600-pullman.jpg   <- Mercedes-Benz 600 Pullman
+mercedes-benz-a45-s-amg.jpg   <- Mercedes-Benz A45 S AMG
+mercedes-benz-s65-amg-coupe.jpg   <- Mercedes-Benz S65 AMG Coupé
+porsche-911-singer-dls.jpg   <- Porsche 911 Singer DLS
+porsche-934-turbo-rsr.jpg   <- Porsche 934 Turbo RSR
+porsche-935-moby-dick.jpg   <- Porsche 935 Moby Dick
+ferrari-849-testarossa.jpg   <- Ferrari 849 Testarossa
+ferrari-testarossa-spider.jpg   <- Ferrari Testarossa Spider
+maserati-ghibli-gen-1.jpg   <- Maserati Ghibli Gen 1
+aston-martin-vantage-v600.jpg   <- Aston Martin Vantage V600
+aston-martin-lagonda-series-2.jpg   <- Aston Martin Lagonda Series 2
+jaguar-xjs-v12.jpg   <- Jaguar XJS V12
+jaguar-mark-2-3-8.jpg   <- Jaguar Mark 2 3.8
+lotus-elise-series-1.jpg   <- Lotus Elise Series 1
+bentley-blower-no-1.jpg   <- Bentley Blower No.1
+bentley-continental-r.jpg   <- Bentley Continental R
+rolls-royce-corniche.jpg   <- Rolls-Royce Corniche
+rolls-royce-spectre.jpg   <- Rolls-Royce Spectre
+ford-f-100-custom.jpg   <- Ford F-100 Custom
+ford-model-a-hot-rod.jpg   <- Ford Model A Hot Rod
+ford-ranchero.jpg   <- Ford Ranchero
+ford-falcon-xb-gt.jpg   <- Ford Falcon XB GT
+chevrolet-corvette-c3-stingray.jpg   <- Chevrolet Corvette C3 Stingray
+chevrolet-corvette-grand-sport.jpg   <- Chevrolet Corvette Grand Sport
+chevrolet-camaro-z28-1969.jpg   <- Chevrolet Camaro Z28 1969
+chevrolet-camaro-iroc-z.jpg   <- Chevrolet Camaro IROC-Z
+chevrolet-monte-carlo-ss.jpg   <- Chevrolet Monte Carlo SS
+chevrolet-blazer-k5.jpg   <- Chevrolet Blazer K5
+chevrolet-ss-sedan.jpg   <- Chevrolet SS Sedan
+dodge-charger-1969.jpg   <- Dodge Charger 1969
+cadillac-escalade.jpg   <- Cadillac Escalade
+cadillac-eldorado-1959.jpg   <- Cadillac Eldorado 1959
+jeep-willys-mb.jpg   <- Jeep Willys MB
+jeep-cj-7.jpg   <- Jeep CJ-7
+jeep-cherokee-xj.jpg   <- Jeep Cherokee XJ
+hummer-h2.jpg   <- Hummer H2
+gmc-typhoon.jpg   <- GMC Typhoon
+toyota-corolla-levin-ae92.jpg   <- Toyota Corolla Levin AE92
+toyota-celica-xx.jpg   <- Toyota Celica XX
+toyota-hilux-arctic-trucks.jpg   <- Toyota Hilux Arctic Trucks
+toyota-gr-corolla-morizo.jpg   <- Toyota GR Corolla Morizo
+toyota-aristo-v300.jpg   <- Toyota Aristo V300
+honda-acty.jpg   <- Honda Acty
+honda-prelude-type-s.jpg   <- Honda Prelude Type S
+honda-s660.jpg   <- Honda S660
+nissan-cedric.jpg   <- Nissan Cedric
+nissan-fairlady-z432.jpg   <- Nissan Fairlady Z432
+mazda-rx-8-spirit-r.jpg   <- Mazda RX-8 Spirit R
+mazda-carol.jpg   <- Mazda Carol
+mazda-familia-gt-x.jpg   <- Mazda Familia GT-X
+subaru-legacy-rs-turbo.jpg   <- Subaru Legacy RS Turbo
+mitsubishi-gto-twin-turbo.jpg   <- Mitsubishi GTO Twin Turbo
+mitsubishi-delica-space-gear.jpg   <- Mitsubishi Delica Space Gear
+suzuki-samurai.jpg   <- Suzuki Samurai
+suzuki-escudo-pikes-peak.jpg   <- Suzuki Escudo Pikes Peak
+daihatsu-mira-tr-xx.jpg   <- Daihatsu Mira TR-XX
+hyundai-pony-coupe.jpg   <- Hyundai Pony Coupe
+hyundai-veloster-n.jpg   <- Hyundai Veloster N
+hyundai-n-vision-74.jpg   <- Hyundai N Vision 74
+fiat-panda-4x4.jpg   <- Fiat Panda 4x4
+fiat-500-abarth.jpg   <- Fiat 500 Abarth
+fiat-x1-9.jpg   <- Fiat X1/9
+fiat-dino-spider.jpg   <- Fiat Dino Spider
+fiat-multipla.jpg   <- Fiat Multipla
+fiat-ritmo-130-tc-abarth.jpg   <- Fiat Ritmo 130 TC Abarth
+fiat-cinquecento-sporting.jpg   <- Fiat Cinquecento Sporting
+abarth-595-competizione.jpg   <- Abarth 595 Competizione
+abarth-695-biposto.jpg   <- Abarth 695 Biposto
+abarth-1000-tc.jpg   <- Abarth 1000 TC
+alfa-romeo-montreal.jpg   <- Alfa Romeo Montreal
+alfa-romeo-sz.jpg   <- Alfa Romeo SZ
+alfa-romeo-alfasud-ti.jpg   <- Alfa Romeo Alfasud ti
+alfa-romeo-junior-zagato.jpg   <- Alfa Romeo Junior Zagato
+alfa-romeo-75-turbo-evoluzione.jpg   <- Alfa Romeo 75 Turbo Evoluzione
+lancia-aurelia-b24-spider.jpg   <- Lancia Aurelia B24 Spider
+lancia-flaminia-gt.jpg   <- Lancia Flaminia GT
+lancia-gamma.jpg   <- Lancia Gamma
+lancia-beta-coupe.jpg   <- Lancia Beta Coupé
+seat-leon-cupra-280.jpg   <- Seat Leon Cupra 280
+seat-124-sport.jpg   <- Seat 124 Sport
+skoda-130-rs.jpg   <- Skoda 130 RS
+skoda-octavia-vrs.jpg   <- Skoda Octavia vRS
+skoda-favorit.jpg   <- Skoda Favorit
+skoda-1000-mb.jpg   <- Skoda 1000 MB
+saab-900-turbo.jpg   <- Saab 900 Turbo
+saab-sonett.jpg   <- Saab Sonett
+saab-9-3-viggen.jpg   <- Saab 9-3 Viggen
+saab-9000-aero.jpg   <- Saab 9000 Aero
+volvo-240-turbo.jpg   <- Volvo 240 Turbo
+volvo-c30-polestar.jpg   <- Volvo C30 Polestar
+volvo-p1800-es.jpg   <- Volvo P1800 ES
+volvo-242-group-a.jpg   <- Volvo 242 Group A
+volvo-850-btcc.jpg   <- Volvo 850 BTCC
+rover-sd1-vitesse.jpg   <- Rover SD1 Vitesse
+mg-mgb-gt-v8.jpg   <- MG MGB GT V8
+mg-tf.jpg   <- MG TF
+mg-zt-260.jpg   <- MG ZT-260
+mg-midget.jpg   <- MG Midget
+mg-cyberster.jpg   <- MG Cyberster
+triumph-spitfire.jpg   <- Triumph Spitfire
+triumph-tr7.jpg   <- Triumph TR7
+triumph-dolomite-sprint.jpg   <- Triumph Dolomite Sprint
+triumph-gt6.jpg   <- Triumph GT6
+austin-healey-sprite.jpg   <- Austin-Healey Sprite
+jensen-interceptor.jpg   <- Jensen Interceptor
+jensen-healey.jpg   <- Jensen Healey
+sunbeam-tiger.jpg   <- Sunbeam Tiger
+reliant-scimitar-gte.jpg   <- Reliant Scimitar GTE
+reliant-robin.jpg   <- Reliant Robin
+marcos-mantis.jpg   <- Marcos Mantis
+ginetta-g40.jpg   <- Ginetta G40
+westfield-xtr2.jpg   <- Westfield XTR2
+bristol-fighter.jpg   <- Bristol Fighter
+caterham-seven-csr.jpg   <- Caterham Seven CSR
+morgan-3-wheeler.jpg   <- Morgan 3 Wheeler
+morgan-plus-four.jpg   <- Morgan Plus Four
+tvr-chimaera.jpg   <- TVR Chimaera
+tvr-griffith-4-0.jpg   <- TVR Griffith 4.0
+tvr-sagaris.jpg   <- TVR Sagaris
+tvr-tamora.jpg   <- TVR Tamora
+noble-m600.jpg   <- Noble M600
+noble-m12.jpg   <- Noble M12
+radical-rxc.jpg   <- Radical RXC
+ariel-atom-v8.jpg   <- Ariel Atom V8
+lister-storm.jpg   <- Lister Storm
+spyker-c8-aileron.jpg   <- Spyker C8 Aileron
+donkervoort-d8-gto.jpg   <- Donkervoort D8 GTO
+wiesmann-mf5.jpg   <- Wiesmann MF5
+ktm-x-bow-gt.jpg   <- KTM X-Bow GT
+gumpert-apollo.jpg   <- Gumpert Apollo
+zenvo-tsr-s.jpg   <- Zenvo TSR-S
+ssc-ultimate-aero.jpg   <- SSC Ultimate Aero
+ssc-tuatara.jpg   <- SSC Tuatara
+saleen-s281.jpg   <- Saleen S281
+vector-w8.jpg   <- Vector W8
+vector-m12.jpg   <- Vector M12
+mosler-mt900.jpg   <- Mosler MT900
+panoz-esperante-gtr-1.jpg   <- Panoz Esperante GTR-1
+czinger-21c.jpg   <- Czinger 21C
+singer-911-dls.jpg   <- Singer 911 DLS
+ruf-ctr-yellowbird.jpg   <- Ruf CTR Yellowbird
+alpina-b10-bi-turbo.jpg   <- Alpina B10 Bi-Turbo
+brabus-rocket-900.jpg   <- Brabus Rocket 900
+gemballa-avalanche.jpg   <- Gemballa Avalanche
+mansory-vivere.jpg   <- Mansory Vivere
+techart-gtstreet-r.jpg   <- Techart GTstreet R
+delage-d8-120.jpg   <- Delage D8-120
+hispano-suiza-h6c.jpg   <- Hispano-Suiza H6C
+facel-vega-hk500.jpg   <- Facel Vega HK500
+simca-1000-rallye-2.jpg   <- Simca 1000 Rallye 2
+simca-aronde.jpg   <- Simca Aronde
+talbot-samba-rallye.jpg   <- Talbot Samba Rallye
+talbot-lotus-sunbeam.jpg   <- Talbot Lotus Sunbeam
+matra-bagheera.jpg   <- Matra Bagheera
+matra-murena.jpg   <- Matra Murena
+matra-rancho.jpg   <- Matra Rancho
+venturi-atlantique-300.jpg   <- Venturi Atlantique 300
+ligier-js2.jpg   <- Ligier JS2
+ligier-js-50.jpg   <- Ligier JS 50
+panhard-dyna-z.jpg   <- Panhard Dyna Z
+panhard-24-ct.jpg   <- Panhard 24 CT
+renault-twingo-1.jpg   <- Renault Twingo 1
+renault-espace-f1.jpg   <- Renault Espace F1
+peugeot-404.jpg   <- Peugeot 404
+peugeot-504-coupe-v6.jpg   <- Peugeot 504 Coupé V6
+peugeot-505-turbo.jpg   <- Peugeot 505 Turbo
+peugeot-508-pse.jpg   <- Peugeot 508 PSE
+peugeot-208-gti-30th.jpg   <- Peugeot 208 GTi 30th
+peugeot-308-r-hybrid.jpg   <- Peugeot 308 R HYbrid
+citroen-2cv.jpg   <- Citroën 2CV
+citroen-2cv-sahara.jpg   <- Citroën 2CV Sahara
+citroen-traction-avant.jpg   <- Citroën Traction Avant
+citroen-mehari.jpg   <- Citroën Méhari
+citroen-gs-birotor.jpg   <- Citroën GS Birotor
+citroen-cx-gti-turbo.jpg   <- Citroën CX GTi Turbo
+citroen-bx-gti.jpg   <- Citroën BX GTi
+citroen-zx-volcane.jpg   <- Citroën ZX Volcane
+citroen-c-elysee-wtcc.jpg   <- Citroën C-Elysée WTCC
+citroen-dyane.jpg   <- Citroën Dyane
+dacia-duster.jpg   <- Dacia Duster
+opel-astra-opc.jpg   <- Opel Astra OPC
+opel-kadett-gsi.jpg   <- Opel Kadett GSi
+opel-monza-gse.jpg   <- Opel Monza GSE
+opel-vectra-opc.jpg   <- Opel Vectra OPC
+opel-corsa-opc.jpg   <- Opel Corsa OPC
+opel-commodore-gs-e.jpg   <- Opel Commodore GS/E
+mini-cooper-s-r56.jpg   <- Mini Cooper S R56
+mini-clubman.jpg   <- Mini Clubman
+land-rover-defender-90.jpg   <- Land Rover Defender 90
+land-rover-range-rover-classic.jpg   <- Land Rover Range Rover Classic
+range-rover-velar.jpg   <- Range Rover Velar
+tesla-cybertruck.jpg   <- Tesla Cybertruck
+rivian-r1t.jpg   <- Rivian R1T
+fisker-karma.jpg   <- Fisker Karma
+byd-yangwang-u9.jpg   <- BYD Yangwang U9
+xiaomi-su7-ultra.jpg   <- Xiaomi SU7 Ultra
+zeekr-001-fr.jpg   <- Zeekr 001 FR
+hongqi-ca770.jpg   <- Hongqi CA770
+great-wall-tank-300.jpg   <- Great Wall Tank 300
+tata-nano.jpg   <- Tata Nano
+mahindra-thar.jpg   <- Mahindra Thar
+maruti-gypsy.jpg   <- Maruti Gypsy
+hindustan-ambassador.jpg   <- Hindustan Ambassador
+proton-satria-neo-r3.jpg   <- Proton Satria Neo R3
+perodua-kancil.jpg   <- Perodua Kancil
+holden-commodore-ss.jpg   <- Holden Commodore SS
+holden-monaro.jpg   <- Holden Monaro
+holden-torana-a9x.jpg   <- Holden Torana A9X
+holden-hsv-gts.jpg   <- Holden HSV GTS
+hsv-maloo.jpg   <- HSV Maloo
+chrysler-valiant.jpg   <- Chrysler Valiant
+chrysler-crossfire-srt-6.jpg   <- Chrysler Crossfire SRT-6
+plymouth-road-runner.jpg   <- Plymouth Road Runner
+plymouth-superbird.jpg   <- Plymouth Superbird
+plymouth-barracuda.jpg   <- Plymouth Barracuda
+plymouth-prowler.jpg   <- Plymouth Prowler
+pontiac-gto-judge.jpg   <- Pontiac GTO Judge
+pontiac-fiero-gt.jpg   <- Pontiac Fiero GT
+amc-javelin-amx.jpg   <- AMC Javelin AMX
+amc-gremlin.jpg   <- AMC Gremlin
+amc-pacer.jpg   <- AMC Pacer
+studebaker-golden-hawk.jpg   <- Studebaker Golden Hawk
+duesenberg-model-j.jpg   <- Duesenberg Model J
+cord-810.jpg   <- Cord 810
+delorean-dmc-12.jpg   <- DeLorean DMC-12
+checker-marathon.jpg   <- Checker Marathon
+shelby-cobra-daytona-coupe.jpg   <- Shelby Cobra Daytona Coupe
+shelby-super-snake.jpg   <- Shelby Super Snake
+callaway-corvette-sledgehammer.jpg   <- Callaway Corvette Sledgehammer
+chevrolet-chevelle-ss-454.jpg   <- Chevrolet Chevelle SS 454
+chevrolet-nova-ss.jpg   <- Chevrolet Nova SS
+volkswagen-polo-g40.jpg   <- Volkswagen Polo G40
+volkswagen-lupo-gti.jpg   <- Volkswagen Lupo GTI
+volkswagen-golf-gti-clubsport-s.jpg   <- Volkswagen Golf GTI Clubsport S
+opel-speedster.jpg   <- Opel Speedster
+bmw-e9-3-0-csi.jpg   <- BMW E9 3.0 CSi
+aston-martin-v8-vantage-zagato.jpg   <- Aston Martin V8 Vantage Zagato
+ford-mustang-shelby-gt500kr.jpg   <- Ford Mustang Shelby GT500KR
+chevrolet-camaro-ss-1le.jpg   <- Chevrolet Camaro SS 1LE
+audi-s1-e-tron-quattro-hoonitron.jpg   <- Audi S1 e-tron quattro Hoonitron
+lancia-fulvia-zagato.jpg   <- Lancia Fulvia Zagato
+alfa-romeo-8c-2900.jpg   <- Alfa Romeo 8C 2900
+rolls-royce-silver-cloud.jpg   <- Rolls-Royce Silver Cloud
+rolls-royce-silver-shadow.jpg   <- Rolls-Royce Silver Shadow
+rolls-royce-camargue.jpg   <- Rolls-Royce Camargue
+rolls-royce-silver-ghost.jpg   <- Rolls-Royce Silver Ghost
+citroen-c2-vts.jpg   <- Citroën C2 VTS
+nissan-skyline-ht-2000-gt-x.jpg   <- Nissan Skyline HT 2000 GT-X
+nissan-silvia-csp311.jpg   <- Nissan Silvia CSP311
+westfield-seiw.jpg   <- Westfield SEiW
+lister-knobbly.jpg   <- Lister Knobbly
+wiesmann-gt-mf4.jpg   <- Wiesmann GT MF4
+ktm-x-bow-r.jpg   <- KTM X-Bow R
+panoz-abruzzi.jpg   <- Panoz Abruzzi
+ruf-ctr3.jpg   <- Ruf CTR3
+donkervoort-d8-rs.jpg   <- Donkervoort D8 RS
+bizzarrini-5300-gt-strada.jpg   <- Bizzarrini 5300 GT Strada
+iso-rivolta-ir-300.jpg   <- Iso Rivolta IR 300
+cizeta-v16t.jpg   <- Cizeta V16T
+de-tomaso-guara.jpg   <- De Tomaso Guarà
+autobianchi-a112-abarth.jpg   <- Autobianchi A112 Abarth
+gmc-syclone.jpg   <- GMC Syclone
+ford-taurus-sho.jpg   <- Ford Taurus SHO
+lancia-037-stradale.jpg   <- Lancia 037 Stradale
+maserati-ghibli-ss.jpg   <- Maserati Ghibli SS
+volkswagen-corrado-g60.jpg   <- Volkswagen Corrado G60
+volkswagen-golf-country.jpg   <- Volkswagen Golf Country
+volkswagen-t3-syncro.jpg   <- Volkswagen T3 Syncro
+audi-coupe-gt.jpg   <- Audi Coupé GT
+ferrari-400i.jpg   <- Ferrari 400i
+ford-capri-rs-3100.jpg   <- Ford Capri RS 3100
+suzuki-swift-gti.jpg   <- Suzuki Swift GTi
+citroen-ax-gt.jpg   <- Citroën AX GT
+alfa-romeo-164-q4.jpg   <- Alfa Romeo 164 Q4
+saab-9-5-aero.jpg   <- Saab 9-5 Aero
+hyundai-coupe-tiburon.jpg   <- Hyundai Coupé Tiburon
+triumph-tr4.jpg   <- Triumph TR4
+austin-seven.jpg   <- Austin Seven
+morris-minor.jpg   <- Morris Minor
+jaguar-xj-s-twr.jpg   <- Jaguar XJ-S TWR
+mitsubishi-eclipse-spyder.jpg   <- Mitsubishi Eclipse Spyder
+fiat-126-bis.jpg   <- Fiat 126 Bis
+opel-insignia-opc.jpg   <- Opel Insignia OPC
+volvo-s60-polestar.jpg   <- Volvo S60 Polestar
+seat-ibiza-bocanegra.jpg   <- Seat Ibiza Bocanegra
+fiat-bravo-hgt.jpg   <- Fiat Bravo HGT
+chevrolet-cobalt-ss.jpg   <- Chevrolet Cobalt SS
+cadillac-xlr-v.jpg   <- Cadillac XLR-V
+ford-granada-ghia.jpg   <- Ford Granada Ghia

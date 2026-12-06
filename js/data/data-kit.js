@@ -20,7 +20,7 @@ const MAKIT = (function () {
       id, brand, model, category, years, description, image: imgOf(id), phases,
       records: (x.r || []).map((r) => ({ type: r[0], description: r[1] })), userRecords: [],
       history: x.h || "", anecdotes: (x.a || []).map((a) => ({ title: a[0], text: a[1] })),
-      related: x.rel || [], approx: !!x.approx, draft: !!x.draft, specs: x.s ? Object.assign({}, x.s) : undefined
+      related: x.rel || [], approx: !!x.approx, draft: !!x.draft, ip: x.ip || undefined, ic: x.ic || undefined, specs: x.s ? Object.assign({}, x.s) : undefined
     };
   }
   function push(list) {

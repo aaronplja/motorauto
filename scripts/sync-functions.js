@@ -19,7 +19,7 @@ const src = fs.readFileSync(path.join(root, "js/data/data.js"), "utf8").replace(
   + "\n" + fs.readFileSync(path.join(root, "js/data/data2.js"), "utf8")
   + "\n" + fs.readdirSync(path.join(root, "js/data")).filter((f) => /^data-(alfa|audi|lemans|bmw.*|mercedes.*|renault.*|alpine.*|rally.*|split|enrich.*)\.js$/.test(f)).map((f) => f.replace(/\.js$/, "")).sort((a, b) => (/enrich/.test(a) - /enrich/.test(b)) || (a < b ? -1 : 1)).concat([]).reduce((a, f) => a.concat(f), ["data-kit"]).map((f) => fs.readFileSync(path.join(root, "js/data/" + f + ".js"), "utf8")).join("\n");
 const cars = new Function(src + ";return MOTORAUTO_DATABASE;")();
-const list = cars.map((c) => MA.normalizeCar(c)).map((c) => ({ id: c.id, power: c.stats.power, speed: c.stats.speed || 0, zero: c.stats.zero || 0, name: (c.brand + " " + c.model).trim(), brand: c.brand, category: c.category, year: require(path.join(root, "js/game-core.js")).yearOf(c), pics: require(path.join(root, "js/game-core.js")).picKeys(c), draft: c.draft ? 1 : 0 }));
+const list = cars.map((c) => MA.normalizeCar(c)).map((c) => ({ id: c.id, power: c.stats.power, speed: c.stats.speed || 0, zero: c.stats.zero || 0, name: (c.brand + " " + c.model).trim(), brand: c.brand, category: c.category, year: require(path.join(root, "js/game-core.js")).yearOf(c), pics: require(path.join(root, "js/game-core.js")).picKeys(c), draft: c.draft && !fs.existsSync(path.join(root, "img", c.id + ".jpg")) ? 1 : 0 }));
 fs.writeFileSync(path.join(root, "functions/catalog-static.json"), JSON.stringify(list));
 console.log("functions/game-core.js copié · " + list.length + " voitures dans functions/catalog-static.json");
 
@@ -43,6 +43,6 @@ fs.writeFileSync(path.join(root, "js/catalogue/car-variants.js"), "/* généré 
 console.log("functions/catalog-variants.json · " + variants.length + " modèles séparés (plus ou moins) issus de " + new Set(variants.map((v) => v.base)).size + " fiches");
 
 // index léger des voitures pour les mentions « #bmw-m3-e46 » (messages, commentaires, bio) : identifiant, nom, années — chargé aussi par le chat
-const idx = cars.map((c) => [c.id, ((c.brand || "") + " " + (c.model || "")).replace(/\s+/g, " ").trim(), String(c.years || "")]);
+const idx = cars.filter((c) => !(c.draft && !fs.existsSync(path.join(root, "img", c.id + ".jpg")))).map((c) => [c.id, ((c.brand || "") + " " + (c.model || "")).replace(/\s+/g, " ").trim(), String(c.years || "")]);
 fs.writeFileSync(path.join(root, "js/catalogue/car-index.js"), "/* généré par scripts/sync-functions.js : ne pas modifier à la main */\nwindow.MA_CAR_INDEX = " + JSON.stringify(idx) + ";\n");
 console.log("js/catalogue/car-index.js · " + idx.length + " voitures");

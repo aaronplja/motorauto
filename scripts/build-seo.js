@@ -30,7 +30,7 @@ if (csvFile) {
   r.errors.forEach((e) => console.warn("CSV :", e));
   r.cars.forEach((c) => byId.set(c.id, c));
 }
-const cars = Array.from(byId.values()).map(MA.normalizeCar);
+const cars = Array.from(byId.values()).map(MA.normalizeCar).filter((c) => !(c.draft && !fs.existsSync(path.join(root, "img", c.id + ".jpg"))));   // fiche en préparation sans photo : pas de page publique
 
 const esc = MA.esc;
 const outDir = path.join(root, "voiture");

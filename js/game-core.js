@@ -741,7 +741,7 @@
     const group = (keyFn, prefix, kind, min, max, nameFn) => {
       const m = new Map();
       (list || []).forEach((c) => { const v = keyFn(c); if (!v && v !== 0) return; if (!m.has(v)) m.set(v, []); m.get(v).push(c.id); });
-      m.forEach((ids, v) => { if (ids.length >= min && ids.length <= max) add(prefix + ":" + v, nameFn ? nameFn(v) : v, kind, ids, LEGENDS[prefix + ":" + v]); });
+      m.forEach((ids, v) => { if (ids.length >= min && (ids.length <= max || (kind === "brand" && LEGENDS[prefix + ":" + v]))) add(prefix + ":" + v, nameFn ? nameFn(v) : v, kind, ids, LEGENDS[prefix + ":" + v]); });
     };
     group((c) => countryOf(c.brand), "country", "country", 2, 800, (v) => (COUNTRIES.find((k) => k.id === v) || {}).label || v);
     group((c) => decadeOf(c) || "", "decade", "decade", 2, 800, (v) => decadeLabel(Number(v)));
