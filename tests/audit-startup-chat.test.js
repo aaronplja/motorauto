@@ -14,7 +14,7 @@ ok("démarrage D2 (tracé), chargement C8 (respiration) et icône noire", () => 
   ["\\.spinner", "\\.chat-embed-spin", "\\.ptr span", "\\.skel-wrap::before", "\\.tcg-skeleton::before", "\\.ma-busy::after", "#ltips \\.lt-sp"].forEach((r) => assert.ok(new RegExp(r).test(bl), "loader : " + r));
   assert.ok(/maSpin/.test(bl) && /mask:/.test(bl), "rotor qui tourne (masque)");
   const fav = src.split("\n").filter((l) => /rel="icon"/.test(l)).join("");
-  assert.ok(/%23f6f3ec/.test(fav) && /%231f6b45/.test(fav) && /%230b0e0c/.test(fav) && !/%23ef4444/.test(fav), "favicon crème / rotor vert / disque noir");
+  assert.ok(/%23f6f3ec/.test(fav) && /%231f6b45/.test(fav) && !/%23ef4444/.test(fav), "favicon crème / rotor vert géant");
   assert.strictEqual(JSON.parse(read("manifest.webmanifest")).background_color, "#0b0e0c");
   const lt = read("js/loading-tips.js");
   assert.ok(/Unbounded/.test(lt) && !/ltSpin/.test(lt), "écran d'attente : police du logo + marque");
