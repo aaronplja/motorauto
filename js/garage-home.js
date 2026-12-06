@@ -33,7 +33,7 @@
     const page = document.getElementById("page-home");
     if (!page || document.getElementById("home-garage") || !document.documentElement.classList.contains("ma-garage")) return;
     const b = document.createElement("section"); b.id = "home-garage"; b.className = "stage-shell home-section gh gh-skel"; b.setAttribute("aria-busy", "true");
-    b.innerHTML = '<div class="gh-head"><div><h2 class="gh-title">&nbsp;<br>&nbsp;</h2></div></div>';
+    b.innerHTML = '<div class="gh-hero"><h2 class="gh-title">&nbsp;<br>&nbsp;</h2></div>';
     page.insertAdjacentElement("afterbegin", b);
   }
   /** visiteur : deux boutons d'action sous les chiffres du hero (créer un compte, parcourir le catalogue) */
@@ -123,7 +123,7 @@
     const href = canDaily || bonus > 0 ? "#/jouer/boutique" : "#/jouer/collection";
     const nm = who(), long = nm.length > 20 ? " gh-xl" : nm.length > 12 ? " gh-long" : "";
     const nd = st.days || 0;
-    box.innerHTML = `<div class="gh-head${long}"><h2 class="gh-title${long}">${T("Bon retour")},<br><em>${C.esc(nm)}.</em></h2>${nd ? `<a class="gh-streak" href="#/jouer/defis" aria-label="${T("Série")} : ${nd} ${T("jours")}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>${nf(nd)}</b><small>${T("jours")}</small></a>` : ""}</div>`;
+    box.innerHTML = `<a class="gh-hero${long}" href="#/pilotes" aria-label="${T("Mon profil")}"><svg class="gh-hero-art" viewBox="-105 -105 210 210" aria-hidden="true" focusable="false"><path class="gh-rot" transform="rotate(-20)" fill-rule="evenodd" d="M-79.9 -52.2A270 270 0 0 1 79.9 -52.2Q86.6 -50.0 85.1 -43.2A270 270 0 0 1 5.2 95.3Q0.0 100.0 -5.2 95.3A270 270 0 0 1 -85.1 -43.2Q-86.6 -50.0 -79.9 -52.2ZM-66.3 -33.9A6.5 6.5 0 1 0 -79.3 -33.9A6.5 6.5 0 1 0 -66.3 -33.9ZM-60.6 -47.8A4.2 4.2 0 1 0 -69.0 -47.8A4.2 4.2 0 1 0 -60.6 -47.8ZM72.3 -46.1A6.5 6.5 0 1 0 59.3 -46.1A6.5 6.5 0 1 0 72.3 -46.1ZM78.0 -32.2A4.2 4.2 0 1 0 69.6 -32.2A4.2 4.2 0 1 0 78.0 -32.2ZM13.5 80.0A6.5 6.5 0 1 0 0.5 80.0A6.5 6.5 0 1 0 13.5 80.0ZM-4.8 80.0A4.2 4.2 0 1 0 -13.2 80.0A4.2 4.2 0 1 0 -4.8 80.0ZM66.0 0.0A66 66 0 1 0 -66.0 0.0A66 66 0 1 0 66.0 0.0ZM61.0 0.0A61 61 0 1 0 -61.0 0.0A61 61 0 1 0 61.0 0.0ZM56.0 0.0A56 56 0 1 0 -56.0 0.0A56 56 0 1 0 56.0 0.0ZM52.0 0.0A52 52 0 1 0 -52.0 0.0A52 52 0 1 0 52.0 0.0Z"/><path class="gh-fl" transform="scale(.8)" d="M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z"/><text class="gh-n" x="0" y="3.4" text-anchor="middle">${nf(nd)}</text><text class="gh-j" x="0" y="14.3" text-anchor="middle">${T("jours").toUpperCase()}</text></svg><h2 class="gh-title${long}">${T("Bon retour")},<br><em>${C.esc(nm)}.</em></h2></a>`;
     let rest = document.getElementById("home-garage-rest");
     if (!rest) { rest = document.createElement("section"); rest.id = "home-garage-rest"; rest.className = "stage-shell home-section gh gh-rest"; box.insertAdjacentElement("afterend", rest); }
     document.querySelectorAll("#home-garage-rest").forEach((x, i) => { if (i) x.remove(); });
