@@ -1,20 +1,49 @@
-/* Accueil des visiteurs (non connectés) : présentation éditoriale. Le pilote connecté garde son accueil. */
-html.ma-garage .vl { display: none; }
+/* Accueil des visiteurs (non connectés), dans le même style que l'accueil du pilote : recherche en premier, boutons de compte, voiture du jour, chiffres. */
+html.ma-garage .vl, html.ma-garage .vlm { display: none; }
 html:not(.ma-garage) #page-home > .hero-stage { display: none; }
-.vl { display: flex; flex-direction: column; padding-block: 1.2rem 1.6rem; }
-.vl-top { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding-bottom: .8rem; border-bottom: 2px solid var(--color-ink); }
-.vl-brand { font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: .01em; color: var(--color-ink); }
-.vl-brand b { color: var(--accent-ink, var(--accent)); font-weight: 800; }
-.vl-issue { font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: var(--color-secondary); text-align: right; }
-.vl-title { margin: 1.6rem 0 .8rem; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: clamp(3.4rem, 13vw, 6.4rem); line-height: .92; letter-spacing: -.03em; color: var(--color-ink); text-wrap: balance; }
+.vl { display: grid; gap: .7rem; padding-block: 1rem 0; }
+.vl-issue { margin: 0; }
+.vl-issue span { display: inline-block; padding: .4rem .7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)); color: var(--accent-ink, var(--accent)); font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.vl-hero { container-type: inline-size; position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: clamp(10.5rem, 34cqw, 16rem); padding: 1.1rem 1.1rem 1.2rem; border-radius: 26px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); }
+.vl-ht { position: relative; z-index: 1; display: grid; gap: .45rem; max-width: 58%; }
+.vl-ht small { color: var(--accent-ink, var(--accent)); font-size: .62rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.vl-title { margin: 0; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: clamp(1.15rem, 6.4cqw, 2.6rem); line-height: 1.08; letter-spacing: 0; -webkit-text-stroke: .03em currentColor; color: var(--color-ink); text-wrap: balance; }
 .vl-title em { font-style: italic; color: var(--accent-ink, var(--accent)); }
-.vl-lead { margin: 0 0 1.2rem; max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: var(--color-secondary); border-left: 3px solid var(--accent); padding-left: .9rem; }
-.vl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-.vl-item { display: flex; flex-direction: column; justify-content: center; min-height: 6.2rem; padding: 1rem 1.1rem; border-radius: 26px; background: var(--bg-surface); border: 1px solid var(--stroke-line); text-decoration: none; color: inherit; transition: transform .2s ease, border-color .2s ease; }
-.vl-item:hover, .vl-item:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
-.vl-item small { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .14em; color: var(--accent-ink, var(--accent)); }
-.vl-item b { display: block; margin-top: .25rem; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.5rem; line-height: 1.05; color: var(--color-ink); }
-.vl-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.vl-cta { display: flex; gap: .7rem; margin-top: .7rem; }
-.vl-cta .cta-btn { flex: 1 1 0; justify-content: center; border-radius: 999px; min-height: 3.2rem; }
-@media (min-width: 760px) { .vl-grid, .vl-cta { max-width: 26rem; } }
+.vl-hart { position: absolute; right: -6px; bottom: -14px; width: clamp(8rem, 40cqw, 15rem); aspect-ratio: 1; pointer-events: none; }
+.vl-hart .a, .vl-ca .a, .vl-tile .a { fill: var(--accent); }
+.vl-hart .b, .vl-ca .b { fill: var(--accent); opacity: .45; }
+.vl-hart .c, .vl-ca .c { fill: var(--accent); opacity: .2; }
+.vl-hart .ring2, .vl-ca .ring2 { fill: none; stroke: var(--accent); stroke-width: 4; opacity: .6; }
+.vl-hart .ln3, .vl-ca .ln3 { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; fill: none; }
+.vl-ca .k { fill: var(--on-accent, #fff); }
+.vl-ca .dash { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 1 6; stroke-linecap: round; fill: none; }
+.vl .command-search-container { max-width: none; }
+html:not(.ma-garage) #visitor-landing .command-search-wrapper { min-height: 3.2rem; padding: 0 1.1rem; gap: .6rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); box-shadow: none; }
+html:not(.ma-garage) #visitor-landing .command-search-wrapper input { height: 3rem; font-size: .9rem; }
+html:not(.ma-garage) #visitor-landing .command-search-wrapper svg { color: var(--accent); }
+.vl-chips { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0; }
+.vl-chips::-webkit-scrollbar { display: none; }
+.vl-chip { flex: none; padding: .5rem .85rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); font: 600 .76rem/1 var(--font-sans, system-ui, sans-serif); cursor: pointer; }
+.vl-chip:hover, .vl-chip:focus-visible { border-color: var(--accent); outline: none; }
+.vl-cta { display: grid; grid-template-columns: 1.2fr 1fr; gap: .7rem; margin: 0; }
+.vl-cta .cta-btn { justify-content: center; border-radius: 999px; min-height: 3rem; }
+.vlm { display: grid; gap: .7rem; margin-top: .7rem; }
+.vl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 0; }
+.vl-tile { container-type: inline-size; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .15rem; min-height: 7.4rem; padding: .7rem .75rem; border-radius: 26px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }
+.vl-tile > :not(.gh-art) { position: relative; }
+.vl-tile .gh-art { position: absolute; right: -6px; bottom: -8px; width: clamp(3.6rem, 56cqw, 6.5rem); aspect-ratio: 1; pointer-events: none; }
+.vl-lab { font-size: .75rem; font-weight: 600; color: var(--color-muted); }
+.vl-num { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: clamp(1.3rem, 6.4vw, 1.75rem); line-height: 1.05; -webkit-text-stroke: .03em currentColor; font-variant-numeric: tabular-nums; }
+.vl-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.vl-links a { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .7rem .2rem .6rem; border-radius: 20px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); font-size: .72rem; font-weight: 700; text-decoration: none; }
+.vl-links a:hover, .vl-links a:focus-visible { border-color: var(--accent); outline: none; }
+.vl-chp { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)); }
+.vl-ca { width: 1.7rem; height: 1.7rem; overflow: visible; }
+@media (min-width: 760px) { .vl-chips, .vl-cta { max-width: none; } }
+html:not(.ma-garage) #visitor-landing .command-search-wrapper input { height: 3rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: 0; }
+/* bandeau des marques du visiteur : des pastilles, comme les suggestions de recherche */
+html:not(.ma-garage) .brand-marquee { padding: .7rem 0 1.2rem; opacity: 1; }
+html:not(.ma-garage) .brand-marquee .marquee-item { gap: 0; margin-left: .45rem; padding: .5rem .85rem; border: 1px solid var(--stroke-line); border-radius: 999px; background: var(--bg-elevated); color: var(--color-ink); font: 600 .76rem/1 var(--font-sans, system-ui, sans-serif); text-transform: none; }
+html:not(.ma-garage) .brand-marquee .marquee-item::after { content: none; }
+html:not(.ma-garage) .brand-marquee .marquee-item:hover { border-color: var(--accent); color: var(--color-ink); }
+html:not(.ma-garage) #visitor-landing #search-container .command-search-wrapper input#global-search-input { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; outline: 0 !important; }

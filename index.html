@@ -45,7 +45,7 @@
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=e3572048cf","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
   <script defer src="js/bundle1.min.js?v=1231352d3d"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=c96e737983"></script>
+  <script defer src="js/bundle3.min.js?v=736c9c3877"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=d69d180969">
+  <link rel="stylesheet" href="css/bundle.min.css?v=f00e6a4ec9">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#3fbf82));background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -117,18 +117,23 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page" id="page-home" data-page="home">
   <!-- ============ ACCUEIL VISITEUR (non connecté) ============ -->
   <section class="stage-shell vl" id="visitor-landing" aria-labelledby="vl-title">
-    <div class="vl-top"><span class="vl-brand">MOTOR<b>AUTO</b></span><span class="vl-issue">N° 1 · L'ARCHIVE VIVANTE</span></div>
-    <h2 class="vl-title" id="vl-title">L'archive <em>vivante</em> de l'automobile.</h2>
-    <p class="vl-lead">Écrite par ceux qui conduisent : chaque fiche est comparée, commentée, jouée.</p>
-    <div class="vl-grid">
-      <a class="vl-item" href="#/catalogue/vehicules"><small>LIRE</small><b>Les fiches, une à une</b></a>
-      <a class="vl-item" href="#/jouer"><small>JOUER</small><b>Cartes, campagne et défis</b></a>
-      <a class="vl-item" href="#/classement"><small>PARTAGER</small><b>Ton garage et tes chronos</b></a>
-      <a class="vl-item" href="#/chat"><small>DISCUTER</small><b>Le salon des pilotes</b></a>
+    <p class="vl-issue"><span>N° 1 · L'archive vivante</span></p>
+    <div class="vl-hero">
+      <div class="vl-ht"><small>Archive des sportives de route</small><h2 class="vl-title" id="vl-title">Cherche une <em>voiture</em>, un moteur, une génération.</h2></div>
+      <svg class="vl-hart" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="c" cx="42" cy="42" r="30"/><circle class="ring2" cx="42" cy="42" r="22"/><path class="ln3" d="M64 64 L90 90"/><path class="a" d="M30 36 A14 14 0 0 1 44 28" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
     </div>
+        <div class="command-search-container" id="search-container">
+          <div class="command-search-wrapper">
+            <svg class="search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" id="global-search-input" placeholder="Essayez : S16, Z32, MX-5, Rallye, V8…" autocomplete="off" spellcheck="false" aria-label="Rechercher une voiture" enterkeyhint="search">
+            
+          </div>
+          <div class="search-suggestions-dropdown" id="search-suggestions" aria-hidden="true"></div>
+        </div>
+    <div class="vl-chips" aria-label="Recherches proposées"><button type="button" class="vl-chip" data-hsq="MX-5">Mazda MX-5</button><button type="button" class="vl-chip" data-hsq="200SX">Nissan 200SX</button><button type="button" class="vl-chip" data-hsq="S2000">Honda S2000</button><button type="button" class="vl-chip" data-hsq="406 Coupé">Peugeot 406 Coupé</button><button type="button" class="vl-chip" data-hsq="147 GTA">Alfa 147 GTA</button></div>
     <div class="vl-cta">
-      <button type="button" class="cta-btn fill-btn" data-action="open-login">Se connecter</button>
-      <button type="button" class="cta-btn btn-ghost" data-action="open-auth">Créer un compte</button>
+      <button type="button" class="cta-btn fill-btn" data-action="open-auth">Créer un compte</button>
+      <button type="button" class="cta-btn btn-ghost" data-action="open-login">Se connecter</button>
     </div>
   </section>
 
@@ -150,21 +155,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
           Puissance, couple, phases et records de centaines de voitures, comparés par les pilotes qui les conduisent. Cherchez un modèle, un moteur ou une génération.
         </p>
 
-        <div class="command-search-container" id="search-container">
-          <div class="command-search-wrapper">
-            <svg class="search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-            <input type="search" id="global-search-input" placeholder="Essayez : S16, Z32, MX-5, Rallye, V8…" autocomplete="off" spellcheck="false" aria-label="Rechercher une voiture" enterkeyhint="search">
-            <kbd class="cmd-key-indicator" title="Raccourci clavier">⌘K</kbd>
-          </div>
-          <div class="search-suggestions-dropdown" id="search-suggestions" aria-hidden="true"></div>
-        </div>
-
-
-        <dl class="hero-stats">
-          <div><dt>Véhicules</dt><dd id="stat-cars">0</dd></div>
-          <div><dt>Motorisations</dt><dd id="stat-engines">0</dd></div>
-          <div><dt>Marques</dt><dd id="stat-brands">0</dd></div>
-        </dl>
       </div>
 
       <div class="hero-visual">
@@ -202,6 +192,18 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       </div>
     </div>
     <a class="scroll-hint" href="#home-feed-sec" aria-label="Descendre vers l'actualité"><span></span></a>
+  </section>
+
+  <!-- ============ CHIFFRES ET RACCOURCIS (visiteur) ============ -->
+  <section class="stage-shell vlm" id="visitor-more" aria-label="L'archive en chiffres">
+    <div class="vl-stats">
+      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="c" d="M6 62 C10 50 22 44 36 42 L50 28 H70 L82 42 C92 44 96 52 96 62Z"/><path class="b" d="M14 62 C16 52 26 46 38 45 L52 31 H68 L78 44 C86 46 90 52 90 62Z"/><path class="a" d="M54 34 H66 L74 44 H48Z"/><circle class="k0" cx="30" cy="66" r="11"/><circle class="a" cx="30" cy="66" r="5"/><circle class="k0" cx="72" cy="66" r="11"/><circle class="a" cx="72" cy="66" r="5"/></svg><span class="vl-lab">Véhicules</span><b class="vl-num" id="stat-cars">0</b></div>
+      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect class="c" x="22" y="10" width="52" height="40" rx="6"/><rect class="b" x="28" y="30" width="40" height="22" rx="4"/><rect class="a" x="28" y="30" width="40" height="8" rx="3"/><path class="ln3" d="M48 52 L48 70 M40 70 H56"/><circle class="a" cx="48" cy="82" r="10"/><circle class="k0" cx="48" cy="82" r="4"/></svg><span class="vl-lab">Moteurs</span><b class="vl-num" id="stat-engines">0</b></div>
+      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="b" d="M50 6 L86 20 V48 C86 70 70 84 50 94 C30 84 14 70 14 48 V20Z"/><path class="c" d="M50 16 L76 26 V48 C76 64 64 75 50 83 C36 75 24 64 24 48 V26Z"/><path class="a" d="M36 54 L50 36 L64 54 L56 54 V66 H44 V54Z"/></svg><span class="vl-lab">Marques</span><b class="vl-num" id="stat-brands">0</b></div>
+    </div>
+    <nav class="vl-links" aria-label="Explorer">
+      <a href="#/catalogue/vehicules"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="c" d="M8 20 C26 14 38 16 50 24 V84 C38 76 26 74 8 80Z"/><path class="b" d="M92 20 C74 14 62 16 50 24 V84 C62 76 74 74 92 80Z"/><path class="a" d="M50 24 C38 16 26 14 8 20 V26 C26 20 38 22 50 30Z"/><rect class="k" x="58" y="34" width="26" height="4" rx="2" opacity=".6"/><rect class="k" x="58" y="44" width="20" height="4" rx="2" opacity=".4"/></svg></span>Lire</a><a href="#/jouer"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="translate(50 86) scale(1.0)"><g transform="rotate(-22) translate(-20 -56)"><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="#0a0d16"/><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="none" stroke="var(--accent)" stroke-width="2.6" opacity=".45"/></g><g transform="rotate(8) translate(-20 -56)"><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="#0a0d16"/><rect x="2" y="2" width="36" height="32.5" fill="#141b2b"/><path d="M2 28 L12 17 L19 24 L25 19 L38 30 V34.5 H2Z" fill="var(--accent)" opacity=".75"/><circle cx="29" cy="11" r="3.6" fill="var(--accent)"/><rect x="5" y="42" width="24" height="3.2" rx="1.6" fill="#fff"/><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g></g></svg></span>Jouer</a><a href="#/classement"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="c" cx="50" cy="54" r="38"/><circle class="ring2" cx="50" cy="54" r="30"/><path class="ln3" d="M50 54 L50 36 M50 54 L62 60"/><rect class="a" x="42" y="8" width="16" height="8" rx="3"/><path class="a" d="M82 22 L88 16 L92 22Z"/><path class="dash" d="M12 86 C30 94 60 96 90 80"/></svg></span>Partager</a><a href="#/chat"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="b" d="M10 16 H64 A8 8 0 0 1 72 24 V50 A8 8 0 0 1 64 58 H34 L20 72 V58 H18 A8 8 0 0 1 10 50Z"/><path class="a" d="M42 40 H86 A8 8 0 0 1 94 48 V70 A8 8 0 0 1 86 78 H82 V92 L68 78 H42 A8 8 0 0 1 34 70 V48 A8 8 0 0 1 42 40Z"/><rect class="k" x="44" y="54" width="36" height="4" rx="2" opacity=".6"/><rect class="k" x="44" y="63" width="24" height="4" rx="2" opacity=".4"/></svg></span>Discuter</a>
+    </nav>
   </section>
 
   <!-- ============ BANDEAU DES MARQUES ============ -->

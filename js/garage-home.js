@@ -198,6 +198,11 @@
     skeleton();
     ctx.Router.register("home", { enter: () => { last = ""; setTimeout(paint, 250); latestNews(); } });
     latestNews();
+    // accueil visiteur : un clic sur une suggestion lance la recherche du catalogue
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hsq]"), i = document.getElementById("global-search-input"); if (!b || !i) return;
+      i.value = b.dataset.hsq; i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
     setTimeout(paint, 1500);
     setInterval(() => { if (document.getElementById("page-home") && !document.hidden) paint(); }, 4000);
     // défis ou succès à récupérer : le bouton change tout de suite, sans attendre la minuterie
