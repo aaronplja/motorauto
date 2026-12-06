@@ -84,7 +84,10 @@
   const HINTS = { "/marche": "market", "/souhaits": "wish", "/fusion": "fuse" };
   const handlers = {};
   let current = null, previous = null, internalMoves = 0, started = false;
-  let backNav = false; const scrollAt = {};   // retour arrière : on restaure le défilement et on évite l'animation d'entrée
+  let backNav = false; const scrollAt = {};
+  /** saut instantané : le CSS du site anime le défilement (scroll-behavior: smooth), ce qui montrait la page « déjà défilée » qui remonte */
+  function jumpTo(y) { const el = document.documentElement, prev = el.style.scrollBehavior; el.style.scrollBehavior = "auto"; window.scrollTo(0, y); el.style.scrollBehavior = prev; }
+  const markBack = () => { backNav = true; setTimeout(() => { backNav = false; }, 600); };   // retour arrière : on restaure le défilement et on évite l'animation d'entrée
 
   function parse(hash) {
     let path = String(hash || "").replace(/^#/, "");
@@ -310,7 +313,13 @@
     if (route.params.tab !== undefined) { try { localStorage.setItem("ma.tab." + route.name, route.params.tab); } catch (_) { /* ignoré */ } }
     setActiveNav(route.name);
     document.title = titleOf(route, pageEl);
-    if (pageChanged) { const y = wasBack ? scrollAt[route.path] : 0; window.scrollTo(0, y || 0); if (wasBack && y) { let n = 0; const back = () => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 40 && n++ < 20) setTimeout(back, 100); }; requestAnimationFrame(back); } }   // contenu dessiné après coup : on réessaie jusqu'à 2 s (UX-105)
+    // défilement : nouvelle adresse = haut de page tout de suite (pas d'animation depuis l'ancienne position) ; retour = retour exactement où on était
+    if (pageChanged || !previous || previous.path !== route.path) {
+      const y = wasBack ? scrollAt[route.path] : 0;
+      jumpTo(y || 0);
+      if (wasBack && y) { let n = 0; const back = () => { jumpTo(y); if (Math.abs(window.scrollY - y) > 40 && n++ < 20) setTimeout(back, 100); }; requestAnimationFrame(back); }   // contenu dessiné après coup : on réessaie jusqu'à 2 s (UX-105)
+      else requestAnimationFrame(() => { if (!window.scrollY || window.scrollY < 4) return; jumpTo(0); });
+    }
     document.dispatchEvent(new CustomEvent("ma:route", { detail: route }));
     for (const h of list) {
       if (!h.enter) continue;
@@ -352,7 +361,10 @@
     refresh() { if (started) dispatch(); },
     start() {
       started = true;
-      window.addEventListener("popstate", () => { backNav = true; setTimeout(() => { backNav = false; }, 600); });
+      try { history.scrollRestoration = "manual"; } catch (_) { /* navigateur ancien : on garde le comportement par défaut */ }   // c'est le routeur qui restaure le défilement
+      window.addEventListener("popstate", markBack);
+      // les liens « ← retour » de l'interface valent le bouton retour du navigateur : on revient là où on était
+      document.addEventListener("click", (e) => { const a = e.target && e.target.closest ? e.target.closest("a.back-link, a.play-back, a.ssn-back, a[data-back]") : null; if (a && /^#\//.test(a.getAttribute("href") || "")) markBack(); }, true);
       window.addEventListener("hashchange", dispatch);
       dispatch();
     }
