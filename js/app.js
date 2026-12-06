@@ -220,7 +220,9 @@
     });
   }
   async function scanNoImage() {
-    const id = ++noImageScan, list = CATALOGUE.concat(PENDING), btn = $("noimg-pill"); noImageIds.clear();
+    const id = ++noImageScan, list = CATALOGUE, btn = $("noimg-pill"); noImageIds.clear();
+    PENDING.forEach((c) => noImageIds.add(c.id));   // fiches en préparation : sans image par définition, affichées tout de suite (pas besoin de les charger)
+    if (btn) btn.textContent = `Sans image (${noImageIds.size})`; if (filters.noimg) renderCatalog();
     let done = 0;
     for (let i = 0; i < list.length && id === noImageScan; i += 12) {
       await Promise.all(list.slice(i, i + 12).map(async (c) => { if (await imageMissing(c.image)) noImageIds.add(c.id); done++; }));
