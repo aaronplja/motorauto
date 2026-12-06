@@ -156,3 +156,8 @@ html.ma-garage .gh-rest .gh-links { gap: var(--gh-gap); }
 html.ma-garage .gh-rest .gh-friends[hidden] { display: none; }
 html.ma-garage .gh-rest .gh-tile .gh-row > :first-child { display: none; }
 html.ma-garage .gh-rest .gh-tile .gh-num { font-size: clamp(1.15rem, 5.9vw, 1.75rem); white-space: nowrap; }
+/* un peu d'air sous la barre du haut, et l'ordre des blocs : le bandeau des marques tout en bas */
+html.ma-garage #page-home.page-on { padding-top: clamp(1.1rem, 4vw, 1.8rem); }
+html.ma-garage #page-home.page-on > section:has(details.home-acc) { order: 5; }
+html.ma-garage #page-home.page-on > section:has(details[data-acc="home-garages"]) { order: 7; }
+html.ma-garage #page-home.page-on > .brand-marquee { order: 99; }
