@@ -133,7 +133,7 @@
 /* placeholder pendant le chargement : la case a déjà la forme (chanfrein) et la teinte de sa rareté ; l'image la recouvre dès qu'elle est prête */
 #tcg-grid .tcg { background: linear-gradient(165deg, color-mix(in srgb, var(--rc, #64748b) 30%, #0e1320) 0%, #0a0d16 70%); }
 #tcg-grid .tcg-art { background: linear-gradient(165deg, color-mix(in srgb, var(--rc, #64748b) 22%, #0e1320), #0a0d16); }
-#tcg-grid .tcg-art::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.09) 50%, transparent 70%); transform: translateX(-100%); animation: tcgPh 1.4s linear infinite; pointer-events: none; }
+#tcg-grid .tcg-art::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.09) 50%, transparent 70%); pointer-events: none; display: none; }   /* plus de reflet animé en boucle sur chaque carte : 25 animations en même temps faisaient ramer l'apparition de la grille */
 #tcg-grid .tcg-art img { position: relative; z-index: 1; }
 @keyframes tcgPh { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { #tcg-grid .tcg-art::before { animation: none; } }

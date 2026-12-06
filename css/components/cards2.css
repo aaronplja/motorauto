@@ -253,3 +253,10 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
 .tcg:hover .tcg-holo, .tcg-big .tcg-holo { opacity: .62; }
 .tcg.locked .tcg-holo { display: none; }
 @media (prefers-reduced-motion: reduce) { .tcg .tcg-holo { transition: none; opacity: .25; } }
+
+/* Performance de la grille : pas de mélange de couleurs ni de flou de fond sur chaque carte (25 par page) ; le reflet complet reste au survol et sur la carte ouverte */
+.tcg-grid .tcg .tcg-holo { mix-blend-mode: normal; opacity: .12; }
+.tcg-grid .tcg:is(.tcg-legendary, .tcg-special, .tcg-mythic) .tcg-holo { opacity: .2; }
+.tcg-grid .tcg:hover .tcg-holo { mix-blend-mode: color-dodge; opacity: .5; }
+.tcg-grid .tcg .tcg-drv { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .7); }
+.tcg-grid .tcg { contain: layout paint style; }

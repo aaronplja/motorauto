@@ -21,6 +21,10 @@
   #mobile-touch-bar .dock::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
     background: radial-gradient(120% 90% at 20% -20%, rgba(255,255,255,.34), transparent 52%), linear-gradient(180deg, rgba(255,255,255,.1), transparent 40%); }
   :root[data-tone="dark"] #mobile-touch-bar .dock::before { background: radial-gradient(120% 90% at 20% -20%, rgba(255,255,255,.09), transparent 55%); }
+  /* compact : la même barre, rapetissée depuis le centre-bas (jamais décentrée), puis qui regonfle avec un ressort */
+  #mobile-touch-bar .dock.compact { transform: translate3d(0, 2px, 0) scale(.68); transition-duration: .45s; }
+  #mobile-touch-bar .dock.compact .touch-bar-item span { opacity: 0; transform: translateY(-4px); transition-delay: 0s; }
+  #mobile-touch-bar .dock.compact .touch-bar-item svg { transform: translate3d(0, 6px, 0) scale(1.12); }
   /* pendant le mouvement : on retire le flou (le plus coûteux) et on durcit le fond, puis on le rend */
   #mobile-touch-bar .dock.moving { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--bg-surface) 72%, transparent); }
   /* clavier ouvert : le dock descend */
@@ -49,17 +53,6 @@
   #mobile-touch-bar .touch-bar-item:active { transform: scale(.9); }
   #mobile-touch-bar .touch-bar-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 26px; }
   #mobile-touch-bar .touch-dot { position: absolute; top: 9px; right: calc(50% - 18px); }
-  /* compact : en défilant, la barre se resserre en une pastille ronde (même hauteur, 64 px) avec le rotor, qui tourne avec le défilement ; un appui ou la remontée la redéploie */
-  #mobile-touch-bar .dock { transition: transform .55s var(--dock-spring), width .5s var(--dock-smooth), opacity .25s linear, background-color .3s linear; }
-  #mobile-touch-bar .touch-bar-item { transition: color .3s linear, transform .3s var(--dock-spring), opacity .22s linear .12s, visibility 0s; }
-  #mobile-touch-bar .dock.compact { width: 64px; }
-  #mobile-touch-bar .dock.compact .touch-bar-item { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s linear, visibility 0s linear .15s; }
-  #mobile-touch-bar .dock.compact .glass-bubble { opacity: 0; }
-  #mobile-touch-bar .glass-bubble { transition: transform .45s var(--dock-spring), opacity .2s linear; }
-  #mobile-touch-bar .dock-rotor { position: absolute; z-index: 3; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; opacity: 0; scale: .4; fill: var(--accent); transition: opacity .2s linear, scale .45s var(--dock-spring); }
-  #mobile-touch-bar .dock.compact .dock-rotor { opacity: 1; scale: 1; transition-delay: .12s; }
-  #mobile-touch-bar .dock-pip { position: absolute; z-index: 4; top: 11px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: #ea580c; border: 2px solid var(--bg-surface); pointer-events: none; opacity: 0; transition: opacity .2s linear; }
-  #mobile-touch-bar .dock.compact:has(.touch-dot:not([hidden])) .dock-pip { opacity: 1; transition-delay: .2s; }
   #toast-region { bottom: calc(var(--bar-h) + var(--safe-bottom, 0px) + 18px) !important; }
   .to-top { bottom: calc(var(--bar-h) + var(--safe-bottom, 0px) + 18px) !important; }
 }

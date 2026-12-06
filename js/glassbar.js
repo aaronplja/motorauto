@@ -23,7 +23,7 @@
 
   // ---- dock
   const bar = document.getElementById("mobile-touch-bar");
-  let dock = null, bubble = null, rotor = null, pip = null, drag = null, swallow = false, lastIdx = -1, movingT = 0;
+  let dock = null, bubble = null, drag = null, swallow = false, lastIdx = -1, movingT = 0;
   const items = () => (dock ? Array.from(dock.querySelectorAll(".touch-bar-item")) : []);
   const buzz = () => { try { if (window.MAHaptic) window.MAHaptic.tap(); } catch (_) { /* ignoré */ } };
   const activeIndex = () => { const i = items().findIndex((x) => x.classList.contains("active")); return i < 0 ? 0 : i; };
@@ -35,10 +35,6 @@
   const sync = () => place(activeIndex(), true);
   function pulse(ms) { if (!dock) return; dock.classList.add("moving"); clearTimeout(movingT); movingT = setTimeout(() => dock.classList.remove("moving"), ms || 520); }
 
-  // rotor de la pastille (forme simplifiée du logo) : il tourne avec la distance défilée, dans les deux sens
-  const ROT = "M-79.9 -52.2A270 270 0 0 1 79.9 -52.2Q86.6 -50.0 85.1 -43.2A270 270 0 0 1 5.2 95.3Q0.0 100.0 -5.2 95.3A270 270 0 0 1 -85.1 -43.2Q-86.6 -50.0 -79.9 -52.2ZM-66.3 -33.9A6.5 6.5 0 1 0 -79.3 -33.9A6.5 6.5 0 1 0 -66.3 -33.9ZM72.3 -46.1A6.5 6.5 0 1 0 59.3 -46.1A6.5 6.5 0 1 0 72.3 -46.1ZM13.5 80.0A6.5 6.5 0 1 0 0.5 80.0A6.5 6.5 0 1 0 13.5 80.0ZM66.0 0.0A66 66 0 1 0 -66.0 0.0A66 66 0 1 0 66.0 0.0ZM56.0 0.0A56 56 0 1 0 -56.0 0.0A56 56 0 1 0 56.0 0.0ZM44.0 0.0A44 44 0 1 0 -44.0 0.0A44 44 0 1 0 44.0 0.0Z";
-  const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const spin = (y) => { if (rotor && compact && !(reduceMotion && reduceMotion.matches)) rotor.style.transform = "rotate(" + (-20 + y * 0.42).toFixed(1) + "deg)"; };
   let compact = false, hold = 0;
   function setCompact(on) {
     if (!dock || on === compact) return; compact = on; pulse(on ? 460 : 580);
@@ -49,10 +45,6 @@
     dock = document.createElement("div"); dock.className = "dock";
     bubble = document.createElement("span"); bubble.className = "glass-bubble"; bubble.setAttribute("aria-hidden", "true"); bubble.innerHTML = "<i></i>";
     dock.appendChild(bubble);
-    rotor = document.createElement("span"); rotor.className = "dock-rotor"; rotor.setAttribute("aria-hidden", "true");
-    rotor.innerHTML = '<svg viewBox="-105 -105 210 210" width="100%" height="100%" focusable="false"><path fill-rule="evenodd" d="'+ROT+'"/></svg>';
-    dock.appendChild(rotor);
-    pip = document.createElement("i"); pip.className = "dock-pip"; pip.setAttribute("aria-hidden", "true"); dock.appendChild(pip);
     Array.from(bar.children).forEach((c) => { if (c !== dock) dock.appendChild(c); });
     bar.appendChild(dock);
     requestAnimationFrame(sync); setTimeout(sync, 400);
@@ -83,7 +75,6 @@
     };
     dock.addEventListener("pointerup", end); dock.addEventListener("pointercancel", end);
     dock.addEventListener("click", (e) => { if (swallow && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
-    dock.addEventListener("focusin", () => { if (compact) setCompact(false); });   // clavier : la pastille se redéploie quand on y arrive
     const expand = () => { hold = Date.now() + 700; setCompact(false); setTimeout(sync, 60); };
     window.addEventListener("hashchange", expand); window.addEventListener("popstate", expand);
   }
@@ -121,7 +112,6 @@
     raf = requestAnimationFrame(() => {
       raf = 0;
       const y = Math.max(0, window.scrollY), dy = y - lastY; lastY = y;
-      spin(y);
       if (y < 60 && (headHidden || compact)) { setCompact(false); setHead(false); }   // en haut de page la barre est toujours là, même pendant la « pause » d'un changement de page
       if (!dy || Date.now() < hold) return;
       const d = dy > 0 ? 1 : -1; if (d !== dir) { dir = d; acc = 0; } acc += dy;
