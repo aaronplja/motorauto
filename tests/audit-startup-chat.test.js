@@ -7,17 +7,17 @@ const en = dict("en");
 // ---- démarrage D2 + chargement C8 + icône noire
 ok("démarrage D2 (tracé), chargement C8 (respiration) et icône noire", () => {
   const src = read("index.src.html");
-  assert.ok(/<style id="splash-css">[\s\S]*spDraw[\s\S]*Big Shoulders Display/.test(src), "splash : tracé + police du logo");
+  assert.ok(/<style id="splash-css">[\s\S]*spTurn[\s\S]*Unbounded/.test(src) && /id="ma-rotor-p"/.test(src), "splash : rotor géant qui tourne + police Unbounded");
   assert.ok(!/sp-line/.test(src), "plus de barre de progression dans le splash");
   assert.ok(/href="css\/components\/brand-loader\.css"/.test(src) && /brand-loader\.css/.test(read("chat.html")), "feuille du chargement liée (site + chat)");
   const bl = read("css/components/brand-loader.css");
   ["\\.spinner", "\\.chat-embed-spin", "\\.ptr span", "\\.skel-wrap::before", "\\.tcg-skeleton::before", "\\.ma-busy::after", "#ltips \\.lt-sp"].forEach((r) => assert.ok(new RegExp(r).test(bl), "loader : " + r));
-  assert.ok(/maBreathe/.test(bl) && /clip-path/.test(bl), "respiration en clip-path");
+  assert.ok(/maSpin/.test(bl) && /mask:/.test(bl), "rotor qui tourne (masque)");
   const fav = src.split("\n").filter((l) => /rel="icon"/.test(l)).join("");
-  assert.ok(/%230b0e0c/.test(fav) && /%233fbf82/.test(fav) && !/%23ef4444/.test(fav), "favicon noir/blanc/vert");
+  assert.ok(/%23f6f3ec/.test(fav) && /%231f6b45/.test(fav) && /%230b0e0c/.test(fav) && !/%23ef4444/.test(fav), "favicon crème / rotor vert / disque noir");
   assert.strictEqual(JSON.parse(read("manifest.webmanifest")).background_color, "#0b0e0c");
   const lt = read("js/loading-tips.js");
-  assert.ok(/Big Shoulders Display/.test(lt) && !/ltSpin/.test(lt), "écran d'attente : police du logo + marque");
+  assert.ok(/Unbounded/.test(lt) && !/ltSpin/.test(lt), "écran d'attente : police du logo + marque");
 });
 
 // ---- série z8 : thème du démarrage, connexion, tutoriels, nouveautés, en-tête

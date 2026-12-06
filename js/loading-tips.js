@@ -44,7 +44,7 @@
     if (document.getElementById("ltips-css")) return;
     const s = document.createElement("style"); s.id = "ltips-css";
     s.textContent = `#ltips{position:fixed;inset:0;z-index:99990;background:var(--bg-core,#0b0d12);color:var(--color-ink,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;opacity:1;transition:opacity .35s}
-      #ltips.off{opacity:0;pointer-events:none}#ltips b{font:900 1.9rem/1 var(--font-display,"Big Shoulders Display","Arial Narrow",sans-serif);letter-spacing:.07em}#ltips b i{font-style:normal;color:var(--accent,#3fbf82)}
+      #ltips.off{opacity:0;pointer-events:none}#ltips b{font:700 1.5rem/1 "Unbounded",var(--font-display,"Arial Black",sans-serif);letter-spacing:-.04em}#ltips b i{font-style:normal;color:var(--accent,#3fbf82)}
       
       #ltips p,.lt-tip{max-width:34rem;margin:0;color:var(--color-secondary,#aaa);font-size:.95rem;line-height:1.5;min-height:3em}
       #ltips small{color:var(--color-muted,#888)}.lt-tip{font-size:.82rem;text-align:center;margin:.4rem auto 0;min-height:0}

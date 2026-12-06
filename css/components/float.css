@@ -42,7 +42,7 @@ html .brand-link, html .desktop-navigation, html .app-header .header-actions .ic
   height: var(--hb) !important; min-height: 0 !important; box-sizing: border-box; background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow) !important; -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); }
 html .brand-link { padding: 0 calc(var(--hb) * .32); border-radius: 999px; font-size: calc(var(--hb) * .44); display: inline-flex; align-items: center; min-width: 0; }
 html .brand-mark { display: none; }
-@media (min-width: 1000px) { html .brand-mark { display: block; width: 26px; height: 26px; margin-right: .3rem; filter: none; } }
+@media (min-width: 1000px) { html .brand-mark { display: block; width: 34px; height: 34px; margin-right: .3rem; filter: none; } }
 html .desktop-navigation { padding: 4px; gap: .1rem; border-radius: 999px; }
 html .nav-link { height: calc(var(--hb) - 10px); padding: 0 1rem; border-radius: 999px; border: 1px solid transparent; }
 html .nav-link:hover { background: color-mix(in srgb, #fff 22%, transparent); }
@@ -188,7 +188,7 @@ html #auth-modal .modal-dialog.auth-box { background: linear-gradient(var(--bg-s
 html #auth-modal .dialog-header { background: transparent; flex-direction: column; align-items: center; text-align: center; padding: 2rem 1.5rem .6rem; position: relative; top: auto; }
 html #auth-modal .dialog-header > div { flex: none; width: 100%; }
 html #auth-modal .dialog-close-btn { position: absolute; top: .9rem; right: .9rem; width: 40px; height: 40px; border-radius: 50%; }
-html #auth-modal .auth-mark { display: block; width: 34px; height: 39px; margin: 0 auto .85rem; overflow: visible; }
+html #auth-modal .auth-mark { display: block; width: 46px; height: 46px; margin: 0 auto .85rem; overflow: visible; fill: var(--accent); }
 html #auth-modal .auth-mark .am1 { fill: var(--color-ink, currentColor); }
 html #auth-modal .auth-mark .am2 { fill: var(--accent); }
 html #auth-modal .dialog-title { font-size: clamp(1.7rem, 6vw, 2.1rem); }
@@ -214,3 +214,10 @@ html #auth-modal .auth-form .fill-btn { min-height: 52px; margin-top: .25rem; }
 
 /* Photos de profil : toujours rondes, jamais étirées (une hauteur en % non résolue donnait un ovale pour les photos hautes) */
 .me-avatar img, .ssn-av img, .ph-av img, .pe-prev .pe-av img, .gh-av img { aspect-ratio: 1 / 1; object-fit: cover; }
+
+/* nom du site en Unbounded, rotor qui tourne au survol */
+html .brand-link, html .footer-brand { font-family: "Unbounded", var(--font-display), sans-serif; font-weight: 700; letter-spacing: -.035em; }
+html .brand-link { font-size: calc(var(--hb) * .4); }
+html .brand-link .brand-mark { fill: var(--accent); transition: transform .8s var(--ease-spring, cubic-bezier(.34,1.45,.56,1)); }
+html .brand-link:hover .brand-mark { transform: rotate(240deg); }
+@media (prefers-reduced-motion: reduce) { html .brand-link:hover .brand-mark { transform: none; } }
