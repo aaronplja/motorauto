@@ -33,12 +33,13 @@
     var from = opening ? frame(0, 0, 0, 0) : frame(h, pt, pb, 1), to = opening ? frame(h, pt, pb, 1) : frame(0, 0, 0, 0);
     body.style.overflow = "hidden"; body.style.boxSizing = "border-box";
     if (!opening) d.classList.add("acc-closing");
-    var a = body.animate([from, to], { duration: opening ? 260 : 220, easing: "cubic-bezier(.3,.7,.2,1)" });
+    var a = body.animate([from, to], { duration: opening ? 260 : 220, easing: "cubic-bezier(.3,.7,.2,1)", fill: "both" });
     d._accAnim = a;
     var end = function () {
       if (d._accAnim !== a) return;
       d._accAnim = null; body.style.overflow = ""; body.style.boxSizing = ""; d.classList.remove("acc-closing");
       if (!opening) d.open = false;
+      a.cancel();   // l'état final est déjà posé : on retire le maintien de la dernière image (sans lui, la hauteur pleine réapparaît une image avant la fermeture)
     };
     a.onfinish = end; a.oncancel = function () { if (d._accAnim === a) { d._accAnim = null; body.style.overflow = ""; body.style.boxSizing = ""; d.classList.remove("acc-closing"); } };
   });
