@@ -46,12 +46,12 @@ html.ma-garage a.gh-cta2 .gh-cta-t b { font: 400 clamp(1.05rem, 5.2vw, 1.4rem)/1
 #cod-home { position: relative; }
 /* voiture du jour : la photo est découpée dans la forme du rotor (elle le remplit quel que soit son format), titre et deux pastilles en bas à gauche */
 html.ma-garage #cod-home .cod-box { container-type: inline-size; position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; min-height: clamp(15rem, 34vw, 21rem); padding: 3.4rem 0 clamp(.9rem, 3.2vw, 1.3rem) clamp(.9rem, 3.6vw, 1.5rem); border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); }
-html.ma-garage #cod-home .cod-art { --ra: min(62cqw, 27rem); position: absolute; z-index: 0; width: var(--ra); height: var(--ra); right: calc(var(--ra) * -.31); bottom: calc(var(--ra) * -.262); overflow: visible; pointer-events: none; }
+html.ma-garage #cod-home .cod-art { --ra: min(80cqw, 36rem); position: absolute; z-index: 0; width: var(--ra); height: var(--ra); right: calc(var(--ra) * -.31); bottom: calc(var(--ra) * -.262); overflow: visible; pointer-events: none; }
 html.ma-garage #cod-home .cod-art .cod-tint { fill: var(--accent); opacity: .12; }
 html.ma-garage #cod-home .cod-art .cod-tint0 { fill: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated)); }
 html.ma-garage #cod-home .cod-art .cod-ol { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 html.ma-garage #cod-home .cod-art .cod-ol2 { fill: none; stroke: var(--accent); stroke-width: .8; opacity: .42; }
-html.ma-garage #cod-home .cod-body { display: flex; flex-direction: column; gap: .7rem; max-width: 56%; min-width: 0; }
+html.ma-garage #cod-home .cod-body { display: flex; flex-direction: column; gap: .7rem; max-width: 52%; min-width: 0; }
 html.ma-garage #cod-home .cod-card { display: block; position: static; min-height: 0; padding: 0; margin: 0; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; color: inherit; text-decoration: none; }
 html.ma-garage #cod-home .cod-card::before { content: none; }
 html.ma-garage #cod-home .cod-card::after { content: ""; position: absolute; inset: 0; z-index: 1; display: block; width: auto; height: auto; background: none; border-radius: 0; }
@@ -106,3 +106,45 @@ html.ma-garage #page-home>#cod-home { margin-bottom: 0; }
 html.ma-garage .home-col:has(details.home-acc) { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
 html.ma-garage .home-cols:has(details.home-acc) { gap: .6rem; }
 html.ma-garage #cod-home .cod-k { display: none; }
+html.ma-garage #page-main #cod-home .cod-card, html.ma-garage #page-main #cod-home .cod-card:hover, html.ma-garage #page-main #cod-home .cod-card:active { transform: none; box-shadow: none; transition: none; }
+html.ma-garage #cod-home .cod-box { transition: transform .2s ease, border-color .2s ease; }
+@media (hover: hover) { html.ma-garage #cod-home .cod-box:hover { transform: translateY(-2px); border-color: var(--accent); } }
+
+/* illustrations de l'accueil : tuiles, cartes, micro-boutons, concours (les couleurs suivent le thème) */
+.gh-art .a, .hc-art .a { fill: var(--accent); }
+.gh-art .a2 { fill: var(--accent); opacity: .7; }
+.gh-art .b, .hc-art .b { fill: var(--accent); opacity: .45; }
+.gh-art .c, .hc-art .c { fill: var(--accent); opacity: .2; }
+.gh-art .k { fill: var(--on-accent, #fff); }
+.gh-art .ln { stroke: var(--on-accent, #fff); stroke-width: 1.5; fill: none; opacity: .6; }
+.gh-art .ln2 { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.gh-art .ln3 { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; fill: none; }
+.gh-art .dash { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 1 6; stroke-linecap: round; fill: none; }
+.hc-art .p0 { fill: var(--bg-core, var(--bg-surface)); }
+.hc-art .ring { fill: var(--bg-elevated); stroke: var(--accent); stroke-width: 4; }
+.hc-art .hole { fill: var(--bg-core, var(--bg-surface)); stroke: var(--accent); stroke-width: 2; }
+.hc-art .shine { fill: var(--accent); opacity: .7; }
+html.ma-garage .gh-rest .gh-tile { position: relative; overflow: hidden; container-type: inline-size; min-height: 7.4rem; }
+html.ma-garage .gh-rest .gh-tile > :not(.gh-art) { position: relative; }
+html.ma-garage .gh-rest .gh-tile .gh-art { position: absolute; right: -6px; bottom: -8px; width: clamp(3.6rem, 56cqw, 6.5rem); aspect-ratio: 1; pointer-events: none; }
+html.ma-garage .gh-rest .gh-tile .gh-num { font-size: clamp(1.3rem, 6.4vw, 1.75rem); }
+html.ma-garage .gh-rest .gh-tile .gh-bar { margin-right: 28%; }
+html.ma-garage .gh-rest .gh-card { position: relative; overflow: hidden; container-type: inline-size; min-height: 9.5rem; padding-right: 1.1rem; }
+html.ma-garage .gh-rest .gh-card > :not(.gh-art) { position: relative; max-width: 66%; }
+html.ma-garage .gh-rest .gh-card .gh-art { position: absolute; right: -10px; bottom: -14px; width: clamp(5.5rem, 30cqw, 9rem); aspect-ratio: 1; pointer-events: none; }
+html.ma-garage .gh-rest .gh-card .gh-go { display: none; }
+html.ma-garage .gh-rest .gh-card b { font-size: clamp(1rem, 4.4vw, 1.3rem); }
+html.ma-garage .gh-rest .gh-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; overflow: visible; }
+html.ma-garage .gh-rest .gh-links a { flex-direction: column; justify-content: flex-start; gap: .35rem; padding: .6rem .1rem .55rem; border-radius: 20px; font-size: clamp(.5rem, 2.2vw, .78rem); letter-spacing: -.01em; text-align: center; min-width: 0; }
+html.ma-garage .gh-rest .gh-links a > span:not(.gh-chip) { min-width: 0; max-width: 100%; overflow-wrap: normal; }
+html.ma-garage .gh-rest .gh-chip { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)); }
+html.ma-garage .gh-rest .gh-chip svg { width: 1.45rem; height: 1.45rem; overflow: visible; }
+.gh-chip .t { fill: color-mix(in srgb, var(--accent) 28%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.gh-chip .s { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gh-chip .p { fill: var(--accent); stroke: var(--bg-elevated); stroke-width: .8; stroke-linejoin: round; }
+.gh-chip .k { fill: var(--on-accent, #fff); }
+html.ma-garage .home-contest-card { position: relative; overflow: hidden; min-height: 8.2rem; padding: 1rem 1.1rem; border-radius: 26px; background: linear-gradient(110deg, var(--bg-elevated) 45%, color-mix(in srgb, var(--accent) 16%, var(--bg-elevated))); }
+html.ma-garage .home-contest-card > div { position: relative; max-width: 60%; flex: none; }
+html.ma-garage .home-contest-card b { font: 400 clamp(.82rem, 3.6vw, 1.15rem)/1.15 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
+html.ma-garage .home-contest-card .hc-art { position: absolute; right: -14px; bottom: -12px; width: min(46%, 13rem); aspect-ratio: 130 / 110; overflow: visible; pointer-events: none; }
+html.ma-garage .home-contest-card .hc-go { display: inline-block; justify-self: start; margin-top: .45rem; padding: .4rem .9rem; border-radius: 99px; background: var(--accent); color: var(--on-accent, #fff); font-size: .78rem; }
