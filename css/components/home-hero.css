@@ -6,13 +6,13 @@ html.ma-garage #page-home>#home-garage { margin-bottom: .2rem; }
 html.ma-garage #page-home>#home-garage-rest { margin-top: .9rem; margin-bottom: .4rem; }
 html.ma-garage #page-home>#cod-home { margin-top: 0; }
 /* bouton « Bon retour » : grand rotor qui déborde, flamme de la série dans son rond, clic = mon profil */
-html.ma-garage .gh-hero { container-type: inline-size; position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: 11.9rem; padding: 1.2rem 1.4rem 1.3rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
+html.ma-garage .gh-hero { container-type: inline-size; position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 680 / 190; max-height: 14rem; padding: clamp(.7rem, 3.4vw, 1.3rem) clamp(.8rem, 4vw, 1.5rem); border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
 html.ma-garage a.gh-hero:hover, html.ma-garage a.gh-hero:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
 html.ma-garage a.gh-hero:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-html.ma-garage .gh-hero .gh-title { position: relative; z-index: 1; max-width: 62%; margin: 0; font-size: clamp(1.7rem, 7.4cqw, 2.9rem); }
-html.ma-garage .gh-hero .gh-title.gh-long { font-size: clamp(1.4rem, 6cqw, 2.4rem); }
-html.ma-garage .gh-hero .gh-title.gh-xl { font-size: clamp(1.15rem, 4.6cqw, 1.9rem); }
-.gh-hero-art { --ra: min(51.5cqw, 22rem); position: absolute; width: var(--ra); height: var(--ra); right: calc(var(--ra) * -.2286); bottom: calc(var(--ra) * -.386); pointer-events: none; overflow: visible; }
+html.ma-garage .gh-hero .gh-title { position: relative; z-index: 1; max-width: 66%; margin: 0; font-size: clamp(1.2rem, 8.2cqw, 3.6rem); line-height: 1.02; }
+html.ma-garage .gh-hero .gh-title.gh-long { font-size: clamp(1.05rem, 6.6cqw, 2.9rem); }
+html.ma-garage .gh-hero .gh-title.gh-xl { font-size: clamp(.9rem, 5cqw, 1.9rem); }
+.gh-hero-art { --ra: min(51.5cqw, 24rem); position: absolute; width: var(--ra); height: var(--ra); right: calc(var(--ra) * -.2286); bottom: calc(var(--ra) * -.386); pointer-events: none; overflow: visible; }
 .gh-hero-art .gh-rot { fill: var(--accent); }
 .gh-hero-art .gh-fl { fill: var(--bg-elevated); }
 .gh-hero-art .gh-n { fill: var(--color-ink); font: 700 20px var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
