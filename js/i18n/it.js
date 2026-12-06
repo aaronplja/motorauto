@@ -2369,4 +2369,12 @@
 "Électriques : la nouvelle ère": "Elettriche: la nuova era",
 "Cabriolets et roadsters": "Cabriolet e roadster",
 "Pick-up et tout-terrain de travail": "Pick-up e fuoristrada da lavoro",
+"Espace pilote": "Area pilota",
+"Me le rappeler": "Ricordamelo",
+"Jours précédents": "Giorni precedenti",
+"Défis prêts": "Sfide pronte",
+"Récupérer mes défis": "Ritira le mie sfide",
+"Succès prêts": "Traguardi pronti",
+"Récupérer mes succès": "Ritira i miei traguardi",
+"Lancer la roue du jour": "Gira la ruota del giorno",
 }]);

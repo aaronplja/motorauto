@@ -2369,4 +2369,12 @@
 "Électriques : la nouvelle ère": "Elektroautos: die neue Ära",
 "Cabriolets et roadsters": "Cabrios und Roadster",
 "Pick-up et tout-terrain de travail": "Pick-ups und Arbeitsfahrzeuge",
+"Espace pilote": "Pilotenbereich",
+"Me le rappeler": "Erinnere mich",
+"Jours précédents": "Vorherige Tage",
+"Défis prêts": "Challenges bereit",
+"Récupérer mes défis": "Meine Challenges abholen",
+"Succès prêts": "Erfolge bereit",
+"Récupérer mes succès": "Meine Erfolge abholen",
+"Lancer la roue du jour": "Glücksrad des Tages drehen",
 }]);

@@ -2369,4 +2369,12 @@
 "Électriques : la nouvelle ère": "Electric cars: the new era",
 "Cabriolets et roadsters": "Convertibles and roadsters",
 "Pick-up et tout-terrain de travail": "Pick-ups and work trucks",
+"Espace pilote": "Pilot area",
+"Me le rappeler": "Remind me",
+"Jours précédents": "Previous days",
+"Défis prêts": "Challenges ready",
+"Récupérer mes défis": "Collect my challenges",
+"Succès prêts": "Achievements ready",
+"Récupérer mes succès": "Collect my achievements",
+"Lancer la roue du jour": "Spin today's wheel",
 }]);

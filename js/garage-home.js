@@ -9,11 +9,38 @@
   let C = null, last = "";
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const nf = (n) => Number(n || 0).toLocaleString("fr-FR");
+  /** petites illustrations du bouton dynamique de l'accueil (une par état) ; les couleurs viennent du thème (css/components/home-hero.css) */
+  const CTA_ART = {
+    pack: '<g class="f3"><rect x="-44" y="-70" width="60" height="84" rx="7" transform="rotate(-18 -14 -28)"/></g><g class="f2"><rect x="-8" y="-72" width="60" height="84" rx="7" transform="rotate(16 22 -30)"/></g><g transform="translate(0 0) rotate(0) scale(1)"><polygon class="f1" points="-36,-80 -30,-73 -24,-80 -18,-73 -12,-80 -6,-73 0,-80 6,-73 12,-80 18,-73 24,-80 30,-73 36,-80 36,80 30,73 24,80 18,73 12,80 6,73 0,80 -6,73 -12,80 -18,73 -24,80 -30,73 -36,80 "/><rect class="f2" x="-30" y="-60" width="60" height="120" rx="6"/><circle class="f3" cx="0" cy="-8" r="20"/><circle class="f1" cx="0" cy="-8" r="12"/><circle class="f3" cx="0" cy="-8" r="5"/><rect class="f3" x="-22" y="26" width="44" height="6" rx="3"/><rect class="f3" x="-14" y="38" width="28" height="5" rx="2.5"/></g><g class="f1"><polygon points="52.0,-73.0 54.2,-64.2 63.0,-62.0 54.2,-59.8 52.0,-51.0 49.8,-59.8 41.0,-62.0 49.8,-64.2"/><polygon points="-50.0,42.0 -48.4,48.4 -42.0,50.0 -48.4,51.6 -50.0,58.0 -51.6,51.6 -58.0,50.0 -51.6,48.4"/><polygon points="58.0,30.0 59.2,34.8 64.0,36.0 59.2,37.2 58.0,42.0 56.8,37.2 52.0,36.0 56.8,34.8"/></g>',
+    wheel: '<path class="f1" d="M0 0L0.0 -72.0A72 72 0 0 1 50.9 -50.9Z"/><path class="f2" d="M0 0L50.9 -50.9A72 72 0 0 1 72.0 0.0Z"/><path class="f1" d="M0 0L72.0 0.0A72 72 0 0 1 50.9 50.9Z"/><path class="f2" d="M0 0L50.9 50.9A72 72 0 0 1 0.0 72.0Z"/><path class="f1" d="M0 0L0.0 72.0A72 72 0 0 1 -50.9 50.9Z"/><path class="f2" d="M0 0L-50.9 50.9A72 72 0 0 1 -72.0 0.0Z"/><path class="f1" d="M0 0L-72.0 0.0A72 72 0 0 1 -50.9 -50.9Z"/><path class="f2" d="M0 0L-50.9 -50.9A72 72 0 0 1 -0.0 -72.0Z"/><circle class="st" r="72" fill="none" stroke-width="6"/><circle class="f3" cx="66.5" cy="27.6" r="3.2"/><circle class="f3" cx="27.6" cy="66.5" r="3.2"/><circle class="f3" cx="-27.6" cy="66.5" r="3.2"/><circle class="f3" cx="-66.5" cy="27.6" r="3.2"/><circle class="f3" cx="-66.5" cy="-27.6" r="3.2"/><circle class="f3" cx="-27.6" cy="-66.5" r="3.2"/><circle class="f3" cx="27.6" cy="-66.5" r="3.2"/><circle class="f3" cx="66.5" cy="-27.6" r="3.2"/><circle class="f3" r="15"/><circle class="f1" r="7"/><path class="f3" d="M-11 -84H11L0 -58Z"/>',
+    flag: '<rect class="f2" x="-42" y="-78" width="7" height="150" rx="3.5"/><g transform="skewY(-5)"><rect class="f1" x="-30" y="-72" width="20" height="20"/><rect class="f3" x="-10" y="-72" width="20" height="20"/><rect class="f1" x="10" y="-72" width="20" height="20"/><rect class="f3" x="30" y="-72" width="20" height="20"/><rect class="f3" x="-30" y="-52" width="20" height="20"/><rect class="f1" x="-10" y="-52" width="20" height="20"/><rect class="f3" x="10" y="-52" width="20" height="20"/><rect class="f1" x="30" y="-52" width="20" height="20"/><rect class="f1" x="-30" y="-32" width="20" height="20"/><rect class="f3" x="-10" y="-32" width="20" height="20"/><rect class="f1" x="10" y="-32" width="20" height="20"/><rect class="f3" x="30" y="-32" width="20" height="20"/></g><ellipse class="f2" cx="-38" cy="74" rx="20" ry="6"/><g class="f1"><polygon points="52.0,-68.0 54.0,-60.0 62.0,-58.0 54.0,-56.0 52.0,-48.0 50.0,-56.0 42.0,-58.0 50.0,-60.0"/><polygon points="60.0,-1.0 61.4,4.6 67.0,6.0 61.4,7.4 60.0,13.0 58.6,7.4 53.0,6.0 58.6,4.6"/><polygon points="48.0,41.0 49.8,48.2 57.0,50.0 49.8,51.8 48.0,59.0 46.2,51.8 39.0,50.0 46.2,48.2"/></g>',
+    trophy: '<path class="f1" d="M-34 -60H34V-20C34 10 16 30 0 30C-16 30-34 10-34-20Z"/><path class="sk" d="M-34 -48C-62 -48 -60 -8 -30 -2M34 -48C62 -48 60 -8 30 -2" fill="none" stroke-width="7" stroke-linecap="round"/><rect class="f2" x="-6" y="28" width="12" height="24"/><rect class="f1" x="-28" y="50" width="56" height="15" rx="4"/><g class="f3"><polygon points="0.0,-43.0 3.4,-29.4 17.0,-26.0 3.4,-22.6 0.0,-9.0 -3.4,-22.6 -17.0,-26.0 -3.4,-29.4"/></g><g class="f1"><polygon points="52.0,-71.0 53.8,-63.8 61.0,-62.0 53.8,-60.2 52.0,-53.0 50.2,-60.2 43.0,-62.0 50.2,-63.8"/><polygon points="-54.0,-73.0 -52.6,-67.4 -47.0,-66.0 -52.6,-64.6 -54.0,-59.0 -55.4,-64.6 -61.0,-66.0 -55.4,-67.4"/></g>',
+    bonus: '<g transform="translate(-22 -4) rotate(-10) scale(0.92)"><polygon class="f1" points="-36,-80 -30,-73 -24,-80 -18,-73 -12,-80 -6,-73 0,-80 6,-73 12,-80 18,-73 24,-80 30,-73 36,-80 36,80 30,73 24,80 18,73 12,80 6,73 0,80 -6,73 -12,80 -18,73 -24,80 -30,73 -36,80 "/><rect class="f2" x="-30" y="-60" width="60" height="120" rx="6"/><circle class="f3" cx="0" cy="-8" r="20"/><circle class="f1" cx="0" cy="-8" r="12"/><circle class="f3" cx="0" cy="-8" r="5"/><rect class="f3" x="-22" y="26" width="44" height="6" rx="3"/><rect class="f3" x="-14" y="38" width="28" height="5" rx="2.5"/></g><g transform="translate(24 6) rotate(12) scale(0.92)"><polygon class="f1" points="-36,-80 -30,-73 -24,-80 -18,-73 -12,-80 -6,-73 0,-80 6,-73 12,-80 18,-73 24,-80 30,-73 36,-80 36,80 30,73 24,80 18,73 12,80 6,73 0,80 -6,73 -12,80 -18,73 -24,80 -30,73 -36,80 "/><rect class="f2" x="-30" y="-60" width="60" height="120" rx="6"/><circle class="f3" cx="0" cy="-8" r="20"/><circle class="f1" cx="0" cy="-8" r="12"/><circle class="f3" cx="0" cy="-8" r="5"/><rect class="f3" x="-22" y="26" width="44" height="6" rx="3"/><rect class="f3" x="-14" y="38" width="28" height="5" rx="2.5"/></g><circle class="f3" cx="-40" cy="40" r="19"/><path class="sk" d="M-40 31v18M-49 40h18" stroke-width="5" stroke-linecap="round"/><g class="f1"><polygon points="58.0,-71.0 59.8,-63.8 67.0,-62.0 59.8,-60.2 58.0,-53.0 56.2,-60.2 49.0,-62.0 56.2,-63.8"/></g>',
+    calm: '<rect class="f3" x="-30" y="-66" width="60" height="84" rx="7" transform="rotate(-26 0 20)"/><rect class="f2" x="-30" y="-66" width="60" height="84" rx="7" transform="rotate(-6 0 20)"/><rect class="f1" x="-30" y="-66" width="60" height="84" rx="7" transform="rotate(16 0 20)"/><circle class="f3" cx="34" cy="46" r="26"/><circle class="sk" cx="34" cy="46" r="26" fill="none" stroke-width="5"/><path class="sk" d="M34 30v16l11 7" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  /** détails du bouton « Bon retour » : petit atelier à droite du prénom */
+  const HERO_DET = '<g class="dl" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="306,150 316,144 326,150 326,162 316,168 306,162"/><circle cx="316" cy="156" r="4"/><g transform="translate(366 152) rotate(70)"><rect x="-5" y="-17" width="10" height="20" rx="2"/><path d="M0 3v13"/><circle cx="0" cy="20" r="3.6"/></g><path d="M396 168h18M414 161a7 7 0 1 1 0 14"/><path d="M410 128v9M405.5 132.5h9M296 124v8M292 128h8" opacity=".8"/></g><g class="ds" opacity=".5"><circle cx="330" cy="122" r="1.6"/><circle cx="344" cy="122" r="1.6"/><circle cx="358" cy="122" r="1.6"/><circle cx="372" cy="122" r="1.6"/><circle cx="386" cy="122" r="1.6"/></g>';
+  const HERO_DOTS = '<circle cx="3" cy="3" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="15" cy="3" r="1.6"/><circle cx="15" cy="15" r="1.6"/><circle cx="27" cy="3" r="1.6"/><circle cx="27" cy="15" r="1.6"/><circle cx="39" cy="3" r="1.6"/><circle cx="39" cy="15" r="1.6"/><circle cx="51" cy="3" r="1.6"/><circle cx="51" cy="15" r="1.6"/><circle cx="63" cy="3" r="1.6"/><circle cx="63" cy="15" r="1.6"/><circle cx="75" cy="3" r="1.6"/><circle cx="75" cy="15" r="1.6"/><circle cx="87" cy="3" r="1.6"/><circle cx="87" cy="15" r="1.6"/><circle cx="99" cy="3" r="1.6"/><circle cx="99" cy="15" r="1.6"/>';
   const onHome = () => /^#?\/?$/.test(location.hash.replace(/^#/, "#")) || location.hash === "" || location.hash === "#/";
   function who() {
     const u = C.user || {}; let n = "";
     try { n = (C.me && (C.me.username || C.me.pseudo)) || ""; } catch (_) { /* ignoré */ }
     return n || (u.displayName || "").split(" ")[0] || T("pilote");
+  }
+  /** le titre s'adapte à la longueur du prénom : il rétrécit juste ce qu'il faut pour ne jamais passer sur le rotor */
+  function fitHero(h) {
+    const t = h && h.querySelector(".gh-title"); if (!t) return;
+    t.style.fontSize = ""; t.style.maxWidth = "none"; t.style.whiteSpace = "nowrap";   // on mesure la vraie largeur du titre, sans retour à la ligne
+    const cs = getComputedStyle(t), base = parseFloat(cs.fontSize) || 32, pad = parseFloat(getComputedStyle(h).paddingLeft) || 0;
+    const room = h.clientWidth * 0.565 - pad, need = t.scrollWidth;
+    if (!(room > 0)) return;
+    const em = t.querySelector("em");   // les petits dessins d'atelier sont à droite du prénom : on les cache si le prénom arrive jusqu'à eux
+    const hide = () => { const w = em ? em.getBoundingClientRect().width : 0; h.classList.toggle("gh-nodet", pad + Math.max(w, t.scrollWidth) > h.clientWidth * 0.46); };
+    if (need <= room) { t.style.maxWidth = ""; t.style.whiteSpace = ""; hide(); return; }
+    const min = 14, size = Math.max(min, base * room / need);
+    t.style.fontSize = size.toFixed(1) + "px";
+    if (size <= min && t.scrollWidth > room) { t.style.maxWidth = room + "px"; t.style.whiteSpace = "normal"; }   // nom vraiment très long : il passe sur deux lignes
+    hide();
   }
   function ring(pct) {
     const r = 15.5, c = 2 * Math.PI * r;
@@ -111,7 +138,8 @@
     if (!C.user) return;
     const lv = window.MAGame.levelOf(st.xp || 0), total = (C.cars ? C.cars.length : 0) + (G.CIRCUIT_CARDS ? G.CIRCUIT_CARDS.length : 0) + (G.LIVERIES ? G.LIVERIES.length : 0);
     const day = window.MAGame.day(), canDaily = doc.lastPack !== day, bonus = Number(doc.bonus) || 0;
-    const sig = [me, st.xp, st.days, doc.dust, doc.count, doc.lastPack, bonus, total, Math.floor((nextMidnight() - Date.now()) / 60000 / 15)].join("|");
+    const rootEl = document.documentElement, wheelReady = doc.wheelDay !== day, chalReady = rootEl.hasAttribute("data-chal-ready"), badgeReady = rootEl.hasAttribute("data-badge-ready");
+    const sig = [me, wheelReady ? 1 : 0, chalReady ? 1 : 0, badgeReady ? 1 : 0, st.xp, st.days, doc.dust, doc.count, doc.lastPack, bonus, total, Math.floor((nextMidnight() - Date.now()) / 60000 / 15)].join("|");
     if (box && sig === last && !box.classList.contains("gh-skel")) return; last = sig;
     if (box) { box.classList.remove("gh-skel"); box.removeAttribute("aria-busy"); }
     box = document.getElementById("home-garage") || box;
@@ -119,18 +147,23 @@
     if (!box) { box = document.createElement("section"); box.id = "home-garage"; box.className = "stage-shell home-section gh"; box.setAttribute("aria-label", T("Mon garage")); host.insertAdjacentElement("afterbegin", box); }
     const icon = (n) => (window.MAEmoji ? window.MAEmoji.html(n) : n);
     const dust = window.MA && window.MA.dustIcon ? window.MA.dustIcon(22) : icon("💎");
-    const cta = canDaily ? { t: T("Ouvrir mon pack du jour"), ic: "🎁", cl: "ready" } : bonus > 0 ? { t: T("Ouvrir un pack bonus") + " (" + bonus + ")", ic: "🎁", cl: "ready" } : { t: T("Voir ma collection"), ic: "🎴", cl: "" };
-    const href = canDaily || bonus > 0 ? "#/jouer/boutique" : "#/jouer/collection";
-    const nm = who(), long = nm.length > 20 ? " gh-xl" : nm.length > 12 ? " gh-long" : "";
+    const cta = canDaily ? { k: "pack", ready: 1, lab: T("Pack du jour"), t: T("Ouvrir mon pack du jour"), href: "#/jouer/boutique" }
+      : wheelReady ? { k: "wheel", ready: 1, lab: T("Roue du jour"), t: T("Lancer la roue du jour"), href: "#/jouer/cartes" }
+      : chalReady ? { k: "flag", ready: 1, lab: T("Défis prêts"), t: T("Récupérer mes défis"), href: "#/jouer/defis" }
+      : badgeReady ? { k: "trophy", ready: 1, lab: T("Succès prêts"), t: T("Récupérer mes succès"), href: "#/succes" }
+      : bonus > 0 ? { k: "bonus", ready: 1, lab: T("Pack bonus"), t: T("Ouvrir un pack bonus") + " (" + bonus + ")", href: "#/jouer/boutique" }
+      : { k: "calm", ready: 0, lab: T("Prochain pack dans") + ' <span data-gh-cd>--:--:--</span>', t: T("Voir ma collection"), href: "#/jouer/collection" };
+    const nm = who();
     const nd = st.days || 0;
-    box.innerHTML = `<a class="gh-hero${long}" href="#/pilotes" aria-label="${T("Mon profil")}"><svg class="gh-hero-art" viewBox="-105 -105 210 210" aria-hidden="true" focusable="false"><path class="gh-rot" transform="rotate(-20)" fill-rule="evenodd" d="M-79.9 -52.2A270 270 0 0 1 79.9 -52.2Q86.6 -50.0 85.1 -43.2A270 270 0 0 1 5.2 95.3Q0.0 100.0 -5.2 95.3A270 270 0 0 1 -85.1 -43.2Q-86.6 -50.0 -79.9 -52.2ZM-66.3 -33.9A6.5 6.5 0 1 0 -79.3 -33.9A6.5 6.5 0 1 0 -66.3 -33.9ZM-60.6 -47.8A4.2 4.2 0 1 0 -69.0 -47.8A4.2 4.2 0 1 0 -60.6 -47.8ZM72.3 -46.1A6.5 6.5 0 1 0 59.3 -46.1A6.5 6.5 0 1 0 72.3 -46.1ZM78.0 -32.2A4.2 4.2 0 1 0 69.6 -32.2A4.2 4.2 0 1 0 78.0 -32.2ZM13.5 80.0A6.5 6.5 0 1 0 0.5 80.0A6.5 6.5 0 1 0 13.5 80.0ZM-4.8 80.0A4.2 4.2 0 1 0 -13.2 80.0A4.2 4.2 0 1 0 -4.8 80.0ZM66.0 0.0A66 66 0 1 0 -66.0 0.0A66 66 0 1 0 66.0 0.0ZM61.0 0.0A61 61 0 1 0 -61.0 0.0A61 61 0 1 0 61.0 0.0ZM56.0 0.0A56 56 0 1 0 -56.0 0.0A56 56 0 1 0 56.0 0.0ZM52.0 0.0A52 52 0 1 0 -52.0 0.0A52 52 0 1 0 52.0 0.0Z"/><path class="gh-fl" transform="scale(.8)" d="M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z"/><text class="gh-n" x="0" y="3.4" text-anchor="middle">${nf(nd)}</text><text class="gh-j" x="0" y="14.3" text-anchor="middle">${T("jours").toUpperCase()}</text></svg><h2 class="gh-title${long}">${T("Bon retour")},<br><em>${C.esc(nm)}.</em></h2></a>`;
+    box.innerHTML = `<a class="gh-hero" href="#/pilotes" aria-label="${T("Mon profil")}"><span class="gh-tagrow"><span class="gh-tag"><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="5" height="5"/><rect x="5" y="5" width="5" height="5"/></svg>${T("Espace pilote")}</span><svg class="gh-dots" viewBox="0 0 110 18" aria-hidden="true">${HERO_DOTS}</svg></span><svg class="gh-det" viewBox="0 0 680 190" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false">${HERO_DET}</svg><svg class="gh-hero-art" viewBox="-105 -105 210 210" aria-hidden="true" focusable="false"><path class="gh-rot" transform="rotate(-20)" fill-rule="evenodd" d="M-79.9 -52.2A270 270 0 0 1 79.9 -52.2Q86.6 -50.0 85.1 -43.2A270 270 0 0 1 5.2 95.3Q0.0 100.0 -5.2 95.3A270 270 0 0 1 -85.1 -43.2Q-86.6 -50.0 -79.9 -52.2ZM-66.3 -33.9A6.5 6.5 0 1 0 -79.3 -33.9A6.5 6.5 0 1 0 -66.3 -33.9ZM-60.6 -47.8A4.2 4.2 0 1 0 -69.0 -47.8A4.2 4.2 0 1 0 -60.6 -47.8ZM72.3 -46.1A6.5 6.5 0 1 0 59.3 -46.1A6.5 6.5 0 1 0 72.3 -46.1ZM78.0 -32.2A4.2 4.2 0 1 0 69.6 -32.2A4.2 4.2 0 1 0 78.0 -32.2ZM13.5 80.0A6.5 6.5 0 1 0 0.5 80.0A6.5 6.5 0 1 0 13.5 80.0ZM-4.8 80.0A4.2 4.2 0 1 0 -13.2 80.0A4.2 4.2 0 1 0 -4.8 80.0ZM66.0 0.0A66 66 0 1 0 -66.0 0.0A66 66 0 1 0 66.0 0.0ZM61.0 0.0A61 61 0 1 0 -61.0 0.0A61 61 0 1 0 61.0 0.0ZM56.0 0.0A56 56 0 1 0 -56.0 0.0A56 56 0 1 0 56.0 0.0ZM52.0 0.0A52 52 0 1 0 -52.0 0.0A52 52 0 1 0 52.0 0.0Z"/><path class="gh-fl" transform="scale(.8)" d="M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z"/><text class="gh-n" x="0" y="3.4" text-anchor="middle">${nf(nd)}</text><text class="gh-j" x="0" y="14.3" text-anchor="middle">${T("jours").toUpperCase()}</text></svg><h2 class="gh-title">${T("Bon retour")},<br><em>${C.esc(nm)}.</em></h2></a>`;
+    { const h = box.querySelector(".gh-hero"); if (h) { fitHero(h); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHero(h)); if (window.ResizeObserver) new ResizeObserver(() => fitHero(h)).observe(h); } }
     let rest = document.getElementById("home-garage-rest");
     if (!rest) { rest = document.createElement("section"); rest.id = "home-garage-rest"; rest.className = "stage-shell home-section gh gh-rest"; box.insertAdjacentElement("afterend", rest); }
     document.querySelectorAll("#home-garage-rest").forEach((x, i) => { if (i) x.remove(); });
     const left = nextMidnight() - Date.now(), alertTxt = canDaily && left > 0 && left <= 6 * 3600000
       ? T("Plus que") + " " + (left < 3600000 ? Math.max(1, Math.ceil(left / 60000)) + " min" : Math.ceil(left / 3600000) + " h") + " " + T("pour ouvrir ton pack du jour") : "";
     rest.innerHTML = `${alertTxt ? `<a class="gh-alert" href="#/jouer/boutique">${alertTxt}</a>` : ""}
-      <a class="gh-cta ${cta.cl}" href="${href}">${icon(cta.ic)}<span class="gh-cta-t"><small>${canDaily ? T("Pack du jour") : bonus > 0 ? T("Pack bonus") : T("Prochain pack dans") + ' <span data-gh-cd>--:--:--</span>'}</small>${cta.t}</span></a>
+      <a class="gh-cta gh-cta2 st-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true"><svg viewBox="-105 -105 210 210" focusable="false"><g transform="rotate(-12)">${CTA_ART[cta.k]}</g></svg></span><span class="gh-cta-t"><small>${cta.lab}</small><b>${cta.t}</b></span></a>
       <div class="gh-grid">
         <a class="gh-tile" href="#/jouer/boutique"><span class="gh-lab">${T("Cristaux")}</span><b class="gh-num gh-row">${dust}${nf(doc.dust)}</b></a>
         <a class="gh-tile gh-level" href="#/garage" aria-label="${T("Niveau")}"><span class="gh-lab">${T("Niveau")}</span><b class="gh-num">${lv.level.n}</b><small>${C.esc(lv.level.name || lv.level.label || "")}</small></a>
@@ -144,7 +177,7 @@
       <div class="gh-links"><a href="#/campagne">${icon("🗺")}${T("Campagne")}</a><a href="#/jouer/minijeux">${icon("⚔")}${T("Bataille")}</a><a class="gh-chal-link" href="#/jouer/defis">${icon("🏆")}${T("Défis")}</a><a href="#/jouer/communautaires">${icon("📸")}${T("Communautaires")}</a><a href="#/jouer/echanges">${icon("🔄")}${T("Échanges")}</a></div>`;
     homeAcc(true);
     document.documentElement.classList.add("ma-garage");
-    countdown(!canDaily && !(bonus > 0));
+    countdown(cta.k === "calm");
     friends();
   }
   /** « À la une » : titre de la dernière nouveauté publiée */
@@ -162,6 +195,8 @@
     latestNews();
     setTimeout(paint, 1500);
     setInterval(() => { if (document.getElementById("page-home") && !document.hidden) paint(); }, 4000);
+    // défis ou succès à récupérer : le bouton change tout de suite, sans attendre la minuterie
+    try { new MutationObserver(() => { if (document.getElementById("page-home")) paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-chal-ready", "data-badge-ready"] }); } catch (_) { /* ignoré */ }
   });
 })();
 
