@@ -306,12 +306,12 @@
   /** 4 difficultés : Facile, Moyen, Difficile, Expert. Chacune rejoue tous les chapitres avec une autre histoire et des règles plus dures.
    *  suffix : fin des identifiants d'épreuve (Facile garde les anciens identifiants : la progression existante reste valable).
    *  choices : nombre de réponses d'un quiz ; pct : part de bonnes réponses pour la 1re étoile ; time : secondes par question (0 = sans limite) ;
-   *  gap : écart minimal entre deux voitures comparées (plus grand = plus facile) ; skill, bias : réglage de l'IA des batailles. */
+   *  gap : écart minimal entre deux voitures comparées (plus grand = plus facile) ; skill, bias : niveau de base de l'IA des batailles (la même adresse que la difficulté choisie ; l'histoire ne la fait monter que d'un peu, sans jamais atteindre la difficulté suivante). */
   const LEVELS = [
-    { id: "easy", label: "Facile", suffix: "", choices: 3, pct: 0.5, time: 0, gap: 1.5, yearGap: 25, skill: -0.08, bias: -0.06, blurb: "Trois réponses par question, aucun chrono, une IA indulgente." },
-    { id: "medium", label: "Moyen", suffix: "~m", choices: 4, pct: 0.6, time: 0, gap: 1.25, yearGap: 10, skill: 0, bias: 0, blurb: "Quatre réponses, sans chrono, une IA équilibrée." },
-    { id: "hard", label: "Difficile", suffix: "~h", choices: 4, pct: 0.7, time: 20, gap: 1.15, yearGap: 6, skill: 0.12, bias: 0.05, blurb: "20 secondes par question, des voitures plus proches, une IA affûtée." },
-    { id: "expert", label: "Expert", suffix: "~x", choices: 4, pct: 0.8, time: 12, gap: 1.08, yearGap: 3, skill: 0.22, bias: 0.1, blurb: "12 secondes par question, des écarts infimes, une IA redoutable." }
+    { id: "easy", label: "Facile", suffix: "", choices: 3, pct: 0.5, time: 0, gap: 1.5, yearGap: 25, skill: 0.06, bias: -0.1, blurb: "Trois réponses par question, aucun chrono, une IA indulgente." },
+    { id: "medium", label: "Moyen", suffix: "~m", choices: 4, pct: 0.6, time: 0, gap: 1.25, yearGap: 10, skill: 0.22, bias: 0, blurb: "Quatre réponses, sans chrono, une IA équilibrée." },
+    { id: "hard", label: "Difficile", suffix: "~h", choices: 4, pct: 0.7, time: 20, gap: 1.15, yearGap: 6, skill: 0.42, bias: 0.08, blurb: "20 secondes par question, des voitures plus proches, une IA affûtée." },
+    { id: "expert", label: "Expert", suffix: "~x", choices: 4, pct: 0.8, time: 12, gap: 1.08, yearGap: 3, skill: 0.62, bias: 0.16, blurb: "12 secondes par question, des écarts infimes, une IA redoutable." }
   ];
   const levelOf = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
   function build(ch, lv) {
@@ -348,10 +348,10 @@
   const current = (done) => { for (const c of CHAPTERS) for (const L of LEVELS) if (chapterStars(c, done, L.id) > 0 && !chapterDone(c, done, L.id)) return Object.assign({}, c, { ch: c, lv: L.id }); return null; };
   /** un chapitre peut être joué dans une difficulté s'il est en cours, ou si aucune autre histoire n'est en cours (et que la difficulté est ouverte) */
   const canPlay = (ch, done, lv) => { const cur = current(done), L = levelOf(lv).id; return levelUnlocked(L, done) && (!cur || (cur.id === ch.id && cur.lv === L)); };
-  /** réglage de l'IA d'une bataille : de plus en plus adroite et avec des cartes plus fortes au fil de l'histoire (et d'un pays à l'autre), et selon la difficulté */
+  /** réglage de l'IA d'une bataille : calée sur la difficulté choisie (même adresse et même force de cartes que le niveau correspondant), avec une légère montée au fil de l'histoire */
   const battleSetup = (ch, trial) => {
     const L = levelOf(trial.diff), bs = trialsOf(ch, L.id).filter((t) => t.type === "battle"), k = Math.max(0, bs.findIndex((t) => t.id === trial.id)), p = bs.length > 1 ? k / (bs.length - 1) : 0, ci = Math.max(0, CHAPTERS.indexOf(ch));
-    return { skill: Math.max(0.02, Math.min(0.9, 0.05 + 0.45 * p + 0.025 * ci + (trial.boss ? 0.08 : 0) + L.skill)), bias: -0.1 + 0.18 * p + 0.01 * ci + (trial.boss ? 0.04 : 0) + L.bias };
+    return { skill: Math.max(0.02, Math.min(0.9, L.skill + 0.1 * p + 0.002 * ci + (trial.boss ? 0.03 : 0))), bias: L.bias + 0.04 * p + 0.002 * ci + (trial.boss ? 0.02 : 0) };
   };
   const api = { LEVELS, levelOf, trialsOf, levelUnlocked, battleSetup, current, canPlay, CHAPTERS, quizStars, battleStars, byId, unlocked, chapterStars, chapterDone, nextTrial };
   if (typeof module === "object" && module.exports) module.exports = api; else window.MA.register("CampaignData", api);
