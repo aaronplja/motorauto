@@ -101,8 +101,8 @@ html.ma-garage .home-col:has(details.home-acc) { background: none; border: 0; bo
 html.ma-garage .home-cols:has(details.home-acc) { gap: .6rem; }
 html.ma-garage #cod-home .cod-k { display: none; }
 html.ma-garage #page-main #cod-home .cod-card, html.ma-garage #page-main #cod-home .cod-card:hover, html.ma-garage #page-main #cod-home .cod-card:active { transform: none; box-shadow: none; transition: none; }
-html.ma-garage #cod-home .cod-box { transition: transform .2s ease, border-color .2s ease; }
-@media (hover: hover) { html.ma-garage #cod-home .cod-box:hover { transform: translateY(-2px); border-color: var(--accent); } }
+html.ma-garage #cod-home .cod-box { transition: border-color .2s ease; }
+@media (hover: hover) { html.ma-garage #cod-home .cod-box:hover { border-color: var(--accent); } }
 
 /* illustrations de l'accueil : tuiles, cartes, micro-boutons, concours (les couleurs suivent le thème) */
 .gh-art .a, .hc-art .a { fill: var(--accent); }
