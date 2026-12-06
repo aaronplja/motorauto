@@ -163,3 +163,9 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
   html .page-tabs.fit.many .page-tab .tl { overflow: visible; }
   html .play-bar.inner .play-subtabs.many { max-width: none; }
 }
+
+/* photo de profil de la barre du haut : toujours un rond parfait, de la taille des autres boutons (ne s'étire plus, ne s'écrase plus) */
+html .app-header .pilot-chip.has-avatar.is-gear { display: inline-grid; place-items: center; padding: 0; aspect-ratio: 1; flex: none; overflow: visible; }
+html .app-header .pilot-chip.has-avatar.is-gear > .live-status-dot, html .app-header .pilot-chip.has-avatar.is-gear > .pilot-label { display: none; }
+html .app-header .pilot-chip.has-avatar.is-gear .chip-avatar { flex: none; width: calc(var(--hb, 40px) - 8px); height: calc(var(--hb, 40px) - 8px); min-width: 0; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+html .app-header .pilot-chip.has-avatar.is-gear .chip-avatar img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }

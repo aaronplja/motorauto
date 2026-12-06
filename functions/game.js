@@ -51,7 +51,7 @@
     async function isKnownCard(pool, id) { return pool.byId.has(id) || (core.isSpecial(id) && !!(await specialCard(id))); }
 
     // ---------------------------------------------------------------- petits utilitaires
-    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bclaimed: d.bclaimed || [], bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, advent: d.advent || null, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
+    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, frags: d.frags || 0, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bclaimed: d.bclaimed || [], bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, advent: d.advent || null, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
     /** historique des cristaux (40 dernières lignes) : [{t: date, n: variation, w: motif}] */
     function dustMove(d, n, why) {
       if (!n) return;
@@ -210,7 +210,7 @@
           }
         }
         const ids = kind === "shop" ? core.drawShopPack(pool.rar, src, rng, def.min, def.cards) : core.drawPack(pool.rar, pool.ids, rng, (d.opened + 1) % core.PITY.rare === 0, (d.opened + 1) % core.PITY.epic === 0, (d.pity || 0) + 1 >= core.PITY.legend, (d.pityApex || 0) + 1 >= core.PITY.apex);
-        let dust = 0, bonus = 0;
+        let dust = 0, bonus = 0, dups = 0, miss = core.missingOf(d, pool.ids);
         d.pics = d.pics || {}; d.picClaims = d.picClaims || {};
         const cards = ids.map((id) => {
           const had = d.owned[id] || 0, rar = pool.rar.get(id), keys = (pool.byId.get(id) || {}).pics || [];
@@ -227,11 +227,12 @@
           }
           d.owned[id] = had + 1; core.histAdd(d, id, kind === "shop" ? "shop" : kind, now());
           if (had === 0 && keys.length) d.pics[id] = [keys[0]];
-          if (had > 0) dust += core.RAR[rar].dust;
+          if (had > 0) { dust += core.dupDust(rar, miss); dups++; } else if (pool.byId.has(id) && miss > 0) miss--;
           return { id, fresh: had === 0, rarity: rar, picTotal: keys.length };
         });
         if (bonus) dustMove(d, bonus, "Collection d'images");
         if (dust) dustMove(d, dust, kind === "shop" ? "Doublons du pack acheté" : "Doublons");
+        const frags = core.dupFrags(dups); if (frags) d.frags = Math.min(100000, (d.frags || 0) + frags);
         if (kind !== "test") {
           const m1 = bump(d, "open"), m2 = kind === "shop" ? bump(d, "shop", def.circuit ? "world" : def.country || "world") : { gain: 0, names: [] }, m3 = offerUsed ? bump(d, "offer") : { gain: 0, names: [] };
           missions = { gain: m1.gain + m2.gain + m3.gain, names: m1.names.concat(m2.names, m3.names) };
@@ -249,12 +250,12 @@
           if (kind === "shop" && (def.theme || def.prestige)) { w.logs.theme = (w.logs.theme || 0) + 1; weeklyTouched = true; const m4 = bump(d, "prestige"); if (m4.gain) { missions.gain += m4.gain; missions.names = missions.names.concat(m4.names); } }
         }
         if (kind !== "test") { core.seasonAdd(d, core.SEASON_PTS.pack, { packs: 1 }, now()); }
-        if (kind === "shop") { writeCol(tx, uid, d); if (weeklyTouched) writeWeekly(tx, uid, w); return { cards, dust, bonus, missions, doc: view(d) }; }   // n'entre ni dans les packs ouverts, ni dans les défis
-        if (kind === "test") { core.recount(d); writeCol(tx, uid, d); return { cards, dust, bonus, doc: view(d), test: true }; }
+        if (kind === "shop") { writeCol(tx, uid, d); if (weeklyTouched) writeWeekly(tx, uid, w); return { cards, dust, frags, bonus, missions, doc: view(d) }; }   // n'entre ni dans les packs ouverts, ni dans les défis
+        if (kind === "test") { core.recount(d); writeCol(tx, uid, d); return { cards, dust, frags, bonus, doc: view(d), test: true }; }
         if (kind === "daily") { d.lastPack = today; if (w.dailyDays.indexOf(today) < 0) w.dailyDays.push(today); } else d.bonus--;
         d.opened++; w.packs++;
         writeCol(tx, uid, d); writeWeekly(tx, uid, w);
-        return { cards, dust, bonus, missions, doc: view(d) };
+        return { cards, dust, frags, bonus, missions, doc: view(d) };
       });
     }
 
@@ -282,7 +283,7 @@
       });
     }
 
-    /** améliore une carte possédée (niveau 1 à 5 : cadre et effets plus beaux) contre des cristaux */
+    /** améliore une carte possédée (niveau 1 à 5 : cadre et effets plus beaux) contre des fragments (gagnés avec les doublons des packs) */
     async function upgradeCard(caller, data) {
       const uid = caller.uid, id = str(data && data.id, 90), pool = await getPool();
       if (!(await isKnownCard(pool, id))) fail("not-found", "Cette carte n'existe pas.");
@@ -294,8 +295,8 @@
         const cur = d.lv[id] || 1;
         if (cur >= core.LV_MAX) fail("failed-precondition", "Cette carte est déjà au niveau maximum.");
         const cost = core.upgradeCost(rar, cur + 1);
-        if (d.dust < cost) fail("failed-precondition", "Il te faut " + cost + " cristaux (tu en as " + d.dust + ").");
-        dustMove(d, -cost, "Carte améliorée"); d.lv[id] = cur + 1;
+        if ((d.frags || 0) < cost) fail("failed-precondition", "Il te faut " + cost + " fragments (tu en as " + (d.frags || 0) + ").");
+        d.frags = (d.frags || 0) - cost; d.lv[id] = cur + 1;
         const missions = bump(d, "upgrade");
         core.seasonAdd(d, core.SEASON_PTS.upgrade, null, now());
         writeCol(tx, uid, d);
@@ -510,7 +511,7 @@
         const id = list[core.hashStr("daycard-" + uid + "-" + today) % list.length];
         const had = d.owned[id] || 0;
         d.owned[id] = had + 1; d.dcDay = today; core.histAdd(d, id, "gift", now());
-        let dust = 0; if (had > 0) { dust = core.RAR.common.dust; dustMove(d, dust, "Carte du jour offerte (doublon)"); }
+        let dust = 0; if (had > 0) { dust = core.dupDust("common", core.missingOf(d, pool.ids)); dustMove(d, dust, "Carte du jour offerte (doublon)"); }
         writeCol(tx, uid, d);
         return { card: { id, fresh: had === 0, dust }, doc: view(d) };
       });
@@ -1291,7 +1292,7 @@
       const items = (Array.isArray(data && data.items) ? data.items : []).slice(0, core.RECYCLE_MAX).map((x) => ({ id: str(x && x.id, 90), n: Math.max(1, Math.min(50, Math.floor(Number(x && x.n) || 1))) }));
       if (!items.length) fail("invalid-argument", "Choisis au moins un doublon à recycler.");
       return db.runTransaction(async (tx) => {
-        const d = await readCol(tx, uid); let gain = 0, count = 0; const seen = {};
+        const d = await readCol(tx, uid); let gain = 0, count = 0; const seen = {}; const miss = core.missingOf(d, pool.ids);
         items.forEach((it) => {
           if (seen[it.id]) fail("invalid-argument", "Carte choisie deux fois."); seen[it.id] = 1;
           if (core.isSpecial(it.id) || !pool.byId.has(it.id)) fail("invalid-argument", "Cette carte ne se recycle pas.");
@@ -1299,7 +1300,7 @@
           const spare = Math.max(0, (d.owned[it.id] || 0) - 1);
           if (it.n > spare) fail("failed-precondition", "Tu n'as pas autant de doublons de cette carte.");
           const rar = pool.rar.get(it.id);
-          d.owned[it.id] -= it.n; gain += core.RAR[rar].dust * it.n; count += it.n;
+          d.owned[it.id] -= it.n; gain += core.dupDust(rar, miss) * it.n; count += it.n;
         });
         dustMove(d, gain, "Recyclage de " + count + " doublon" + (count > 1 ? "s" : ""));
         writeCol(tx, uid, d);

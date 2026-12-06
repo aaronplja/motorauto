@@ -44,14 +44,16 @@ const col = async () => (await db.collection("collections").doc("u1").get()).dat
 
   // ---- serveur : niveaux
   const ids = pool.map((c) => c.id), c0 = ids.find((i) => rar.get(i) === "common");
-  db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, count: 1, dust: 2000, bonus: 0 }));
+  db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, count: 1, dust: 2000, frags: 100, bonus: 0 }));
   let r = await G.upgradeCard(U, { id: c0 });
-  ok(r.level === 2 && r.doc.lv[c0] === 2 && r.doc.dust === 2000 - core.upgradeCost("common", 2), "niveau 2 : " + r.doc.dust + " cristaux restants");
+  ok(r.level === 2 && r.doc.lv[c0] === 2 && r.doc.frags === 100 - core.upgradeCost("common", 2) && r.doc.dust === 2000, "niveau 2 : " + r.doc.frags + " fragments restants, cristaux intacts");
   await G.upgradeCard(U, { id: c0 }); await G.upgradeCard(U, { id: c0 }); r = await G.upgradeCard(U, { id: c0 });
   ok(r.level === 5, "montée jusqu'au niveau " + r.doc.lv[c0]);
   await rejects(G.upgradeCard(U, { id: ids.find((i) => i !== c0) }), "améliorer une carte non possédée");
-  db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, lv: { [c0]: 5 }, count: 1, dust: 9999 }));
+  db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, lv: { [c0]: 5 }, count: 1, dust: 9999, frags: 999 }));
   await rejects(G.upgradeCard(U, { id: c0 }), "niveau maximum");
+  db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, count: 1, dust: 9999, frags: 0 }));
+  await rejects(G.upgradeCard(U, { id: c0 }), "pas assez de fragments (les cristaux ne suffisent pas)");
   db.seed("collections", "u1", Object.assign(core.blankCollection(), { owned: { [c0]: 1 }, count: 1, dust: 1 }));
   await rejects(G.upgradeCard(U, { id: c0 }), "pas assez de cristaux");
 

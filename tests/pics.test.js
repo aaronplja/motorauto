@@ -25,7 +25,7 @@ ok(core.picReward("common", 2, 4, 3).gain === 0, "palier déjà encaissé");
   ok(r.bonus === core.RAR[core.computeRarities(pool).get("solo")].dust * 4, "palier 50 % payé : " + r.bonus);
   r = await G.openPack(U, { kind: "test" });
   ok(r.cards[0].newPic && r.cards[0].picN === 4, "4e image débloquée");
-  ok(r.cards[1].fresh === false && !r.cards[1].newPic && r.doc.owned.solo === 3 && r.dust > 0, "collection complète : les copies suivantes sont des doublons");
+  ok(r.cards[1].fresh === false && !r.cards[1].newPic && r.doc.owned.solo === 3 && r.dust === 0 && r.frags >= 1, "collection complète : les copies suivantes sont des doublons (plus de cristaux, mais des fragments)");
   ok(r.doc.picClaims.solo === 3, "paliers encaissés une seule fois");
   console.log(fails ? fails + " échec(s)" : "pics.test OK (" + n + " vérifications)"); process.exit(fails ? 1 : 0);
 })();

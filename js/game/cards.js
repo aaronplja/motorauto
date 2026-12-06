@@ -252,6 +252,7 @@
       missionToast(r);
       applyDoc(r.doc);
       showPack(r.cards.map((c) => { const car = cardObj(c.id), pi = picInfo(car), at = c.newPic && pi ? pi.keys.indexOf(c.newPic) : -1; return { car, fresh: c.fresh, newPic: at >= 0, image: at >= 0 ? pi.urls[at] : "", picN: c.picN, picTotal: c.picTotal, reward: c.reward || 0 }; }).filter((x) => x.car), r.dust, kind, r.bonus || 0, shopId);
+      if (r.frags) setTimeout(() => C.toast("+" + r.frags + " fragment" + (r.frags > 1 ? "s" : "") + " grâce à tes doublons : ils servent à améliorer tes cartes.", "ok"), 1800);
     } catch (e) { closeOverlay(); C.toast(e.message, "err"); await load(true).catch(() => {}); }
     finally { busy = false; renderHero(); }
   }
@@ -278,7 +279,8 @@
       <p class="tcg-hint">Chaque carte voiture porte deux indices, séparés par la diagonale : <b>IC en haut à gauche</b>, <b>IP en bas à droite</b>. Les couleurs de la carte sont celles de ces deux indices.</p>
       <section><h3>IC · Indice de Collection</h3><p>Le prestige de la voiture : sa réputation, son histoire, sa rareté dans le monde. De F (courante) à Z (mythique).</p>${chips(G.IC_LEVELS, IC_COL, IC_N, (k) => IC_T[k], "ic")}</section>
       <section><h3>IP · Indice de Performance</h3><p>La puissance de la voiture, de I (citadine) à X (hypercar). Le chrono 0 à 100 km/h affine le résultat.</p>${chips(G.IP_LEVELS, IP_COL, IP_N, (k, i) => ipRange(i), "ip")}</section>
-      <section><h3>Échelon</h3><p>Calculé à partir de l'IC (65 %) et de l'IP (35 %), il se lit avec les 5 points sur la carte. Il fixe la valeur de la carte : cristaux d'un doublon, coût de fabrication, fusion et échanges.</p>
+      <section><h3>Échelon</h3><p>Calculé à partir de l'IC (65 %) et de l'IP (35 %), il se lit avec les 5 points sur la carte. Il fixe la valeur de la carte : cristaux d'un doublon (90 au maximum), coût de fabrication, fusion et échanges.</p>
+      <h3>Doublons, cristaux et fragments</h3><p>Chaque doublon rapporte des cristaux, de 4 (Série) à 90 (Apex). Plus ta collection est complète, moins ils rapportent : avec une seule carte manquante le gain est divisé par dix, et une collection complète ne rapporte plus rien. Chaque pack te donne aussi 1, 2 ou 3 fragments selon son nombre de doublons ; les fragments servent à améliorer tes cartes.</p>
         ${ECH.map((e, i) => `<div class="gd-row"><span class="gd-pips">${[0, 1, 2, 3, 4].map((j) => `<i${j <= i ? ' class="on"' : ""}></i>`).join("")}</span><span class="gd-t"><b>${e[0]}</b><small>${e[1]}</small></span></div>`).join("")}</section>
       <section><h3>Cartes Héritage</h3><p>Double filet or et carbone : elles se gagnent en complétant un album et ne sortent jamais d'un pack. Elles ne se fusionnent pas.</p></section>
       <section><h3>Les packs</h3><p>Chaque carte tire son IC et son IP séparément. Les taux exacts sont affichés dans la Boutique, rubrique « Taux de drop ». Les cartes hors voiture (circuits, livrées, éditions spéciales) n'ont pas d'indices : seul leur échelon compte.</p></section>
@@ -695,7 +697,7 @@
       : peek === id && !countOf(id) ? "Carte liée à cette fiche ou partagée par un pilote : tu ne l'as pas encore dans ta collection."
       : n > 0 ? `Tu possèdes cette carte${n > 1 ? " en " + n + " exemplaires" : ""}.` : (R.craft ? `Carte ${R.label.toLowerCase()} · fabrication : ${R.craft} \u0001 (tu en as ${doc ? doc.dust : 0}).` : `Carte ${R.label.toLowerCase()} : elle ne s'achète pas avec des cristaux, elle se gagne en complétant un album.`);
     const lv = lvOf(id), next = lv < G.LV_MAX ? G.upgradeCost(sp ? "special" : rarityOf(car), lv + 1) : 0;
-    const lvBlock = n > 0 ? `<div class="cg-lvbox"><span class="cg-lvpips" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("")}</span><b>Niveau ${lv} · ${G.LV_NAMES[lv]}</b>${lv < G.LV_MAX ? `<button type="button" class="cta-btn fill-btn compact-btn${doc && doc.dust < next ? " lack" : ""}" data-upgrade ${doc && doc.dust >= next && !peek ? "" : "disabled"}>Améliorer (${next} ${window.MA.dustIcon(14)})${doc && doc.dust < next ? ` · il manque ${next - doc.dust}` : ""}</button>` : `<span class="tcg-hint">niveau maximum</span>`}</div>` : "";
+    const lvBlock = n > 0 ? `<div class="cg-lvbox"><span class="cg-lvpips" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("")}</span><b>Niveau ${lv} · ${G.LV_NAMES[lv]}</b>${lv < G.LV_MAX ? `<button type="button" class="cta-btn fill-btn compact-btn${doc && (doc.frags || 0) < next ? " lack" : ""}" data-upgrade ${doc && (doc.frags || 0) >= next && !peek ? "" : "disabled"}>Améliorer (${next} fragment${next > 1 ? "s" : ""})${doc && (doc.frags || 0) < next ? ` · il manque ${next - (doc.frags || 0)}` : ""}</button>` : `<span class="tcg-hint">niveau maximum</span>`}</div>` : "";
     const actions = [`<button type="button" class="cta-btn btn-ghost" data-flipcard>↻ Retourner</button>`];
     if (n > 0 && !sp && !car.circuit && !car.livery) actions.push(`<a class="cta-btn btn-ghost" href="#/voiture/${encodeURIComponent(id)}" data-close>Voir la fiche</a>`);
     if (n > 1) actions.push(`<button type="button" class="cta-btn fill-btn" data-swap>🔄 Proposer à l'échange</button>`);
@@ -1265,7 +1267,7 @@
     indexCars();
     const total = C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, owned = doc.count, dups = Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length;
     top.innerHTML = `<div class="cg-prog"><div class="cg-pt"><b>${owned}</b><span> / ${total} cartes</span><em>${pct(owned, total)} %</em></div>${gauge(owned, total, "big")}</div>
-      <button type="button" class="cg-dust" data-dust-log title="Historique des cristaux"><span class="cg-di">${window.MA.dustIcon(22)}</span><b>${doc.dust}</b><small>cristaux${dups ? " · " + dups + " doublon" + (dups > 1 ? "s" : "") : ""}</small></button>`;
+      <button type="button" class="cg-dust" data-dust-log title="Historique des cristaux"><span class="cg-di">${window.MA.dustIcon(22)}</span><b>${doc.dust}</b><small>cristaux · ${doc.frags || 0} fragment${(doc.frags || 0) > 1 ? "s" : ""}${dups ? " · " + dups + " doublon" + (dups > 1 ? "s" : "") : ""}</small></button>`;
     document.querySelectorAll("#cards-root [data-ctab]").forEach((b) => { const on = b.dataset.ctab === ctab; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
     const shop = document.getElementById("cg-shop"), mine = document.getElementById("cg-mine"), hub = document.getElementById("cg-hub");
     shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub"; mine.hidden = cview === "shop";

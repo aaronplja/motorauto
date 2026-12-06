@@ -38,10 +38,10 @@ ok("règles : réponses du fil limitées par feed_rate", () => { const r = read(
 
 // 7. économie : packs -40 %, doublons x2 (option C)
 const gc = require("../js/game-core.js");
-ok("économie : packs -40 %, doublons x2, équilibre des raretés conservé", () => {
+ok("économie : packs -40 %, doublons plafonnés à 90, équilibre des raretés conservé", () => {
   assert.strictEqual(gc.PACKS.world.cost, 120);
-  assert(Object.keys(gc.PACKS).every((k) => gc.PACKS[k].cost >= 10 && gc.PACKS[k].cost <= 300));
-  assert.deepStrictEqual(["common", "rare", "epic", "legendary", "shiny"].map((r) => gc.RAR[r].dust), [10, 30, 80, 200, 800]);
+  assert(Object.keys(gc.PACKS).every((k) => gc.PACKS[k].cost >= 10 && gc.PACKS[k].cost <= 450));
+  assert.deepStrictEqual(["common", "rare", "epic", "legendary", "shiny"].map((r) => gc.RAR[r].dust), [4, 10, 25, 50, 90]);
   assert(gc.RAR.common.dust < gc.RAR.rare.dust && gc.RAR.rare.dust < gc.RAR.epic.dust && gc.RAR.epic.dust < gc.RAR.legendary.dust);
 });
 

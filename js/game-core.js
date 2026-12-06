@@ -107,13 +107,13 @@
 
   // ------------------------------------------------------------------ cartes
   const RAR = {
-    common: { id: "common", label: "Série", dust: 10, craft: 30, odds: 0.615 },
-    rare: { id: "rare", label: "Sport", dust: 30, craft: 90, odds: 0.26 },
-    epic: { id: "epic", label: "Élite", dust: 80, craft: 240, odds: 0.09 },
-    legendary: { id: "legendary", label: "Prestige", dust: 200, craft: 600, odds: 0.03 },
-    shiny: { id: "shiny", label: "Apex", dust: 800, craft: 2400, odds: 0.005 },
-    mythic: { id: "mythic", label: "Héritage", dust: 600, craft: 0, odds: 0 },
-    special: { id: "special", label: "Édition limitée", dust: 150, craft: 0, odds: 0 }
+    common: { id: "common", label: "Série", dust: 4, craft: 40, odds: 0.615 },
+    rare: { id: "rare", label: "Sport", dust: 10, craft: 100, odds: 0.26 },
+    epic: { id: "epic", label: "Élite", dust: 25, craft: 250, odds: 0.09 },
+    legendary: { id: "legendary", label: "Prestige", dust: 50, craft: 500, odds: 0.03 },
+    shiny: { id: "shiny", label: "Apex", dust: 90, craft: 1100, odds: 0.005 },
+    mythic: { id: "mythic", label: "Héritage", dust: 90, craft: 0, odds: 0 },
+    special: { id: "special", label: "Édition limitée", dust: 30, craft: 0, odds: 0 }
   };
   const ORDER = ["mythic", "shiny", "legendary", "epic", "rare", "common"];          // raretés tirables, de la plus haute à la plus basse
   const isSpecial = (id) => String(id).indexOf("sp-") === 0;
@@ -463,7 +463,7 @@
   /** Pack Prestige (permanent) : seulement les grandes marques de rêve, première carte au moins « épique » */
   const PRESTIGE_PACK_RX = /^(ferrari|lamborghini|porsche|mclaren|bugatti|aston|maserati|pagani|koenigsegg|bentley|rolls|rimac|hennessey|lotus|ssc)/i;
   const isPrestige = (c) => !!c && PRESTIGE_PACK_RX.test(String(c.brand || ""));
-  PACKS.prestige = { id: "prestige", label: "Pack Prestige", cost: 450, cards: 3, min: "epic", country: "", prestige: true };
+  PACKS.prestige = { id: "prestige", label: "Pack Prestige", cost: 700, cards: 3, min: "epic", country: "", prestige: true };   // 700 × 0,6 (remise générale ci-dessous) = 420 cristaux
   // ------------------------------------------------------------------ packs thématiques temporaires (calendrier, heure de Paris)
   /** from / to : [mois, jour] inclus, chaque année. Le pack n'est achetable que pendant sa fenêtre. */
   const THEME_PACKS = {
@@ -574,7 +574,7 @@
   }
   const isLocked = (d, id) => !!(d && d.locked && d.locked[id]);
   const RECYCLE_MAX = 60;
-  const blankCollection = () => ({ owned: {}, count: 0, specials: 0, dust: 0, lastPack: "", bonus: 1, claimed: [], opened: 0, trades: 0, chal: 0, dustLog: [], pics: {}, picClaims: {}, lv: {}, mis: { day: "", p: {}, done: [] }, offers: { day: "", pack: 0, card: 0 }, log: [], best: "", welcome: false, season: null, cosm: [], locked: {}, hist: {}, pity: 0 });
+  const blankCollection = () => ({ owned: {}, count: 0, specials: 0, dust: 0, frags: 0, lastPack: "", bonus: 1, claimed: [], opened: 0, trades: 0, chal: 0, dustLog: [], pics: {}, picClaims: {}, lv: {}, mis: { day: "", p: {}, done: [] }, offers: { day: "", pack: 0, card: 0 }, log: [], best: "", welcome: false, season: null, cosm: [], locked: {}, hist: {}, pity: 0 });
 
   // ------------------------------------------------------------------ cartes à plusieurs images
   /** clé courte et stable d'une image (ne change pas si l'administrateur réordonne la galerie) */
@@ -754,9 +754,21 @@
 
   // ------------------------------------------------------------------ niveaux de carte (cadre et effets, purement visuels)
   const LV_MAX = 5, LV_NAMES = ["", "Série", "Bronze", "Argent", "Or", "Platine"];
-  const LV_BASE = [0, 0, 60, 150, 320, 650], LV_MUL = { common: 1, rare: 1.5, epic: 2, legendary: 3, shiny: 4, mythic: 4, special: 3 };
-  /** coût en cristaux pour passer au niveau « to » (2 à 5) */
-  const upgradeCost = (rar, to) => to >= 2 && to <= LV_MAX ? Math.round((LV_BASE[to] * (LV_MUL[rar] || 1)) / 5) * 5 : 0;
+  const LV_BASE = [0, 0, 2, 4, 7, 12], LV_MUL = { common: 1, rare: 1.5, epic: 2, legendary: 3, shiny: 4, mythic: 4, special: 3 };
+  /** coût en FRAGMENTS pour passer au niveau « to » (2 à 5) : les fragments viennent des doublons des packs */
+  const upgradeCost = (rar, to) => to >= 2 && to <= LV_MAX ? Math.ceil(LV_BASE[to] * (LV_MUL[rar] || 1)) : 0;
+
+  // ------------------------------------------------------------------ économie des doublons
+  /** nombre de cartes à piocher manquantes à partir duquel les doublons rapportent leur plein tarif */
+  const DUP_FULL_AT = 15, DUP_FLOOR = 0.1, FRAG_PER_PACK_MAX = 3;
+  /** facteur de gain des doublons selon les cartes qu'il te manque : 0 si la collection est complète, 10 % s'il t'en manque une, 100 % à partir de 15 manquantes */
+  const dupFactor = (missing) => missing <= 0 ? 0 : Math.max(DUP_FLOOR, Math.min(1, missing / DUP_FULL_AT));
+  /** cristaux d'un doublon de rareté « rar » : au plus 90 (Apex), dégressifs quand la collection est presque complète (anti-farm) */
+  const dupDust = (rar, missing) => Math.round(((RAR[rar] || RAR.common).dust || 0) * dupFactor(missing));
+  /** fragments gagnés dans un pack : 1, 2 ou 3 selon le nombre de doublons qu'il contient */
+  const dupFrags = (n) => Math.max(0, Math.min(FRAG_PER_PACK_MAX, n | 0));
+  /** cartes de « ids » que le pilote ne possède pas encore */
+  const missingOf = (d, ids) => { let n = 0; for (const id of ids) if (!((d.owned || {})[id] > 0)) n++; return n; };
 
   // ------------------------------------------------------------------ boutique du jour et missions (identiques pour tous, tirées de la date)
   const OFFER_PCT = 30;
@@ -1963,7 +1975,7 @@ Le Cheval cabré|Ferrari|2
   }
   return {
     TZ, dayKey, monthKey, weekKey, weekStart, weekEnd, parisMidnight, monthLabel,
-    brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
+    brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, DUP_FULL_AT, dupFactor, dupDust, dupFrags, missingOf, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
     LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish, badgeReward, hashStr, CC_THEMES, ccTheme,
     ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, adventToday, adventReward, adventLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
     ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,

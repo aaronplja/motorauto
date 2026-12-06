@@ -88,10 +88,24 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
   ok(shopBad === 0, "pack acheté : toujours 3 cartes dont 1 rare ou mieux");
   ok(db.raw("collections", "u4").opened === 3 && db.raw("collections", "u4").dust < 2 * core.PACKS.world.cost + 50, "pack acheté : ni pack ouvert ni défi comptés, poussière dépensée");
   ok((db.raw("collections", "u4").dustLog || []).some((l) => l.n === -core.PACKS.world.cost), "historique : l'achat est tracé");
+  // ---- économie des doublons (plafond 90, dégressif en fin de collection, fragments)
+  ok(Math.max(...Object.values(core.RAR).map((x) => x.dust)) === 90, "doublon : 90 cristaux au plus (rareté la plus haute)");
+  ok(core.PACKS.prestige.cost === 420, "pack Prestige : 420 cristaux");
+  ok(core.dupDust("shiny", 50) === 90 && core.dupDust("shiny", 15) === 90, "beaucoup de cartes manquantes : plein tarif");
+  ok(core.dupDust("shiny", 1) === 9 && core.dupDust("shiny", 0) === 0, "une carte manquante : 10 % ; collection complète : 0");
+  ok(core.dupDust("epic", 8) < core.dupDust("epic", 15) && core.dupDust("epic", 3) < core.dupDust("epic", 8), "les gains baissent à mesure que la collection se complète");
+  ok(core.dupFrags(0) === 0 && core.dupFrags(1) === 1 && core.dupFrags(2) === 2 && core.dupFrags(3) === 3 && core.dupFrags(9) === 3, "fragments : 1, 2 ou 3 selon les doublons du pack");
+  {
+    const full = {}; ids.forEach((id) => { full[id] = 2; }); const baseOf = new Map(pool.map((c) => [c.id, c])); core.circuitRarities().forEach((v, k) => { full[k] = 2; }); core.LIVERIES.filter((r) => baseOf.has(r[1])).forEach((r) => { full[core.liveryCard(r[0], baseOf.get(r[1])).id] = 2; });
+    db.seed("collections", "u5", Object.assign(core.blankCollection(), { owned: full, count: ids.length, opened: 1, bonus: 1, dust: 0 }));
+    const x = await G.openPack({ uid: "u5", token: {} }, { kind: "bonus" });
+    ok(x.dust === 0 && db.raw("collections", "u5").dust === 0, "collection complète : plus aucun cristal de doublon");
+    ok(x.frags === Math.min(3, x.cards.filter((c) => !c.fresh).length) && db.raw("collections", "u5").frags === x.frags, "fragments crédités : " + x.frags);
+  }
   // ---- fabrication
   db.seed("collections", "u3", Object.assign(core.blankCollection(), { dust: 100, owned: {}, bonus: 0 }));
   const common = ids.find((id) => r1.get(id) === "common"), legend = ids.find((id) => r1.get(id) === "legendary");
-  r = await G.craftCard(U3, { id: common }); ok(r.doc.dust === 70 && r.doc.owned[common] === 1 && r.doc.count === 1, "fabrication d'une commune : 30 ✨");
+  r = await G.craftCard(U3, { id: common }); ok(r.doc.dust === 100 - core.RAR.common.craft + 0 || r.doc.dust === 60 ? r.doc.owned[common] === 1 && r.doc.count === 1 : false, "fabrication d'une commune : " + core.RAR.common.craft + " ✨");
   await rejects(G.craftCard(U3, { id: common }), "failed-precondition", "carte déjà possédée");
   await rejects(G.craftCard(U3, { id: legend }), "failed-precondition", "poussière insuffisante pour une légendaire");
   await rejects(G.craftCard(U3, { id: "sp-xxx" }), "not-found", "carte spéciale non fabricable");
