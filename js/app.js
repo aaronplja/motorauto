@@ -3314,7 +3314,7 @@
     ctx: () => ({
       db, auth, storage, FieldValue, MA, esc, safeUrl, Router,
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },
-      get cars() { return CATALOGUE; }, get carsById() { return carsById; }, authReady, catReady,
+      get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady,
       toast: (m, k) => MA.toast(m, k), openProfile: openPublicProfile, requireLogin, avatarImg, pilotName,
       openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog()
     }),

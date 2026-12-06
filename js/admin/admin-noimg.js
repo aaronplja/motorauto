@@ -7,6 +7,7 @@
 (function () {
   "use strict";
   let C = null, added = 0, shown = 40;
+  const allCars = () => C.cars.concat(C.pending || []);   // + fiches en préparation (cachées du catalogue tant qu'elles n'ont pas d'image)
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fixed = new Set();     // voitures traitées pendant cette ouverture
   // « générique » = pas d'image, image par défaut, ou chemin local (img/…) dont le fichier n'existe pas encore.
@@ -26,7 +27,7 @@
   const needs = (car) => !urlOf(car) && !imgsOf(car).some(hasReal);
   async function probeLocal() {
     const todo = [];
-    C.cars.forEach((c) => { if (c.special) return; const im = imgsOf(c); if (im.some((u) => !remoteGeneric(u) && !isLocal(u))) return; im.filter(isLocal).forEach((u) => { if (!probe.has(u) && !todo.includes(u)) todo.push(u); }); });
+    allCars().forEach((c) => { if (c.special) return; const im = imgsOf(c); if (im.some((u) => !remoteGeneric(u) && !isLocal(u))) return; im.filter(isLocal).forEach((u) => { if (!probe.has(u) && !todo.includes(u)) todo.push(u); }); });
     const note = document.getElementById("ani-count");
     for (let i = 0; i < todo.length; i += 8) {
       if (!document.getElementById("ani")) return;
@@ -37,7 +38,7 @@
       }));
     }
   }
-  const list = () => C.cars.filter((c) => !c.special && needs(c)).sort((a, b) => (a.brand + " " + a.model).localeCompare(b.brand + " " + b.model, "fr"));
+  const list = () => allCars().filter((c) => !c.special && needs(c)).sort((a, b) => (a.brand + " " + a.model).localeCompare(b.brand + " " + b.model, "fr"));
 
   function css() {
     if (document.getElementById("ani-css")) return;
@@ -63,13 +64,13 @@
     const q = (document.getElementById("ani-q") || {}).value || "", br = (document.getElementById("ani-br") || {}).value || "";
     const hideDone = !!(document.getElementById("ani-hide") || {}).checked;
     const showUrl = !!(document.getElementById("ani-url") || {}).checked;
-    const all = list().concat(C.cars.filter((c) => fixed.has(c.id) && !needs(c))).concat(showUrl ? C.cars.filter((c) => !c.special && urlOf(c)) : []).filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i);
+    const all = list().concat(allCars().filter((c) => fixed.has(c.id) && !needs(c))).concat(showUrl ? allCars().filter((c) => !c.special && urlOf(c)) : []).filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i);
     const want = all.filter((c) => (!br || c.brand === br) && (!q || (c.brand + " " + c.model).toLowerCase().includes(q.toLowerCase())) && !(hideDone && fixed.has(c.id)));
     return { all, want };
   }
   function paint() {
     const body = document.querySelector("#ani .ani-body"); if (!body) return;
-    const { all, want } = rows(), todo = all.filter((c) => !fixed.has(c.id) && !urlOf(c)).length, nUrl = C.cars.filter((c) => !c.special && urlOf(c)).length;
+    const { all, want } = rows(), todo = all.filter((c) => !fixed.has(c.id) && !urlOf(c)).length, nUrl = allCars().filter((c) => !c.special && urlOf(c)).length;
     document.getElementById("ani-count").textContent = `${todo} voiture${todo > 1 ? "s" : ""} sans image · ${nUrl} avec une URL déjà en place (${(document.getElementById("ani-url") || {}).checked ? "affichées" : "masquées"}) · ${added} ajoutée${added > 1 ? "s" : ""} pendant cette session`;
     const sel = document.getElementById("ani-br");
     if (sel && sel.options.length <= 1) { Array.from(new Set(all.map((c) => c.brand))).sort((a, b) => a.localeCompare(b, "fr")).forEach((b) => sel.add(new Option(b, b))); }

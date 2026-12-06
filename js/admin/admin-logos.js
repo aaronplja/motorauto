@@ -16,7 +16,7 @@
 
   function brands() {
     const m = new Map();
-    C.cars.forEach((c) => { if (c.special || !c.brand) return; const k = key(c.brand); if (!k) return; const o = m.get(k) || { k, name: label(c.brand), n: 0 }; o.n++; m.set(k, o); });
+    C.cars.concat(C.pending || []).forEach((c) => { if (c.special || !c.brand) return; const k = key(c.brand); if (!k) return; const o = m.get(k) || { k, name: label(c.brand), n: 0 }; o.n++; m.set(k, o); });
     return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
   }
   const hasFile = (k) => filesChecked.get(k) === true;
