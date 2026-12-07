@@ -35,18 +35,17 @@
   const FIELDS = ["description", "gain", "difficulty", "cost", "compat", "risks", "homolog"];
   const LABEL = { description: "description", gain: "gain / effet", difficulty: "difficulté", cost: "coût", compat: "compatibilité", risks: "risques", homolog: "homologation" };
 
-  // ------------------------------------------------------------ voiture de référence du site (window.MAEmoji.car) avec repères cliquables
-  // Les repères sont enregistrés pour un repère 400 × 200 : ils sont recalés ici sur la voiture de référence (roues à x 104/296 → 155/502).
+  // ------------------------------------------------------------ silhouette (Peugeot 306 3 portes, profil) avec repères cliquables
+  // Une seule forme : elle prend la couleur du thème (--color-ink) ; les vitres sont des trous, on voit le fond de la carte à travers.
+  const CAR_D = "M569.7 19.7L571.7 21.7L600.0 37.7L620.0 51.0L652.3 75.0L613.3 45.3L571.0 19.3ZM305.7 11.3L300.3 10.3L290.7 14.7L220.7 55.3L179.7 81.3L239.7 45.0L298.0 12.3ZM679.0 141.0L677.0 136.3L669.0 136.3L670.0 135.0L670.7 126.3L670.0 102.0L666.7 90.3L663.3 85.3L654.3 76.7L643.7 73.7L600.0 42.3L568.0 21.3L570.0 10.3L568.7 9.7L531.0 5.0L480.3 1.7L450.0 0.7L384.7 0.7L332.7 3.3L319.0 5.0L303.0 9.3L309.7 10.0L274.3 31.0L244.3 51.7L210.0 77.7L200.7 82.0L188.7 84.3L178.7 84.0L171.7 81.7L156.0 83.0L84.7 96.3L27.3 110.0L21.7 113.3L15.0 121.3L10.7 134.0L10.7 146.7L3.0 148.3L1.3 150.3L0.7 154.7L3.3 164.7L1.7 153.3L2.3 150.3L4.0 148.7L71.3 148.7L63.7 162.0L73.7 148.3L84.7 139.3L98.7 133.0L115.0 130.7L132.7 131.7L146.7 136.0L160.0 144.3L167.0 151.0L173.0 159.7L167.3 150.0L167.7 148.3L544.0 141.7L544.3 142.7L538.3 148.3L537.0 155.0L533.7 161.3L543.7 149.0L557.7 139.7L571.0 135.0L587.7 133.0L603.3 135.3L613.3 139.0L626.7 148.3L636.7 161.0L630.0 150.7L621.7 143.0L624.3 140.7L629.3 139.7L676.7 137.3L678.0 140.0L677.0 153.0L678.7 148.3ZM180.3 138.7L191.0 138.0L181.3 138.7L181.0 142.3L191.7 142.3L190.7 143.3L181.0 143.3ZM409.7 122.0L411.0 123.0L410.0 124.7L408.7 124.0ZM407.0 122.7L408.0 121.7L408.0 124.0L410.3 125.0L411.7 123.0L410.3 121.7L408.0 121.7L410.7 121.0L412.3 122.3L412.3 124.7L409.3 126.0L407.0 124.3ZM46.0 119.0L46.0 121.3L30.0 138.3L23.7 140.3L11.3 141.0L10.3 140.0L10.7 135.7L14.0 125.0L18.3 119.3L28.7 117.7L44.3 117.7ZM41.3 110.3L44.7 109.7L43.3 110.7ZM63.7 106.0L60.0 107.3L55.7 107.3ZM651.7 112.3L627.7 114.0L198.3 125.0L180.7 126.3L146.7 134.3L133.7 130.3L120.7 129.0L111.3 129.3L87.0 132.7L37.7 133.3L47.0 124.7L148.7 118.7L240.7 114.7L389.3 111.0L390.7 115.7L392.7 117.0L413.0 117.0L416.0 115.0L416.3 112.7L416.3 114.3L413.7 116.3L393.0 116.7L390.7 115.3L389.7 111.3L576.0 107.0L644.0 103.7ZM647.3 103.7L668.7 104.0L670.3 109.0L670.3 118.3L668.3 119.7L661.0 119.0L654.0 112.3ZM640.7 91.7L644.7 89.7L661.0 89.7L665.3 90.7L667.0 92.7L669.3 103.3L668.7 104.0L647.0 102.7L640.7 94.7ZM355.0 89.0L303.3 91.3L246.7 92.3L332.3 89.0ZM571.3 78.7L573.7 80.7L573.0 81.0ZM597.0 75.0L596.7 76.0L570.7 75.7L571.3 78.7L570.0 76.7L570.3 75.0ZM569.0 73.3L569.7 66.7L595.7 67.0L595.3 68.0L570.3 67.7L570.0 75.0ZM249.3 60.7L247.3 62.0L248.0 63.7L243.3 63.3ZM577.0 59.7L573.3 61.3L576.0 59.3ZM418.0 7.7L452.3 7.7L482.0 9.3L496.7 12.3L506.7 17.0L523.3 29.3L537.0 41.7L540.3 47.0L543.7 59.3L543.7 67.3L542.3 71.7L537.7 76.7L520.3 80.0L422.7 84.3ZM414.7 8.0L416.0 63.7L415.7 79.7L414.7 84.3L262.0 89.3L226.7 91.7L222.7 91.0L220.0 89.0L220.3 88.0L224.3 90.7L243.7 90.0L245.0 85.3L250.0 83.3L250.3 73.7L249.3 68.3L250.3 68.0L253.7 56.7L280.7 36.7L300.3 24.0L320.3 14.0L332.3 11.0L388.7 7.7Z";
+  /** position (viewBox 680 × 170) du repère de chaque catégorie de départ ; une catégorie ajoutée à la main est recalée depuis son repère 400 × 200 */
+  const PIN = { "freinages": [118, 148], "chassis": [330, 134], "suspensions": [160, 122], "liaison-au-sol": [588, 150], "aerodynamisme": [600, 48], "refroidissement": [34, 118], "moteur": [100, 95], "echappement": [645, 128], "boite-de-vitesses": [250, 112], "allegement": [480, 100] };
   function carSvg(list) {
-    const K = window.MAEmoji.car;
-    const px = (x) => Math.round(Math.max(84, Math.min(590, 155 + (x - 104) * 1.672))), py = (y) => Math.round(292 + (y - 150) * 1.967);
-    const pins = list.map((c, i) => !c.pin ? "" : `<g class="mpa-pin${c.id === catId ? " on" : ""}" role="button" tabindex="0" data-pa-cat="${esc(c.id)}" aria-label="${esc(c.label)}"><circle cx="${px(c.pin[0])}" cy="${py(c.pin[1])}" r="22"/><text x="${px(c.pin[0])}" y="${py(c.pin[1])}">${i + 1}</text><title>${esc(c.label)}</title></g>`).join("");
-    return `<svg class="mpa-svg" viewBox="40 92 600 270" role="img" aria-label="Silhouette d'automobile : touche un repère pour choisir une catégorie">
-      <path class="car-body" d="${K.body}"/>
-      <path class="car-win" d="${K.win}"/>
-      <path class="car-tail" d="${K.tail}"/>
-      ${K.wheels.map((w) => `<circle class="car-wheel" cx="${w[0]}" cy="${w[1]}" r="${K.wr}"/><circle class="car-hub" cx="${w[0]}" cy="${w[1]}" r="${K.hr}"/>`).join("")}
-      <line x1="40" y1="348" x2="640" y2="348" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>${pins}</svg>`;
+    const clamp = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)));
+    const pos = (c) => PIN[c.id] || [clamp(118 + (c.pin[0] - 104) * 2.448, 20, 660), clamp(150 + (c.pin[1] - 150) * 1.1, 20, 150)];
+    const pins = list.map((c, i) => { if (!c.pin) return ""; const p = pos(c); return `<g class="mpa-pin${c.id === catId ? " on" : ""}" role="button" tabindex="0" data-pa-cat="${esc(c.id)}" aria-label="${esc(c.label)}"><circle cx="${p[0]}" cy="${p[1]}" r="15"/><text x="${p[0]}" y="${p[1]}">${i + 1}</text><title>${esc(c.label)}</title></g>`; }).join("");
+    return `<svg class="mpa-svg" viewBox="0 0 680 170" role="img" aria-label="Silhouette d'automobile : touche un repère pour choisir une catégorie">
+      <path class="car-body" fill-rule="evenodd" d="${CAR_D}"/>${pins}</svg>`;
   }
 
   // ------------------------------------------------------------ données
@@ -259,7 +258,9 @@
     const root = rootEl(); if (!root || !C.isAdmin) return;
     root.setAttribute("data-no-i18n", "");   // l'espace admin reste en français : ni les rubriques ni les fiches saisies ne sont traduites
     const open = Array.from(root.querySelectorAll("details[data-pa-sec][open]")).map((d) => d.dataset.paSec);
-    const pane = view === "review" ? reviewHtml() : view === "access" ? accessHtml() : view === "cats" ? catsEditorHtml() : view === "cfg" ? settingsHtml() : fichesHtml();
+    let pane;
+    try { pane = view === "review" ? reviewHtml() : view === "access" ? accessHtml() : view === "cats" ? catsEditorHtml() : view === "cfg" ? settingsHtml() : fichesHtml(); }
+    catch (err) { console.error("PRO :", err); pane = `<div class="empty-note">Erreur d affichage de l éditeur : ${esc(err && err.message)}. Recharge la page.</div>`; }
     root.innerHTML = `${root.id === "pro-editor" ? `<div class="mp-ed-head"><b>Éditeur de fiches PRO</b><button type="button" class="cta-btn btn-ghost compact-btn" data-mp-editor-close>Fermer l'éditeur</button></div>` : ""}<div class="mpa">${tabsHtml()}<div class="mpa-pane" role="tabpanel">${pane}</div></div>`;
     open.forEach((k) => { const d = root.querySelector(`details[data-pa-sec="${k}"]`); if (d) d.open = true; });
     counts();
@@ -336,11 +337,17 @@
     catch (e) { C.toast("Copie refusée (règles Firestore ?).", "err"); }
     busy = false; render();
   }
+  /** toutes les voitures, brouillons sans image compris (le catalogue public les cache, mais un admin doit pouvoir leur ajouter des fiches) */
+  function carPool() { const seen = new Set(), out = []; [C.cars, C.pending].forEach((l) => (l || []).forEach((c) => { if (c && c.id && !seen.has(c.id)) { seen.add(c.id); out.push(c); } })); return out; }
   function suggest(q, resId, attr) {
     const res = $(resId); if (!res) return;
     const n = C.normalize(q).trim(); if (n.length < 2) { res.innerHTML = ""; return; }
-    const w = n.split(/\s+/), out = [];
-    for (const c of C.cars) { if (w.every((x) => C.normalize(carName(c)).includes(x))) { out.push(c); if (out.length >= 12) break; } }
+    const pool = carPool();
+    if (!pool.length) { res.innerHTML = `<div class="lap-meta">Catalogue en cours de chargement… retape dans un instant.</div>`; return; }
+    const w = n.split(/\s+/), hit = [];
+    for (const c of pool) { const nm = C.normalize(carName(c)); if (w.every((x) => nm.includes(x))) hit.push([nm.startsWith(n) ? 0 : 1, c]); }
+    hit.sort((x, y) => x[0] - y[0]);
+    const out = hit.slice(0, 12).map((h) => h[1]);
     res.innerHTML = out.map((c) => `<button type="button" role="option" class="mp-opt" ${attr}="${esc(c.id)}">${esc(carName(c))}${c.years ? `<small>${esc(String(c.years))}</small>` : ""}</button>`).join("") || `<div class="lap-meta">Aucune voiture trouvée.</div>`;
   }
   // ---- éditeur de catégories
@@ -413,6 +420,7 @@
     if (!C || !C.isAdmin) return;
     const ed = $("pro-editor"); if (!ed) return;
     opts = opts || {};
+    try { if (C.catReady) await C.catReady; } catch (_) { /* ignoré */ }
     if (window.MAPro) await window.MAPro.reload().catch(() => {});
     if (!all.length) await loadAll();
     ed.dataset.on = "1"; ed.hidden = false;
@@ -432,7 +440,7 @@
     document.addEventListener("click", (e) => { if (root() && root().contains(e.target)) onClick(e); });
     document.addEventListener("input", (e) => { if (root() && root().contains(e.target)) onInput(e); });
     document.addEventListener("change", (e) => { if (root() && root().contains(e.target)) onChange(e); });
-    document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("mpa-pin")) { e.preventDefault(); onClick({ target: e.target }); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "pa-q" && root() && root().contains(e.target)) { e.preventDefault(); const f = document.querySelector("#pa-res [data-pa-car]"); if (f) onClick({ target: f }); return; } if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("mpa-pin")) { e.preventDefault(); onClick({ target: e.target }); } });
     document.addEventListener("submit", (e) => { if (e.target.id === "pa-form") { e.preventDefault(); if (!busy) saveMod("keep"); } });
   });
 })();

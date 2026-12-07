@@ -88,14 +88,10 @@
 .mpa-stage { display: grid; gap: .8rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .mpa-stage { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: start; } }
 .mpa-svg { width: 100%; height: auto; display: block; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line); }
-.mpa-svg .car-body { fill: color-mix(in srgb, var(--accent) 7%, var(--bg-surface)); stroke: var(--accent); stroke-width: 2.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mpa-svg .car-win { fill: color-mix(in srgb, var(--accent) 18%, var(--bg-surface)); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mpa-svg .car-tail { fill: #d94a3d; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mpa-svg .car-hub { fill: color-mix(in srgb, var(--accent) 22%, var(--bg-surface)); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.mpa-svg .car-wheel { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.mpa-svg .car-body { fill: var(--color-ink); stroke: none; }
 .mpa-pin { cursor: pointer; }
-.mpa-pin circle { fill: var(--bg-elevated); stroke: var(--accent); stroke-width: 3; transition: fill .15s; }
-.mpa-pin text { fill: var(--color-ink); font: 700 19px var(--font-sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.mpa-pin circle { fill: var(--bg-elevated); stroke: var(--accent); stroke-width: 2.5; transition: fill .15s; }
+.mpa-pin text { fill: var(--color-ink); font: 700 15px var(--font-sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .mpa-pin:hover circle, .mpa-pin:focus circle, .mpa-pin.on circle { fill: var(--accent); }
 .mpa-pin:hover text, .mpa-pin:focus text, .mpa-pin.on text { fill: var(--on-accent); }
 .mpa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
