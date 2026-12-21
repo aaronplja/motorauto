@@ -339,3 +339,13 @@ closeDueContests 00:20 · monthlyContest le 1er à 00:10 · cardStatsNightly 03:
 - Les écrans de l'**admin** et des **réglages** sont listés par onglet, pas décrits champ par champ.
 - Les formes exactes de documents de certaines collections secondaires (clubs, annonces, concours) sont à compléter en lisant leur module.
 - Aucune mesure Lighthouse faite sur l'ancien site (pas de navigateur ici).
+
+---
+
+## 12. Décisions d'Aaron (21/12/2026, 11:47)
+1. **Fiches groupées** : chaque modèle et chaque version devient sa propre carte, avec ses propres caractéristiques, son histoire, etc. Migration du catalogue prévue en phase 3 (script réversible, validé avant application). Les données propres à chaque version seront reprises de l'existant ; ce qui manque sera sourcé, jamais inventé.
+2. **Fonctions de la section 9** : on les garde toutes.
+3. Cartes multi-images : confirmé — chaque doublon obtenu débloque une nouvelle image de la carte, sans jamais compter deux fois la même image (courbe de progression à fixer en phase 5, validée sur maquette).
+4. Bannière de profil, droits de l'admin délégué, compression des photos du chat : comportements décrits en section 3 confirmés.
+5. **Push** : à réparer, au moment choisi par l'assistant (phase 7 au plus tard, avant si une cause simple est trouvée).
+6. Région Firestore : on garde l'existante (`europe-west1` pour les fonctions, base inchangée). Branche `v2` créée depuis `refonte` (garde tout le travail récent comme référence, `main` n'est jamais touchée). Workflow « Build APK » : à créer en phase 9.
