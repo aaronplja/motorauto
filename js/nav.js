@@ -121,5 +121,30 @@
     const sync = () => chip.classList.toggle("is-here", meBtn.classList.contains("active"));
     new MutationObserver(sync).observe(meBtn, { attributes: true, attributeFilter: ["class"] }); sync();
   }
-  window.MANav = { open, close };
+
+  // ---- bouton « Profil » de la barre du bas : photo de profil et cadre du pilote connecté (icône si déconnecté ou sans photo)
+  function syncTabAvatar() {
+    const holder = $("touch-me-av"); if (!holder) return;
+    const c = ctx(), user = c.user, p = c.profile || {};
+    const url = user && window.MA && MA.safeUrl ? MA.safeUrl(p.avatar) : "";
+    let img = holder.querySelector("img");
+    if (!user || !url) { if (img) img.remove(); holder.classList.remove("has-photo"); return; }
+    if (!img) {
+      img = document.createElement("img"); img.className = "avatar touch-av-img"; img.alt = ""; img.decoding = "async"; img.draggable = false;
+      img.setAttribute("data-fallback", "avatar"); holder.appendChild(img);
+    }
+    if (img.getAttribute("src") !== url) img.src = url;
+    img.dataset.uid = user.uid; holder.classList.add("has-photo");
+    if (window.MACosm && MACosm.decorate) MACosm.decorate(holder);   // cadre équipé
+  }
+  (function watchTabAvatar() {
+    const name = $("user-display-name");
+    if (name && window.MutationObserver) new MutationObserver(syncTabAvatar).observe(name, { childList: true, characterData: true, subtree: true });
+    window.addEventListener("hashchange", syncTabAvatar); window.addEventListener("focus", syncTabAvatar);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncTabAvatar(); });
+    setInterval(() => { if (!document.hidden) syncTabAvatar(); }, 3000);   // photo changée dans les réglages
+    syncTabAvatar();
+  })();
+
+  window.MANav = { open, close, syncAvatar: syncTabAvatar };
 })();

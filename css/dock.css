@@ -60,3 +60,13 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #mobile-touch-bar .dock { background: var(--bg-surface); } }
 html[data-anim="reduced"] #mobile-touch-bar .dock, html[data-anim="reduced"] #mobile-touch-bar .dock * { transition-duration: .01ms !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #mobile-touch-bar .dock, #mobile-touch-bar .dock * { transition-duration: .01ms !important; animation: none !important; } }
+
+/* ---- bouton « Profil » : photo de profil + cadre équipé ; l'onglet actif prend la couleur du thème */
+#mobile-touch-bar .touch-me-av { position: relative; display: block; width: 24px; height: 24px; flex: none; transition: transform .5s var(--dock-spring); }
+#mobile-touch-bar .touch-me-av svg { width: 24px; height: 24px; }
+#mobile-touch-bar .touch-me-av.has-photo svg { display: none; }
+#mobile-touch-bar .touch-me-av img { display: block; width: 22px; height: 22px; margin: 1px; border: 0; border-radius: 50%; object-fit: cover; background: var(--bg-elevated, transparent); }
+#mobile-touch-bar .touch-bar-item.active .touch-me-av img:not(.cosm-f) { box-shadow: 0 0 0 2px var(--accent); }
+#mobile-touch-bar .touch-bar-item.active .touch-me-av, #mobile-touch-bar .touch-bar-item.peek .touch-me-av { transform: translateY(-1px) scale(1.14); }
+#mobile-touch-bar .dock.compact .touch-bar-item .touch-me-av { transform: translate3d(0, 6px, 0) scale(1.12); }
+#mobile-touch-bar .touch-me-av svg { transform: none !important; }
