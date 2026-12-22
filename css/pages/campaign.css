@@ -144,8 +144,3 @@ html .cp-minis > .hub-tile.hub-art-tile { min-height: 7.6rem; }
 .cos-info{margin:.6rem 0 0;padding:.65rem .8rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#ff4d2e) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent,#ff4d2e) 35%,transparent);font-size:.9rem;line-height:1.4}
 .cos-info .ssn-bar{display:block;margin:.45rem 0 .2rem}
 .cos-note{margin:.2rem 0 .2rem;font-size:.85rem;opacity:.85}
-
-/* ---- pages Défis / Cadres / Succès : plus de barre du haut, rien au-dessus du contenu */
-html .page.play-nobar nav[data-section="play"]{display:none!important;margin:0}
-html #page-play.play-nobar .page-head{display:none}
-html #page-play.play-nobar .tab-panel:not([hidden]){min-height:0}

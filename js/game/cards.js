@@ -925,7 +925,7 @@
         <button type="button" class="cg-gift cg-gift-art ${canDaily ? "ready" : "off"}" data-pack="daily" ${canDaily && !busy ? "" : "disabled"} aria-label="Pack du jour">${GA("packJour", "🎁")}<b>${canDaily ? "Pack du jour" : "Reviens demain"}</b><small>${canDaily ? "3 cartes gratuites." : "Déjà ouvert."}</small></button>
         <button type="button" class="cg-gift cg-gift-art bonus ${doc.bonus ? "ready" : "off"}" data-pack="bonus" ${doc.bonus && !busy ? "" : "disabled"} aria-label="Pack bonus">${GA("packBonus", "★")}<b>${doc.bonus} pack${doc.bonus > 1 ? "s" : ""} bonus</b><small>Gagnés en jouant.</small></button>
         ${adventBtnHtml()}
-      </div>${wheelHtml()}${adventHtml()}${packStatsHtml()}${offersHtml(rows)}${missionsHtml()}
+      </div>${window.MAFreeze ? window.MAFreeze.html() : ""}${wheelHtml()}${adventHtml()}${packStatsHtml()}${offersHtml(rows)}${missionsHtml()}
       ${window.MAAcc.o("packs", "Packs par pays", "3 voitures du pays, dont 1 Sport ou mieux · Circuit : 3 circuits · Prestige : Élite ou mieux · les doublons rapportent des cristaux", true, "cg-block", "Packs par pays")}<div class="cg-packgrid">${rows.map((r) => packTileHtml(r)).join("")}</div>${window.MAAcc.c}`;
   }
 
@@ -966,6 +966,7 @@
       ${hb("#/jouer/vitrine", "vitrine", '<path d="M5 4h14v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14M9 21h6"/>', "Ma vitrine", "Expose tes cartes.")}
       ${wide(packReady ? "has-pack" : "", 'href="#/jouer/boutique"', "boutique", '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', "Boutique", "Achète packs et cartes.")}
       ${wide("", 'href="#/fusion"', "fusion", '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/>', "Fusion", "Fusionne tes doublons.")}
+      ${wide("", 'href="#/jouer/echanges"', "echanges", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', "Échanges", "Échange tes doublons.")}
       ${wide("cg-guidebtn", "data-card-guide", "comprendre", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/>', "Comprendre les cartes", "IC, IP et échelons.", "button")}
     </div>`;
   }

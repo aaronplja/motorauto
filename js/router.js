@@ -222,24 +222,50 @@
       ${landing || !subs[g].length ? "" : `<div class="page-tabs fit play-subtabs${subs[g].length > 5 ? " many" : ""}" role="tablist" aria-label="${groups.find((x) => x[0] === g)[1]}" style="--n:${subs[g].length}">${subs[g].map((s) => { const on = !!s[2](route); return `<a role="tab" class="page-tab${on ? " active" : ""}" href="${s[1]}" aria-selected="${on}"${on ? ' aria-current="page"' : ""}${s[3] ? " " + s[3] : ""}><span class="tl" data-s="${s[4] || s[0]}">${s[0]}</span></a>`; }).join("")}</div>`}`;
   }
   /** Jouer : l'entrée (#/jouer) n'a pas de barre, seulement des tuiles. Les pages dessous ont un lien de retour et, au besoin, de petits sous-onglets. */
+  /** titre de page de Jouer : suit l'onglet (Défis personnels, Cadres et titres…) ; texte d'origine rétabli ailleurs */
+  const HEAD_COMMU = ["Défis", "Défis communautaires", "Concours photo, batailles et défis de la communauté."];
+  const PLAY_HEADS = {
+    cartes: ["Jouer", "Cartes", "Tes albums, ta vitrine, la boutique et les échanges."],
+    boutique: ["Cartes", "Boutique", "Packs, offres du jour et gel de série."],
+    albums: ["Cartes", "Albums", "Complète tes séries de cartes."],
+    raretes: ["Cartes", "Raretés", "Tes cartes, niveau par niveau."],
+    vitrine: ["Cartes", "Ma vitrine", "Expose tes plus belles cartes."],
+    collection: ["Cartes", "Collection", "Toutes tes cartes."],
+    echanges: ["Cartes", "Échanges", "Échange tes doublons avec les autres pilotes."],
+    minijeux: ["Histoire", "Mini-jeux", "Devine la voiture, Duel et Bataille."],
+    communaute: ["Jouer", "Défis", "Objectifs, concours, succès."],
+    defis: ["Défis", "Défis personnels", "Défi du jour, de la semaine et de la saison."],
+    cadres: ["Défis", "Cadres et titres", "Équipe un cadre autour de ta photo et un titre sous ton nom."],
+    communautaires: HEAD_COMMU, concours: HEAD_COMMU
+  };
+  function playHead(pg, route, t) {
+    const h = pg && route.name === "play" && pg.id === "page-play" ? pg.querySelector(".page-head") : null; if (!h) return;
+    const tag = h.querySelector(".status-tag-verified"), ti = h.querySelector(".page-title"), sub = h.querySelector(".page-sub");
+    if (!tag || !ti || !sub) return;
+    if (!h.dataset.d) h.dataset.d = JSON.stringify([tag.textContent, ti.textContent, sub.textContent]);
+    const v = PLAY_HEADS[t] || JSON.parse(h.dataset.d);
+    tag.textContent = v[0]; ti.textContent = v[1]; sub.textContent = v[2];
+  }
   function renderPlayBar(nav, route) {
     nav.removeAttribute("aria-label"); nav.removeAttribute("role"); nav.classList.add("play-bar", "inner"); nav.classList.remove("page-tabs", "fit");
     const t = route.name === "play" ? route.params.tab : "";
-    const pg = nav.closest(".page"); if (pg) pg.classList.remove("play-nobar");
+    const pg = nav.closest(".page");
     if (t === "apercu") { nav.innerHTML = ""; nav.style.display = "none"; return; }
     nav.style.display = "";
+    playHead(pg, route, t);
     let back = ["Jouer", "#/jouer"], subs = [];
     if (route.name === "play") {
-      if (t === "albums" || t === "raretes" || t === "vitrine" || t === "collection") back = ["Cartes", "#/jouer/cartes"];
-      else if (t === "defis" || t === "concours" || t === "communautaires" || t === "cadres") { back = ["Défis", "#/jouer/communaute"]; subs = PLAY_SUBS.communaute; }
+      if (/^(albums|raretes|vitrine|collection|boutique|echanges)$/.test(t)) back = ["Cartes", "#/jouer/cartes"];
+      else if (t === "minijeux") back = ["Histoire", "#/campagne"];
+      else if (t === "defis" || t === "concours" || t === "communautaires" || t === "cadres") { back = ["Défis", "#/jouer/communaute"]; subs = []; }   // Défis : seulement le bouton retour
     } else {
       const g = playGroup(route);
-      if (g === "cartes") back = ["Cartes", "#/jouer/cartes"];
+      if (route.name === "campaign") back = ["Jouer", "#/jouer"];
+      else if (g === "cartes") back = ["Cartes", "#/jouer/cartes"];
       else if (g === "troc") back = ["Échanges", "#/jouer/echanges"];
       else if (g === "minijeux") { back = ["Jeux", "#/jouer/minijeux"]; subs = []; }
-      else { back = ["Défis", "#/jouer/communaute"]; subs = PLAY_SUBS.communaute; }
+      else { back = ["Défis", "#/jouer/communaute"]; subs = []; }
     }
-    if (back[1] === "#/jouer/communaute") { nav.innerHTML = ""; nav.style.display = "none"; if (pg) pg.classList.add("play-nobar"); return; }   // Défis : ni barre ni retour
     nav.innerHTML = `<a class="play-back" href="${back[1]}" aria-label="${back[0]}"><span aria-hidden="true">‹</span> <span class="pb-l">${back[0]}</span></a>` +
       (subs.length ? `<div class="page-tabs fit play-subtabs${subs.length > 5 ? " many" : ""}" role="tablist" aria-label="${back[0]}" style="--n:${subs.length}">${subs.map((s) => { const on = !!s[2](route); return `<a role="tab" class="page-tab${on ? " active" : ""}" href="${s[1]}" aria-selected="${on}"${on ? ' aria-current="page"' : ""}${s[3] ? " " + s[3] : ""}><span class="tl" data-s="${s[4] || s[0]}">${s[0]}</span></a>`; }).join("")}</div>` : "");
   }

@@ -48,3 +48,14 @@ ok("catalogue : filtres lisibles dans l'adresse (categorie, marque, tri, de, a) 
 ok("fiche du catalogue : marque et dates alignées au centre (pas sur la ligne de base du logo)", () => {
   assert(/\.car-make-row:where[^\n]*align-items: center/.test(read("css/themes/studio-b.css")));
 });
+ok("structure : autant de <div> ouverts que fermés, et toutes les pages dans #page-main (sinon un grand vide apparaît en haut)", () => {
+  const h = read("index.html").replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  let depth = 0, main = -1, out = [];
+  for (const m of h.matchAll(/<div\b[^>]*>|<\/div>/g)) {
+    if (m[0] === "</div>") { depth--; if (depth <= main) main = -1; continue; }
+    if (/id="page-main"/.test(m[0])) main = depth;
+    else if (/class="page page-layer"/.test(m[0]) && main < 0) out.push(m[0]);
+    depth++;
+  }
+  assert(depth === 0, "balises <div> déséquilibrées : " + depth); assert(out.length === 0, "pages hors de #page-main : " + out.join(" "));
+});
