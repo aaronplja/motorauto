@@ -45,7 +45,7 @@
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=5ef2d21cf5","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
   <script defer src="js/bundle1.min.js?v=d2b1e3382f"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=655ac45777"></script>
+  <script defer src="js/bundle3.min.js?v=15e571277b"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=87e4b8e2f8">
+  <link rel="stylesheet" href="css/bundle.min.css?v=df1cf02d93">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#3fbf82));background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -1121,11 +1121,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <!-- ============ BARRE MOBILE ============ -->
   <nav class="mobile-touch-bar" id="mobile-touch-bar" aria-label="Navigation mobile">
-    <a class="touch-bar-item active" href="#/" data-touch="home" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Accueil</span></a>
     <a class="touch-bar-item" href="#/catalogue" data-touch="catalog" aria-label="Catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>Catalogue</span></a>
-    <a class="touch-bar-item touch-bar-highlight" href="#/jouer" data-touch="play" aria-label="Jouer"><i class="touch-dot" id="touch-play-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><path d="M9 3.5h8a2 2 0 0 1 2 2V17"/><path d="m7.5 12.5 2 2 3.5-4"/></svg><span>Jouer</span></a>
+    <a class="touch-bar-item" href="#/jouer" data-touch="play" aria-label="Jeux"><i class="touch-dot" id="touch-play-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><mask id="dock-dice-mask"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="0.9" y="9.5" width="13.4" height="13.4" rx="3.6" fill="#000" stroke="none"/></mask></defs><rect x="2.6" y="11.2" width="10" height="10" rx="2.4"/><rect x="11" y="3" width="9.5" height="9.5" rx="2.4" transform="rotate(16 15.75 7.75)" mask="url(#dock-dice-mask)"/><g fill="currentColor" stroke="none"><circle cx="5.9" cy="14.5" r=".8"/><circle cx="7.6" cy="16.2" r=".8"/><circle cx="9.3" cy="17.9" r=".8"/><circle cx="14.6" cy="6" r=".8"/><circle cx="17.7" cy="9.1" r=".8"/></g></svg><span>Jeux</span></a>
+    <a class="touch-bar-item active" href="#/" data-touch="home" aria-label="Feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Feed</span></a>
     <a class="touch-bar-item" href="#/chat" data-touch="chat" aria-label="Chat"><i class="touch-dot" id="touch-chat-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></a>
-    <a class="touch-bar-item" href="#/communaute" data-touch="pilotes" aria-label="Communauté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/></svg><span>Communauté</span></a>
+    <a class="touch-bar-item" href="#/pilotes" data-touch="pilotes" aria-label="Profil"><i class="chip-avatar touch-me-av" id="touch-pilot-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></i><span>Profil</span></a>
   </nav>
 
   <!-- ============ FENÊTRES ============ -->

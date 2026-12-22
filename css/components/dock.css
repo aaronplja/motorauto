@@ -60,3 +60,15 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #mobile-touch-bar .dock { background: var(--bg-surface); } }
 html[data-anim="reduced"] #mobile-touch-bar .dock, html[data-anim="reduced"] #mobile-touch-bar .dock * { transition-duration: .01ms !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #mobile-touch-bar .dock, #mobile-touch-bar .dock * { transition-duration: .01ms !important; animation: none !important; } }
+
+
+/* ---- onglet « Profil » : photo du pilote connecté + cadre équipé (la barre du bas n'existe que sur mobile) ---- */
+.touch-me-av { display: block; position: relative; width: 22px; height: 22px; margin: 1px; flex: none; border-radius: 50%; color: inherit; transition: transform .45s var(--dock-spring, ease); }
+.touch-me-av svg { width: 24px; height: 24px; margin: -1px; display: block; }
+.touch-me-av.has-photo svg { display: none; }
+.touch-me-av img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.touch-me-av.cosm-f { width: 20px; height: 20px; margin: 2px; box-shadow: 0 0 0 1.5px var(--bg-surface, #fff), 0 0 0 3px var(--cf, #f4c542), 0 0 6px 1px color-mix(in srgb, var(--cf, #f4c542) 50%, transparent); }
+#mobile-touch-bar .touch-bar-item.active .touch-me-av:not(.cosm-f), #mobile-touch-bar .touch-bar-item.peek .touch-me-av:not(.cosm-f) { box-shadow: 0 0 0 2px var(--accent); }
+#mobile-touch-bar .touch-bar-item.active .touch-me-av, #mobile-touch-bar .touch-bar-item.peek .touch-me-av { transform: translateY(-1px) scale(1.14); }
+#mobile-touch-bar .touch-bar-item .touch-me-av svg { transform: none !important; }
+#mobile-touch-bar .dock.compact .touch-bar-item .touch-me-av { transform: translate3d(0, 6px, 0) scale(1.12); }

@@ -52,7 +52,7 @@
   }
 
   function isOpen() { return !!layer && layer.classList.contains("on"); }
-  function setExpanded(v) { const b = $("user-profile-btn"); if (b) b.setAttribute("aria-expanded", String(v)); }
+  function setExpanded(v) { { const b = $("user-profile-btn"); if (b) b.setAttribute("aria-expanded", String(v)); } }
 
   function open() {
     if (isOpen()) return close();
@@ -109,7 +109,28 @@
   window.addEventListener("hashchange", () => { if (isOpen()) close(); });
   window.addEventListener("resize", () => { if (isOpen()) close(); });
   // connecté : le bouton du compte devient une simple roue crantée ; visiteur : « Connexion »
+  // barre du bas : l'onglet « Profil » affiche la photo (et le cadre équipé) du pilote connecté
+  function syncTab() {
+    const av = $("touch-pilot-av"); if (!av) return;
+    const c = ctx(), u = c.user;
+    const url = u && window.MA && MA.safeUrl ? MA.safeUrl((c.profile || {}).avatar) : "";
+    const btn = av.closest(".touch-bar-item");
+    av.classList.toggle("has-photo", !!url);
+    if (!u) {
+      if (av.dataset.uid) {
+        delete av.dataset.uid; delete av.dataset.cosmF; delete av.dataset.k;
+        av.className = "chip-avatar touch-me-av"; av.style.removeProperty("--cf"); av.style.removeProperty("--cf2");
+        av.innerHTML = ico("user");
+      }
+      return;
+    }
+    if (av.dataset.uid !== u.uid) { av.dataset.uid = u.uid; delete av.dataset.cosmF; }
+    const key = url || "-";
+    if (av.dataset.k !== key) { av.dataset.k = key; av.innerHTML = url ? `<img src="${esc(url)}" alt="" data-fallback="avatar">` : ico("user"); }
+    try { if (window.MACosm && window.MACosm.decorate) window.MACosm.decorate(btn || av); } catch (_) { /* rien */ }
+  }
   function syncChip() {
+    syncTab();
     const chip = $("user-profile-btn"); if (!chip) return;
     const c = ctx(), u = !!c.user;
     chip.classList.toggle("is-gear", u);
@@ -131,5 +152,5 @@
   ["ma:profile-ready", "ma:profile-garage", "ma:cosm"].forEach((n) => document.addEventListener(n, () => setTimeout(syncChip, 0)));
   setTimeout(syncChip, 300); setTimeout(syncChip, 1500); setTimeout(syncChip, 3500);
   window.addEventListener("hashchange", () => setTimeout(syncChip, 400));
-  window.MANav = { open, close };
+  window.MANav = { open, close, syncAvatar: syncTab };
 })();
