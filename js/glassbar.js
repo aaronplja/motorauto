@@ -1,7 +1,7 @@
 /**
  * MOTORAUTO — barre du bas « dock » (mobile) + barre du haut qui se masque + teinte clair/sombre.
- *  - cinq touches de verre séparées, toujours centrées ; la touche active devient un carré couleur d'accent, surélevé ;
- *  - on peut glisser le doigt d'un onglet à l'autre : la touche visée s'allume, l'onglet se valide au relâchement ;
+ *  - le dock est un verre flottant, toujours centré ; un bloc couleur d'accent, en relief, suit l'onglet actif (ressort + étirement) ;
+ *  - on peut glisser le doigt d'un onglet à l'autre : la bulle suit le doigt, l'onglet se valide au relâchement ;
  *  - en descendant, le dock se réduit (zoom depuis le centre-bas) ; en remontant, au toucher ou en changeant de page, il regonfle avec un ressort ;
  *  - un seul écouteur de défilement (rAF) pilote le dock ET la barre du haut, avec hystérésis pour éviter tout tremblement.
  * Le style vit dans css/components/dock.css : on n'anime que transform / opacity.
