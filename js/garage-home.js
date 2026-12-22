@@ -179,7 +179,7 @@
         <a class="gh-card gh-chal-link" href="#/jouer/defis">${artOf("flag")}<span class="gh-lab">${T("Défi du jour")}</span><b>${T("Relève le défi")}</b><small>${T("Gagne des cristaux et de l'XP")}</small><i class="gh-go" aria-hidden="true">→</i></a>
       </div>
       <div class="gh-friends" id="gh-friends" hidden></div>
-      <div class="gh-links"><a href="#/campagne">${chipOf("camp")}<span>${T("Campagne")}</span></a><a href="#/jouer/minijeux">${chipOf("bat")}<span>${T("Bataille")}</span></a><a class="gh-chal-link" href="#/jouer/defis">${chipOf("def")}<span>${T("Défis")}</span></a><a href="#/jouer/communautaires">${chipOf("com")}<span>${T("Membres")}</span></a><a href="#/jouer/echanges">${chipOf("ech")}<span>${T("Échanges")}</span></a></div>`;
+      <div class="gh-links"><a href="#/campagne">${chipOf("camp")}<span>${T("Histoire")}</span></a><a href="#/jouer/minijeux">${chipOf("bat")}<span>${T("Bataille")}</span></a><a class="gh-chal-link" href="#/jouer/defis">${chipOf("def")}<span>${T("Défis")}</span></a><a href="#/jouer/communautaires">${chipOf("com")}<span>${T("Membres")}</span></a><a href="#/jouer/echanges">${chipOf("ech")}<span>${T("Échanges")}</span></a></div>`;
     homeAcc(true);
     document.documentElement.classList.add("ma-garage");
     countdown(cta.k === "calm");

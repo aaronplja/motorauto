@@ -110,3 +110,7 @@ html .me-sheet .me-close { top: calc(.6rem + var(--safe-top, 0px)); }
 /* la cloche reste affichée en haut, même pour un visiteur (elle l'invite à se connecter) */
 html .app-header .header-actions #notif-btn[hidden] { display: inline-grid !important; place-items: center; }
 html .app-header .header-actions #spot-btn { display: inline-grid; place-items: center; order: -1; }
+
+/* Histoire : accès aux mini-jeux au-dessus du globe */
+.cp-minis { margin-bottom: .9rem; }
+html .cp-minis > .hub-tile.hub-art-tile { min-height: 7.6rem; }

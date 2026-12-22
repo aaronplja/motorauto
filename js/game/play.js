@@ -143,8 +143,8 @@
       <polygon class="ha3in" points="-71,-101 60.6,-101 71,-92 71,101 -60.6,101 -71,92"/></g>
   </svg>`; };
   const cardsTile = (sub) => `<a class="hub-tile hub-full hub-art-tile" href="#/jouer/cartes">${cardsArt()}<span class="hub-txt"><b>${T("Cartes")}</b><small>${sub}</small></span></a>`;
-  /** tuile illustrée (Campagne, Boutique, Jeux, Échanges, Défis) : dessin dans js/game/hub-art.js, titre en bas à gauche */
-  const artTile = (key, href, title, sub, badge, cls, attrs) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return `<a class="hub-tile hub-art-tile ${key === "globe" ? "hub-full" : "hub-art-s"} ${cls || ""}" href="${href}"${attrs ? " " + attrs : ""}>${A && A[key] ? A[key]() : ""}<span class="hub-txt"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`; };
+  /** tuile illustrée (Histoire, Boutique, Jeux, Échanges, Défis) : dessin dans js/game/hub-art.js, titre en bas à gauche */
+  const artTile = (key, href, title, sub, badge, cls, attrs) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return `<a class="hub-tile hub-art-tile ${key === "globe" || /hub-full/.test(cls || "") ? "hub-full" : "hub-art-s"} ${cls || ""}" href="${href}"${attrs ? " " + attrs : ""}>${A && A[key] ? A[key]() : ""}<span class="hub-txt"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`; };
   /** pages d'accueil des trois onglets de Jouer : de grandes tuiles, comme avant */
   async function renderHub(group) {
     group = group === "apercu" || group === "minijeux" || group === "cartes" || group === "troc" ? group : "communaute";
@@ -154,14 +154,12 @@
     const draw = (st) => {
       const html = group === "apercu" ? `<div class="hub-grid hub-grid-main">
         ${cardsTile(T("Ta collection."))}
-        ${artTile("globe", "#/campagne", T("Campagne"), T("Avance dans l'histoire."), "")}
-        ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète packs et cartes."), st.shopBadge)}
-        ${artTile("jeux", "#/jouer/minijeux", T("Jeux"), T("Mini-jeux et batailles."), "")}
-        ${artTile("echanges", "#/jouer/echanges", T("Échanges"), T("Échange tes doublons."), st.tradeBadge)}
-        ${artTile("defis", "#/jouer/defis", T("Défis"), T("Remplis tes objectifs."), st.chalBadge)}
+        ${artTile("globe", "#/campagne", T("Histoire"), T("Avance pays par pays."), "")}
+        ${artTile("defis", "#/jouer/defis", T("Défis"), T("Remplis tes objectifs."), st.chalBadge, "hub-full")}
       </div>` : group === "cartes" ? `<div class="hub-grid">
         ${tile("#/jouer/collection", "🎴", T("Collection"), T("Albums et vitrine."), "", "hub-feature")}
         ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète packs et cartes."), st.shopBadge)}
+        ${artTile("echanges", "#/jouer/echanges", T("Échanges"), T("Échange tes doublons."), st.tradeBadge)}
         ${tile("#/fusion", HUBI.fusion, T("Fusion"), T("Fusionne tes doublons."), "")}
       </div>` : group === "troc" ? `<div class="hub-grid">
         ${artTile("echanges", "#/jouer/echanges", "Échanges", T("Échange tes doublons."), st.tradeBadge, "hub-feature")}

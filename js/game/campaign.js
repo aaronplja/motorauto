@@ -433,7 +433,9 @@
   function shell() {
     const root = document.getElementById("campaign-root"); if (!root) return;
     const [got, total] = globalStars();
-    root.innerHTML = `<div class="cp-layout">
+    const HA = window.MAEmoji && window.MAEmoji.hubArt;
+    const minis = `<div class="hub-grid cp-minis"><a class="hub-tile hub-art-tile hub-full" href="#/jouer/minijeux">${HA && HA.jeux ? HA.jeux() : ""}<span class="hub-txt"><b>${T("Mini-jeux")}</b><small>${T("Devine, Duel et Bataille.")}</small></span></a></div>`;
+    root.innerHTML = minis + `<div class="cp-layout">
       <section class="cp-stage-wrap" aria-label="${T("Carte du monde")}">
         <div class="cp-bar"><div class="seg-switch" role="group" aria-label="${T("Affichage")}"><button type="button" class="seg-btn" data-cpmode="globe" aria-pressed="false">${T("Globe")}</button><button type="button" class="seg-btn" data-cpmode="flat" aria-pressed="false">${T("Carte plate")}</button></div>
         <span class="cp-global">${star(true)} <b>${got}</b> / ${total}</span></div>
