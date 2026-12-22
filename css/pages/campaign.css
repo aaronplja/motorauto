@@ -108,3 +108,6 @@ html .me-layer .me-backdrop { background: rgba(8, 10, 16, .4) !important; }
 html .me-sheet .me-grip { display: none !important; }
 html .me-sheet .me-close { top: calc(.6rem + var(--safe-top, 0px)); }
 @media (prefers-reduced-motion: reduce) { html .me-layer .me-sheet { transition-duration: .01ms !important; } }
+
+/* la cloche reste affichée en haut, même pour un visiteur (elle l'invite à se connecter) */
+html .app-header .header-actions #notif-btn[hidden] { display: inline-grid !important; place-items: center; }

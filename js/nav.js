@@ -148,6 +148,13 @@
   ["ma:profile-ready", "ma:profile-garage", "ma:cosm"].forEach((n) => document.addEventListener(n, () => setTimeout(syncChip, 0)));
   setTimeout(syncChip, 300); setTimeout(syncChip, 1500); setTimeout(syncChip, 3500);
   window.addEventListener("hashchange", () => setTimeout(syncChip, 400));
+  // cloche des notifications : toujours visible en haut ; un visiteur est invité à se connecter au lieu d'ouvrir le panneau
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#notif-btn")) return;
+    const c = ctx(); if (c.user) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (c.requireLogin) c.requireLogin();
+  }, true);
   // loupe du haut : ouvre le catalogue et place le curseur dans la recherche
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#search-top-btn")) return;
