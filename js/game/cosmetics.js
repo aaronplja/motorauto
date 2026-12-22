@@ -75,6 +75,7 @@
     if (def.src === "level") return levelN(uid) >= def.v;
     if (def.src === "badge") { try { return window.MAGame.earned(uid).indexOf(def.v) >= 0; } catch (_) { return false; } }
     if (def.src === "tier" || def.src === "quest" || def.src === "clash") return cosm.indexOf(kind + ":" + id) >= 0;
+    if (def.src === "mile") return !!window.MAMiles && window.MAMiles.val(def.fam, uid, doc) >= def.v;
     if (def.src === "top") return (Number(mine.top) || 99) <= def.v;
     const bt = (doc && doc.bt) || {};
     if (def.src === "bwin") return (Number(bt.w) || 0) >= def.v;
@@ -85,7 +86,17 @@
   }
   function req(kind, id) {
     const d = (kind === "f" ? G.FRAMES : G.TITLES)[id];
-    return d.src === "bwin" ? `${d.v} victoires en bataille contre l'IA` : d.src === "bflaw" ? "Gagner une bataille 5-0" : d.src === "bbest" ? `${d.v} victoires de suite en bataille` : d.src === "bgiant" ? "Battre une Épique ou une Légendaire avec une Commune" : d.src === "level" ? `Niveau ${d.v}` : d.src === "badge" ? `Succès « ${badgeName(d.v)} »` : d.src === "tier" ? `Palier ${d.v} du pass de saison` : d.src === "quest" ? "Terminer la chaîne de quêtes de saison" : d.src === "clash" ? "Faire gagner ton club au défi de la semaine" : `Top ${d.v} du classement des pilotes`;
+    return d.src === "bwin" ? `${d.v} victoires en bataille contre l'IA` : d.src === "bflaw" ? "Gagner une bataille 5-0" : d.src === "bbest" ? `${d.v} victoires de suite en bataille` : d.src === "bgiant" ? "Battre une Épique ou une Légendaire avec une Commune" : d.src === "level" ? `Niveau ${d.v}` : d.src === "badge" ? `Succès « ${badgeName(d.v)} »` : d.src === "mile" && window.MAMiles ? window.MAMiles.ask(d.fam, d.v) : d.src === "tier" ? "Ancien palier du pass de saison (ne se gagne plus)" : d.src === "quest" ? "Terminer la chaîne de quêtes de saison" : d.src === "clash" ? "Faire gagner ton club au défi de la semaine" : `Top ${d.v} du classement des pilotes`;
+  }
+  /** progression vers un cosmétique : { cur, goal } quand elle se mesure, sinon null */
+  function progress(kind, id, uid, doc) {
+    const d = (kind === "f" ? G.FRAMES : G.TITLES)[id]; if (!d) return null;
+    if (d.src === "mile" && window.MAMiles) return { cur: window.MAMiles.val(d.fam, uid, doc), goal: d.v, unit: window.MAMiles.unit(d.fam) };
+    if (d.src === "level") return { cur: levelN(uid), goal: d.v, unit: "niveau" };
+    const bt = (doc && doc.bt) || {};
+    if (d.src === "bwin") return { cur: Number(bt.w) || 0, goal: d.v, unit: "victoires" };
+    if (d.src === "bbest") return { cur: Number(bt.best) || 0, goal: d.v, unit: "d'affilée" };
+    return null;
   }
   async function equip(uid, patch) {
     const d = dbOf(); if (!d) throw new Error("Base indisponible.");
@@ -102,7 +113,7 @@
   }
 
   (window.MAModules = window.MAModules || []).push(function (ctx) { me = ctx; db = ctx.db; if (ctx.user) load([ctx.user.uid]); });
-  window.MACosm = { load, get, decorate, titleHtml, unlocked, req, equip, noteTop, frames: G.FRAMES, titles: G.TITLES };
+  window.MACosm = { load, get, decorate, titleHtml, unlocked, req, progress, equip, noteTop, frames: G.FRAMES, titles: G.TITLES };
   const obs = () => { let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; decorate(document); }); }).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) obs(); else document.addEventListener("DOMContentLoaded", obs);
 })();

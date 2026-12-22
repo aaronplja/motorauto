@@ -225,6 +225,7 @@
   function renderPlayBar(nav, route) {
     nav.removeAttribute("aria-label"); nav.removeAttribute("role"); nav.classList.add("play-bar", "inner"); nav.classList.remove("page-tabs", "fit");
     const t = route.name === "play" ? route.params.tab : "";
+    const pg = nav.closest(".page"); if (pg) pg.classList.remove("play-nobar");
     if (t === "apercu") { nav.innerHTML = ""; nav.style.display = "none"; return; }
     nav.style.display = "";
     let back = ["Jouer", "#/jouer"], subs = [];
@@ -238,6 +239,7 @@
       else if (g === "minijeux") { back = ["Jeux", "#/jouer/minijeux"]; subs = []; }
       else { back = ["Défis", "#/jouer/communaute"]; subs = PLAY_SUBS.communaute; }
     }
+    if (back[1] === "#/jouer/communaute") { nav.innerHTML = ""; nav.style.display = "none"; if (pg) pg.classList.add("play-nobar"); return; }   // Défis : ni barre ni retour
     nav.innerHTML = `<a class="play-back" href="${back[1]}" aria-label="${back[0]}"><span aria-hidden="true">‹</span> <span class="pb-l">${back[0]}</span></a>` +
       (subs.length ? `<div class="page-tabs fit play-subtabs${subs.length > 5 ? " many" : ""}" role="tablist" aria-label="${back[0]}" style="--n:${subs.length}">${subs.map((s) => { const on = !!s[2](route); return `<a role="tab" class="page-tab${on ? " active" : ""}" href="${s[1]}" aria-selected="${on}"${on ? ' aria-current="page"' : ""}${s[3] ? " " + s[3] : ""}><span class="tl" data-s="${s[4] || s[0]}">${s[0]}</span></a>`; }).join("")}</div>` : "");
   }

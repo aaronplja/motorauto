@@ -1085,7 +1085,7 @@
     return { done: false, step: s.q, quest: q, prog, ready: prog >= q.goal };
   }
   // gel de série : un gel offert par mois, jamais plus de 2 en stock
-  const FREEZE_MAX = 2, FREEZE_COST = 150;
+  const FREEZE_MAX = 2, FREEZE_COST = 1000;
   const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY_MS);
   const WELCOME = { dust: 100, bonus: 1 };
   /** éléments de cosmétique que le serveur seul peut accorder (saison) */

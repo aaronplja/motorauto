@@ -314,12 +314,12 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
   NOW += 32 * 86400000; r = await G.syncCollection(S1);
   ok(r.doc.season.pts === 0 && r.doc.season.claimed.length === 0 && r.doc.cosm.includes("t:t30"), "nouvelle saison : points remis à zéro, titres gardés");
   // gels de série
-  NOW = Date.parse("2026-12-03T10:00:00+01:00"); const F = { uid: "f1" }; db.seed("users", "f1", { username: "Gel" }); db.seed("collections", "f1", Object.assign(core.blankCollection(), { dust: 1000 }));
+  NOW = Date.parse("2026-12-03T10:00:00+01:00"); const F = { uid: "f1" }; db.seed("users", "f1", { username: "Gel" }); db.seed("collections", "f1", Object.assign(core.blankCollection(), { dust: 3000 }));
   r = await G.touchStreak(F); ok(r.freezes === 1, "1 gel offert dans le mois");
   NOW += 86400000; await G.touchStreak(F); NOW += 2 * 86400000; r = await G.touchStreak(F);
   ok(r.saved === 1 && r.days === 3 && r.freezes === 0, "un jour raté : le gel sauve la série (" + r.days + ")");
   NOW += 3 * 86400000; r = await G.touchStreak(F); ok(r.days === 1, "trop de jours ratés : la série repart de 1");
-  r = await G.buyFreeze(F); ok(r.freezes === 1 && r.doc.dust === 1000 - core.FREEZE_COST, "achat d'un gel en cristaux");
+  r = await G.buyFreeze(F); ok(r.freezes === 1 && r.doc.dust === 3000 - core.FREEZE_COST, "achat d'un gel en cristaux");
   r = await G.buyFreeze(F); ok(r.freezes === 2, "deuxième gel"); await rejects(G.buyFreeze(F), "failed-precondition", "stock de 2 gels maximum");
   // plafond quotidien de points de saison (hors visite / défis / albums)
   { NOW = Date.parse("2026-12-10T10:00:00+01:00"); const c = Object.assign(core.blankCollection(), {}); const add = (n, free) => core.seasonAdd(c, n, null, NOW, free);
