@@ -20,6 +20,8 @@
     out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     news: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7M9 8.5h3"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
     doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'
   };
   const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -38,6 +40,9 @@
     const rows = [
       user ? row("#/pilotes", "user", "Mon espace") : "",
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
+      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO</span>'),
+      (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
+      btnRow("theme", "sun", "Ambiance visuelle"),
       row("#/reglages/profil", "cog", "Réglages", "", 'data-me-link'),
       row("#/nouveautes", "news", "Nouveautés"),
       row("#/contact", "mail", "Contact")
@@ -82,6 +87,7 @@
     if (!t) return;
     const act = t.dataset.me;
     if (act === "close") return close();
+    if (act === "guide") { close(); const g = $("guide-btn"); if (g) setTimeout(() => g.click(), 120); return; }
     if (act === "theme") { close(); const b = $("theme-btn"); if (b) b.click(); return; }
     if (act === "login") { close(); const c = ctx(); if (c.requireLogin) c.requireLogin(); return; }
     if (act === "logout") { close(); const b = $("logout-btn"); if (b) b.click(); return; }
@@ -91,7 +97,6 @@
   document.addEventListener("click", (e) => {
     const trigger = e.target.closest("#user-profile-btn");
     if (!trigger) return;
-    if (trigger.id === "user-profile-btn" && !ctx().user) return; // déconnecté : le bouton ouvre directement la connexion
     e.preventDefault(); e.stopImmediatePropagation();
     open();
   }, true);
@@ -129,28 +134,24 @@
     if (av.dataset.k !== key) { av.dataset.k = key; av.innerHTML = url ? `<img src="${esc(url)}" alt="" data-fallback="avatar">` : ico("user"); }
     try { if (window.MACosm && window.MACosm.decorate) window.MACosm.decorate(btn || av); } catch (_) { /* rien */ }
   }
+  // bouton du haut : toujours l'icône « menu » (trois barres) ; la photo du pilote est dans la barre du bas
   function syncChip() {
     syncTab();
     const chip = $("user-profile-btn"); if (!chip) return;
-    const c = ctx(), u = !!c.user;
-    chip.classList.toggle("is-gear", u);
-    chip.setAttribute("aria-label", u ? "Mon compte" : "Espace compte pilote");
-    chip.setAttribute("title", u ? "Mon compte" : "Connexion");
-    // connecté : la photo de profil remplace la roue crantée (à défaut, une silhouette)
-    let img = chip.querySelector(".chip-avatar");
-    const url = u && window.MA && MA.safeUrl ? MA.safeUrl((c.profile || {}).avatar) : "";
-    chip.classList.toggle("has-avatar", u);
-    if (!u) { if (img) img.remove(); return; }
-    if (!img) { img = document.createElement("span"); img.className = "chip-avatar"; img.setAttribute("aria-hidden", "true"); chip.insertBefore(img, chip.firstChild); }
-    const key = url || "-";
-    if (c.user && img.dataset.uid !== c.user.uid) { img.dataset.uid = c.user.uid; img.dataset.cosmF = "x"; }
-    if (img.dataset.k !== key) { img.dataset.k = key; img.innerHTML = url ? `<img src="${esc(url)}" alt="" data-fallback="avatar">` : ico("user"); }
-    // cadre débloqué et équipé : il entoure la photo
-    try { if (window.MACosm && window.MACosm.decorate) window.MACosm.decorate(chip); } catch (_) { /* rien */ }
+    chip.classList.add("is-gear");
+    chip.setAttribute("aria-label", "Menu");
+    chip.setAttribute("title", "Menu");
+    const old = chip.querySelector(".chip-avatar"); if (old) old.remove();
+    chip.classList.remove("has-avatar");
   }
   document.addEventListener("ma:auth", () => setTimeout(syncChip, 0));
   ["ma:profile-ready", "ma:profile-garage", "ma:cosm"].forEach((n) => document.addEventListener(n, () => setTimeout(syncChip, 0)));
   setTimeout(syncChip, 300); setTimeout(syncChip, 1500); setTimeout(syncChip, 3500);
   window.addEventListener("hashchange", () => setTimeout(syncChip, 400));
+  // loupe du haut : ouvre le catalogue et place le curseur dans la recherche
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#search-top-btn")) return;
+    [250, 700].forEach((t) => setTimeout(() => { const i = $("catalog-search-input"); if (i && /^#\/catalogue/.test(location.hash)) try { i.focus({ preventScroll: true }); } catch (_) { /* rien */ } }, t));
+  });
   window.MANav = { open, close, syncAvatar: syncTab };
 })();
