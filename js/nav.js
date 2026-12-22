@@ -155,10 +155,5 @@
     e.preventDefault(); e.stopImmediatePropagation();
     if (c.requireLogin) c.requireLogin();
   }, true);
-  // loupe du haut : ouvre le catalogue et place le curseur dans la recherche
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest("#search-top-btn")) return;
-    [250, 700].forEach((t) => setTimeout(() => { const i = $("catalog-search-input"); if (i && /^#\/catalogue/.test(location.hash)) try { i.focus({ preventScroll: true }); } catch (_) { /* rien */ } }, t));
-  });
   window.MANav = { open, close, syncAvatar: syncTab };
 })();
