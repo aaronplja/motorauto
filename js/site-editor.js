@@ -11,7 +11,7 @@
   "use strict";
   const L = window.MASiteLayout;
   if (!L || window.MASiteEditor) return;
-  const PAGES = [["Accueil", "/"], ["Catalogue", "/catalogue"], ["Communauté", "/communaute"], ["Communauté › Pilotes", "/communaute/pilotes"], ["Jouer", "/jouer"], ["Jouer › Collection", "/jouer/collection"], ["Jouer › Boutique", "/jouer/boutique"], ["Jouer › Échanges", "/jouer/echanges"], ["Jouer › Mini-jeux", "/jouer/minijeux"], ["Jouer › Défis", "/jouer/defis"], ["Classement", "/classement"], ["Garage", "/garage"], ["Réglages", "/reglages"], ["Clubs", "/clubs"], ["Annonces", "/annonces"], ["Marché des cartes", "/marche"], ["Fusion", "/fusion"], ["Souhaits", "/souhaits"], ["Succès", "/succes"], ["Pass", "/pass"], ["Frise", "/frise"], ["Nouveautés", "/nouveautes"], ["Contact", "/contact"], ["Légal", "/legal"]];
+  const PAGES = [["Accueil", "/"], ["Catalogue", "/catalogue"], ["Communauté", "/communaute"], ["Communauté › Pilotes", "/communaute/pilotes"], ["Jouer", "/jouer"], ["Jouer › Collection", "/jouer/collection"], ["Jouer › Boutique", "/jouer/boutique"], ["Jouer › Échanges", "/jouer/echanges"], ["Jouer › Mini-jeux", "/jouer/minijeux"], ["Jouer › Défis", "/jouer/defis"], ["Classement", "/classement"], ["Garage", "/garage"], ["Réglages", "/reglages"], ["Clubs", "/clubs"], ["Annonces", "/annonces"], ["Marché des cartes", "/marche"], ["Fusion", "/fusion"], ["Souhaits", "/souhaits"], ["Succès", "/succes"], ["Frise", "/frise"], ["Nouveautés", "/nouveautes"], ["Contact", "/contact"], ["Légal", "/legal"]];
   const BLOCKS = {
     text: ["Texte", { title: "Nouveau titre", text: "Ton texte ici." }, [["title", "Titre"], ["text", "Texte", 1]]],
     image: ["Image", { src: "", alt: "" }, [["src", "Adresse de l'image", 0, "up"], ["alt", "Texte alternatif"]]],

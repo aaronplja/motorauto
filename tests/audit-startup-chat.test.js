@@ -264,7 +264,7 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
   const c = read("js/common.js");
   assert.ok(/MA\.confirm = function/.test(c) && /role", "alertdialog"/.test(c) && /e\.key === "Escape"/.test(c), "confirmation accessible (Échap, focus)");
   const fs = require("fs"), path = require("path"); let native = [];
-  ["app", "game/cards", "chat/chat", "social/clubs", "social/clubs-plus", "social/community", "game/contest", "social/event-albums", "garage-extra", "garage-tools", "game/market", "news", "pro", "social/social"].forEach((f) => {
+  ["app", "game/cards", "chat/chat", "social/clubs", "social/clubs-plus", "social/community", "game/contest", "garage-extra", "garage-tools", "game/market", "news", "pro", "social/social"].forEach((f) => {
     fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8").split("\n").forEach((l, i) => { if (/(^|[^.\w])confirm\(/.test(l.replace(/MA\.confirm\(/g, ""))) native.push(f + ":" + (i + 1)); });
   });
   assert.deepStrictEqual(native, [], "plus aucune fenêtre native confirm() côté pilote : " + native.join(", "));

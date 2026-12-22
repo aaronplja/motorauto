@@ -15,8 +15,8 @@
     { name: "magazines", re: /^\/catalogue\/magazines\/?$/, keys: [] },
     { name: "car", re: /^\/voiture\/([^/]+)\/?$/, keys: ["id"] },
     { name: "commcar", re: /^\/voiture-pilote\/([^/]+)\/?$/, keys: ["id"] },
-    { name: "community", re: /^\/communaute(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "fil", "voitures", "pilotes", "evenements", "carte"] },
-    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "concours", "communautaires"] },
+    { name: "community", re: /^\/communaute(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "fil", "voitures", "pilotes"] },
+    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "cadres", "concours", "communautaires"] },
     { name: "pilotes", re: /^\/pilotes\/?$/, keys: [] },
     { name: "chat", re: /^\/chat(?:\/(.+?))?\/?$/, keys: ["sub"] },
     { name: "leaderboard", re: /^\/classement(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["chronos", "circuits", "voitures", "pilotes", "collection"] },
@@ -37,7 +37,6 @@
     { name: "plusmoins", re: /^\/plusmoins\/?$/, keys: [] },
     { name: "quizgame", re: /^\/quiz(?:\/(devine|vraifaux))?\/?$/, keys: ["mode"] },
     { name: "achievements", re: /^\/succes\/?$/, keys: [] },
-    { name: "pass", re: /^\/pass\/?$/, keys: [] },
     { name: "timeline", re: /^\/frise\/?$/, keys: [] },
     { name: "campaign", re: /^\/campagne\/?$/, keys: [] },
     { name: "news", re: /^\/nouveautes\/?$/, keys: [] },
@@ -52,32 +51,32 @@
     leaderboard: "leaderboard-modal", circuit: "page-circuit", pilot: "public-profile-modal",
     pilotes: "page-pilotes", chat: "page-chat", garage: "garage-modal", settings: "page-settings", pro: "page-pro", engine: "page-engine", brand: "page-brand", admin: "admin-panel-modal", contact: "page-contact", legal: "page-legal",
     duel: "page-duel", compare: "page-catalog", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
-    fusion: "page-fusion", cardmarket: "page-cardmarket", wishfeed: "page-wishfeed", plusmoins: "page-plusmoins", quizgame: "page-quizgame", achievements: "page-achievements", pass: "page-pass", timeline: "page-timeline", campaign: "page-campaign", news: "page-news"
+    fusion: "page-fusion", cardmarket: "page-cardmarket", wishfeed: "page-wishfeed", plusmoins: "page-plusmoins", quizgame: "page-quizgame", achievements: "page-achievements", timeline: "page-timeline", campaign: "page-campaign", news: "page-news"
   };
   // entrée de menu mise en avant pour chaque page
-  const NAV_OF = { about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", cardmarket: "play", wishfeed: "play", plusmoins: "play", quizgame: "play", achievements: "play", pass: "play", timeline: "catalog", campaign: "play", news: "home" };
+  const NAV_OF = { about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", cardmarket: "play", wishfeed: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
   const TITLES = {
     about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", community: "Communauté | MOTORAUTO",
     play: "Jouer | MOTORAUTO", chat: "Chat | MOTORAUTO", leaderboard: "Classements | MOTORAUTO", circuit: "Circuit | MOTORAUTO", pilot: "Pilote | MOTORAUTO", garage: "Mon garage | MOTORAUTO", settings: "Réglages | MOTORAUTO",
     admin: "Administration | MOTORAUTO", pro: "MOTORAUTO PRO | Modifications voiture par voiture", legal: "Informations légales | MOTORAUTO", engine: "Moteur | MOTORAUTO", brand: "Marque | MOTORAUTO", contact: "Contact | MOTORAUTO", commcar: "Voiture de pilote | MOTORAUTO", compare: "Comparateur | MOTORAUTO", duel: "Duel | MOTORAUTO", quiz: "Quiz | MOTORAUTO", club: "Club | MOTORAUTO", clubs: "Clubs | MOTORAUTO", market: "Annonces | MOTORAUTO", car: "Fiche véhicule | MOTORAUTO",
-    pass: "Pass de saison | MOTORAUTO", fusion: "Fusion de cartes | MOTORAUTO", cardmarket: "Marché de cartes | MOTORAUTO", wishfeed: "Souhaits et échanges | MOTORAUTO", plusmoins: "Plus ou moins | MOTORAUTO", quizgame: "Quiz | MOTORAUTO", achievements: "Succès | MOTORAUTO", campaign: "Histoire | MOTORAUTO", campaign: "Histoire | MOTORAUTO", timeline: "Frise chronologique | MOTORAUTO", news: "Nouveautés | MOTORAUTO"
+    fusion: "Fusion de cartes | MOTORAUTO", cardmarket: "Marché de cartes | MOTORAUTO", wishfeed: "Souhaits et échanges | MOTORAUTO", plusmoins: "Plus ou moins | MOTORAUTO", quizgame: "Quiz | MOTORAUTO", achievements: "Succès | MOTORAUTO", campaign: "Histoire | MOTORAUTO", campaign: "Histoire | MOTORAUTO", timeline: "Frise chronologique | MOTORAUTO", news: "Nouveautés | MOTORAUTO"
   };
   const DEFAULT_TAB = { settings: "profil", community: "apercu", leaderboard: "chronos", garage: "apercu", admin: "tableau", play: "apercu" };
   // anciennes adresses (liens partagés, favoris) → adresse actuelle
-  const REDIRECTS = { "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute/fil", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/collection", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/traiter": "/admin/tableau" };
+  const REDIRECTS = { "/communaute/evenements": "/communaute/fil", "/communaute/carte": "/communaute/fil", "/pass": "/jouer/defis", "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute/fil", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/collection", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/traiter": "/admin/tableau" };
   // barres d'onglets : une seule définition, dessinée dans chaque page de la section (nav[data-section])
   const SECTIONS = {
     pilotes: { page: "pilotes", items: [] },
     play: { page: "play", items: [["apercu", "Jouer"], ["cartes", "Cartes"], ["echanges", "Échanges"], ["defis", "Défis"], ["communautaires", "Communautaires"]] },
-    community: { page: "community", items: [["fil", "Fil"], ["pilotes", "Pilotes"], ["voitures", "Garages"], ["evenements", "Sorties"], ["clubs", "Clubs", "/clubs", ["clubs", "club"]], ["classement", "Classement", "/classement", ["leaderboard", "circuit"]]] },
+    community: { page: "community", items: [["fil", "Fil"], ["pilotes", "Pilotes"], ["voitures", "Garages"], ["clubs", "Clubs", "/clubs", ["clubs", "club"]], ["classement", "Classement", "/classement", ["leaderboard", "circuit"]]] },
     leaderboard: { page: "leaderboard", items: [["chronos", "Chronos"], ["circuits", "Circuits"], ["voitures", "Modèles"], ["pilotes", "Pilotes"], ["collection", "Cartes"]] },
     infos: { page: "about", items: [["about", "À propos", "/a-propos", ["about"]], ["news", "Nouveautés", "/nouveautes", ["news"]], ["contact", "Contact", "/contact", ["contact"]], ["legal", "Légal", "/legal/mentions", ["legal"]]] },
     garage: { page: "garage", items: [["apercu", "Aperçu"], ["voitures", "Mes voitures"], ["suivi", "Suivi"]] },
-    settings: { page: "settings", items: [["profil", "Compte"], ["ambiance", "Ambiance"], ["notifications", "Notifications"], ["carte", "Carte & vie privée"]] },
+    settings: { page: "settings", items: [["profil", "Compte"], ["ambiance", "Ambiance"], ["notifications", "Notifications"], ["carte", "Vie privée"]] },
     admin: { page: "admin", items: [["tableau", "Vue d'ensemble"], ["moderation", "Modération"], ["catalogue", "Catalogue"], ["jeu", "Jeu"], ["pro", "PRO"], ["journal", "Journal"], ["erreurs", "Erreurs"]] },
   };
   // pictogrammes et libellés courts : toutes les barres tiennent sur l'écran d'un téléphone, sans défilement
-  const TAB_SHORT = { classement: "Rang", evenements: "Sorties", "Mes voitures": "Voitures", "Tableau de bord": "Bord", "Carte & vie privée": "Privé", notifications: "Notifs", moderation: "Modér.", tableau: "Vue" };
+  const TAB_SHORT = { classement: "Rang", "Mes voitures": "Voitures", "Tableau de bord": "Bord", "Vie privée": "Privé", notifications: "Notifs", moderation: "Modér.", tableau: "Vue" };
   const PREFIX = { settings: "/reglages", play: "/jouer", community: "/communaute", leaderboard: "/classement", garage: "/garage", admin: "/admin" };
 
   // anciennes adresses fusionnées dans l'Atelier / l'onglet Échanges : on garde la section voulue pour l'afficher à l'arrivée
@@ -148,7 +147,6 @@
       case "plusmoins": return "/plusmoins";
       case "quizgame": return "/quiz" + (params.mode ? "/" + e(params.mode) : "");
       case "achievements": return "/succes";
-      case "pass": return "/pass";
       case "timeline": return "/frise";
       case "campaign": return "/campagne";
       case "news": return "/nouveautes";
@@ -182,10 +180,10 @@
     cartes: [],
     minijeux: [["Bataille", "#/jouer/minijeux", () => false, "data-battle-tile"], ["Devine", "#/quiz/devine", (r) => r.name === "quizgame" && r.params.mode === "devine"], ["Duel", "#/duel", (r) => r.name === "duel"]],
     troc: [],
-    communaute: [["Défis", "#/jouer/defis", (r) => r.name === "play" && r.params.tab === "defis"], ["Communautaires", "#/jouer/communautaires", (r) => r.name === "play" && (r.params.tab === "communautaires" || r.params.tab === "concours")], ["Succès", "#/succes", (r) => r.name === "achievements"]]
+    communaute: [["Personnels", "#/jouer/defis", (r) => r.name === "play" && r.params.tab === "defis"], ["Communautaires", "#/jouer/communautaires", (r) => r.name === "play" && (r.params.tab === "communautaires" || r.params.tab === "concours")], ["Cadres", "#/jouer/cadres", (r) => r.name === "play" && r.params.tab === "cadres"], ["Succès", "#/succes", (r) => r.name === "achievements"]]
   };
   function playGroup(r) {
-    if (r.name === "play") return { apercu: "cartes", cartes: "cartes", albums: "cartes", raretes: "cartes", vitrine: "cartes", collection: "cartes", boutique: "cartes", echanges: "troc", minijeux: "minijeux", communaute: "communaute", defis: "communaute", concours: "communaute", communautaires: "communaute" }[r.params.tab] || "cartes";
+    if (r.name === "play") return { apercu: "cartes", cartes: "cartes", albums: "cartes", raretes: "cartes", vitrine: "cartes", collection: "cartes", boutique: "cartes", echanges: "troc", minijeux: "minijeux", communaute: "communaute", defis: "communaute", cadres: "communaute", concours: "communaute", communautaires: "communaute" }[r.params.tab] || "cartes";
     return { fusion: "cartes", cardmarket: "troc", wishfeed: "troc", plusmoins: "minijeux", quizgame: "minijeux", duel: "minijeux", timeline: "minijeux", achievements: "communaute" }[r.name] || "cartes";
   }
   // ---- Pilotes : le grand espace des profils. 4 onglets (Profil · Garage · Communauté · Classement) et, dessous, les sous-onglets du groupe.
@@ -232,13 +230,13 @@
     let back = ["Jouer", "#/jouer"], subs = [];
     if (route.name === "play") {
       if (t === "albums" || t === "raretes" || t === "vitrine" || t === "collection") back = ["Cartes", "#/jouer/cartes"];
-      else if (t === "defis" || t === "concours" || t === "communautaires") subs = PLAY_SUBS.communaute;
+      else if (t === "defis" || t === "concours" || t === "communautaires" || t === "cadres") { back = ["Défis", "#/jouer/communaute"]; subs = PLAY_SUBS.communaute; }
     } else {
       const g = playGroup(route);
       if (g === "cartes") back = ["Cartes", "#/jouer/cartes"];
       else if (g === "troc") back = ["Échanges", "#/jouer/echanges"];
       else if (g === "minijeux") { back = ["Jeux", "#/jouer/minijeux"]; subs = []; }
-      else { back = ["Défis", "#/jouer/defis"]; subs = PLAY_SUBS.communaute; }
+      else { back = ["Défis", "#/jouer/communaute"]; subs = PLAY_SUBS.communaute; }
     }
     nav.innerHTML = `<a class="play-back" href="${back[1]}" aria-label="${back[0]}"><span aria-hidden="true">‹</span> <span class="pb-l">${back[0]}</span></a>` +
       (subs.length ? `<div class="page-tabs fit play-subtabs${subs.length > 5 ? " many" : ""}" role="tablist" aria-label="${back[0]}" style="--n:${subs.length}">${subs.map((s) => { const on = !!s[2](route); return `<a role="tab" class="page-tab${on ? " active" : ""}" href="${s[1]}" aria-selected="${on}"${on ? ' aria-current="page"' : ""}${s[3] ? " " + s[3] : ""}><span class="tl" data-s="${s[4] || s[0]}">${s[0]}</span></a>`; }).join("")}</div>` : "");

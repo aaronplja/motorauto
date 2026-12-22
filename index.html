@@ -43,9 +43,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=5ef2d21cf5","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=60466dbbdf"></script>
+  <script defer src="js/bundle1.min.js?v=dca62679fa"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=a5fdb7786b"></script>
+  <script defer src="js/bundle3.min.js?v=64da99bfd9"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=925cdd0f4a">
+  <link rel="stylesheet" href="css/bundle.min.css?v=0fce1a79fa">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#3fbf82));background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -222,9 +222,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <section class="stage-shell home-section">
     <div class="home-cols">
       <div class="home-col">
-        <details class="acc home-acc" data-acc="home-events" open><summary><span class="acc-t"><b>Prochains événements</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><div class="events-mini" id="home-events"></div><a class="link-more" href="#/communaute/evenements"><span class="mi-w">Voir tout&nbsp;<i class="mi mi-arrow_r" data-e="➔" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg><b class="mi-t">➔</b></i></span></a></div></details>
-      </div>
-      <div class="home-col">
         <details class="acc home-acc" data-acc="home-top" open><summary><span class="acc-t"><b>Les plus aimées</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><div class="top-mini" id="home-top-cars"></div><a class="link-more" href="#/classement/voitures"><span class="mi-w">Classement&nbsp;<i class="mi mi-arrow_r" data-e="➔" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg><b class="mi-t">➔</b></i></span></a></div></details>
       </div>
     </div>
@@ -383,9 +380,9 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head">
         <div class="page-head-text">
-          <span class="status-tag-verified">Pilotes, clubs & sorties</span>
+          <span class="status-tag-verified">Pilotes et clubs</span>
           <h1 class="page-title">La communauté</h1>
-          <p class="page-sub">Les pilotes, leurs voitures, les sorties et l'actualité du site.</p>
+          <p class="page-sub">Les pilotes, leurs voitures et l'actualité du site.</p>
         </div>
         <div class="page-head-actions"><a class="salon-btn" href="#/chat"><span class="salon-t"><b>Ouvrir le salon</b><small>Discute avec toute la communauté.</small></span><svg class="hub-art salon-art" viewBox="0 0 110 80" aria-hidden="true" focusable="false"><path d="M18 12H92Q102 12 102 22V48Q102 58 92 58H48L30 72V58H18Q8 58 8 48V22Q8 12 18 12Z" class="f-ac s-acd" stroke-width="2.6" stroke-linejoin="round"/><circle cx="38" cy="35" r="4" class="f-bg"/><circle cx="55" cy="35" r="4" class="f-bg"/><circle cx="72" cy="35" r="4" class="f-bg"/></svg></a></div>
       </header>
@@ -413,17 +410,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <span class="lap-meta" id="pilots-count" aria-live="polite"></span>
       </div>
       <div class="telemetry-stack" id="pilots-registry-list"></div>
-    </section>
-    <section class="tab-panel" data-tab="evenements carte" hidden>
-      <div class="community-tools">
-        <span class="lap-meta" id="events-count" aria-live="polite"></span>
-        <button type="button" class="cta-btn fill-btn compact-btn" data-action="event-new">+ Proposer une sortie</button>
-      </div>
-      <div class="seg-switch" role="tablist" aria-label="Affichage des sorties"><button type="button" role="tab" class="seg-btn active" data-ev-view="list">☰ Liste</button><button type="button" role="tab" class="seg-btn" data-ev-view="map"><span class="mi-w"><i class="mi mi-map" data-e="🗺" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="currentColor" fill-opacity=".16"/><path d="M9 4.5v13M15 6.5v13"/></svg><b class="mi-t">🗺</b></i> Carte</span></button></div>
-      <div id="events-map-wrap" hidden><div id="events-map" class="events-map"></div><p class="lap-meta" id="events-map-status" aria-live="polite"></p></div>
-      <div class="seg-switch ev-when" role="tablist" aria-label="Sorties à venir ou passées"><button type="button" role="tab" class="seg-btn active" data-ev-when="up" aria-selected="true">À venir <span class="seg-n" id="ev-n-up"></span></button><button type="button" role="tab" class="seg-btn" data-ev-when="past" aria-selected="false">Passés <span class="seg-n" id="ev-n-past"></span></button></div>
-      <div class="events-list" id="events-list"></div>
-      <div class="events-list" id="events-past" hidden></div>
     </section>
   </div>
 </div>
@@ -691,14 +677,14 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <p class="page-sub">Cartes à collectionner, mini-jeux, défis de la semaine et défis communautaires.</p>
       </div>
     </header>
-    <div id="season-cta" class="ssn-cta-wrap"></div>
     <nav data-section="play"></nav>
         <section class="tab-panel" data-tab="apercu" hidden><div id="play-hub-apercu"></div></section>
     <section class="tab-panel" data-tab="cartes albums raretes vitrine collection boutique" hidden><div id="cards-root"></div></section>
     <section class="tab-panel" data-tab="echanges" hidden><div id="trades-root"></div><div id="cardmarket-root" hidden></div><div id="wishfeed-root" hidden></div></section>
     <section class="tab-panel" data-tab="minijeux" hidden><div id="play-hub-minijeux"></div></section>
         <section class="tab-panel" data-tab="communaute" hidden><div id="play-hub-communaute"></div></section>
-    <section class="tab-panel" data-tab="defis" hidden><div id="challenges-root"></div></section>
+    <section class="tab-panel" data-tab="defis" hidden><div id="challenges-root"></div><div id="season-quests-root"></div></section>
+    <section class="tab-panel" data-tab="cadres" hidden><h2 class="sec-title">Cadres et titres</h2><p class="page-sub">Équipe un cadre autour de ta photo et un titre sous ton nom. Ils se débloquent en jouant.</p><div id="cosm-root"></div></section>
     <section class="tab-panel" data-tab="concours communautaires" hidden><h2 class="sec-title">Concours photo</h2><div id="contest-root"></div><div id="cc-root"></div></section>
   </div>
   </div>
@@ -899,14 +885,14 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <div class="about-cards">
         <a class="about-card" href="#/catalogue"><b>L'archive</b><span>Chaque version, chaque chiffre : phases, motorisations, records.</span></a>
         <a class="about-card" href="#/jouer"><b>Le jeu</b><span>Cartes à collectionner, mini-jeux, défis de la semaine.</span></a>
-        <a class="about-card" href="#/communaute"><b>La communauté</b><span>Pilotes, garages, clubs et sorties.</span></a>
+        <a class="about-card" href="#/communaute"><b>La communauté</b><span>Pilotes, garages et clubs.</span></a>
         <a class="about-card" href="#/classement"><b>Les classements</b><span>Chronos, circuits, modèles et collections.</span></a>
       </div>
     </section>
     <section class="about-sec" aria-labelledby="about-map"><h2 id="about-map" class="section-title small">Plan du site</h2>
       <nav class="about-map" aria-label="Plan du site">
         <div><h3>Archive</h3><a href="#/catalogue">Catalogue</a><a href="#/classement/circuits">Circuits</a><a href="#/frise">Frise chronologique</a><a href="#/nouveautes">Nouveautés</a></div>
-        <div><h3>Jeu</h3><a href="#/jouer/cartes">Cartes</a><a href="#/jouer/boutique">Boutique</a><a href="#/jouer/defis">Défis</a><a href="#/succes">Succès</a><a href="#/pass">Pass de saison</a></div>
+        <div><h3>Jeu</h3><a href="#/jouer/cartes">Cartes</a><a href="#/jouer/boutique">Boutique</a><a href="#/jouer/defis">Défis</a><a href="#/succes">Succès</a></div>
         <div><h3>Communauté</h3><a href="#/communaute">Fil</a><a href="#/communaute/pilotes">Pilotes</a><a href="#/clubs">Clubs</a><a href="#/chat">Salon</a></div>
         <div><h3>Mon espace</h3><a href="#/garage">Mon garage</a><a href="#/reglages">Réglages</a><a href="#/pro">PRO</a></div>
         <div><h3>Infos</h3><a href="#/contact">Contact</a><a href="#/legal/mentions">Mentions légales</a><a href="#/legal/confidentialite">Confidentialité</a><a href="#/legal/cgu">Conditions</a></div>
@@ -961,7 +947,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <p class="page-sub">Transforme tes doublons en cartes d'un échelon supérieur.</p>
       </div>
     </header>
-    <div class="ssn-cta-wrap" data-ssn></div>
     <nav data-section="play"></nav>
     <div class="play-sec-head"><h2 class="play-sec-title">Fusion de cartes</h2><p class="play-sec-sub">5 doublons du même échelon = 1 carte de l'échelon au-dessus.</p></div>
     <div id="fusion-root"></div>
@@ -984,12 +969,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   </div>
   </div>
 
-  <div class="page page-layer" id="page-pass" data-page="pass">
-  <div class="stage-shell page-wrap">
-    <a class="ssn-back" href="#/jouer/cartes">‹ Jouer</a>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Saison</span><h1 class="page-title">Pass de saison</h1><p class="page-sub">Gagne des points en jouant, débloque 30 paliers gratuits, enchaîne les quêtes et équipe tes cadres et titres.</p></div></header>
-    <div id="season-root"></div>
-  </div>
   </div>
 
   <div class="page page-layer" id="page-achievements" data-page="achievements">
@@ -1456,30 +1435,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </div>
 
-  <div class="modal-layer" id="event-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ev-title-h">
-    <div class="modal-dialog">
-      <div class="dialog-header">
-        <div><span class="status-tag-verified">Sorties</span><h2 class="dialog-title" id="ev-title-h">Proposer une sortie</h2></div>
-        <button type="button" class="dialog-close-btn" id="close-event-modal" aria-label="Fermer">&times;</button>
-      </div>
-      <form class="dialog-body" id="event-form" novalidate>
-        <div class="input-stack"><label for="ev-title">Titre</label><input type="text" id="ev-title" maxlength="80" required placeholder="Ex. Journée roulage au Mans Bugatti"></div>
-        <div class="form-grid">
-          <div class="input-stack"><label for="ev-kind">Type</label>
-            <select id="ev-kind" class="custom-select"><option value="circuit">Journée circuit</option><option value="rassemblement">Rassemblement</option><option value="balade">Balade / road trip</option><option value="salon">Salon, course ou événement officiel</option><option value="autre">Autre</option></select></div>
-          <div class="input-stack"><label for="ev-date">Date et heure</label><input type="datetime-local" id="ev-date" required></div>
-        </div>
-        <div class="form-grid">
-          <div class="input-stack"><label for="ev-city">Ville</label><input type="text" id="ev-city" maxlength="80" placeholder="Ex. Le Mans"></div>
-          <div class="input-stack"><label for="ev-address">Adresse (facultatif, pour la carte)</label><input type="text" id="ev-address" maxlength="160" placeholder="Ex. 12 rue des Pilotes"></div>
-        </div>
-        <div class="input-stack"><label for="ev-place">Lieu (circuit, nom de l'endroit)</label><input type="text" id="ev-place" maxlength="120" required placeholder="Ex. Circuit de Folembray (02)"></div>
-        <div class="input-stack"><label for="ev-desc">Détails</label><textarea id="ev-desc" rows="3" maxlength="600" placeholder="Programme, tarif, niveau, ce qu'il faut apporter…"></textarea></div>
-        <div class="form-feedback error-txt" id="ev-error" role="alert"></div>
-        <button type="submit" class="cta-btn fill-btn w-100">Publier la sortie</button>
-      </form>
-    </div>
-  </div>
 
   <div class="modal-layer" id="mute-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mute-title">
     <div class="modal-dialog">

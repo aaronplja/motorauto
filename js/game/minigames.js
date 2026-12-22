@@ -392,18 +392,19 @@
   async function acRender() {
     const root = rootOf("achievements"); if (!root) return;
     if (!C.user) { root.innerHTML = loginNote(T("voir tes succès")); return; }
-    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = window.MAGame.BADGES;
-    const list = B.filter((b) => (ac.filter === "all" || (ac.filter === "on") === earned.has(b.id)) && (ac.tier === "all" || (b.tier || "bronze") === ac.tier));
+    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4)$/.test(b.id));
+    const toClaim = (b) => earned.has(b.id) && !rwDone(b.id), nClaim = B.filter(toClaim).length;
+    const list = B.filter((b) => (ac.filter === "all" || (ac.filter === "claim" ? toClaim(b) : (ac.filter === "on") === earned.has(b.id))) && (ac.tier === "all" || (b.tier || "bronze") === ac.tier));
     const count = (t) => `${B.filter((b) => b.tier === t && earned.has(b.id)).length} / ${B.filter((b) => b.tier === t).length}`;
     const chip = (grp, k, l, cur) => `<button type="button" class="chip${cur === k ? " active" : ""}" data-ac-${grp}="${k}" aria-pressed="${cur === k}">${l}</button>`;
     // obtenus d'abord, puis les plus proches d'être débloqués
-    const sorted = list.map((b) => ({ b, i: acInfo(b, s, earned) })).sort((x, y) => (y.i.on - x.i.on) || (y.i.pct - x.i.pct));
+    const sorted = list.map((b) => ({ b, i: acInfo(b, s, earned), c: toClaim(b) })).sort((x, y) => (y.c - x.c) || (y.i.on - x.i.on) || (y.i.pct - x.i.pct));
     root.innerHTML = `${window.MAGame.levelHtml(s)}
       <div class="ac-sum"><span><b>${s.badges.length}</b> / ${B.length} ${T("succès")}</span>${["", "silver", "gold"].map((t) => `<span class="ac-t ${t}">${tierName(t)} <b>${count(t)}</b></span>`).join("")}</div>
-      <div class="chip-row" role="group" aria-label="${T("Filtrer")}">${[["all", T("Tous")], ["on", T("Obtenus")], ["off", T("À débloquer")]].map(([k, l]) => chip("f", k, l, ac.filter)).join("")}</div>
+      <div class="chip-row" role="group" aria-label="${T("Filtrer")}">${[["all", T("Tous")], ["claim", T("Récompense à récupérer") + (nClaim ? ` <b class="ac-n">${nClaim}</b>` : "")], ["on", T("Obtenus")], ["off", T("À débloquer")]].map(([k, l]) => chip("f", k, l, ac.filter)).join("")}</div>
       <div class="chip-row" role="group" aria-label="${T("Palier")}">${[["all", T("Tous les paliers")], ["bronze", T("Bronze")], ["silver", T("Argent")], ["gold", T("Or")]].map(([k, l]) => chip("t", k, l, ac.tier)).join("")}</div>
       <p class="ac-hint">${T("Touche un succès pour voir son détail.")}</p>
-      <div class="badge-grid" role="list">${sorted.map(({ b, i }) => `<button type="button" class="badge-tile ac-tile ${i.on ? "on " + b.tier : "off"}" role="listitem" data-ac-open="${C.esc(b.id)}" aria-label="${C.esc(b.label)}"><i aria-hidden="true">${b.icon}</i><b>${C.esc(b.label)}</b><span class="ac-bar" aria-hidden="true"><u style="width:${i.pct}%"></u></span><small>${i.on ? T("Obtenu") : `${window.MAGame.nf(i.cur)} / ${window.MAGame.nf(i.goal)}`}</small></button>`).join("") || `<p class="ac-hint">${T("Aucun succès dans cette sélection.")}</p>`}</div>`;
+      <div class="badge-grid" role="list">${sorted.map(({ b, i, c }) => `<button type="button" class="badge-tile ac-tile ${i.on ? "on " + b.tier : "off"}${c ? " ac-claim" : ""}" role="listitem" data-ac-open="${C.esc(b.id)}" aria-label="${C.esc(b.label)}"><i aria-hidden="true">${b.icon}</i><b>${C.esc(b.label)}</b><span class="ac-bar" aria-hidden="true"><u style="width:${i.pct}%"></u></span><small>${c ? T("Récompense à récupérer") : i.on ? T("Obtenu") : `${window.MAGame.nf(i.cur)} / ${window.MAGame.nf(i.goal)}`}</small></button>`).join("") || `<p class="ac-hint">${T("Aucun succès dans cette sélection.")}</p>`}</div>`;
   }
   const RW_RAR = { common: "Série", rare: "Sport", epic: "Élite", legendary: "Prestige" };
   /** texte de la récompense d'un succès */
@@ -438,6 +439,7 @@
   async function acEnter() {
     const root = rootOf("achievements"); if (root && C.user) root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`;
     if (C.user) { try { await window.MAGame.loadAll(true); } catch (_) { /* affichage partiel */ } }
+    if (C.user && window.MACards && window.MACards.load) { try { await window.MACards.load(); } catch (_) { /* on affichera sans la surbrillance */ } }
     acRender();
   }
 

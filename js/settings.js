@@ -4,7 +4,7 @@
  */
 (function () {
   "use strict";
-  let C = null, myLoc = null, busy = false;
+  let C = null, busy = false;
   const $ = (id) => document.getElementById(id);
 
   function moveTheme() {
@@ -54,24 +54,9 @@
   async function renderMap() {
     const root = $("settings-map"); if (!root) return;
     if (!C.user) { root.innerHTML = `<div class="empty-note">Connecte-toi pour régler ta présence sur la carte.</div>`; return; }
-    myLoc = window.MAMap ? await window.MAMap.myLocation() : null;
     const esc = C.esc;
-    root.innerHTML = `<section class="set-card col"><h3>📍 Me montrer sur la carte des sorties</h3>
-      <p class="lap-meta">Par défaut, <b>personne ne voit où tu es</b>. Si tu actives cette option, ta <b>ville</b> apparaît sur la carte avec une position <b>approximative</b> (arrondie et décalée de quelques kilomètres) : jamais ton adresse. Tu peux la retirer à tout moment.</p>
-      ${myLoc ? `<p class="set-state ok">✅ Visible depuis : <b>${esc(myLoc.city)}</b></p>` : `<p class="set-state">🔒 Tu n'apparais pas sur la carte.</p>`}
-      <form id="set-loc-form" class="set-loc" novalidate><div class="input-stack"><label for="set-city">Ma ville</label><input type="text" id="set-city" maxlength="80" placeholder="Ex. Le Mans" value="${esc(myLoc ? myLoc.city : "")}"></div>
-        <div class="set-actions"><button type="submit" class="cta-btn fill-btn compact-btn">${myLoc ? "Mettre à jour" : "Apparaître sur la carte"}</button>${myLoc ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-loc-remove>Me retirer de la carte</button>` : ""}</div>
-        <p class="form-error" id="set-loc-err" role="alert"></p></form></section>
-      <section class="set-card col"><h3>🔐 Vie privée</h3><p class="lap-meta">Ton garage public, tes réseaux et la réception d'e-mails se règlent dans l'onglet <a href="#/reglages/profil">Profil</a>. Tu peux aussi y supprimer ton compte.</p></section>`;
+    root.innerHTML = `<section class="set-card col"><h3>🔐 Vie privée</h3><p class="lap-meta">Ton garage public, tes réseaux et la réception d'e-mails se règlent dans l'onglet <a href="#/reglages/profil">Profil</a>. Tu peux aussi y supprimer ton compte.</p></section>`;
   }
-  async function saveLoc(e) {
-    e.preventDefault(); if (busy) return; busy = true;
-    const err = $("set-loc-err"), btn = e.target.querySelector("button[type=submit]"); err.textContent = ""; btn.disabled = true;
-    try { await window.MAMap.saveMyLocation($("set-city").value); C.toast("Tu apparais maintenant sur la carte (zone approximative).", "ok"); busy = false; await renderMap(); return; }
-    catch (ex) { err.textContent = ex.message; }
-    busy = false; btn.disabled = false;
-  }
-
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
     moveTheme();
@@ -87,7 +72,6 @@
       const th = t.closest && t.closest("#theme-btn"); if (th) { e.preventDefault(); e.stopImmediatePropagation(); ctx.Router.go("/reglages/ambiance"); return; }
       if (t.closest && t.closest("#settings-logout-btn")) { e.preventDefault(); const lo = document.getElementById("logout-btn"); if (lo) lo.click(); return; }
       const pa = t.closest && t.closest("[data-push]"); if (pa) { pushAction(pa.dataset.push); return; }
-      if (t.closest && t.closest("[data-loc-remove]")) { try { await window.MAMap.removeMyLocation(); C.toast("Tu n'apparais plus sur la carte.", "ok"); } catch (ex) { C.toast(ex.message, "err"); } renderMap(); }
     }, true);
     document.addEventListener("change", async (e) => {
       const id = e.target.id;
@@ -101,7 +85,6 @@
       try { await window.MAPush.setPref(ctx.user.uid, k, e.target.checked); C.toast(e.target.checked ? "Notification activée." : "Notification désactivée.", "ok"); }
       catch (ex) { e.target.checked = !e.target.checked; C.toast("Enregistrement impossible : " + ex.message, "err"); }
     });
-    document.addEventListener("submit", (e) => { if (e.target.id === "set-loc-form") saveLoc(e); });
     document.addEventListener("ma:install-ready", () => { if (ctx.Router.is("settings", { tab: "notifications" })) renderNotifs(); });
   });
 })();

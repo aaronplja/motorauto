@@ -13,7 +13,6 @@
     ["follow", "Nouveaux abonnés", "Quand un pilote s'abonne à toi"],
     ["like", "J'aime", "Quand on aime ta voiture"],
     ["comment", "Commentaires", "Quand on commente ta voiture"],
-    ["event", "Sorties", "Quand un pilote rejoint ta sortie"],
     ["game", "Jeu", "Échanges, défis, cartes spéciales, concours"],
     ["maint", "Entretien", "Rappels d'entretien de ta voiture"],
     ["trade", "Échanges de cartes", "Proposition d'échange reçue, acceptée ou refusée"],

@@ -1,29 +1,21 @@
 /**
- * MOTORAUTO — saison d’un mois : pass gratuit de 30 paliers, quêtes enchaînées, gels de série,
- * cadres et titres, carte de bienvenue. Tout le décompte est tenu par le serveur (game.js).
+ * MOTORAUTO — saison d’un mois : défis de saison (page Défis personnels), cadres et titres (page Cadres et titres),
+ * carte de bienvenue. Tout le décompte est tenu par le serveur (game.js).
  */
 (function () {
   "use strict";
   const G = window.MAGameCore;
   if (!G) return;
-  let C = null, freezes = null, busy = false, welcomeShown = false, ssnTab = "pass";
+  let C = null, freezes = null, busy = false, welcomeShown = false;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const API = (n, d) => window.MAGameAPI.call(n, d);
   const doc = () => (window.MACards && window.MACards.mine()) || null;
   const seasonState = () => { const d = doc(), cur = G.seasonInfo().n; return d && d.season && d.season.n === cur ? d.season : G.blankSeason(cur); };
-  const root = () => document.getElementById("season-root");
+
 
   function frameDemo(id) {
     const f = G.FRAMES[id], av = (C.profile && C.profile.avatar) || "";
     return `<span class="ssn-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${av ? `<img src="${C.esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>`;
-  }
-  function tierHtml(t, sn, tier) {
-    const r0 = G.passReward(t), cs = (doc() && doc().cosm) || [], got = sn.claimed.indexOf(t) >= 0, r = Object.assign({}, r0, { frame: r0.frame ? G.shownVariant(cs, "f", r0.frame, got) : "", title: r0.title ? G.shownVariant(cs, "t", r0.title, got) : "" }), can = !got && tier >= t, big = r.frame || r.title || r.bonus || r.freeze || r.epic || r.circuit || r.choice;
-    const icons = (r.choice ? "★ " : "") + (r.epic ? "💜 " : "") + (r.circuit ? "🏁 " : "") + (r.bonus ? "🎁 " : "") + (r.freeze ? "❄ " : "") + (r.frame ? "🖼 " : "") + (r.title ? "🎖 " : "") + (r.dust ? "◆ " : "");
-    const head = r.choice ? T("Prestige au choix") : r.epic ? T("Carte Élite") : r.circuit ? T("Carte Circuit") : r.bonus ? (r.bonus > 1 ? r.bonus + " " + T("packs bonus") : T("Pack bonus")) : r.freeze ? T("Gel de série") : r.frame ? T("Cadre") + " " + T(G.FRAMES[r.frame].name) : r.title ? T("Titre") : "+" + r.dust + " " + T("cristaux");
-    const more = [r.dust && (r.choice || r.epic || r.bonus || r.freeze || r.frame || r.title) ? "+" + r.dust + " " + T("cristaux") : "", r.choice && r.frame ? T("Cadre") + " " + T(G.FRAMES[r.frame].name) : "", r.epic && r.title ? T("Titre") + " « " + T(G.TITLES[r.title].name) + " »" : "", r.choice && r.title ? T("Titre") + " « " + T(G.TITLES[r.title].name) + " »" : "", !r.choice && !r.epic && r.frame && r.bonus ? T("Cadre") + " " + T(G.FRAMES[r.frame].name) : "", r.title && !r.choice && !r.epic ? "« " + T(G.TITLES[r.title].name) + " »" : ""].filter(Boolean).join(" · ");
-    return `<button type="button" class="ssn-tier ${got ? "got" : can ? "can" : "lock"}${big ? " big" : ""}" ${can ? `data-ssn-claim="${t}"` : "disabled"} title="${C.esc(T("Palier") + " " + t + " : " + G.passLabel(r0, cs, got))}">
-      <i>${t}</i><span class="ssn-rw"><b>${C.esc(head)}</b>${more ? `<small>${C.esc(more)}</small>` : ""}</span><em>${got ? "✓" : can ? T("Récupérer") : icons.trim() ? "🔒" : "🔒"}</em></button>`;
   }
   function questHtml(sn) {
     const qs = G.questState(sn);
@@ -46,89 +38,43 @@
       ${mine.frame || mine.title ? `<button type="button" class="cta-btn btn-ghost" data-cos-clear>${T("Retirer cadre et titre")}</button>` : ""}`;
   }
   /** tableau « comment gagner des points » + compteur du jour (plafond quotidien) */
-  function howHtml() {
-    const P = G.SEASON_PTS, cap = G.SEASON_DAY_CAP, today = Math.min(cap, G.seasonToday(doc() || {}, Date.now())), pct = Math.round(100 * today / cap);
-    const row = (ico, label, pts, free) => `<li><i aria-hidden="true">${ico}</i><span>${T(label)}</span><b>+${pts}${free ? " ★" : ""}</b></li>`;
-    return `<div class="ssn-how2"><div class="ssn-day"><div><b>${today} / ${cap}</b><small>${T("points de jeu gagnés aujourd'hui")}</small></div><span class="ssn-bar"><u style="width:${pct}%"></u></span></div>
-      <ul>${row("📦", "Ouvrir un pack", P.pack)}${row("❓", "Bonne réponse au quiz", P.quizOk)}${row("🎯", "Quiz parfait", P.quizPerfect)}${row("➕", "Bonne réponse au Plus ou moins", P.pmOk)}${row("⬆️", "Améliorer une carte", P.upgrade)}${row("🔮", "Fusionner des cartes", P.fuse)}${row("🔄", "Réussir un échange", P.trade)}${row("🛠️", "Fabriquer une carte", P.craft)}
-      ${row("📅", "Visite du jour", P.visit, 1)}${row("🎯", "Valider un défi de la semaine", P.challenge, 1)}${row("📚", "Compléter un album", P.album, 1)}</ul>
-      <small class="ssn-note">★ ${T("hors plafond quotidien")} · ${T("Les quêtes ne sont jamais plafonnées.")}</small></div>`;
+  const qRoot = () => document.getElementById("season-quests-root");
+  const cRoot = () => document.getElementById("cosm-root");
+  async function ready() {
+    if (!C || !C.user || !window.MACards) return false;
+    if (!doc()) { try { await window.MACards.load(); } catch (_) { /* ignoré */ } }
+    return !!doc();
   }
-  /** choix d'une Prestige parmi trois (palier 30) */
-  function pickLegend(tier, offer) {
-    return new Promise((resolve) => {
-      const M = window.MACards, ov = document.createElement("div"); ov.className = "ssn-pick";
-      ov.innerHTML = `<div class="ssn-pick-box" role="dialog" aria-modal="true" aria-label="${T("Choisis ta carte Prestige")}"><h3>★ ${T("Choisis ta carte Prestige")}</h3><p>${T("Une seule carte à garder parmi ces trois. Ton choix est définitif.")}</p>
-        <div class="ssn-pick-grid">${offer.map((id) => { const c = M.cardObj(id); return c ? `<button type="button" class="ssn-pick-card" data-pick-id="${C.esc(id)}" aria-label="${C.esc((c.brand || "") + " " + (c.model || ""))}"><span>${M.cardHtml(c, { owned: true, count: 0, lv: 1 })}</span></button>` : ""; }).join("")}</div>
-        <button type="button" class="cta-btn btn-ghost" data-pick-cancel>${T("Plus tard")}</button></div>`;
-      document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
-      ov.addEventListener("click", (e) => { const b = e.target.closest("[data-pick-id]"); if (b) { ov.remove(); resolve(b.dataset.pickId); } else if (e.target === ov || e.target.closest("[data-pick-cancel]")) { ov.remove(); resolve(""); } });
-    });
-  }
-  async function draw() {
-    const el = root(); if (!el) return;
-    if (!C.user) { el.innerHTML = ""; return; }
-    if (!window.MACards) return;
-    if (!doc()) { await window.MACards.load(); }
-    if (freezes === null) { try { const r = await API("touchStreak"); freezes = typeof r.freezes === "number" ? r.freezes : 0; if (r.doc && window.MACards.applyDoc) window.MACards.applyDoc(r.doc); } catch (_) { freezes = 0; } }
-    const info = G.seasonInfo(), sn = seasonState(), tier = G.passTier(sn), toNext = tier >= G.PASS_TIERS ? 0 : G.PASS_STEP - (sn.pts % G.PASS_STEP), pct = tier >= G.PASS_TIERS ? 100 : Math.round(100 * (sn.pts % G.PASS_STEP) / G.PASS_STEP);
-    const claimable = Array.from({ length: tier }, (_, i) => i + 1).filter((t) => sn.claimed.indexOf(t) < 0).length;
-    el.innerHTML = `<section class="ssn" aria-label="${T("Saison")}">
-      <header class="ssn-head"><div><small>${T("Saison")} ${info.n}</small><h2>${T("Pass de saison")}</h2><p>${T("Gratuit : joue pour gagner des points de saison et débloquer 30 paliers.")}</p></div>
+  /** « Défis de saison » : dans Jouer › Défis › Défis personnels */
+  async function drawQuests() {
+    const el = qRoot(); if (!el) return;
+    if (!C || !C.user) { el.innerHTML = ""; return; }
+    if (!(await ready())) return;
+    const info = G.seasonInfo(), sn = seasonState();
+    el.innerHTML = `<section class="ssn ssn-quests-sec" aria-label="${T("Défis de saison")}">
+      <header class="ssn-head"><div><small>${T("Saison")} ${info.n}</small><h2>${T("Défis de saison")}</h2><p>${T("Des défis enchaînés pendant tout le mois, avec une récompense finale exclusive.")}</p></div>
         <div class="ssn-left"><b>${info.daysLeft}</b><small>${T(info.daysLeft > 1 ? "jours restants" : "jour restant")}</small></div></header>
-      <div class="ssn-prog"><div class="ssn-ring" style="--p:${pct}%"><b>${tier}</b><small>/ ${G.PASS_TIERS}</small></div>
-        <div><b>${sn.pts} ${T("points de saison")}</b><span class="ssn-bar"><u style="width:${pct}%"></u></span><small>${tier >= G.PASS_TIERS ? T("Pass terminé : bravo !") : `${toNext} ${T("points avant le palier")} ${tier + 1}`}</small>
-          ${claimable ? `<button type="button" class="cta-btn fill-btn" data-ssn-all>${T("Tout récupérer")} (${claimable})</button>` : ""}</div></div>
-      <div class="ssn-tabs" role="tablist" aria-label="${T("Saison")}">${[["pass", "🏆", "Pass"], ["quests", "🎯", "Défis de saison"], ["cosm", "🖼️", "Cadres et titres"]].map((t) => `<button type="button" role="tab" class="ssn-tab${ssnTab === t[0] ? " on" : ""}" aria-selected="${ssnTab === t[0]}" data-ssn-tab="${t[0]}"><i aria-hidden="true">${t[1]}</i><span>${T(t[2])}</span></button>`).join("")}</div>
-      <div class="ssn-pane" data-pane="${ssnTab}">
-      ${ssnTab === "quests" ? `      <h3>${T("Défis de saison")}</h3>${questHtml(sn)}` : ssnTab === "cosm" ? `${window.MACosm ? cosmHtml() : ""}` : `
-      <div class="ssn-tiers" role="list">${Array.from({ length: G.PASS_TIERS }, (_, i) => tierHtml(i + 1, sn, tier)).join("")}</div>
-      ${howHtml(sn)}
-      <h3>${T("Gel de série")}</h3>
-      <div class="ssn-freeze"><span class="ssn-ice" aria-hidden="true">❄</span><div><b>${freezes || 0} / ${G.FREEZE_MAX} ${T("en stock")}</b><small>${T("Un gel protège ta série de visites : il s'utilise tout seul le premier jour raté. 1 gel offert chaque mois.")}</small></div>
-        <button type="button" class="cta-btn btn-ghost${doc() && doc().dust < G.FREEZE_COST && (freezes || 0) < G.FREEZE_MAX ? " lack" : ""}" data-ssn-freeze ${(freezes || 0) >= G.FREEZE_MAX ? "disabled" : ""}>${T("Acheter")} · ${G.FREEZE_COST} ${T("cristaux")}</button></div>`}
-      </div>
-    </section>`;
+      ${questHtml(sn)}</section>`;
   }
-  function drawCta() {
-    const els = Array.from(document.querySelectorAll("#season-cta, [data-ssn]")); if (!els.length) return;
-    if (!C || !C.user || !window.MACards || !doc()) { els.forEach((e) => { e.innerHTML = ""; }); return; }
-    const sn = seasonState(), tier = G.passTier(sn);
-    const pct = tier >= G.PASS_TIERS ? 100 : Math.round(100 * (sn.pts % G.PASS_STEP) / G.PASS_STEP);
-    const cl = sn.claimed || []; let ready = 0; for (let i = 1; i <= tier; i++) if (cl.indexOf(i) < 0) ready++;
-    const HA = window.MAEmoji && window.MAEmoji.hubArt;
-    const html = '<a class="ssn-cta" href="#/pass">' + (HA && HA.pass ? HA.pass(G.PASS_TIERS) : '<span class="ssn-cta-ic">🏆</span>') + '<span class="ssn-cta-tx"><b>' + T("Pass de saison") + '</b><small>' + T("Niveau") + " " + tier + " / " + G.PASS_TIERS + '</small><i class="ssn-cta-bar"><u style="width:' + pct + '%"></u></i></span>' + (ready ? '<em class="ssn-cta-badge">' + ready + "</em>" : "") + "</a>";
-    els.forEach((e) => { e.innerHTML = html; });
+  /** « Cadres et titres » : dans Jouer › Défis › Cadres et titres */
+  async function drawCosm() {
+    const el = cRoot(); if (!el) return;
+    if (!C || !C.user) { el.innerHTML = `<div class="empty-note">${T("Connecte-toi pour voir et équiper tes cadres et titres.")}</div>`; return; }
+    if (!(await ready()) || !window.MACosm) return;
+    el.innerHTML = `<section class="ssn" aria-label="${T("Cadres et titres")}"><div class="ssn-pane" data-pane="cosm"><h3>${T("Cadres")}</h3>${cosmHtml()}</div></section>`;
   }
-  const refresh = () => { drawCta(); if (root() && C && C.Router.is("pass")) draw(); };
+  const redraw = () => { if (!C) return; if (C.Router.is("play", { tab: "defis" })) drawQuests(); if (C.Router.is("play", { tab: "cadres" })) drawCosm(); };
 
   async function claim(what, extra) {
     if (busy) return; busy = true;
     try {
-      let r = await API("seasonClaim", Object.assign({ what }, extra || {}));
-      if (r.need === "pick") {
-        if (r.doc) window.MACards.applyDoc(r.doc);
-        const pick = await pickLegend(extra && extra.tier, r.offer); if (!pick) { busy = false; draw(); return; }
-        r = await API("seasonClaim", Object.assign({ what }, extra || {}, { pick }));
-      }
+      const r = await API("seasonClaim", Object.assign({ what }, extra || {}));
       if (r.doc) window.MACards.applyDoc(r.doc);
-      if (r.cards && r.cards.length && window.MACards.cardObj(r.cards[r.cards.length - 1])) { const c = window.MACards.cardObj(r.cards[r.cards.length - 1]); C.toast("🎁 " + r.text + " · " + (c.brand || "") + " " + (c.model || ""), "ok"); }
-      else C.toast("🎁 " + r.text, "ok");
+      C.toast("🎁 " + r.text, "ok");
     } catch (e) { C.toast(e.message, "err"); }
-    busy = false; draw();
+    busy = false; redraw();
   }
-  async function claimAll() {
-    const sn = seasonState(), tier = G.passTier(sn); if (busy) return; busy = true; let n = 0;
-    for (let t = 1; t <= tier; t++) if (sn.claimed.indexOf(t) < 0) { try { const r = await API("seasonClaim", { what: "tier", tier: t }); if (r.doc) window.MACards.applyDoc(r.doc); if (r.need) break; n++; } catch (_) { break; } }
-    busy = false; if (n) C.toast(`🎁 ${n} ${T("paliers récupérés")}`, "ok"); draw();
-  }
-  async function buyFreeze() {
-    if (busy) return; busy = true;
-    try { const r = await API("buyFreeze"); freezes = typeof r.freezes === "number" ? r.freezes : freezes; if (r.doc) window.MACards.applyDoc(r.doc); C.toast("❄ " + T("Gel de série acheté."), "ok"); }
-    catch (e) { C.toast(e.message, "err"); }
-    busy = false; draw();
-  }
-  async function setCos(patch) { try { await window.MACosm.equip(C.user.uid, patch); draw(); } catch (e) { C.toast(e.message, "err"); } }
+    async function setCos(patch) { try { await window.MACosm.equip(C.user.uid, patch); redraw(); } catch (e) { C.toast(e.message, "err"); } }
 
   // ------------------------------------------------------------------ carte de bienvenue (nouveaux comptes, une seule fois)
   async function maybeWelcome() {
@@ -154,24 +100,19 @@
     });
   }
 
+
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
-    ctx.Router.register("pass", { enter: () => { freezes = null; setTimeout(draw, 120); } });
-    document.addEventListener("ma:cards", refresh);
-    document.addEventListener("ma:route", () => setTimeout(drawCta, 150));
-    setTimeout(drawCta, 1500);
-    document.addEventListener("ma:auth", () => { freezes = null; welcomeShown = false; setTimeout(maybeWelcome, 2500); refresh(); });
+    ctx.Router.register("play", { enter: (p) => { if (p.tab === "defis") setTimeout(drawQuests, 150); else if (p.tab === "cadres") setTimeout(drawCosm, 150); } });
+    document.addEventListener("ma:cards", redraw);
+    document.addEventListener("ma:auth", () => { welcomeShown = false; setTimeout(maybeWelcome, 2500); redraw(); });
     document.addEventListener("click", (e) => {
-      const tb = e.target.closest("[data-ssn-tab]"); if (tb) { ssnTab = tb.dataset.ssnTab; draw(); return; }
-      const t = e.target.closest("[data-ssn-claim]"); if (t) return claim("tier", { tier: Number(t.dataset.ssnClaim) });
-      if (e.target.closest("[data-ssn-all]")) return claimAll();
       if (e.target.closest("[data-ssn-quest]")) return claim("quest");
-      if (e.target.closest("[data-ssn-freeze]")) return buyFreeze();
       const f = e.target.closest("[data-cos-f]"); if (f) return setCos({ frame: f.dataset.cosF });
       const ti = e.target.closest("[data-cos-t]"); if (ti) return setCos({ title: ti.dataset.cosT });
       if (e.target.closest("[data-cos-clear]")) return setCos({ frame: "", title: "" });
     });
     setTimeout(maybeWelcome, 4000);
   });
-  window.MASeason = { draw };
+  window.MASeason = { drawQuests, drawCosm };
 })();

@@ -12,7 +12,6 @@
     membres: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/>'),
     garages: SV('<path d="M3 10l9-7 9 7v11H3z"/><path d="M8 21v-7h8v7M8 17.5h8"/>'),
     clubs: SV('<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/>'),
-    sorties: SV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     classement: SV('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/>')
   };
   const HUBS = {
@@ -21,7 +20,6 @@
       ${tile("#/communaute/pilotes", I.membres, "Membres", "Retrouve les pilotes.", "", "membres")}
       ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures des pilotes.", "", "garages")}
       ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club.", "", "clubs")}
-      ${tile("#/communaute/evenements", I.sorties, "Sorties", "Rassemblements et balades.", "", "sorties")}
       ${tile("#/classement/chronos", I.classement, "Classement", "Chronos et records.", "", "classement")}
     </div>`,
     pilotes: () => `<div class="hub-grid">
@@ -32,8 +30,6 @@
     </div>`,
     clubs: () => `<div class="hub-grid">
       ${tile("#/clubs", "🛡️", "Clubs", "Rejoins un club.", "hub-feature", "clubs")}
-      ${tile("#/communaute/evenements", "📅", "Sorties", "Rassemblements et balades.", "", "sorties")}
-      ${tile("#/communaute/carte", "🗺️", "Carte", "Sorties près de chez toi.")}
     </div>`,
     classements: () => `<div class="hub-grid">
       ${tile("#/classement/chronos", "⏱️", "Chronos", "Meilleurs temps.", "hub-feature")}

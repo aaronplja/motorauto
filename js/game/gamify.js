@@ -22,10 +22,9 @@
     if (loading) return loading;
     loading = (async () => {
       const app = window.MAApp;
-      const [laps, , usersSnap, streakSnap, colSnap, ev, entSnap, winSnap, gsSnap, wlSnap, flSnap, mentSnap] = await Promise.all([
+      const [laps, , usersSnap, streakSnap, colSnap, entSnap, winSnap, gsSnap, wlSnap, flSnap, mentSnap] = await Promise.all([
         safe(app.getLaps(), []), safe(window.MASocial ? window.MASocial.loadStats(force) : null, null), safe(C.db.collection("users").limit(400).get(), null),
         safe(C.db.collection("streaks").limit(500).get(), null), safe(C.db.collection("collections_public").limit(500).get(), null),
-        safe(window.MACommunity ? window.MACommunity.loadEvents() : null, null),
         safe(C.db.collection("contest_entries").where("status", "==", "approved").limit(500).get(), null), safe(C.db.collection("contests").limit(80).get(), null),
         safe(C.db.collection("gstats").limit(500).get(), null), safe(C.db.collection("wishlists").limit(500).get(), null), safe(C.db.collection("follows").limit(500).get(), null), safe(C.db.collection("mentor_requests").where("status", "==", "accepted").limit(500).get(), null)
       ]);
@@ -59,12 +58,8 @@
         raw.comments.forEach((arr) => arr.forEach((c) => { if (c.uid) get(c.uid).comments++; }));
         raw.likes.forEach((set) => set.forEach((uid) => { get(uid).likes++; }));
       }
-      // voitures, sorties
+      // voitures
       ((app.getCommunityCars && app.getCommunityCars()) || []).forEach((c) => { if (c.uid) get(c.uid).cars++; });
-      if (ev && window.MACommunity) {
-        (ev || []).forEach((e) => { if (e.uid) get(e.uid).events++; });
-        window.MACommunity.rsvps().forEach((m) => m.forEach((r, uid) => { get(uid).rsvps++; }));
-      }
       if (streakSnap) streakSnap.forEach((d) => { const x = d.data(); const s = get(d.id); s.days = x.days || 0; s.best = Math.max(x.best || 0, x.days || 0); s.last = x.last || ""; });
       if (colSnap) colSnap.forEach((d) => {
         const x = d.data(), s = get(d.id); s.cards = Number(x.count) || 0; s.specials = Number(x.specials) || 0; s.trades = Number(x.trades) || 0; s.chal = Number(x.chal) || 0; s.opened = Number(x.opened) || 0;

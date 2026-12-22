@@ -47,7 +47,7 @@
   async function loadWeekly(force) {
     if (!C.user) { weekly = null; return null; }
     if (!force && weekly && Date.now() - weeklyAt < 20000) return weekly;
-    try { weekly = await window.MAGameAPI.call("weeklyStatus"); if (!weekly || !Array.isArray(weekly.items)) throw new Error("Défis momentanément indisponibles, réessaie dans un instant."); weeklyErr = ""; weeklyAt = Date.now(); }
+    try { weekly = await window.MAGameAPI.call("weeklyStatus"); if (!weekly || !Array.isArray(weekly.items)) throw new Error("Défis momentanément indisponibles, réessaie dans un instant."); weekly.items = weekly.items.filter((x) => x.id !== "rsvp1"); weeklyErr = ""; weeklyAt = Date.now(); }
     catch (e) { weeklyErr = e.message; weekly = null; }
     paintChalDot();
     return weekly;
@@ -80,7 +80,7 @@
   }
   function hintOf(id) {
     id = String(id).replace(/^d-/, "").replace(/1$|3$/, (m) => m);
-    return { "pack": "#/jouer/boutique", like3: "#/catalogue/vehicules", comment1: "#/catalogue/vehicules", react2: "#/catalogue/vehicules", chat3: "#/chat", packs5: "#/jouer/boutique", comment5: "#/catalogue/vehicules", duel3: "#/duel", share3: "#/catalogue", like15: "#/catalogue", chat5: "chat.html", packs3: "#/jouer/cartes", daily3: "#/jouer/cartes", comment2: "#/catalogue", duel1: "#/duel", share1: "#/catalogue", lap1: "#/classement/chronos", like5: "#/catalogue", react3: "#/catalogue", rsvp1: "#/communaute/evenements", vote1: "#/jouer/concours", trade1: "#/jouer/echanges", wish3: "#/jouer/cartes" }[id] || "#/jouer";
+    return { "pack": "#/jouer/boutique", like3: "#/catalogue/vehicules", comment1: "#/catalogue/vehicules", react2: "#/catalogue/vehicules", chat3: "#/chat", packs5: "#/jouer/boutique", comment5: "#/catalogue/vehicules", duel3: "#/duel", share3: "#/catalogue", like15: "#/catalogue", chat5: "chat.html", packs3: "#/jouer/cartes", daily3: "#/jouer/cartes", comment2: "#/catalogue", duel1: "#/duel", share1: "#/catalogue", lap1: "#/classement/chronos", like5: "#/catalogue", react3: "#/catalogue", vote1: "#/jouer/concours", trade1: "#/jouer/echanges", wish3: "#/jouer/cartes" }[id] || "#/jouer";
   }
   async function claim(id) {
     if (busy) return; busy = true; busyId = id; renderChallenges();
@@ -155,7 +155,7 @@
       const html = group === "apercu" ? `<div class="hub-grid hub-grid-main">
         ${cardsTile(T("Ta collection."))}
         ${artTile("globe", "#/campagne", T("Histoire"), T("Avance pays par pays."), "")}
-        ${artTile("defis", "#/jouer/defis", T("Défis"), T("Remplis tes objectifs."), st.chalBadge, "hub-full")}
+        ${artTile("defisBig", "#/jouer/communaute", T("Défis"), T("Objectifs, concours, succès."), st.chalBadge, "hub-full")}
       </div>` : group === "cartes" ? `<div class="hub-grid">
         ${tile("#/jouer/collection", "🎴", T("Collection"), T("Albums et vitrine."), "", "hub-feature")}
         ${artTile("boutique", "#/jouer/boutique", T("Boutique"), T("Achète packs et cartes."), st.shopBadge)}
@@ -169,10 +169,11 @@
         ${artTile("devine", "#/quiz/devine", T("Devine la voiture"), T("Une voiture par jour."), "")}
         ${artTile("duel", "#/duel", "Duel", T("Course en duel."), "")}
         ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "", 'data-battle-tile role="button"')}
-      </div>` : `<div class="hub-grid">
-        ${artTile("defis", "#/jouer/defis", "Défis", T("Remplis tes objectifs."), st.chalBadge)}
-        ${tile("#/jouer/communautaires", "📸", "Défis communautaires", T("Concours des pilotes."), "")}
-        ${tile("#/succes", HUBI.ach, T("Succès"), T("Badges et progression."), "")}
+      </div>` : `<div class="hub-grid hub-grid-main">
+        ${artTile("cadres", "#/jouer/cadres", T("Cadres et titres"), T("Ton style de pilote."), "")}
+        ${artTile("persos", "#/jouer/defis", T("Défis personnels"), T("Semaine et saison."), st.chalBadge)}
+        ${artTile("commu", "#/jouer/communautaires", T("Défis communautaires"), T("Concours des pilotes."), "")}
+        ${artTile("succes", "#/succes", T("Succès"), T("Badges et récompenses."), "")}
       </div>`;
       // pas de re-dessin identique (sinon les tuiles rejouent leur animation d'entrée : effet de clignotement)
       if (root.dataset.h === html) return;

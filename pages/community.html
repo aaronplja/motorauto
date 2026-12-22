@@ -2,9 +2,9 @@
   <div class="stage-shell page-wrap">
     <header class="page-head">
         <div class="page-head-text">
-          <span class="status-tag-verified">Pilotes, clubs & sorties</span>
+          <span class="status-tag-verified">Pilotes et clubs</span>
           <h1 class="page-title">La communauté</h1>
-          <p class="page-sub">Les pilotes, leurs voitures, les sorties et l'actualité du site.</p>
+          <p class="page-sub">Les pilotes, leurs voitures et l'actualité du site.</p>
         </div>
         <div class="page-head-actions"><a class="salon-btn" href="#/chat"><span class="salon-t"><b>Ouvrir le salon</b><small>Discute avec toute la communauté.</small></span><svg class="hub-art salon-art" viewBox="0 0 110 80" aria-hidden="true" focusable="false"><path d="M18 12H92Q102 12 102 22V48Q102 58 92 58H48L30 72V58H18Q8 58 8 48V22Q8 12 18 12Z" class="f-ac s-acd" stroke-width="2.6" stroke-linejoin="round"/><circle cx="38" cy="35" r="4" class="f-bg"/><circle cx="55" cy="35" r="4" class="f-bg"/><circle cx="72" cy="35" r="4" class="f-bg"/></svg></a></div>
       </header>
@@ -32,16 +32,5 @@
         <span class="lap-meta" id="pilots-count" aria-live="polite"></span>
       </div>
       <div class="telemetry-stack" id="pilots-registry-list"></div>
-    </section>
-    <section class="tab-panel" data-tab="evenements carte" hidden>
-      <div class="community-tools">
-        <span class="lap-meta" id="events-count" aria-live="polite"></span>
-        <button type="button" class="cta-btn fill-btn compact-btn" data-action="event-new">+ Proposer une sortie</button>
-      </div>
-      <div class="seg-switch" role="tablist" aria-label="Affichage des sorties"><button type="button" role="tab" class="seg-btn active" data-ev-view="list">☰ Liste</button><button type="button" role="tab" class="seg-btn" data-ev-view="map">🗺 Carte</button></div>
-      <div id="events-map-wrap" hidden><div id="events-map" class="events-map"></div><p class="lap-meta" id="events-map-status" aria-live="polite"></p></div>
-      <div class="seg-switch ev-when" role="tablist" aria-label="Sorties à venir ou passées"><button type="button" role="tab" class="seg-btn active" data-ev-when="up" aria-selected="true">À venir <span class="seg-n" id="ev-n-up"></span></button><button type="button" role="tab" class="seg-btn" data-ev-when="past" aria-selected="false">Passés <span class="seg-n" id="ev-n-past"></span></button></div>
-      <div class="events-list" id="events-list"></div>
-      <div class="events-list" id="events-past" hidden></div>
     </section>
   </div>
