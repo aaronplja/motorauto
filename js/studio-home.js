@@ -59,7 +59,7 @@
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const w = document.createElement("div"); w.className = "sh-confetti"; w.setAttribute("aria-hidden", "true");
-    const cols = ["#1f6b45", "#7fd6a3", "#e0a82e", "#f6f3ec", "#d9534f"];
+    const cols = ["#0b6477", "#7cc7d6", "#e0a82e", "#f6f3ec", "#d9534f"];
     for (let i = 0; i < 46; i++) {
       const p = document.createElement("i");
       p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${(Math.random() - .5) * 240}px;--r:${Math.round(Math.random() * 720 - 360)}deg;animation-delay:${(Math.random() * .35).toFixed(2)}s;animation-duration:${(1.4 + Math.random() * 1.1).toFixed(2)}s`;

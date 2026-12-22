@@ -1,5 +1,5 @@
 /* GÉNÉRÉ par scripts/gen-contrast.py — ne pas éditer à la main. Relève le contraste (WCAG AA 4.5:1) des textes secondaires et des accents, thème par thème. */
-:root[data-theme="studio-creme"]{--color-muted:#4c5a51;--ui-accent-fill:var(--accent);--ui-accent-text:var(--accent)}
+:root[data-theme="studio-creme"]{--color-muted:#57524a;--ui-accent-fill:var(--accent);--ui-accent-text:var(--accent)}
 :root[data-theme="carrara-white"]{--color-muted:#4f5e72;--ui-accent-fill:var(--accent);--ui-accent-text:var(--accent)}
 :root[data-theme="silver-arrow"]{--color-muted:#3e4b5e;--ui-accent-fill:var(--accent);--ui-accent-text:var(--accent)}
 :root[data-theme="ivory-dune"]{--color-muted:#615349;--ui-accent-fill:var(--accent);--ui-accent-text:var(--accent)}

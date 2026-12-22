@@ -1650,7 +1650,7 @@
 "Les petits popups explicatifs (y compris si tu as choisi « Ne montrer aucun tutoriel »).": "Die kleinen Erklär-Popups (auch wenn du „Kein Tutorial anzeigen“ gewählt hast).",
 "Studio (nouvelle ambiance par défaut)": "Studio (neue Standard-Optik)",
 "Studio Crème": "Studio Creme",
-"Crème chaud & vert profond": "Warmes Creme & tiefes Grün",
+"Crème chaud & bleu pétrole": "Warmes Creme & Petrolblau",
 "Garage de nuit": "Nachtgarage",
 "Vert très sombre & crème": "Sehr dunkles Grün & Creme",
 "Blanc glacier teinté d'azur": "Gletscherweiß mit Azurton",

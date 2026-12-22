@@ -247,13 +247,13 @@
   --bg-core: #f6f3ec;
   --bg-surface: #fffdf8;
   --bg-elevated: #efe9dc;
-  --stroke-line: rgba(22,35,28,0.14);
-  --line: rgba(22,35,28,0.14);
-  --color-ink: #16231c;
-  --color-secondary: #394a3f;
-  --color-muted: #56655b;
-  --accent: #1b5f3d;
-  --accent-ink: #1b5f3d;
+  --stroke-line: rgba(29,27,24,0.14);
+  --line: rgba(29,27,24,0.14);
+  --color-ink: #1d1b18;
+  --color-secondary: #45413a;
+  --color-muted: #625c53;
+  --accent: #0b6477;
+  --accent-ink: #0b6477;
   --on-accent: #ffffff;
   --header-bg: rgba(246,243,236,.88);
   --ok: #137136;
@@ -267,7 +267,7 @@
   --gold: #8a5300;
   --bronze-ink: #8c5420;
   --ice-ink: #0a689e;
-  --shadow-pop: 0 30px 60px -30px rgba(30,40,60,.35);
+  --shadow-pop: 0 30px 60px -30px rgba(40,36,30,.35);
 }
 :root[data-theme="carrara-white"] {
   color-scheme: light;

@@ -1650,7 +1650,7 @@
 "Les petits popups explicatifs (y compris si tu as choisi « Ne montrer aucun tutoriel »).": "I piccoli popup esplicativi (anche se hai scelto «Non mostrare nessun tutorial»).",
 "Studio (nouvelle ambiance par défaut)": "Studio (nuova atmosfera predefinita)",
 "Studio Crème": "Studio Crema",
-"Crème chaud & vert profond": "Crema caldo e verde profondo",
+"Crème chaud & bleu pétrole": "Crema caldo e blu petrolio",
 "Garage de nuit": "Garage notturno",
 "Vert très sombre & crème": "Verde molto scuro e crema",
 "Blanc glacier teinté d'azur": "Bianco ghiaccio con sfumatura azzurra",

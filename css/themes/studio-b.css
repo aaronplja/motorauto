@@ -1,6 +1,6 @@
 /* ==========================================================================
    MOTORAUTO — STUDIO B : la nouvelle interface (chargée en dernier, après themefix.css).
-   Crème chaud, vert profond, titres en serif élégant, boutons pilule, grands arrondis.
+   Crème chaud, bleu pétrole, titres en serif élégant, boutons pilule, grands arrondis.
    Tout passe par les variables des thèmes : les 16 ambiances et le thème sur mesure continuent de fonctionner.
    Hors périmètre (volontairement inchangés) : l'en-tête, la barre du bas (dock.css), les cartes à collectionner, les circuits.
    ========================================================================== */
@@ -17,13 +17,13 @@
 :root[data-theme="studio-creme"] {
   color-scheme: light;
   --bg-core: #f6f3ec; --bg-surface: #fffdf8; --bg-elevated: #efe9dc;
-  --stroke-line: rgba(22, 35, 28, .11); --line: rgba(22, 35, 28, .11);
-  --color-ink: #16231c; --color-secondary: #3d4f43; --color-muted: #5b6b61;
-  --accent: #1f6b45; --on-accent: #ffffff; --header-bg: rgba(246, 243, 236, .88);
+  --stroke-line: rgba(29, 27, 24, .11); --line: rgba(29, 27, 24, .11);
+  --color-ink: #1d1b18; --color-secondary: #4a463f; --color-muted: #665f56;
+  --accent: #0b6477; --on-accent: #ffffff; --header-bg: rgba(246, 243, 236, .88);
   --glow: color-mix(in srgb, var(--accent) 22%, transparent); --glow-soft: color-mix(in srgb, var(--accent) 10%, transparent);
-  --shadow-pop: 0 30px 60px -30px rgba(30, 40, 30, .32);
-  --st-shadow: 0 1px 2px rgba(40, 50, 30, .05), 0 14px 34px -22px rgba(40, 50, 30, .3);
-  --st-shadow-up: 0 2px 4px rgba(40, 50, 30, .07), 0 26px 50px -26px rgba(40, 50, 30, .38);
+  --shadow-pop: 0 30px 60px -30px rgba(40, 36, 30, .32);
+  --st-shadow: 0 1px 2px rgba(45, 40, 30, .05), 0 14px 34px -22px rgba(45, 40, 30, .3);
+  --st-shadow-up: 0 2px 4px rgba(45, 40, 30, .07), 0 26px 50px -26px rgba(45, 40, 30, .38);
   --gold: #8a5300; --bronze-ink: #8c5420; --ice-ink: #0b6fa8;
 }
 

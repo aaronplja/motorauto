@@ -1650,7 +1650,7 @@
 "Les petits popups explicatifs (y compris si tu as choisi « Ne montrer aucun tutoriel »).": "The small explanatory popups (even if you chose “Show no tutorial”).",
 "Studio (nouvelle ambiance par défaut)": "Studio (new default look)",
 "Studio Crème": "Studio Cream",
-"Crème chaud & vert profond": "Warm cream & deep green",
+"Crème chaud & bleu pétrole": "Warm cream & petrol blue",
 "Garage de nuit": "Night garage",
 "Vert très sombre & crème": "Very dark green & cream",
 "Blanc glacier teinté d'azur": "Glacier white tinted with azure",

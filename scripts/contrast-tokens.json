@@ -3,10 +3,10 @@
   "bg-core": "rgb(246, 243, 236)",
   "bg-surface": "rgb(255, 253, 248)",
   "bg-elevated": "rgb(239, 233, 220)",
-  "color-ink": "rgb(22, 35, 28)",
-  "color-secondary": "rgb(57, 74, 63)",
-  "color-muted": "rgb(86, 101, 91)",
-  "accent": "rgb(27, 95, 61)",
+  "color-ink": "rgb(29, 27, 24)",
+  "color-secondary": "rgb(69, 65, 58)",
+  "color-muted": "rgb(98, 92, 83)",
+  "accent": "rgb(11, 100, 119)",
   "on-accent": "rgb(255, 255, 255)"
  },
  "carrara-white": {
