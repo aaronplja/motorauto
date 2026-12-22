@@ -1,4 +1,7 @@
 {
+  "buildCommand": "echo \"Site statique : index.html et les bundles sont déjà construits, rien à compiler\"",
+  "installCommand": "echo \"Aucune installation nécessaire\"",
+  "outputDirectory": ".",
   "headers": [
     {
       "source": "/(js|css)/bundle(.*)\\.min\\.(js|css)",
