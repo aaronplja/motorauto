@@ -168,7 +168,7 @@ button.pro-stat{cursor:pointer}button.pro-stat:hover{border-color:var(--accent)}
 .soc-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14ch}
 .soc-btn:hover{transform:translateY(-1px);border-color:var(--accent)}
 .soc-instagram .ic-svg{color:#d6249f}.soc-tiktok .ic-svg{color:#111}.soc-snapchat .ic-svg{color:#e0b400}
-[data-theme="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
+[data-theme="studio-nuit"] .soc-tiktok .ic-svg{color:#f1f5f9}
 .pro-tabs{display:flex;gap:.3rem;padding:.3rem;border-radius:999px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);margin:0 0 1rem;overflow-x:auto;scrollbar-width:none}
 .pro-tab{flex:1;white-space:nowrap;padding:.55rem .9rem;border-radius:999px;border:0;background:transparent;color:var(--color-muted);font-weight:800;font-size:.85rem;cursor:pointer;min-height:40px}
 .pro-tab.active{background:var(--accent);color:var(--on-accent)}

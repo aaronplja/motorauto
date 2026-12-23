@@ -1,24 +1,16 @@
-/** Thèmes personnalisés et saisonniers : node tests/themes.test.js */
+/** Thème (clair / sombre) et ambiances saisonnières : node tests/themes.test.js */
 "use strict";
 const T = require("../js/themes.js");
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL:", m); } };
-let seed = 99; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const hex = () => "#" + Array.from({ length: 3 }, () => Math.floor(rnd() * 256).toString(16).padStart(2, "0")).join("");
-let worst = { text: 99, muted: 99, accent: 99, onAccent: 99 };
-for (let i = 0; i < 20000; i++) {
-  const d = T.derive(hex(), hex());
-  Object.keys(worst).forEach((k) => { worst[k] = Math.min(worst[k], d.ratio[k]); });
-}
-ok(worst.text >= 4.5, "texte lisible quel que soit le fond (pire cas " + worst.text.toFixed(2) + ")");
-ok(worst.muted >= 4.5, "texte discret lisible (pire cas " + worst.muted.toFixed(2) + ")");
-ok(worst.accent >= 3, "accent visible sur le fond (pire cas " + worst.accent.toFixed(2) + ")");
-ok(worst.onAccent >= 4.5, "texte sur bouton d'accent lisible (pire cas " + worst.onAccent.toFixed(2) + ")");
-// cas extrêmes
-["#000000", "#ffffff", "#808080", "#777777", "#ff0000", "#00ff00"].forEach((bg) => ["#000000", "#ffffff", bg].forEach((ac) => { const d = T.derive(bg, ac); ok(d.ratio.text >= 4.5 && d.ratio.accent >= 3, "extrême " + bg + "/" + ac); }));
-// code de partage
-const c = { bg: "#0f172a", accent: "#38bdf8" };
-ok(T.code(c) === "MA-0F172A-38BDF8" && JSON.stringify(T.parse(T.code(c))) === JSON.stringify(c), "code de partage aller-retour");
-ok(T.parse("n'importe quoi") === null && T.parse("MA-12345-ABCDEF") === null, "code invalide refusé");
+// un seul thème, en clair et en sombre : couleurs lisibles dans les deux
+const css = require("fs").readFileSync(require("path").join(__dirname, "../css/themes/themes-studio.css"), "utf8");
+const names = Array.from(css.matchAll(/data-theme="([a-z-]+)"/g)).map((m) => m[1]);
+ok(JSON.stringify(names) === JSON.stringify(["studio-creme", "studio-nuit"]), "deux apparences seulement (" + names.join(", ") + ")");
+names.forEach((n) => {
+  const b = css.slice(css.indexOf('data-theme="' + n + '"')), v = (k) => T.hex2rgb(new RegExp("--" + k + ": (#[0-9a-f]{6})").exec(b)[1]);
+  ["bg-core", "bg-surface", "bg-elevated"].forEach((g) => { [["color-ink", 7], ["color-secondary", 7], ["color-muted", 4.5], ["accent", 4.5], ["ok", 4.5], ["err", 4.5]].forEach(([k, min]) => { const r = T.contrast(v(k), v(g)); ok(r >= min, n + " : " + k + " sur " + g + " = " + r.toFixed(2)); }); });
+  ok(T.contrast(v("on-accent"), v("accent")) >= 4.5, n + " : texte sur bouton");
+});
 // saisons
 const s = (m, d) => T.seasonNow({ m, d });
 ok(s(10, 26) === null && s(10, 27) === "halloween" && s(11, 2) === "halloween" && s(11, 3) === null, "Halloween 27/10 → 2/11");

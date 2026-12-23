@@ -1,6 +1,6 @@
 /* ==========================================================================
    MOTORAUTO — STUDIO : système de design global (inspiré d'Apple), chargé en dernier.
-   Tout passe par les variables des thèmes (16 ambiances + thème personnalisé) : aucune couleur n'est écrite en dur ici.
+   Tout passe par les variables des thèmes (clair et sombre) : aucune couleur n'est écrite en dur ici.
    Hors périmètre : la barre du bas (dock.css), les cartes à collectionner (.tcg), les circuits et le Studio de circuits.
    ========================================================================== */
 :root {
@@ -13,11 +13,7 @@
   --st-ease: cubic-bezier(.22, .8, .3, 1);
   --st-w: 1180px;
 }
-:root[data-theme="carrara-white"], :root[data-theme="silver-arrow"], :root[data-theme="ivory-dune"], :root[data-theme="nordic-frost"],
-:root[data-theme="solar-flare"], :root[data-theme="alpine-horizon"], :root[data-theme="rose-gold-gt"], :root[data-theme="mint-speedway"] {
-  --st-shadow: 0 1px 2px rgba(20,30,50,.06), 0 14px 34px -20px rgba(20,30,50,.28);
-  --st-shadow-up: 0 2px 4px rgba(20,30,50,.08), 0 26px 50px -24px rgba(20,30,50,.36);
-}
+
 h1:where(:not(.app-header *, [class*="dock"] *)),
 h2:where(:not(.app-header *, [class*="dock"] *)),
 h3:where(:not(.app-header *, [class*="dock"] *)),

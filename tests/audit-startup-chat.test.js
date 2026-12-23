@@ -21,10 +21,10 @@ ok("démarrage D2 (tracé), chargement C8 (respiration) et icône noire", () => 
 });
 
 // ---- série z8 : thème du démarrage, connexion, tutoriels, nouveautés, en-tête
-ok("écran de démarrage : couleurs du thème choisi (y compris Mon thème)", () => {
+ok("écran de démarrage : couleurs du thème choisi (clair ou sombre)", () => {
   const src = read("index.src.html");
-  assert.ok(/--sp-bg:var\(--spx-bg,var\(--bg-core/.test(src) && /--sp-ink:var\(--spx-ink,var\(--color-ink/.test(src) && /--sp-ac:var\(--spx-ac,var\(--accent/.test(src), "variables du splash liées au thème");
-  assert.ok(/motorauto_custom_theme/.test(src) && /--spx-bg/.test(src), "thème sur mesure lu avant le premier affichage");
+  assert.ok(/--sp-bg:var\(--bg-core/.test(src) && /--sp-ink:var\(--color-ink/.test(src) && /--sp-ac:var\(--accent/.test(src), "variables du splash liées au thème");
+  assert.ok(/studio-nuit/.test(src) && !/theme-ui\.js|theme-preview\.js/.test(src), "clair ou sombre, choisi avant le premier affichage");
   assert.ok(!/#splash,#boot-splash\{background:#0b0e0c/.test(src), "fond du splash plus figé en noir");
 });
 ok("connexion : carte pleine, marque et pilules", () => {

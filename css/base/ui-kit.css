@@ -45,7 +45,7 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 .cg-ribbon { background: #dc2626; }
 .link-more, .panel-section-title.danger { color: var(--ui-accent-text, var(--accent)); }
 /* thèmes clairs : couleurs « signal » (difficulté, raretés) assombries avec l'encre du thème, teinte conservée */
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) {
+:root[data-theme="studio-creme"] {
   --ui-sig-green: color-mix(in srgb, #22c55e 50%, var(--color-ink));
   --ui-sig-amber: color-mix(in srgb, #f59e0b 44%, var(--color-ink));
   --ui-sig-red: color-mix(in srgb, #ef4444 56%, var(--color-ink));
@@ -53,14 +53,14 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
   --ui-sig-blue: color-mix(in srgb, #3b82f6 56%, var(--color-ink));
   --ui-sig-grey: color-mix(in srgb, #94a3b8 36%, var(--color-ink));
 }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .qz-lv.lv1 span { color: var(--ui-sig-green); }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .qz-lv.lv2 span, :root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-rar-chip.legendary, :root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-rar-chip.legendary b { color: var(--ui-sig-amber); }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .qz-lv.lv3 span { color: var(--ui-sig-red); }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .qz-lv.lv4 span, :root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-rar-chip.epic { color: var(--ui-sig-purple); }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-rar-chip.rare { color: var(--ui-sig-blue); }
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-rar-chip.common { color: var(--ui-sig-grey); }
+:root[data-theme="studio-creme"] .qz-lv.lv1 span { color: var(--ui-sig-green); }
+:root[data-theme="studio-creme"] .qz-lv.lv2 span, :root[data-theme="studio-creme"] .tcg-rar-chip.legendary, :root[data-theme="studio-creme"] .tcg-rar-chip.legendary b { color: var(--ui-sig-amber); }
+:root[data-theme="studio-creme"] .qz-lv.lv3 span { color: var(--ui-sig-red); }
+:root[data-theme="studio-creme"] .qz-lv.lv4 span, :root[data-theme="studio-creme"] .tcg-rar-chip.epic { color: var(--ui-sig-purple); }
+:root[data-theme="studio-creme"] .tcg-rar-chip.rare { color: var(--ui-sig-blue); }
+:root[data-theme="studio-creme"] .tcg-rar-chip.common { color: var(--ui-sig-grey); }
 /* l'aide « tcg-hint » est blanche pour les fenêtres sombres de pack ; sur une page claire elle devenait invisible */
-:root:is([data-theme="studio-creme"], [data-theme="carrara-white"], [data-theme="silver-arrow"], [data-theme="ivory-dune"], [data-theme="nordic-frost"], [data-theme="solar-flare"], [data-theme="mint-speedway"], [data-theme="rose-gold-gt"], [data-theme="alpine-horizon"]) .tcg-hint:not(.tcg-overlay .tcg-hint, [role="dialog"] .tcg-hint) { color: var(--color-muted); }
+:root[data-theme="studio-creme"] .tcg-hint:not(.tcg-overlay .tcg-hint, [role="dialog"] .tcg-hint) { color: var(--color-muted); }
 
 /* ===== Mobile : zones tactiles ≥ 44 px (barre du haut et barre de navigation inchangées) ===== */
 @media (pointer: coarse), (max-width: 720px) {

@@ -25,11 +25,15 @@
   html .cg-hubbtns > .cg-shopbtn { grid-column: span 3; min-height: 8rem; }
 
   /* bulles de l'accueil plus grandes */
-  .home-stories { gap: 1.6rem; min-height: 9.4rem; overflow: visible; }
-  .hs-b { width: 8.2rem; }
-  .hs-r { width: 8.2rem; height: 8.2rem; margin: -1.15rem 0 -.2rem; }
+  .home-stories { gap: 1.5rem; min-height: 8.8rem; overflow: visible; }
+  .hs-b { width: 7.2rem; }
+  .hs-b .hs-r { width: 6.8rem; height: 6.8rem; }
   .hs-b small { font-size: .9rem; }
-  .hs-fire b { font-size: 1.9rem; }
-  .hs-b:hover .hs-r { transform: scale(1.05) rotate(3deg); }
+  .hs-fire b { font-size: 1.8rem; }
+  html[data-bulles="rotor"] .home-stories { gap: 1.6rem; min-height: 9.4rem; }
+  html[data-bulles="rotor"] .hs-b { width: 8.2rem; }
+  html[data-bulles="rotor"] .hs-b .hs-r { width: 8.2rem; height: 8.2rem; margin: -1.15rem 0 -.2rem; }
+  html[data-bulles="rotor"] .hs-fire b { font-size: 1.9rem; }
+  .hs-b:hover .hs-r { transform: scale(1.05); }
 }
 @media (min-width: 1000px) and (max-width: 1279px) { html .desktop-navigation .nav-link { width: auto; min-width: 64px; padding: 0 .55rem; } }

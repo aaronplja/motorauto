@@ -14,9 +14,9 @@
 
   // ------------------------------------------------------------------ thème
   MA.applyTheme = function (theme) {
+    theme = theme === "studio-nuit" ? "studio-nuit" : "studio-creme";   // un seul thème : clair ou sombre
     document.documentElement.setAttribute("data-theme", theme);
-    if (window.MATheme) { if (theme === "custom") MATheme.applyCustom(); else MATheme.clear(); }
-    document.querySelectorAll("[data-set-theme]").forEach((t) => t.classList.toggle("active", t.dataset.setTheme === theme));
+    document.querySelectorAll("[data-set-theme]").forEach((t) => { const on = t.dataset.setTheme === theme; t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on)); });
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) requestAnimationFrame(() => { meta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg-core").trim() || "#09090b"; });
   };

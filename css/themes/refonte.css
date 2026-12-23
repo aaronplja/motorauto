@@ -13,10 +13,7 @@
   --shadow-card: 0 1px 0 color-mix(in srgb, #fff 4%, transparent) inset, 0 8px 24px -16px rgba(0,0,0,.55);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent);
 }
-:root[data-theme="carrara-white"], :root[data-theme="silver-arrow"], :root[data-theme="ivory-dune"], :root[data-theme="nordic-frost"],
-:root[data-theme="solar-flare"], :root[data-theme="alpine-horizon"], :root[data-theme="rose-gold-gt"], :root[data-theme="mint-speedway"] {
-  --shadow-card: 0 1px 2px rgba(20,30,50,.06), 0 8px 24px -16px rgba(20,30,50,.25);
-}
+
 
 /* ---------- socle : lisibilité ---------- */
 body { font-size: 16px; line-height: 1.55; }

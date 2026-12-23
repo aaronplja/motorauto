@@ -187,6 +187,7 @@
   function renderHead(pageEl, route) {
     const h = pageEl && pageEl.querySelector(".page-head.hd"), v = headOf(route); if (!h || !v) return;
     const a = h.querySelector(".hd-back"), t = h.querySelector(".page-title");
+    h.classList.toggle("hd-main", !v[1]);   // page principale (barre de navigation) : pas de retour, grand titre
     if (a) { a.hidden = !v[1]; if (v[1]) { a.setAttribute("href", "#" + v[1]); a.setAttribute("data-back", "#" + v[1]); } }
     if (t && v[0] !== null) { const x = window.MAI18n ? window.MAI18n.t(v[0]) : v[0]; if (t.textContent !== x) t.textContent = x; }
   }

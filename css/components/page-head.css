@@ -1,6 +1,11 @@
 /* MOTORAUTO — en-tête commun à toutes les pages : bouton retour rond + titre, sur une seule ligne. Rien d'autre (ni étiquette, ni sous-titre, ni barre d'onglets). Contenu : js/router.js (HEADS). */
 .page-head.hd { position: relative; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: .8rem; min-height: 46px; margin: 0 0 1.1rem; padding: 0; border: 0; }
 .page-head.hd .page-title { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; font: 400 clamp(1.35rem, 6.2vw, 2.1rem)/1.15 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--color-ink); overflow-wrap: anywhere; text-wrap: balance; }
+/* page principale (celles de la barre de navigation) : grand titre souligné d'un trait couleur d'accent */
+.page-head.hd.hd-main { margin: .2rem 0 1.5rem; }
+.page-head.hd.hd-main .page-title { font-size: clamp(2.3rem, 11vw, 3.7rem); line-height: 1.05; letter-spacing: -.035em; }
+.page-head.hd.hd-main { padding-bottom: 1.1rem; }
+.page-head.hd.hd-main::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.4rem; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
 .hd-back { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid color-mix(in srgb, #fff 45%, transparent); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 10px 22px -12px rgba(0,0,0,.4), 0 2px 5px rgba(0,0,0,.08); text-decoration: none; transition: transform .2s var(--ease-out, ease); }
 :where(:root[data-tone="dark"]) .hd-back { background: color-mix(in srgb, var(--bg-surface) 80%, transparent); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 22px -12px rgba(0,0,0,.7); }
 .hd-back[hidden] { display: none; }
@@ -12,7 +17,7 @@
 .hd-sub:empty { display: none; }
 html:not(.ma-garage) .home-head { display: none; }
 html.ma-garage #page-home.page-on > .home-head { order: 0; width: min(var(--st-w, 1360px), 100% - 2rem); margin-inline: auto; padding: 0; }
-html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .4rem; }
+html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
 /* Réglages : menu */
 .set-hub { display: grid; gap: .6rem; }
 .set-hub .me-row { min-height: 70px; padding: .7rem 1rem; border: 1px solid var(--stroke-line); border-radius: 20px; background: var(--bg-surface); text-decoration: none; }
@@ -35,3 +40,4 @@ html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .4rem; }
 @media (max-width: 899px) { #page-catalog main.page-wrap { padding-top: clamp(1.4rem, 4vw, 2.6rem); } }
 #page-cathub .brand-marquee { margin-top: -1.4rem; }
 #page-cathub > .page-wrap { padding-bottom: 2.4rem; }
+html #page-catalog .catalog-search .command-search-wrapper input#catalog-search-input { border: 0 !important; background: transparent !important; box-shadow: none !important; }

@@ -112,10 +112,10 @@
   });
 
   function mountPanel() {
-    const ct = document.getElementById("ct-box");
-    if (!ct || document.getElementById("season-box")) return;
+    const body = document.querySelector(".settings-theme-body, #theme-modal .dialog-body");
+    if (!body || document.getElementById("season-box")) return;
     const box = document.createElement("section"); box.id = "season-box"; box.className = "ct-box";
-    ct.after(box); renderPanel();
+    body.appendChild(box); renderPanel();
   }
   root.classList.toggle("eco", store.get(ECO) === "1");
 

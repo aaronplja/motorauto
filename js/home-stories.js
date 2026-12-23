@@ -12,6 +12,15 @@
   const url = (u) => C.safeUrl(u) || "";
   const art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const nameOf = (c) => { const b = String(c.brand || ""), m = String(c.model || ""); return [b && m.toLowerCase().startsWith(b.toLowerCase() + " ") ? "" : b, m].filter(Boolean).join(" ").replace(/\s*\(.*$/, ""); };
+  // ------------------------------------------------------------------ forme des bulles (Réglages › Ambiance) : ronde par défaut, ou rotor
+  const forme = () => { try { return localStorage.getItem("ma_bulles") === "rotor" ? "rotor" : "rond"; } catch (_) { return "rond"; } };
+  function applyForme() {
+    const f = forme(), de = document.documentElement; if (f === "rotor") de.setAttribute("data-bulles", "rotor"); else de.removeAttribute("data-bulles");
+    document.querySelectorAll("[data-set-bulles]").forEach((b) => { const on = b.dataset.setBulles === f; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-set-bulles]"); if (!b) return; try { localStorage.setItem("ma_bulles", b.dataset.setBulles); } catch (_) { /* ignoré */ } applyForme(); if (window.MA && window.MA.toast) window.MA.toast(T(b.dataset.setBulles === "rotor" ? "Bulles en forme de rotor." : "Bulles rondes."), "ok"); });
+  applyForme();
+
   const FLAME = '<path d="M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z"/>';
   const flame = (cls) => `<svg class="st-flame ${cls || ""}" viewBox="-50 -60 100 112" aria-hidden="true" focusable="false"><g class="fl1">${FLAME}</g><g class="fl2" transform="translate(1 17) scale(.6)">${FLAME}</g></svg>`;
   /** icône du concours : appareil photo, l'étoile du gagnant dans l'objectif */

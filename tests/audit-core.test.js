@@ -191,3 +191,9 @@ ok("ordinateur : barre du haut avec Pilote et Communauté distincts, bulles en f
   assert(/href="#\/communaute" data-nav="communaute"/.test(h) && /href="#\/pilotes" data-nav="pilotes"/.test(h) && /const COMMU = /.test(rt));
   assert(/css\/components\/desktop\.css/.test(h) && /--rotor-ring/.test(st) && /rotate\(-6\)/.test(st) && /class="st-camera"/.test(read("js/home-stories.js")));
 });
+ok("ambiance : clair ou sombre, bulles rondes de base ou rotor, grand titre sur les pages principales", () => {
+  const h = read("index.src.html"), t = read("pages/modals/theme.html"), st = read("css/components/stories.css");
+  assert.strictEqual((t.match(/data-set-theme=/g) || []).length, 2); assert.strictEqual((t.match(/data-set-bulles=/g) || []).length, 2);
+  assert(/ma_bulles/.test(h) && /=== "rotor" \? "rotor" : "rond"/.test(read("js/home-stories.js")) && /data-bulles="rotor"/.test(st));
+  assert(/hd-main/.test(read("js/router.js")) && /\.hd-main \.page-title/.test(read("css/components/page-head.css")));
+});

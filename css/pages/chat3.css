@@ -289,4 +289,6 @@ html[data-anim="reduced"] .chat-rv { animation: none !important; }
 .dm-picker .conv-item { min-height: 54px; }
 
 /* titre de la page, comme sur le reste du site */
-.chat-h1 { flex: none; margin: 1.6rem 1rem .2rem; padding: 0; font: 400 clamp(1.35rem, 6.2vw, 2.1rem)/1.15 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--color-ink); }
+.chat-h1 { flex: none; margin: 1.5rem 1rem .4rem; padding: 0; font: 400 clamp(2.3rem, 11vw, 3.7rem)/1.05 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.035em; color: var(--color-ink); }
+.chat-h1::after { content: ""; display: block; width: 3.4rem; height: 6px; margin-top: .75rem; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
+@media (min-width: 900px) { .chat-h1 { font-size: 2.3rem; } }

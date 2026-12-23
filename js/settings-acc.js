@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — Réglages : les blocs des onglets Ambiance et Notifications deviennent des menus déroulants
- * (thème perso, familles d'ambiances, ambiance de saison, confort et fluidité, catégories de notifications, ne pas déranger…).
+ * (apparence, forme des bulles, ambiance de saison, confort et fluidité, catégories de notifications, ne pas déranger…).
  * Ces blocs sont créés par d'autres modules, parfois après coup : on les regroupe dès qu'ils apparaissent, sans toucher à leur contenu.
  */
 (function () {
@@ -12,8 +12,7 @@
   /** clé stable (indépendante de la langue) : le thème, la famille ou le bloc plutôt que son titre traduit */
   function keyOf(els, title) {
     const el = els[0], t = els.map((e) => e.querySelector && e.querySelector("[data-set-theme]")).find(Boolean);
-    if (el.id === "ct-box") return "perso";
-    if (t) return "fam-" + t.getAttribute("data-set-theme");
+    if (t) return "fam-theme";
     return el.id || slug(title);
   }
   function wrap(els, prefix, title, sum, def, key) {
@@ -33,8 +32,8 @@
         const els = [el]; let j = i + 1;
         if (el.classList.contains("theme-family-title")) while (j < kids.length && !isHead(kids[j])) els.push(kids[j++]);
         i = j - 1;
-        const tiles = els.reduce((n, e) => n + e.querySelectorAll(".theme-tile").length, 0), act = els.map((e) => e.querySelector(".theme-tile.active .tile-title")).find(Boolean);
-        const t = titleOf(el), sum = act ? "Actuelle : " + clean(act.textContent) : tiles ? tiles + " ambiances" : el.classList.contains("ct-box") && el.id === "ct-box" ? "Fond, accent, code à partager" : "";
+        const act = els.map((e) => e.querySelector(".theme-tile.active .tile-title")).find(Boolean);
+        const t = titleOf(el), sum = act ? clean(act.textContent) : "";
         wrap(els, "set-amb-", t, sum, !!act);
       }
     });

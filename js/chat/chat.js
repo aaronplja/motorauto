@@ -11,16 +11,7 @@
 
   const EMOJIS = ["👍", "❤️", "🔥", "🏎️", "🏁"];
   const PICKER = ["😀", "😂", "😍", "😎", "🤝", "👏", "🙌", "💪", "🔥", "🏎️", "🏁", "🚗", "⚙️", "🔧", "🛞", "⛽", "💨", "🏆", "👍", "👎", "❤️", "😮", "🤔", "😅", "😭", "🙏", "👀", "💯", "🎉", "✅", "❌", "⚡"];
-  const THEMES = [
-    ["studio-creme", "Studio Crème", "#f6f3ec", "#0b6477"], ["garage-nuit", "Garage de nuit", "#0b140f", "#6fcf97"], ["onyx-carbon", "Onyx Carbon", "#09090b", "#ef4444"], ["midnight-blue", "Midnight Blue", "#060913", "#3b82f6"],
-    ["asphalt-smoke", "Asphalt Smoke", "#111111", "#f59e0b"], ["monza-night", "Monza Night", "#0a0507", "#e11d48"],
-    ["tokyo-neon", "Tokyo Neon", "#050508", "#a855f7"], ["cyber-matrix", "Cyber Matrix", "#022c22", "#10b981"],
-    ["abyss-titanium", "Abyss Titanium", "#070d1a", "#06b6d4"], ["velvet-gothic", "Velvet Gothic", "#18050f", "#ec4899"],
-    ["carrara-white", "Carrara White", "#f8fafc", "#dc2626"], ["silver-arrow", "Silver Arrow", "#f1f5f9", "#0284c7"],
-    ["ivory-dune", "Ivory Dune", "#fbf9f5", "#b45309"], ["nordic-frost", "Nordic Frost", "#f0fdf4", "#16a34a"],
-    ["solar-flare", "Solar Flare", "#fffbeb", "#d97706"], ["alpine-horizon", "Alpine Horizon", "#eff6ff", "#2563eb"],
-    ["rose-gold-gt", "Rose Gold GT", "#fff1f2", "#e11d48"], ["mint-speedway", "Mint Speedway", "#ecfdf5", "#0d9488"]
-  ];
+  const THEMES = [["studio-creme", "Clair", "#f6f3ec", "#0b6477"], ["studio-nuit", "Sombre", "#0c1316", "#3fa9bd"]];
 
   const state = {
     user: null, isAdmin: false, profile: { username: "Pilote", avatar: "" },
@@ -904,9 +895,8 @@
   function init() {
     MA.notif.mount($("notif-btn"));
     // thèmes
-    const cu = window.MATheme ? MATheme.getCustom() : { bg: "#0f172a", accent: "#38bdf8" };
-    $("theme-grid").innerHTML = THEMES.concat([["custom", "Mon thème", cu.bg, cu.accent]]).map(([id, label, bg, ac]) =>
-      `<button type="button" class="theme-opt" data-set-theme="${id}"><i style="background:${bg};border-color:${ac}"></i><span>${esc(label)}</span></button>`).join("");
+    $("theme-grid").innerHTML = THEMES.map(([id, label, bg, ac]) =>
+      `<button type="button" class="theme-opt" data-set-theme="${id}"><i style="background:${bg};border-color:${ac}"></i><span>${esc(window.MAI18n ? window.MAI18n.t(label) : label)}</span></button>`).join("");
     MA.applyTheme(MA.store.get("motorauto_theme") || "studio-creme");
     $("new-dm-btn").addEventListener("click", () => { state.showPicker = !state.showPicker; renderLists(); if (state.showPicker) { const f = $("side-filter"); if (f) f.focus(); } });
     setInterval(() => { if (state.user && !document.hidden) renderLists(); }, 30000);
