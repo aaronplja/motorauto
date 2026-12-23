@@ -9,6 +9,7 @@
 
   const DEFS = [
     { name: "home", re: /^\/?$/, keys: [] },
+    { name: "welcome", re: /^\/bienvenue\/?$/, keys: [] },
     { name: "cathub", re: /^\/catalogue\/?$/, keys: [] },
     { name: "catalog", re: /^\/catalogue\/vehicules\/?$/, keys: [] },
     { name: "engines", re: /^\/catalogue\/moteurs\/?$/, keys: [] },
@@ -49,7 +50,7 @@
     { name: "legal", re: /^\/legal(?:\/([^/]+))?\/?$/, keys: ["doc"] }
   ];
   const PAGE_ID = {
-    post: "page-post", posts: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", magazines: "page-magazines", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
+    welcome: "page-welcome", post: "page-post", posts: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", magazines: "page-magazines", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
     leaderboard: "leaderboard-modal", circuit: "page-circuit", pilot: "public-profile-modal",
     pilotes: "page-pilotes", chat: "page-chat", garage: "garage-modal", settings: "page-settings", pro: "page-pro", engine: "page-engine", brand: "page-brand", admin: "admin-panel-modal", contact: "page-contact", legal: "page-legal",
     duel: "page-duel", compare: "page-catalog", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
@@ -58,7 +59,7 @@
   // entrée de menu mise en avant pour chaque page
   const NAV_OF = { post: "home", posts: "pilotes", settings: "pilotes", garage: "pilotes", admin: "pilotes", pro: "home", contact: "home", legal: "home", about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", cardmarket: "play", wishfeed: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
   const TITLES = {
-    post: "Post | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", community: "Communauté | MOTORAUTO",
+    welcome: "MOTORAUTO | Archive automobile & communauté de pilotes", post: "Post | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", community: "Communauté | MOTORAUTO",
     play: "Jouer | MOTORAUTO", chat: "Chat | MOTORAUTO", leaderboard: "Classements | MOTORAUTO", circuit: "Circuit | MOTORAUTO", pilot: "Pilote | MOTORAUTO", garage: "Mon garage | MOTORAUTO", settings: "Réglages | MOTORAUTO",
     admin: "Administration | MOTORAUTO", pro: "MOTORAUTO PRO | Modifications voiture par voiture", legal: "Informations légales | MOTORAUTO", engine: "Moteur | MOTORAUTO", brand: "Marque | MOTORAUTO", contact: "Contact | MOTORAUTO", commcar: "Voiture de pilote | MOTORAUTO", compare: "Comparateur | MOTORAUTO", duel: "Duel | MOTORAUTO", quiz: "Quiz | MOTORAUTO", club: "Club | MOTORAUTO", clubs: "Clubs | MOTORAUTO", market: "Annonces | MOTORAUTO", car: "Fiche véhicule | MOTORAUTO",
     fusion: "Fusion de cartes | MOTORAUTO", cardmarket: "Marché de cartes | MOTORAUTO", wishfeed: "Souhaits et échanges | MOTORAUTO", plusmoins: "Plus ou moins | MOTORAUTO", quizgame: "Quiz | MOTORAUTO", achievements: "Succès | MOTORAUTO", campaign: "Histoire | MOTORAUTO", campaign: "Histoire | MOTORAUTO", timeline: "Frise chronologique | MOTORAUTO", news: "Nouveautés | MOTORAUTO"
@@ -112,6 +113,7 @@
       case "leaderboard": return "/classement" + (params.tab ? "/" + params.tab : "");
       case "circuit": return "/circuit/" + e(params.key);
       case "pilot": return "/pilote/" + e(params.uid);
+      case "welcome": return "/bienvenue";
       case "post": return "/post/" + e(params.id);
       case "posts": return "/posts/" + e(params.uid);
       case "play": return "/jouer" + (params.tab ? "/" + params.tab : "");
@@ -211,8 +213,10 @@
     return label + " · " + head + " | MOTORAUTO";
   }
 
+  let gate = null;   // js/onboarding.js : pages réservées aux comptes → #/bienvenue
   async function dispatch() {
     const route = parse(location.hash);
+    if (gate) { const to = gate(route); if (to) { api.go(to, { replace: true }); return; } }
     const pageChanged = !current || current.name !== route.name || ((route.name === "car" || route.name === "commcar") && current.params.id !== route.params.id) ||
       (route.name === "pilot" && current.params.uid !== route.params.uid) || (route.name === "circuit" && current.params.key !== route.params.key);
     if (current) scrollAt[current.path] = window.scrollY;
@@ -257,6 +261,7 @@
   const api = {
     /** enregistre le comportement d'une page : { guard(params) -> chemin|undefined, enter(params, info), leave() } ; leave() libère le DOM d'une page lourde */
     register(name, def) { (handlers[name] = handlers[name] || []).push(def); },
+    setGate(fn) { gate = fn; },
     parse, pathOf,
     current: () => current,
     /** rejoue les chargements de la page affichée (bouton « Réessayer ») */

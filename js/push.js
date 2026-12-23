@@ -112,6 +112,7 @@
   function closeAsk() { const b = document.getElementById("push-ask"); if (b) b.remove(); }
   function showAsk(user, kind) {
     if (document.getElementById("push-ask")) return;
+    if (document.body.dataset.page === "welcome") { askTimer = setTimeout(() => showAsk(user, kind), 8000); return; }   // jamais pendant l'inscription
     lsSet(ASKED, String(Date.now()));
     const box = document.createElement("aside");
     box.id = "push-ask"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Activer les notifications");

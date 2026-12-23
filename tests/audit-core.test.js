@@ -6,7 +6,7 @@ let n = 0;
 
 // 1. marque jamais écrite deux fois (« Nissan Nissan Silvia S15 »)
 const nameOfSrc = (f) => { const m = read(f).match(/const nameOf = (\(c\) => \{[^\n]*\});/); assert(m, f + " : nameOf introuvable"); return eval("(" + m[1] + ")"); };
-["js/catalogue/car-of-day.js", "js/catalogue/fiche-plus.js", "js/studio-home.js"].forEach((f) => ok("nameOf sans doublon : " + f, () => {
+["js/catalogue/car-of-day.js", "js/catalogue/fiche-plus.js"].forEach((f) => ok("nameOf sans doublon : " + f, () => {
   const nameOf = nameOfSrc(f);
   assert.strictEqual(nameOf({ brand: "Nissan", model: "Nissan Silvia S15" }), "Nissan Silvia S15");
   assert.strictEqual(nameOf({ brand: "Mazda", model: "Mazda MX-5 Miata (NA)" }), "Mazda MX-5 Miata");
@@ -173,6 +173,16 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("visiteurs : page de connexion plein écran, inscription en 6 étapes, catalogue et liens partagés ouverts", () => {
+  const h = read("index.src.html"), o = read("js/onboarding.js"), a = read("js/app.js"), rt = read("js/router.js"), home = read("pages/home.html"), seo = read("scripts/build-seo.js");
+  assert(!/visitor-landing|hero-stage/.test(home) && !/id="auth-modal"/.test(h) && /id="page-welcome"/.test(h), "ancien accueil visiteur retiré");
+  const open = /const OPEN = new Set\(\[([^\]]*)\]/.exec(o)[1]; for (const k of ["catalog", "car", "engine", "magazines", "brand", "post", "pilot", "legal", "contact"]) assert(open.includes('"' + k + '"'), "ouvert : " + k);
+  for (const k of ["home", "play", "chat", "community", "settings", "admin", "garage"]) assert(!open.includes('"' + k + '"'), "réservé : " + k);
+  for (const k of ["auth", "name", "photo", "car", "theme", "done"]) assert(h.includes('data-s="' + k + '"') && o.includes('"' + k + '"'), "étape " + k);
+  assert(/setGate/.test(rt) && /name: "welcome"/.test(rt) && /needsSetup/.test(a) && /createProfile/.test(a) && /isUsernameTaken\(name, currentUser\.uid\)/.test(a));
+  assert(/ob-consent/.test(h) && /15 ans ou plus/.test(h) && /needConsent/.test(o), "conditions acceptées aussi avec Google");
+  assert(/moteur\//.test(seo) && !/#ef4444/.test(seo), "pages Google : moteurs, couleurs du site");
+});
 ok("invitations e-mail et notifications : même carte au style du site", () => {
   const y = read("js/my-year.js"), p = read("js/push.js"), c = read("css/components/nudge.css");
   assert(/className = "nudge"/.test(y) && /data-verify-done/.test(y) && /className = "nudge"/.test(p) && /data-push-yes/.test(p) && /\.nudge \{/.test(c) && /css\/components\/nudge\.css/.test(read("index.src.html")));

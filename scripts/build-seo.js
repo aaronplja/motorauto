@@ -1,6 +1,6 @@
 /**
  * Génère les pages statiques de partage / référencement :
- *   voiture/<id>.html   (aperçus Discord, WhatsApp, Facebook… + contenu lisible par Google)
+ *   voiture/<id>.html, marque/<marque>.html, moteur/<cle>.html   (aperçus Discord, WhatsApp, Facebook… + contenu lisible par Google)
  *   sitemap.xml, robots.txt
  *
  * Usage :
@@ -43,7 +43,11 @@ const slug = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 const nfr = (n, d) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 const imgOf = (car) => (/^https?:\/\//.test(car.image) ? car.image : (car.image ? `${SITE}/${car.image}` : `${SITE}/assets/icon-512.png`));
 const shareOf = (car) => `${SITE}/share/${car.id}.jpg`;
-const CSS = `body{margin:0;background:#09090b;color:#f4f4f5;font:16px/1.6 system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:2rem 1.2rem}img{max-width:100%;border-radius:14px}a{color:#fca5a5}a.cta{display:inline-block;margin:1rem 0;padding:.8rem 1.4rem;border-radius:12px;background:#ef4444;color:#fff;font-weight:700;text-decoration:none}h1{font-size:2rem;margin:.4rem 0}h2{margin:2rem 0 .6rem}h3{margin:1.2rem 0 .3rem;color:#a1a1aa}li{margin:.2rem 0}.k{color:#ef4444;font-weight:800;letter-spacing:.08em}nav.bc{font-size:.85rem;color:#a1a1aa}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #27272a;padding:.5rem .6rem;text-align:left}th{color:#a1a1aa;font-weight:600;width:45%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;padding:0;list-style:none}.grid li{background:#18181b;border-radius:12px;padding:.8rem}.grid img{width:100%;aspect-ratio:16/9;object-fit:cover}`;
+const CSS = `@font-face{font-family:U;src:url(../fonts/unbounded-latin-400-normal.woff2) format("woff2");font-display:swap}@font-face{font-family:U;font-weight:700;src:url(../fonts/unbounded-latin-700-normal.woff2) format("woff2");font-display:swap}:root{color-scheme:light dark;--bg:#f6f3ec;--card:#fffdf8;--ink:#1d1b18;--mut:#625c53;--line:#ddd6c8;--ac:#0b6477;--on:#fff}@media(prefers-color-scheme:dark){:root{--bg:#0c1316;--card:#141d21;--ink:#eef2f3;--mut:#a3b0b5;--line:#2a373d;--ac:#3fa9bd;--on:#04222a}}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:1.4rem 1.2rem 3rem}img{max-width:100%;height:auto;border-radius:22px}a{color:var(--ac)}a.cta{display:inline-block;margin:1rem 0;padding:.9rem 1.5rem;border-radius:99px;background:var(--ac);color:var(--on);font-weight:700;text-decoration:none}h1,h2,h3{line-height:1.2;overflow-wrap:anywhere}h1,h2{font-family:U,"Arial Black",sans-serif;font-weight:400;letter-spacing:-.02em}h1{font-size:clamp(1.6rem,6vw,2.3rem);margin:.6rem 0}h2{font-size:1.3rem;margin:2.2rem 0 .7rem}h3{margin:1.2rem 0 .3rem}li{margin:.25rem 0}a.k{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink);font:700 1.15rem/1 U,"Arial Black",sans-serif;letter-spacing:-.02em;text-decoration:none}a.k svg{width:34px;height:34px;fill:var(--ac)}a.k b{color:var(--ac)}nav.bc{margin-top:1rem;font-size:.9rem;color:var(--mut)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left}th{color:var(--mut);font-weight:600;width:45%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;padding:0;list-style:none}.grid li{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:.8rem}.grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px}`;
+const ROTOR = fs.readFileSync(path.join(__dirname, "rotor/rotor-d.txt"), "utf8").trim();
+const LOGO = `<a class="k" href="../index.html" aria-label="MOTORAUTO"><svg viewBox="-105 -105 210 210" aria-hidden="true"><path fill-rule="evenodd" d="${ROTOR}"/></svg><span>MOTOR<b>AUTO</b></span></a>`;
+/** un visiteur arrive directement sur la page du site (fiche interactive) ; les moteurs de recherche et les aperçus lisent cette page-ci */
+const jump = (hash) => `<script src="../js/jump.js" data-to="${esc(hash)}"></script>`;
 const head = ({ title, desc, url, img, type, ld }) => `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -52,10 +56,11 @@ const head = ({ title, desc, url, img, type, ld }) => `<meta charset="UTF-8"><me
 <meta property="og:title" content="${esc(title.replace(/ \| MOTORAUTO$/, ""))}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(img)}">${/\/share\//.test(img) ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title.replace(/ \| MOTORAUTO$/, ""))}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#f6f3ec">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <style>${CSS}</style>`;
 
+const brandKey = (b) => encodeURIComponent(String(MA.brandGroup(b) || b).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""));   // même clé que js/catalogue/brand-page.js
 const byBrand = new Map();
 cars.forEach((c) => { if (!byBrand.has(c.brand)) byBrand.set(c.brand, []); byBrand.get(c.brand).push(c); });
 const carUrl = (c) => `${SITE}/voiture/${c.id}.html`, brandUrl = (b) => `${SITE}/marque/${slug(b)}.html`;
@@ -87,6 +92,16 @@ function extras(car) {
   return { html: out.join("\n"), rank: parts[0] || "" };
 }
 
+// moteurs qui méritent leur page : partagés par au moins deux voitures, ou identifiés par un code (sinon la page répéterait la fiche voiture)
+// un libellé trop général (« 1.8 essence turbo ») réunit des moteurs sans rapport : pas de page pour lui
+const VAGUE = /essence|diesel|turbo|compress|hybrid|lectri|atmo|litre|soupape|valve|cylind|\bch\b|\bkwh?\b/i;
+const ENG = new Map(Array.from(MA.buildEngineIndex(cars)).filter(([, it]) => {
+  const ids = new Set(it.cars.map((x) => x.car.id)).size, groups = new Set(it.cars.map((x) => MA.brandGroup(x.car.brand))).size;
+  return it.code ? !VAGUE.test(it.code) && /[a-z]/i.test(it.code) : ids > 1 && groups === 1;
+}));
+const carName = (c) => { const m = nameOnly(c), b = c.brand + " "; return m.startsWith(b + b) ? m.slice(b.length) : m; };
+const engineUrl = (k) => `${SITE}/moteur/${k}.html`;
+
 cars.forEach((car) => {
   const name = `${car.brand} ${car.model}`.trim();
   const ex = extras(car);
@@ -115,13 +130,13 @@ cars.forEach((car) => {
   }, { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
   const specs = [["Années de production", car.years], ["Catégorie", car.category], ["Puissance maximale", s.power + " ch"], tq ? ["Couple maximal", tq + " Nm"] : null, ["Vitesse de pointe", s.speed + " km/h"], s.zero ? ["0 à 100 km/h", nfr(s.zero, 1) + " s"] : null,
     x && x.drive ? ["Transmission", EX.DRIVE_LABEL[x.drive]] : null, x ? ["Poids indicatif", nfr(x.kg) + " kg" + (x.est ? " (estimé)" : "")] : null, ptw ? ["Rapport poids / puissance", nfr(ptw.kgPerHp, 1) + " kg/ch · " + nfr(ptw.hpPerTon) + " ch/tonne"] : null].filter(Boolean);
-  const engines = car.phases.map((p) => `<h3>${esc(p.phaseName)}</h3><ul>${p.engines.map((e) => `<li><b>${esc(e.name)}</b> — ${e.power} ch${e.torque ? ", " + e.torque + " Nm" : ""}${e.speed ? ", " + e.speed + " km/h" : ""}${e.zeroToHundred ? ", 0-100 en " + e.zeroToHundred + " s" : ""}</li>`).join("")}</ul>`).join("");
+  const engines = car.phases.map((p) => `<h3>${esc(p.phaseName)}</h3><ul>${p.engines.map((e) => `<li>${ENG.has(MA.engineKey(e)) ? `<a href="../moteur/${MA.engineKey(e)}.html"><b>${esc(e.name)}</b></a>` : `<b>${esc(e.name)}</b>`} — ${e.power} ch${e.torque ? ", " + e.torque + " Nm" : ""}${e.speed ? ", " + e.speed + " km/h" : ""}${e.zeroToHundred ? ", 0-100 en " + e.zeroToHundred + " s" : ""}</li>`).join("")}</ul>`).join("");
   const html = `<!DOCTYPE html>
 <html lang="fr"><head>
 ${head({ title, desc, url, img: shareOf(car), type: "article", ld })}
 </head><body><main>
+${LOGO}
 <nav class="bc" aria-label="Fil d'Ariane"><a href="../index.html">MOTORAUTO</a> › <a href="../marque/${slug(car.brand)}.html">${esc(car.brand)}</a> › ${esc(car.model)}</nav>
-<div class="k">MOTORAUTO</div>
 <h1>${esc(name)}</h1>
 <p>${esc(car.years)} · ${esc(car.category)}</p>
 <img src="${esc(img)}" alt="${esc(name)}" width="760" loading="eager">
@@ -135,7 +150,7 @@ ${car.records.length ? `<h2>Records &amp; anecdotes</h2><ul>${car.records.map((r
 ${related.length ? `<h2>Voir aussi</h2><ul>${related.map((c) => `<li><a href="${esc(c.id)}.html">${esc(c.brand + " " + c.model)}</a> — ${c.stats.power} ch</li>`).join("")}</ul>` : ""}
 <p><a href="../marque/${slug(car.brand)}.html">Toutes les ${esc(car.brand)}</a> · <a href="../index.html">← Tout le catalogue MOTORAUTO</a></p>
 </main>
-<script>if(!/bot|crawl|spider|facebookexternalhit|whatsapp|discord|telegram|slack|twitter|linkedin|preview/i.test(navigator.userAgent))location.replace(${JSON.stringify("../index.html?car=" + encodeURIComponent(car.id))});</script>
+${jump("/voiture/" + encodeURIComponent(car.id))}
 </body></html>`;
   fs.writeFileSync(path.join(outDir, car.id + ".html"), html);
 });
@@ -154,17 +169,46 @@ byBrand.forEach((list, brand) => {
 <html lang="fr"><head>
 ${head({ title, desc, url, img, type: "website", ld })}
 </head><body><main>
-<nav class="bc"><a href="../index.html">MOTORAUTO</a> › ${esc(brand)}</nav><div class="k">MOTORAUTO</div>
+${LOGO}
+<nav class="bc"><a href="../index.html">MOTORAUTO</a> › ${esc(brand)}</nav>
 <h1>${esc(brand)} : fiches techniques</h1><p>${list.length} modèle${list.length > 1 ? "s" : ""} au catalogue, classés par puissance.</p>
 <ul class="grid">${top.map((c) => `<li><a href="../voiture/${esc(c.id)}.html"><img src="${esc(imgOf(c))}" alt="${esc(c.brand + " " + c.model)}" loading="lazy"><b>${esc(c.model)}</b></a><br><small>${esc(c.years)} · ${c.stats.power} ch · ${c.stats.speed} km/h${c.stats.zero ? " · 0-100 en " + c.stats.zero + " s" : ""}</small></li>`).join("")}</ul>
 <p><a href="../index.html">← Tout le catalogue MOTORAUTO</a></p></main>
-<script>if(!/bot|crawl|spider|facebookexternalhit|whatsapp|discord|telegram|slack|twitter|linkedin|preview/i.test(navigator.userAgent))location.replace("../index.html#/catalogue");</script></body></html>`);
+${jump("/marque/" + brandKey(brand))}</body></html>`);
+});
+
+// une page par moteur : déclinaisons, chiffres et voitures équipées
+const engDir = path.join(root, "moteur");
+fs.rmSync(engDir, { recursive: true, force: true });
+fs.mkdirSync(engDir, { recursive: true });
+ENG.forEach((it, key) => {
+  const list = Array.from(new Map(it.cars.map((x) => [x.car.id, x])).values()).sort((a, b) => (b.engine.power || 0) - (a.engine.power || 0)), vs = it.variants.slice().sort((a, b) => (b.power || 0) - (a.power || 0));
+  const max = (k) => Math.max(0, ...vs.map((v) => Number(v[k]) || 0)), lo = Math.min(...vs.map((v) => Number(v.power) || Infinity)), brands = Array.from(new Set(list.map((x) => x.car.brand))), yr = list.flatMap((x) => String(x.car.years).match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
+  const name = it.label + (it.code && !it.label.includes(it.code) ? ` (${it.code})` : ""), power = max("power"), torque = max("torque"), url = engineUrl(key), img = imgOf(list[0].car);
+  const title = `Moteur ${name}${power ? " : " + (lo < power ? lo + " à " : "") + power + " ch" : ""}, voitures équipées | MOTORAUTO`;
+  const intro = `Le moteur ${name}${power ? ` développe ${lo < power ? "de " + lo + " à " : ""}${power} ch${torque ? " et jusqu'à " + torque + " Nm" : ""}` : " est répertorié au catalogue"}. ${list.length > 1 ? "Il équipe " + list.length + " voitures du catalogue" : "Il équipe une voiture du catalogue : " + carName(list[0].car)}${brands.length > 1 ? " chez " + brands.slice(0, 4).join(", ") : ""}${yr.length ? (Math.min(...yr) === Math.max(...yr) ? ", en " + yr[0] : `, entre ${Math.min(...yr)} et ${Math.max(...yr)}`) : ""}.`;
+  const desc = (intro + " " + list.slice(0, 5).map((x) => carName(x.car)).join(", ") + ".").slice(0, 300);
+  const specs = [power ? ["Puissance", (lo < power ? lo + " à " : "") + power + " ch"] : null, torque ? ["Couple maximal", torque + " Nm"] : null, it.code ? ["Code moteur", it.code] : null, ["Marques", brands.join(", ")], ["Voitures équipées", String(list.length)]].filter(Boolean);
+  const ld = [{ "@context": "https://schema.org", "@type": "ItemList", name: `Voitures équipées du moteur ${name}`, itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: carUrl(x.car), name: carName(x.car) })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "MOTORAUTO", item: SITE + "/" }, { "@type": "ListItem", position: 2, name, item: url }] }];
+  fs.writeFileSync(path.join(engDir, key + ".html"), `<!DOCTYPE html>
+<html lang="fr"><head>
+${head({ title, desc, url, img, type: "article", ld })}
+</head><body><main>
+${LOGO}
+<nav class="bc" aria-label="Fil d'Ariane"><a href="../index.html">MOTORAUTO</a> › Moteurs › ${esc(name)}</nav>
+<h1>Moteur ${esc(name)}</h1><p>${esc(intro)}</p>
+<h2>Fiche technique</h2><table><tbody>${specs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
+${vs.length > 1 ? `<h2>Déclinaisons</h2><ul>${vs.map((v) => `<li><b>${esc(v.name)}</b>${v.power ? " — " + v.power + " ch" : ""}${v.torque ? ", " + v.torque + " Nm" : ""}</li>`).join("")}</ul>` : ""}
+<h2>Voitures équipées</h2><ul class="grid">${list.map((x) => `<li><a href="../voiture/${esc(x.car.id)}.html"><img src="${esc(imgOf(x.car))}" alt="${esc(carName(x.car))}" loading="lazy"><b>${esc(carName(x.car))}</b></a><br><small>${esc(x.car.years)}${x.engine.power ? " · " + x.engine.power + " ch" : ""}</small></li>`).join("")}</ul>
+<p><a href="../index.html">← Tout le catalogue MOTORAUTO</a></p></main>
+${jump("/moteur/" + encodeURIComponent(key))}</body></html>`);
 });
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`].concat(Array.from(byBrand.keys()).map(brandUrl), cars.map((c) => `${SITE}/voiture/${c.id}.html`));
+const urls = [`${SITE}/`].concat(Array.from(byBrand.keys()).map(brandUrl), cars.map((c) => `${SITE}/voiture/${c.id}.html`), Array.from(ENG.keys()).map(engineUrl));
 fs.writeFileSync(path.join(root, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u, i) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><priority>${i === 0 ? "1.0" : u.endsWith("chat.html") ? "0.3" : "0.7"}</priority></url>`).join("\n") + `\n</urlset>\n`);
 fs.writeFileSync(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /chat.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`${cars.length} pages voiture/ + ${byBrand.size} pages marque/, sitemap.xml et robots.txt pour ${SITE}`);
+console.log(`${cars.length} pages voiture/ + ${byBrand.size} pages marque/ + ${ENG.size} pages moteur/, sitemap.xml et robots.txt pour ${SITE}`);

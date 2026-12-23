@@ -141,17 +141,6 @@
       if (!top.dataset.bound) { top.dataset.bound = "1"; top.addEventListener("click", () => { const k = keyOf((window.Router && window.Router.current()) || route); if (k) open(k, true); }); }
     }
     if (!key || (isPage && top)) return;
-    const gauge = page.querySelector("#hero-gauge");
-    if (gauge) {   // accueil : le compteur ouvre le tutoriel (plus de bouton « ? » séparé)
-      if (!gauge.dataset.guide) {
-        gauge.dataset.guide = "1"; gauge.setAttribute("role", "button"); gauge.tabIndex = 0; gauge.title = "Toucher le compteur : afficher l'aide de l'accueil"; gauge.setAttribute("aria-label", "Compte-tours : toucher pour afficher l'aide de l'accueil");
-        const chip = document.createElement("i"); chip.className = "gauge-help"; chip.setAttribute("aria-hidden", "true"); chip.textContent = "?"; gauge.appendChild(chip);
-        const go = () => open("home", true);
-        gauge.addEventListener("click", go);
-        gauge.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-      }
-      return;
-    }
     const host = page.querySelector(".page-head") || page.querySelector(".stage-shell, .page-wrap, .modal-card, .modal-content, .dialog") || page; if (!host) return;
     if (!host.classList.contains("page-head") && getComputedStyle(host).position === "static") host.style.position = "relative";
     const b = document.createElement("button"); b.type = "button"; b.className = "guide-help"; b.setAttribute("aria-label", "Afficher l'aide de cette page"); b.title = "Aide"; b.textContent = "?";

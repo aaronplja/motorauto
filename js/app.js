@@ -46,7 +46,7 @@
   let isSuper = false; // admin principal : peut nommer / retirer les autres admins
   let profile = defaultProfile();
   let garage = { favorites: [], telemetry: [] };
-  let pendingRegistration = null;
+  let fresh = false;   // compte connecté dont le profil (users/{uid}) n'existe pas encore : voir js/onboarding.js
 
   let CATALOGUE = [];
   let carsById = new Map();
@@ -113,18 +113,13 @@
   }
 
   // fenêtre de connexion : dit pourquoi elle s'ouvre et ramène le pilote là où il voulait aller une fois connecté
-  let authWanted = null;
-  function askLogin(reason, path) {
-    authWanted = path || null;
-    const r = $("auth-reason"); if (r) { r.textContent = reason || ""; r.hidden = !reason; }
-    openModal($("auth-modal"));
-  }
+  /** page de connexion (js/onboarding.js) : reason = pourquoi, path = page à rouvrir ensuite, mode = "login" | "signup" */
+  function askLogin(reason, path, mode) { document.dispatchEvent(new CustomEvent("ma:login", { detail: { reason, path, mode } })); }
   function requireLogin(reason) {
     if (currentUser) return true;
     askLogin(reason || "");
     return false;
   }
-  document.addEventListener("ma:auth", () => { if (currentUser && authWanted) { const p = authWanted; authWanted = null; Router.go(p); } });
 
   function pilotName() {
     return profile.username || (currentUser && (currentUser.displayName || mailName(currentUser))) || "Pilote";
@@ -203,11 +198,6 @@
   }
 
   const socStat = (id) => (window.MASocial && window.MASocial.carStats && window.MASocial.carStats("cat", id)) || { likes: 0, avg: 0, votes: 0 };
-  function heroMatches() {
-    const el = $("global-search-input");
-    const q = el ? el.value.trim() : "";
-    return q ? CATALOGUE.filter((c) => matchesQuery(c, q)) : CATALOGUE;
-  }
   // Admin : fiches dont l'image est introuvable (affichage de l'image générique). Le test charge chaque image une fois, par petits lots.
   const noImageIds = new Set(); let noImageScan = 0;
   function imageMissing(src) {
@@ -356,85 +346,12 @@
   }
 
 
-  // ------------------------------------------------- compte-tours du hero
-  const GAUGE = { max: 2000, start: 135, sweep: 270, cx: 150, cy: 150, red: 0.8, major: 200, mid: 100, minor: 20 };
-  let gaugeShown = 0, gaugeRaf = 0, gaugeReady = false;
-
-  function polar(r, deg) {
-    const a = (deg * Math.PI) / 180;
-    return [GAUGE.cx + r * Math.cos(a), GAUGE.cy + r * Math.sin(a)];
-  }
-  function arcPath(r, fromDeg, toDeg) {
-    const [x1, y1] = polar(r, fromDeg), [x2, y2] = polar(r, toDeg);
-    const large = toDeg - fromDeg > 180 ? 1 : 0;
-    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-  }
-  const gaugeDeg = (ch) => GAUGE.start + GAUGE.sweep * Math.min(1, Math.max(0, ch / GAUGE.max));
-  function initGauge() {
-    const ticks = $("gauge-ticks");
-    if (!ticks) return;
-    const end = GAUGE.start + GAUGE.sweep;
-    $("gauge-track").setAttribute("d", arcPath(112, GAUGE.start, end));
-    $("gauge-redline").setAttribute("d", arcPath(112, gaugeDeg(GAUGE.max * GAUGE.red), end));
-    const fill = $("gauge-fill");
-    fill.setAttribute("d", arcPath(112, GAUGE.start, end));
-    const len = fill.getTotalLength();
-    fill.style.strokeDasharray = len;
-    fill.style.strokeDashoffset = len;
-    fill.dataset.len = len;
-    let html = "";
-    for (let v = 0; v <= GAUGE.max; v += GAUGE.minor) {
-      const major = v % GAUGE.major === 0, mid = !major && v % GAUGE.mid === 0;
-      if (!major && !mid && v % GAUGE.minor !== 0) continue;
-      const deg = gaugeDeg(v), hot = v >= GAUGE.max * GAUGE.red;
-      const [x1, y1] = polar(major ? 88 : mid ? 94 : 98, deg), [x2, y2] = polar(104, deg);
-      html += `<line class="${major ? "major" : mid ? "mid" : "minor"}${hot ? " hot" : ""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
-      if (major) {
-        const [tx, ty] = polar(72, deg);
-        html += `<text class="${hot ? "hot" : ""}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${v}</text>`;
-      }
-    }
-    ticks.innerHTML = html;
-    $("gauge-needle").style.transform = `rotate(${GAUGE.start}deg)`;
-    gaugeReady = true;
-  }
-  function updateGauge(results) {
-    if (!gaugeReady) return;
-    const top = results.reduce((m, c) => Math.max(m, c.stats.power), 0);
-    const ratio = Math.min(1, top / GAUGE.max);
-    const root = $("hero-gauge");
-    if (root) root.classList.toggle("in-red", ratio >= GAUGE.red);
-    // laisse le navigateur peindre la position de départ avant de lancer le balayage
-    requestAnimationFrame(() => {
-      $("gauge-needle").style.transform = `rotate(${gaugeDeg(top)}deg)`;
-      const fill = $("gauge-fill");
-      fill.style.strokeDashoffset = fill.dataset.len * (1 - ratio);
-    });
-    const vmax = results.reduce((m, c) => Math.max(m, c.stats.speed), 0);
-    const zeros = results.map((c) => c.stats.zero).filter((z) => z > 0);
-    $("gauge-vmax").textContent = vmax ? vmax + " km/h" : "—";
-    $("gauge-zero").textContent = zeros.length ? Math.min(...zeros) + " s" : "—";
-    $("gauge-count").textContent = results.length === 0
-      ? "Aucun véhicule : affinez la recherche"
-      : `puissance maximale parmi ${results.length} véhicule${results.length > 1 ? "s" : ""}`;
-    if (root) root.setAttribute("aria-label", `Compte-tours : ${top} ch maximum sur une échelle de ${GAUGE.max} ch`);
-    cancelAnimationFrame(gaugeRaf);
-    const from = gaugeShown, t0 = performance.now(), dur = 1300;
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-      gaugeShown = Math.round(from + (top - from) * e);
-      $("gauge-power").textContent = gaugeShown;
-      if (k < 1) gaugeRaf = requestAnimationFrame(tick);
-    };
-    gaugeRaf = requestAnimationFrame(tick);
-  }
-
   // le catalogue (près de 1 200 éléments) n'est dessiné que lorsqu'on l'ouvre : la route « catalogue » le redessine à l'entrée
   const catalogShown = () => /^#?\/?(catalogue|comparer)(\/|\?|$)/.test(location.hash) || /^(catalog|compare)$/.test(document.body.dataset.page || "");
   function renderCatalog(opts) {
     const grid = $("vehicles-grid");
     if (!grid) return;
-    if (!catalogShown() && !(opts && opts.force)) { updateGauge(heroMatches()); return; }   // la grille n'est dessinée que sur le catalogue, mais le compteur de l'accueil se met toujours à jour
+    if (!catalogShown() && !(opts && opts.force)) return;   // la grille n'est dessinée que sur le catalogue
     const result = getFilteredCars();
     $("results-count").textContent = `${result.length} véhicule(s) répertorié(s) dans l'archive mondiale`;
 
@@ -442,7 +359,6 @@
     if (filters.page > totalPages) filters.page = totalPages;
     const pageItems = result.slice((filters.page - 1) * ITEMS_PER_PAGE, filters.page * ITEMS_PER_PAGE);
 
-    updateGauge(heroMatches());
     saveFilters();
     const filtered = filters.category !== "all" || filters.genre !== "all" || filters.brand !== "all" || !!filters.query || advHasFilters();
     grid.innerHTML = pageItems.length === 0
@@ -489,26 +405,8 @@
   }
 
   // ----------------------------------------------------------------- recherche
-  function renderSuggestions(text) {
-    const box = $("search-suggestions");
-    const q = String(text == null ? ($("global-search-input").value || "") : text).trim();
-    if (q.length < 2) { box.classList.remove("open"); box.innerHTML = ""; return; }
-    const matches = CATALOGUE.filter((c) => matchesQuery(c, q)).slice(0, 6);
-    if (matches.length === 0) {
-      box.innerHTML = `<div class="suggestion-empty">Aucun résultat pour « ${esc(q)} »</div>`;
-    } else {
-      box.innerHTML = matches.map((c) => `
-        <button type="button" class="suggestion-item" data-action="open-suggestion" data-id="${esc(c.id)}">
-          <span class="suggestion-model">${esc(c.brand)} ${esc(c.model)}</span>
-          <span class="suggestion-years">${esc(c.years)}</span>
-        </button>`).join("");
-    }
-    box.classList.add("open");
-    box.setAttribute("aria-hidden", "false");
-  }
-
   function hideSuggestions() {
-    for (const id of ["search-suggestions", "catalog-suggestions"]) {
+    for (const id of ["catalog-suggestions"]) {
       const box = $(id); if (!box) continue;
       box.classList.remove("open");
       box.setAttribute("aria-hidden", "true");
@@ -689,7 +587,7 @@
 
   // -------------------------------------------------------------- profil & garage
   async function loadUserData() {
-    if (!currentUser) return;
+    fresh = false; if (!currentUser) return;
     const uref = db.collection("users").doc(currentUser.uid);
     const gref = uref.collection("garage").doc("data");
     try {
@@ -727,11 +625,12 @@
           extras.forEach((k) => { cleanup[k] = FieldValue.delete(); });
           await uref.update(cleanup);
         }
-      } else {
-        const reg = pendingRegistration;
+      } else if (uSnap.metadata && uSnap.metadata.fromCache) throw new Error("profil non vérifié (hors ligne)");
+      else {   // nouveau compte : rien n'est écrit avant le choix du nom de pilote (createProfile)
+        fresh = true;
         profile = {
-          username: (reg && reg.username) || currentUser.displayName || mailName(currentUser),
-          currentCar: (reg && reg.car) || "Projet Principal",
+          username: currentUser.displayName || mailName(currentUser),
+          currentCar: "Projet Principal",
           avatar: currentUser.photoURL || "",
           bio: "",
           isPublicGarage: true,
@@ -743,12 +642,7 @@
           instagram: "", snapchat: "", tiktok: ""
         };
         garage = { favorites: [], telemetry: [] };
-        await uref.set(publicProfile(profile));
-        await uref.collection("private").doc("prefs").set({ emailNotifs: true }).catch(() => {});
-        await gref.set(garage);
-        document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "member", text: "a rejoint l'écurie MOTORAUTO", link: "#/pilote/" + currentUser.uid } }));
       }
-      pendingRegistration = null;
     } catch (err) {
       console.error("Erreur chargement profil :", err);
     }
@@ -811,6 +705,44 @@
     return taken;
   }
 
+  /** inscription : crée le profil avec le nom choisi (js/onboarding.js) ; tant qu'il n'existe pas, needsSetup() reste vrai */
+  async function createProfile(name) {
+    const e = validateUsername(name); if (e) throw new Error(e);
+    if (await isUsernameTaken(name, currentUser.uid)) throw new Error("nom déjà pris");
+    const uref = db.collection("users").doc(currentUser.uid), p = Object.assign({}, profile, { username: name });
+    await uref.set(publicProfile(p));
+    profile = p; fresh = false;
+    await uref.collection("private").doc("prefs").set({ emailNotifs: true }).catch(() => {});
+    await uref.collection("garage").doc("data").set(garage).catch(() => {});
+    $("settings-username").value = name; $("user-display-name").textContent = name;
+    document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "member", text: "a rejoint l'écurie MOTORAUTO", link: "#/pilote/" + currentUser.uid } }));
+    document.dispatchEvent(new CustomEvent("ma:auth", { detail: { user: currentUser, isAdmin, isSuper } }));
+  }
+  /** photo de profil : fichier image ou adresse https ; renvoie l'adresse enregistrée */
+  async function setAvatar(v) {
+    if (!currentUser) throw new Error("connecte-toi d'abord.");
+    let url = v;
+    if (typeof v !== "string") {
+      if (!/^image\//.test(v.type) && !/\.(heic|heif)$/i.test(v.name || "")) throw new Error("choisis un fichier image.");
+      if (v.size > 25 * 1024 * 1024) throw new Error("image trop volumineuse (25 Mo maximum).");
+      if (!storage) throw new Error("le stockage de photos n'est pas disponible.");
+      const ref = storage.ref(`avatars/${currentUser.uid}/${Date.now()}.jpg`);
+      await ref.put(await MA.resizeImage(v, 768, 0.88), { contentType: "image/jpeg" }); url = await ref.getDownloadURL();
+    }
+    await db.collection("users").doc(currentUser.uid).update({ avatar: url });
+    profile.avatar = url; $("settings-avatar").value = url; $("settings-avatar-preview").src = AVATAR_SRC(url);
+    return url;
+  }
+  /** inscription : première voiture { id (fiche du catalogue ou ""), name, sub (années), power, file } */
+  async function addFirstCar(c) {
+    let photo = "";
+    if (c.file && storage) { const ref = storage.ref(`car_photos/${currentUser.uid}/${Date.now()}.jpg`); await ref.put(await MA.resizeImage(c.file, 1800, 0.88), { contentType: "image/jpeg" }); photo = await ref.getDownloadURL(); }
+    const name = String(c.name || "").trim().slice(0, 80), now = FieldValue.serverTimestamp();
+    const ref = await db.collection("community_cars").add({ catalogId: c.id || "", uid: currentUser.uid, pilot: pilotName().slice(0, 40), avatar: String(profile.avatar || "").slice(0, 500), name, year: String(c.sub || "").slice(0, 20), engine: "", drive: "", power: Math.round(Number(c.power) || 0), speed: 0, zero: 0, description: "", mods: "", photos: photo ? [photo] : [], createdAt: now, updatedAt: now });
+    await db.collection("users").doc(currentUser.uid).update({ currentCar: name }).then(() => { profile.currentCar = name; $("settings-car").value = name; }).catch(() => {});
+    document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "car", text: `a ajouté sa ${name.slice(0, 60)}`, link: "#/voiture-pilote/" + ref.id } }));
+    communityCache.at = 0; loadMyCars();
+  }
   function validateUsername(name) {
     if (name.length < 2 || name.length > 24) return "Le pseudo doit faire entre 2 et 24 caractères.";
     if (!/^[\p{L}\p{N}_. -]+$/u.test(name)) return "Le pseudo ne peut contenir que des lettres, chiffres, espaces, « _ », « . » et « - ».";
@@ -2816,11 +2748,10 @@
     "delete-lap": (d) => deleteGlobalLap(d.id),
     "remove-engine": (d, node) => node.closest(".admin-engine-block").remove(),
     "dup-engine": (d, node) => { const b = node.closest(".admin-engine-block"); if (b) addEngineBlock(engineBlockValues(b)); },
-    "open-login": () => { $("tab-login-btn").click(); askLogin(""); },
-    "open-auth": () => { $("tab-register-btn").click(); askLogin(""); },
+    "open-login": () => askLogin("", "", "login"),
+    "open-auth": () => askLogin("", "", "signup"),
     "quick-search": (d) => {
       filters.query = d.q; filters.page = 1;
-      const hs = $("global-search-input"); if (hs) hs.value = d.q;
       const cs = $("catalog-search-input"); if (cs) cs.value = d.q;
       hideSuggestions(); renderCatalog();
       Router.go("/catalogue");
@@ -2835,7 +2766,7 @@
 
   function handleActionClick(e) {
     const target = e.target.closest("[data-action]");
-    if (!e.target.closest("#search-container")) hideSuggestions();
+    if (!e.target.closest("#catalog-search-container")) hideSuggestions();
     if (!target) return;
     const fn = actions[target.dataset.action];
     if (!fn) return;
@@ -2845,7 +2776,6 @@
 
   // ----------------------------------------------------------- effets visuels
   function initEffects() {
-    initGauge();
     const fine = window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // en-tête + barre de progression au défilement
@@ -2890,14 +2820,6 @@
       const card = e.target.closest && e.target.closest(".car-box");
       if (card && !card.contains(e.relatedTarget)) { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); }
     }, { passive: true });
-    // inclinaison du compte-tours selon le pointeur
-    const hero = document.querySelector(".hero-stage"), gauge = $("hero-gauge");
-    hero.addEventListener("pointermove", (e) => {
-      const r = hero.getBoundingClientRect();
-      gauge.style.setProperty("--ry", (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(2) + "deg");
-      gauge.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - 0.5) * 12).toFixed(2) + "deg");
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => { gauge.style.setProperty("--rx", "0deg"); gauge.style.setProperty("--ry", "0deg"); });
   }
 
   // -------------------------------------------------------------------- init
@@ -2928,7 +2850,7 @@
     if (search) { filters.query = search.slice(0, 80); const ci = $("catalog-search-input"); if (ci) ci.value = filters.query; renderCatalog(); Router.go("/catalogue"); }
     if (car && carsById.has(car)) openVehicleSheet(car);
     else if (pilot) openPublicProfile(pilot);
-    else if (login) setTimeout(() => { if (!currentUser) askLogin(""); }, 600);
+    else if (login) setTimeout(() => { if (!currentUser) askLogin("", "", "login"); }, 600);
   }
 
   let catReadyResolve = () => {};
@@ -2978,7 +2900,7 @@
       }
       if (e.key === "Escape") {
         if (modalStack.length) closeModal(modalStack[modalStack.length - 1]);
-        else if ($("search-suggestions").classList.contains("open")) hideSuggestions();
+        else if ($("catalog-suggestions").classList.contains("open")) hideSuggestions();
         else if (["car", "pilot", "commcar", "circuit"].includes((Router.current() || {}).name) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
           const c = Router.current();
           Router.back(c.name === "car" ? "/catalogue" : c.name === "circuit" ? "/classement/circuits" : c.name === "commcar" ? "/communaute/voitures" : "/communaute/pilotes");
@@ -2986,8 +2908,9 @@
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        const input = Router.is("catalog") ? $("catalog-search-input") : $("global-search-input");
-        if (!Router.is("catalog") && !Router.is("home")) { Router.go("/catalogue/vehicules"); setTimeout(() => { const i = $("catalog-search-input"); i.focus(); i.select(); }, 60); return; }
+        if (Router.is("welcome")) return;
+        if (!Router.is("catalog")) { Router.go("/catalogue/vehicules"); setTimeout(() => { const i = $("catalog-search-input"); i.focus(); i.select(); }, 60); return; }
+        const input = $("catalog-search-input");
         input.scrollIntoView({ block: "center", behavior: "smooth" });
         input.focus();
         input.select();
@@ -2995,14 +2918,14 @@
       // « / » ouvre aussi la recherche quand on n'écrit pas ailleurs
       if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
         e.preventDefault();
-        if (Router.is("home")) $("global-search-input").focus();
-        else { Router.go("/catalogue"); setTimeout(() => $("catalog-search-input").focus(), 60); }
+        if (Router.is("welcome")) return;
+        Router.go("/catalogue/vehicules"); setTimeout(() => $("catalog-search-input").focus(), 60);
       }
     });
 
     // fermeture des modales : bouton ✕ et clic sur le fond
     const closers = {
-      "close-auth-modal": "auth-modal", "close-admin-modal": "admin-modal", "close-suggest-modal": "suggest-modal", "close-compare-modal": "compare-modal",
+      "close-admin-modal": "admin-modal", "close-suggest-modal": "suggest-modal", "close-compare-modal": "compare-modal",
       "close-import-modal": "import-modal", "close-follow-modal": "follow-modal", "close-theme-modal": "theme-modal", "close-mycar-modal": "mycar-modal", "close-event-modal": "event-modal", "close-mute-modal": "mute-modal", "close-archives-modal": "archives-modal"
     };
     { const mcCat = $("mc-cat"); if (mcCat) { mcCat.addEventListener("input", onCatalogPick); mcCat.addEventListener("change", onCatalogPick); } }
@@ -3012,22 +2935,9 @@
       layer.addEventListener("click", (e) => { if (e.target === layer && layer._downOnBackdrop) closeModal(layer); });
     });
 
-    // recherche : le champ de l'accueil propose des suggestions puis ouvre le catalogue ; celui du catalogue filtre en direct
+    // recherche du catalogue : filtre en direct et propose des suggestions
     let searchTimer = null;
-    const searchInput = $("global-search-input"), catInput = $("catalog-search-input");
-    searchInput.addEventListener("input", (e) => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { renderSuggestions(e.target.value); updateGauge(heroMatches()); }, 150);
-    });
-    searchInput.addEventListener("focus", () => { if (searchInput.value.trim().length >= 2) renderSuggestions(searchInput.value); });
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault(); hideSuggestions();
-        filters.query = searchInput.value; filters.page = 1; catInput.value = filters.query;
-        renderCatalog(); Router.go("/catalogue"); searchInput.blur();
-      }
-      if (e.key === "ArrowDown") { const f = $("search-suggestions").querySelector(".suggestion-item"); if (f) { e.preventDefault(); f.focus(); } }
-    });
+    const catInput = $("catalog-search-input");
     catInput.addEventListener("input", (e) => {
       filters.query = e.target.value; filters.page = 1;
       clearTimeout(searchTimer);
@@ -3044,13 +2954,6 @@
       const i = items.indexOf(document.activeElement);
       if (e.key === "ArrowDown" && i < items.length - 1) { e.preventDefault(); items[i + 1].focus(); }
       if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? items[i - 1] : catInput).focus(); }
-    });
-    document.addEventListener("click", (e) => { if (!e.target.closest("#search-container") && !e.target.closest("#catalog-search-container")) hideSuggestions(); });
-    $("search-suggestions").addEventListener("keydown", (e) => {
-      const items = Array.from($("search-suggestions").querySelectorAll(".suggestion-item"));
-      const i = items.indexOf(document.activeElement);
-      if (e.key === "ArrowDown" && i < items.length - 1) { e.preventDefault(); items[i + 1].focus(); }
-      if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? items[i - 1] : searchInput).focus(); }
     });
 
     // import
@@ -3143,16 +3046,6 @@
     });
 
     // authentification
-    const tabLogin = $("tab-login-btn"), tabRegister = $("tab-register-btn");
-    tabLogin.addEventListener("click", () => {
-      tabLogin.classList.add("active"); tabRegister.classList.remove("active");
-      $("login-form").classList.add("active"); $("register-form").classList.remove("active");
-    });
-    tabRegister.addEventListener("click", () => {
-      tabRegister.classList.add("active"); tabLogin.classList.remove("active");
-      $("register-form").classList.add("active"); $("login-form").classList.remove("active");
-    });
-
     $("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errBox = $("login-error"), btn = $("login-submit-btn");
@@ -3162,8 +3055,6 @@
       try {
         await auth.signInWithEmailAndPassword($("login-email").value.trim(), $("login-password").value);
         $("login-form").reset();
-        closeModal($("auth-modal"));
-        MA.toast("Bienvenue au cockpit.", "ok");
       } catch (err) {
         errBox.textContent = authErrorMessage(err);
       } finally {
@@ -3176,21 +3067,13 @@
       e.preventDefault();
       const errBox = $("register-error");
       errBox.textContent = "";
-      const username = $("register-username").value.trim();
-      const car = $("register-car").value.trim().slice(0, 80);
-      const nameError = validateUsername(username);
-      if (nameError) { errBox.textContent = nameError; return; }
+      if (window.MAOnboarding && !window.MAOnboarding.consentOk()) return;
       const rbtn = e.target.querySelector('button[type="submit"]'); MA.busy(rbtn, true);
       try {
-        if (await isUsernameTaken(username, null)) { errBox.textContent = "Ce pseudo est déjà utilisé par un autre pilote."; return; }
-        pendingRegistration = { username, car };
         const cred = await auth.createUserWithEmailAndPassword($("register-email").value.trim(), $("register-password").value);
         try { if (cred && cred.user) await cred.user.sendEmailVerification(); } catch (_) { /* non bloquant : renvoi possible depuis Réglages */ }
         $("register-form").reset();
-        closeModal($("auth-modal"));
-        MA.toast("Compte créé. Un e-mail de vérification t'a été envoyé.", "ok");
       } catch (err) {
-        pendingRegistration = null;
         errBox.textContent = authErrorMessage(err);
       } finally { MA.busy(rbtn, false); }
     });
@@ -3201,7 +3084,6 @@
         const prov = new firebase.auth.OAuthProvider("apple.com");
         prov.addScope("email"); prov.addScope("name");
         await auth.signInWithPopup(prov);
-        closeModal($("auth-modal"));
       } catch (err) {
         if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") MA.toast(authErrorMessage(err), "err");
       }
@@ -3210,7 +3092,6 @@
     $("google-login-btn").addEventListener("click", async () => {
       try {
         await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        closeModal($("auth-modal"));
       } catch (err) {
         if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") MA.toast(authErrorMessage(err), "err");
       }
@@ -3340,7 +3221,7 @@
   // pont vers les modules (social, communauté, circuits, admin, garage)
   window.MAApp = {
     moveGlider: () => moveGlider(),
-    setBanner,
+    setBanner, setAvatar, createProfile, addFirstCar, isUsernameTaken, validateUsername, needsSetup: () => !!currentUser && fresh,
     refreshPublic: () => { if (pubUid) return renderPublicProfile(pubUid); },
     compareWith: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); if (compareIds.length >= 2) openCompare(); else MA.toast("Ce comparateur n'existe plus.", "err"); },
     ctx: () => ({

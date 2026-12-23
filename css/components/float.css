@@ -184,32 +184,7 @@ html .play-bar.inner .play-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; ma
 .play-sec-sub { margin: .25rem 0 0; color: var(--color-secondary); font-size: .92rem; max-width: 65ch; }
 
 /* ---------- Connexion / inscription : carte pleine, en-tête centré, onglets et champs en pilules ---------- */
-html #auth-modal .modal-dialog.auth-box { background: linear-gradient(var(--bg-surface), var(--bg-surface)), var(--bg-core) !important; max-width: 440px; border-radius: 28px; border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow, 0 30px 70px -30px rgba(0,0,0,.55)); }
-html #auth-modal .dialog-header { background: transparent; flex-direction: column; align-items: center; text-align: center; padding: 2rem 1.5rem .6rem; position: relative; top: auto; }
-html #auth-modal .dialog-header > div { flex: none; width: 100%; }
-html #auth-modal .dialog-close-btn { position: absolute; top: .9rem; right: .9rem; width: 40px; height: 40px; border-radius: 50%; }
-html #auth-modal .auth-mark { display: block; width: 46px; height: 46px; margin: 0 auto .85rem; overflow: visible; fill: var(--accent); }
-html #auth-modal .auth-mark .am1 { fill: var(--color-ink, currentColor); }
-html #auth-modal .auth-mark .am2 { fill: var(--accent); }
-html #auth-modal .dialog-title { font-size: clamp(1.7rem, 6vw, 2.1rem); }
-html #auth-modal .dialog-sub { max-width: 30ch; margin: .45rem auto 0; line-height: 1.4; }
-html #auth-modal .dialog-tabs { margin: .9rem 1.5rem 0; padding: 4px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); gap: 4px; }
-html #auth-modal .dialog-tab-btn { min-height: 44px; border-radius: 999px; border: 0; box-shadow: none; background: transparent; }
-html #auth-modal .dialog-tab-btn.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 20px -12px var(--accent); }
-html #auth-modal .dialog-body { padding: 1.15rem 1.5rem 1.6rem; gap: 1.05rem; }
-html #auth-modal .google-auth-btn { border-radius: 999px; min-height: 50px; }
-html #auth-modal .divider-or span { padding-inline: .2rem; }
-html #auth-modal .auth-form { gap: 1rem; }
-html #auth-modal .input-stack { gap: .4rem; }
-html #auth-modal .input-stack label { padding-left: .85rem; }
-html #auth-modal .input-stack input { border-radius: 999px; min-height: 50px; padding-inline: 1.1rem; }
-html #auth-modal .consent-row { font-size: .84rem; line-height: 1.4; }
-html #auth-modal .auth-form .fill-btn { min-height: 52px; margin-top: .25rem; }
 @media (max-width: 720px) {
-  html #auth-modal .modal-dialog.auth-box { border-radius: 28px 28px 0 0; max-width: 100%; }
-  html #auth-modal .dialog-header { padding-top: 2.1rem; }
-  html #auth-modal .dialog-header, html #auth-modal .dialog-body { padding-inline: 1.25rem; }
-  html #auth-modal .dialog-tabs { margin-inline: 1.25rem; }
 }
 
 /* Photos de profil : toujours rondes, jamais étirées (une hauteur en % non résolue donnait un ovale pour les photos hautes) */

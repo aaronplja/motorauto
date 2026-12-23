@@ -37,7 +37,6 @@
     if (btn) btn.disabled = true;
     try {
       await credentialLogin(kind);
-      const m = document.getElementById("auth-modal"); const x = document.getElementById("close-auth-modal"); if (m && x) x.click();
     } catch (e) {
       const msg = String((e && e.message) || e);
       if (!/cancel|annul|1001|12501/i.test(msg) && window.MA && window.MA.toast) window.MA.toast("Connexion impossible : " + msg, "err");

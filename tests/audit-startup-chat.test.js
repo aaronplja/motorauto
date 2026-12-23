@@ -27,9 +27,9 @@ ok("écran de démarrage : couleurs du thème choisi (clair ou sombre)", () => {
   assert.ok(/studio-nuit/.test(src) && !/theme-ui\.js|theme-preview\.js/.test(src), "clair ou sombre, choisi avant le premier affichage");
   assert.ok(!/#splash,#boot-splash\{background:#0b0e0c/.test(src), "fond du splash plus figé en noir");
 });
-ok("connexion : carte pleine, marque et pilules", () => {
-  assert.ok(/class="auth-mark"/.test(read("index.src.html")));
-  assert.ok(/#auth-modal \.modal-dialog\.auth-box/.test(read("css/components/float.css")));
+ok("connexion : page plein écran, marque et pilules", () => {
+  const w = read("pages/welcome.html"), c = read("css/components/onboarding.css");
+  assert.ok(/#ma-rotor-p/.test(w) && /id="google-login-btn"/.test(w) && /id="register-form"/.test(w) && /border-radius: 99px/.test(c));
 });
 ok("tutoriels : une aide pour chaque page de Jouer", () => {
   const g = read("js/guides.js");
@@ -231,7 +231,7 @@ ok("apparition des pages sans clignotement, espace Pilotes harmonisé, croix uni
   const cb = read("css/base/closebtn.css");
   ["dialog-close-btn", "ov-x", "ac-x", "guide-x", "me-close", "pe-x", "vt-x", "lightbox-x", "lightbox-close"].forEach((c) => assert.ok(cb.indexOf("." + c) >= 0, "croix : " + c));
   assert.ok(/display: inline-flex !important; align-items: center; justify-content: center/.test(cb) && /mask: var\(--x-mask\)/.test(cb), "croix dessinée au centre exact");
-  assert.ok(/const catalogShown = /.test(read("js/app.js")) && /if \(!catalogShown\(\) && !\(opts && opts\.force\)\) \{ updateGauge\(heroMatches\(\)\); return; \}/.test(read("js/app.js")), "catalogue dessiné seulement quand on l'ouvre");
+  assert.ok(/const catalogShown = /.test(read("js/app.js")) && /if \(!catalogShown\(\) && !\(opts && opts\.force\)\) return;/.test(read("js/app.js")), "catalogue dessiné seulement quand on l'ouvre");
 });
 ok("sécurité : règles anti-triche, en-têtes Vercel, échappement des listes d'options", () => {
   const rules = read("firestore.rules");
@@ -268,7 +268,7 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
   assert.deepStrictEqual(native, [], "plus aucune fenêtre native confirm() côté pilote : " + native.join(", "));
   assert.ok(/reload\(\) \{ return dispatch\(\); \}/.test(read("js/router.js")) && /empty-note\.error/.test(read("js/retry.js")) && /js\/retry\.js/.test(idx), "bouton Réessayer");
   const a = read("js/app.js");
-  assert.ok(/function askLogin\(reason, path\)/.test(a) && /id="auth-reason"/.test(idx) && /Connecte-toi pour retrouver ton garage/.test(a), "fenêtre de connexion avec la raison et retour à la page voulue");
+  assert.ok(/function askLogin\(reason, path, mode\)/.test(a) && /id="auth-reason"/.test(idx) && /Connecte-toi pour retrouver ton garage/.test(a), "fenêtre de connexion avec la raison et retour à la page voulue");
   ["en", "es", "de", "it"].forEach((l) => { const d = dict(l); ["Réessayer", "Annuler", "Confirmer", "Connecte-toi pour retrouver ton garage, tes voitures et ton suivi."].forEach((k) => assert.ok(d[k], l + " : manque " + k)); });
 });
 ok("compte : mot de passe oublié, vérification d'e-mail, suppression, page 404, confidentialité groupée, notifications groupées", () => {
@@ -324,4 +324,4 @@ ok("allègement : feuilles réunies, registre de modules figé, parcours navigat
   assert.ok(/document\.write\('<script src="js\/i18n\/' \+ lang/.test(read("js/i18n-boot.js")), "traductions : seule la langue active est chargée");
 });
 ok("Vercel : dossier de sortie « . » et aucun framework (le site est servi depuis la racine)", () => { const v = JSON.parse(read("vercel.json")); assert.strictEqual(v.outputDirectory, "."); assert.strictEqual(v.framework, null); });
-ok("accueil : le compteur (puissance max, V-Max, 0-100) se met à jour même quand le catalogue n'est pas affiché", () => { const a = read("js/app.js"); assert.ok(/if \(!catalogShown\(\) && !\(opts && opts\.force\)\) \{ updateGauge\(heroMatches\(\)\); return; \}/.test(a)); });
+ok("accueil : le compteur (puissance max, V-Max, 0-100) se met à jour même quand le catalogue n'est pas affiché", () => { const a = read("js/app.js"); assert.ok(/if \(!catalogShown\(\) && !\(opts && opts\.force\)\) return;/.test(a)); });

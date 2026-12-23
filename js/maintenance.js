@@ -66,9 +66,7 @@
     document.body.classList.add("ma-maint-on");
     const b = document.getElementById("ma-maint-login");
     if (b) b.onclick = () => {
-      const m = document.getElementById("auth-modal"), t = document.getElementById("tab-login-btn");
-      if (t) t.click();
-      if (C && C.openModal && m) C.openModal(m);
+      document.body.classList.add("ma-maint-login"); document.dispatchEvent(new CustomEvent("ma:login", { detail: { mode: "login" } }));
     };
   }
   function hideOverlay() {

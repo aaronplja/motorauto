@@ -22,15 +22,12 @@ srv.listen(0, async () => {
   await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: "" }));   // aucun appel extérieur (Firebase, polices, images)
   const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => { if (!/MAFB|firebase|Cannot destructure/i.test(e.message)) errs.push(e.message.slice(0, 160)); });
   const go = async (h) => { await p.goto(base + "#/" + h, { waitUntil: "load" }); await p.waitForTimeout(900); return p.evaluate(() => (document.querySelector(".page-on") || {}).id || ""); };
-  const pages = { "": "page-home", catalogue: "page-catalog", "communaute/fil": "page-community", "jouer/cartes": "page-play", "classement/chronos": "leaderboard-modal", quiz: "page-quizgame", frise: "page-timeline", nouveautes: "page-news", "legal/cgu": "page-legal", contact: "page-contact" };
+  // visiteur : catalogue et liens partagés ouverts, le reste mène à la page de connexion
+  const pages = { "": "page-welcome", catalogue: "page-cathub", "catalogue/vehicules": "page-catalog", "voiture/peugeot-306-gti-6": "vehicle-modal", "communaute/fil": "page-welcome", "jouer/cartes": "page-welcome", chat: "page-welcome", frise: "page-timeline", "legal/cgu": "page-legal", contact: "page-contact" };
   for (const [h, id] of Object.entries(pages)) ok("page #/" + h + " → " + id, (await go(h)) === id);
   ok("adresse inconnue → page 404", (await go("n-importe-quoi")) === "page-notfound");
-  await go("jouer/defis"); await go("catalogue");
-  await p.goto(base + "#/jouer", { waitUntil: "load" }); await p.waitForTimeout(700);
-  ok("dernier onglet de « Jouer » mémorisé", (await p.evaluate(() => window.Router.current().params.tab)) === "defis");
-  await go("communaute/fil");
-  const labels = await p.evaluate(() => [...document.querySelectorAll("#page-community nav[data-section=pilotes] > .page-tabs:first-child .page-tab")].map((e) => e.textContent.trim()));
-  ok("barre Pilotes : Communauté et Classement (Mon espace réservé aux connectés)", labels.some((l) => /Communaut/.test(l)) && labels.some((l) => /Classement/.test(l)) && !labels.some((l) => /^(Garage|Profil)$/.test(l)));
+  await p.goto(base + "?car=peugeot-306-gti-6", { waitUntil: "load" }); await p.waitForTimeout(900);
+  ok("lien ?car= : la fiche s'ouvre sans compte", (await p.evaluate(() => (document.querySelector(".page-on") || {}).id)) === "vehicle-modal");
   ok("aucune erreur de script pendant les parcours", errs.length === 0 && (console.log(errs.slice(0, 3)), true) || errs.length === 0);
   await b.close(); srv.close(); console.log(n + " parcours vérifiés");
 });

@@ -43,9 +43,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=13b1a4432e","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=cc9e8e36c5"></script>
+  <script defer src="js/bundle1.min.js?v=563acd7ac7"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=133edab121"></script>
+  <script defer src="js/bundle3.min.js?v=ddd3e884ee"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=555e5ea6ed">
+  <link rel="stylesheet" href="css/bundle.min.css?v=ec0dee5046">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -119,111 +119,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell home-head"><header class="page-head hd hd-main"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Accueil</p></header></div>
   <section class="stage-shell home-stories" id="home-stories" aria-label="À la une"></section>
   <section class="stage-shell home-posts" id="home-posts" aria-label="Fil des pilotes" hidden><div class="posts-list" id="posts-feed" aria-live="off"></div><div class="posts-end" id="posts-end" hidden></div></section>
-  <!-- ============ ACCUEIL VISITEUR (non connecté) ============ -->
-  <section class="stage-shell vl" id="visitor-landing" aria-labelledby="vl-title">
-    <p class="vl-issue"><span>N° 1 · L'archive vivante</span></p>
-    <div class="vl-hero">
-      <div class="vl-ht"><small>Archive des sportives de route</small><h2 class="vl-title" id="vl-title">Cherche une <em>voiture</em>, un moteur, une génération.</h2></div>
-      <svg class="vl-hart" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="c" cx="42" cy="42" r="30"/><circle class="ring2" cx="42" cy="42" r="22"/><path class="ln3" d="M64 64 L90 90"/><path class="a" d="M30 36 A14 14 0 0 1 44 28" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-    </div>
-        <div class="command-search-container" id="search-container">
-          <div class="command-search-wrapper">
-            <svg class="search-lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-            <input type="search" id="global-search-input" placeholder="Essayez : S16, Z32, MX-5, Rallye, V8…" autocomplete="off" spellcheck="false" aria-label="Rechercher une voiture" enterkeyhint="search">
-            
-          </div>
-          <div class="search-suggestions-dropdown" id="search-suggestions" aria-hidden="true"></div>
-        </div>
-    <div class="vl-chips" aria-label="Recherches proposées"><button type="button" class="vl-chip" data-hsq="MX-5">Mazda MX-5</button><button type="button" class="vl-chip" data-hsq="200SX">Nissan 200SX</button><button type="button" class="vl-chip" data-hsq="S2000">Honda S2000</button><button type="button" class="vl-chip" data-hsq="406 Coupé">Peugeot 406 Coupé</button><button type="button" class="vl-chip" data-hsq="147 GTA">Alfa 147 GTA</button></div>
-    <div class="vl-cta">
-      <button type="button" class="cta-btn fill-btn" data-action="open-auth">Créer un compte</button>
-      <button type="button" class="cta-btn btn-ghost" data-action="open-login">Se connecter</button>
-    </div>
-  </section>
-
-  <!-- ============ HERO ============ -->
-  <h1 class="sr-only" id="home-sr-h1">MOTORAUTO — ton garage, tes chronos, ta communauté</h1>
-      <section class="hero-stage">
-    <div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="hero-grid-lines" aria-hidden="true"></div>
-    <div class="hero-streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-
-    <div class="stage-shell hero-inner">
-      <div class="hero-copy">
-        <div class="badge-hero-pill"><span class="pulse-optic"></span><span>Archive vivante des sportives de route</span></div>
-        <h1 class="hero-heroic-title">
-          <span class="ht-line">Chaque version.</span>
-          <span class="ht-line ht-outline">Chaque chiffre.</span>
-        </h1>
-        <p class="hero-heroic-sub">
-          Puissance, couple, phases et records de centaines de voitures, comparés par les pilotes qui les conduisent. Cherchez un modèle, un moteur ou une génération.
-        </p>
-
-      </div>
-
-      <div class="hero-visual">
-        <div class="hero-gauge" id="hero-gauge" aria-label="Compte-tours : puissance maximale des résultats affichés">
-          <svg viewBox="0 0 300 300" class="gauge-svg" role="img" aria-hidden="true">
-            <defs>
-              <linearGradient id="gaugeArc" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0" stop-color="var(--accent)" stop-opacity="0.15"/>
-                <stop offset="1" stop-color="var(--accent)" stop-opacity="0.95"/>
-              </linearGradient>
-              <filter id="needleGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-            <circle cx="150" cy="150" r="146" class="gauge-ring"/>
-            <circle cx="150" cy="150" r="140" class="gauge-bezel"/>
-            <circle cx="150" cy="150" r="128" class="gauge-face"/>
-            <path id="gauge-track" class="gauge-track"/>
-            <path id="gauge-redline" class="gauge-redline"/>
-            <path id="gauge-fill" class="gauge-fill"/>
-            <g id="gauge-ticks"></g>
-            <g id="gauge-needle" class="gauge-needle">
-              <polygon class="needle-body" points="150,146.2 256,149.2 256,150.8 150,153.8" filter="url(#needleGlow)"/>
-              <polygon class="needle-tail" points="150,145 126,147.2 126,152.8 150,155"/>
-            </g>
-            <circle cx="150" cy="150" r="10" class="gauge-hub"/>
-          </svg>
-          <div class="gauge-readout">
-            <div class="gauge-line"><span class="gauge-value" id="gauge-power">0</span><span class="gauge-unit">ch</span></div>
-            <span class="gauge-caption" id="gauge-count">Calcul…</span>
-          </div>
-          <div class="gauge-chip gauge-chip-a"><span>V-Max</span><b id="gauge-vmax">—</b></div>
-          <div class="gauge-chip gauge-chip-b"><span>0–100</span><b id="gauge-zero">—</b></div>
-        </div>
-      </div>
-    </div>
-    <a class="scroll-hint" href="#visitor-more" aria-label="Descendre"><span></span></a>
-  </section>
-
-  <!-- ============ CHIFFRES ET RACCOURCIS (visiteur) ============ -->
-  <section class="stage-shell vlm" id="visitor-more" aria-label="L'archive en chiffres">
-    <div class="vl-stats">
-      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="c" d="M6 62 C10 50 22 44 36 42 L50 28 H70 L82 42 C92 44 96 52 96 62Z"/><path class="b" d="M14 62 C16 52 26 46 38 45 L52 31 H68 L78 44 C86 46 90 52 90 62Z"/><path class="a" d="M54 34 H66 L74 44 H48Z"/><circle class="k0" cx="30" cy="66" r="11"/><circle class="a" cx="30" cy="66" r="5"/><circle class="k0" cx="72" cy="66" r="11"/><circle class="a" cx="72" cy="66" r="5"/></svg><span class="vl-lab">Véhicules</span><b class="vl-num" id="stat-cars">0</b></div>
-      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect class="c" x="22" y="10" width="52" height="40" rx="6"/><rect class="b" x="28" y="30" width="40" height="22" rx="4"/><rect class="a" x="28" y="30" width="40" height="8" rx="3"/><path class="ln3" d="M48 52 L48 70 M40 70 H56"/><circle class="a" cx="48" cy="82" r="10"/><circle class="k0" cx="48" cy="82" r="4"/></svg><span class="vl-lab">Moteurs</span><b class="vl-num" id="stat-engines">0</b></div>
-      <div class="vl-tile"><svg class="gh-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="b" d="M50 6 L86 20 V48 C86 70 70 84 50 94 C30 84 14 70 14 48 V20Z"/><path class="c" d="M50 16 L76 26 V48 C76 64 64 75 50 83 C36 75 24 64 24 48 V26Z"/><path class="a" d="M36 54 L50 36 L64 54 L56 54 V66 H44 V54Z"/></svg><span class="vl-lab">Marques</span><b class="vl-num" id="stat-brands">0</b></div>
-    </div>
-    <nav class="vl-links" aria-label="Explorer">
-      <a href="#/catalogue/vehicules"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="c" d="M8 20 C26 14 38 16 50 24 V84 C38 76 26 74 8 80Z"/><path class="b" d="M92 20 C74 14 62 16 50 24 V84 C62 76 74 74 92 80Z"/><path class="a" d="M50 24 C38 16 26 14 8 20 V26 C26 20 38 22 50 30Z"/><rect class="k" x="58" y="34" width="26" height="4" rx="2" opacity=".6"/><rect class="k" x="58" y="44" width="20" height="4" rx="2" opacity=".4"/></svg></span>Lire</a><a href="#/jouer"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="translate(50 86) scale(1.0)"><g transform="rotate(-22) translate(-20 -56)"><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="#0a0d16"/><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="none" stroke="var(--accent)" stroke-width="2.6" opacity=".45"/></g><g transform="rotate(8) translate(-20 -56)"><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="#0a0d16"/><rect x="2" y="2" width="36" height="32.5" fill="#141b2b"/><path d="M2 28 L12 17 L19 24 L25 19 L38 30 V34.5 H2Z" fill="var(--accent)" opacity=".75"/><circle cx="29" cy="11" r="3.6" fill="var(--accent)"/><rect x="5" y="42" width="24" height="3.2" rx="1.6" fill="#fff"/><path d="M0 0H36.4L40 3.1V56H3.6L0 52.9Z" fill="none" stroke="var(--accent)" stroke-width="2.6"/></g></g></svg></span>Jouer</a><a href="#/classement"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="c" cx="50" cy="54" r="38"/><circle class="ring2" cx="50" cy="54" r="30"/><path class="ln3" d="M50 54 L50 36 M50 54 L62 60"/><rect class="a" x="42" y="8" width="16" height="8" rx="3"/><path class="a" d="M82 22 L88 16 L92 22Z"/><path class="dash" d="M12 86 C30 94 60 96 90 80"/></svg></span>Partager</a><a href="#/chat"><span class="vl-chp"><svg class="vl-ca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="b" d="M10 16 H64 A8 8 0 0 1 72 24 V50 A8 8 0 0 1 64 58 H34 L20 72 V58 H18 A8 8 0 0 1 10 50Z"/><path class="a" d="M42 40 H86 A8 8 0 0 1 94 48 V70 A8 8 0 0 1 86 78 H82 V92 L68 78 H42 A8 8 0 0 1 34 70 V48 A8 8 0 0 1 42 40Z"/><rect class="k" x="44" y="54" width="36" height="4" rx="2" opacity=".6"/><rect class="k" x="44" y="63" width="24" height="4" rx="2" opacity=".4"/></svg></span>Discuter</a>
-    </nav>
-  </section>
-
-  <!-- ============ APPEL À REJOINDRE ============ -->
-  <section class="stage-shell">
-    <div class="cta-band">
-      <div class="cta-copy">
-        <h2>Ton garage, tes chronos, ta place au classement.</h2>
-        <p>Enregistre tes tours, garde tes favoris et discute avec les autres pilotes dans le salon.</p>
-      </div>
-      <div class="cta-actions">
-        <button type="button" class="cta-btn fill-btn" data-action="open-auth">Créer un compte</button>
-      </div>
-    </div>
-  </section>
+  <h1 class="sr-only" id="home-sr-h1">MOTORAUTO — le fil des pilotes</h1>
 </div>
-
   <div class="page page-layer" id="page-cathub" data-page="cathub">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Catalogue</h1></header>
@@ -372,6 +269,81 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </section>
   </div>
 </div>
+
+  <div class="page" id="page-welcome" data-page="welcome">
+  <div class="ob" id="ob" data-step="start">
+    <div class="ob-art" aria-hidden="true"><svg class="ob-rotor" viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></div>
+    <div class="ob-main">
+      <div class="ob-top"><button type="button" class="ob-back" data-ob-back aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ob-bar" id="ob-bar" role="progressbar" aria-label="Étapes de l'inscription" aria-valuemin="1" aria-valuemax="6" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+      <section class="ob-s" data-s="start" aria-labelledby="ob-t0">
+        <p class="ob-logo"><span class="logo-motor">MOTOR</span><span class="logo-auto">AUTO</span></p>
+        <h1 id="ob-t0">Ton garage, tes cartes, ta communauté</h1>
+        <p class="ob-p">Collectionne les voitures du catalogue, partage la tienne et mesure-toi aux autres pilotes.</p>
+        <p class="ob-why" id="auth-reason" role="status" hidden></p>
+        <div class="ob-act"><button type="button" class="cta-btn fill-btn" data-ob-go="signup">Créer mon compte</button><button type="button" class="cta-btn btn-ghost" data-ob-go="login">J'ai déjà un compte</button><a class="ob-link" href="#/catalogue">Parcourir le catalogue sans compte</a></div>
+      </section>
+
+      <section class="ob-s" data-s="auth" hidden aria-labelledby="ob-t1">
+        <h2 id="ob-t1"><span data-mode="signup">Crée ton compte</span><span data-mode="login">Content de te revoir</span></h2>
+        <label class="ob-check" data-mode="signup"><input type="checkbox" id="ob-consent"><span>J'ai 15 ans ou plus et j'accepte les <a href="#/legal/cgu" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="#/legal/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+        <p class="ob-err" id="ob-auth-err" role="alert"></p>
+        <button type="button" class="google-auth-btn" id="google-login-btn"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.14v3.15C3.15 21.32 7.21 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.14C.41 8.09 0 9.77 0 12s.41 3.91 1.14 5.39l4.13-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.15 2.68 1.14 6.61l4.13 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Continuer avec Google</span></button>
+        <button type="button" class="google-auth-btn apple-auth-btn" id="apple-login-btn" hidden style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.5 2.7-1.3z"/></svg><span>Continuer avec Apple</span></button>
+        <div class="ob-or"><span>ou avec ton e-mail</span></div>
+        <form class="ob-form" id="login-form" data-mode="login">
+          <div class="input-stack"><label for="login-email">Adresse e-mail</label><input type="email" id="login-email" autocomplete="email" required></div>
+          <div class="input-stack"><label for="login-password">Mot de passe</label><input type="password" id="login-password" autocomplete="current-password" required></div>
+          <button type="button" class="link-btn auth-forgot" id="forgot-password-btn">Mot de passe oublié ?</button>
+          <div class="form-feedback ok-txt" id="forgot-info" role="status"></div>
+          <div class="form-feedback error-txt" id="login-error" role="alert"></div>
+          <button type="submit" class="cta-btn fill-btn" id="login-submit-btn"><span class="btn-text">Se connecter</span></button>
+        </form>
+        <form class="ob-form" id="register-form" data-mode="signup">
+          <div class="input-stack"><label for="register-email">Adresse e-mail</label><input type="email" id="register-email" autocomplete="email" required></div>
+          <div class="input-stack"><label for="register-password">Mot de passe</label><input type="password" id="register-password" placeholder="6 caractères minimum" autocomplete="new-password" required minlength="6"></div>
+          <div class="form-feedback error-txt" id="register-error" role="alert"></div>
+          <button type="submit" class="cta-btn fill-btn">Continuer</button>
+        </form>
+        <p class="ob-swap"><span data-mode="signup">Déjà inscrit ?</span><span data-mode="login">Pas encore de compte ?</span> <button type="button" data-ob-swap><span data-mode="signup">Se connecter</span><span data-mode="login">Créer mon compte</span></button></p>
+      </section>
+
+      <section class="ob-s" data-s="name" hidden aria-labelledby="ob-t2">
+        <h2 id="ob-t2">Choisis ton nom de pilote</h2><p class="ob-p">C'est le nom que tout le monde verra. Tu pourras le changer une fois par mois.</p>
+        <form class="ob-form" id="ob-name-form"><div class="ob-field"><input type="text" id="ob-name" maxlength="24" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Ex : ApexRacer" aria-label="Nom de pilote" aria-describedby="ob-name-msg"><i id="ob-name-ic" aria-hidden="true"></i></div><p class="ob-msg" id="ob-name-msg" role="status"></p>
+          <label class="ob-check" id="ob-consent2-row" hidden><input type="checkbox" id="ob-consent2"><span>J'ai 15 ans ou plus et j'accepte les <a href="#/legal/cgu" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="#/legal/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+          <button type="submit" class="cta-btn fill-btn" id="ob-name-go" disabled>Continuer</button></form>
+        <button type="button" class="ob-link" data-ob-logout>Utiliser un autre compte</button>
+      </section>
+
+      <section class="ob-s" data-s="photo" hidden aria-labelledby="ob-t3">
+        <h2 id="ob-t3">Montre-toi</h2><p class="ob-p">Une vraie photo, de toi ou de ta voiture, et les autres pilotes te reconnaissent tout de suite.</p>
+        <div class="ob-ph"><button type="button" class="ob-av" data-ob-photo aria-label="Ajouter ma photo"><img id="ob-av" alt="" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.6"/></svg><b aria-hidden="true">+</b></button><button type="button" class="cta-btn fill-btn" data-ob-photo>Ajouter ma photo</button><input type="file" id="ob-photo-file" accept="image/*" hidden></div>
+        <p class="ob-or"><span>ou un avatar tout prêt</span></p><div class="ob-avs" id="ob-avs" role="group" aria-label="Avatars tout prêts"></div>
+        <div class="ob-act"><button type="button" class="cta-btn fill-btn" id="ob-photo-go" data-ob-next hidden>Continuer</button><button type="button" class="ob-link" data-ob-skip>Plus tard</button></div>
+      </section>
+
+      <section class="ob-s" data-s="car" hidden aria-labelledby="ob-t4">
+        <h2 id="ob-t4">Tu roules en quoi ?</h2><p class="ob-p">Ta voiture apparaît sur ton profil et dans les garages de la communauté.</p>
+        <div id="ob-car-find"><input type="search" id="ob-car-q" maxlength="80" autocomplete="off" placeholder="Ex : Peugeot 306 S16" aria-label="Chercher ma voiture"><div class="ob-res" id="ob-car-res"></div></div>
+        <div id="ob-car-sel" hidden></div><input type="file" id="ob-car-file" accept="image/*" hidden>
+        <div class="ob-act"><button type="button" class="cta-btn fill-btn" id="ob-car-go" hidden>Ajouter à mon garage</button><button type="button" class="ob-link" data-ob-skip>Faire plus tard</button></div>
+      </section>
+
+      <section class="ob-s" data-s="theme" hidden aria-labelledby="ob-t5">
+        <h2 id="ob-t5">Clair ou sombre ?</h2><p class="ob-p">Touche pour essayer. Tu pourras changer dans les réglages d'ambiance.</p>
+        <div class="ob-themes"><button type="button" data-ob-theme="studio-creme" aria-pressed="false"><span class="ob-mini l" aria-hidden="true"><i></i><u></u><u></u><s></s></span><b>Clair</b></button><button type="button" data-ob-theme="studio-nuit" aria-pressed="false"><span class="ob-mini d" aria-hidden="true"><i></i><u></u><u></u><s></s></span><b>Sombre</b></button></div>
+        <div class="ob-act"><button type="button" class="cta-btn fill-btn" data-ob-next>Continuer</button></div>
+      </section>
+
+      <section class="ob-s ob-end" data-s="done" hidden aria-labelledby="ob-t6">
+        <svg class="ob-spin" viewBox="-105 -105 210 210" aria-hidden="true"><use href="#ma-rotor-p"/></svg>
+        <h2 id="ob-t6">C'est parti <span id="ob-who" data-no-i18n></span></h2><p class="ob-p">Bienvenue sur <b class="ob-logo in"><span class="logo-motor">MOTOR</span><span class="logo-auto">AUTO</span></b>. Ton premier pack de cartes t'attend, il est offert.</p>
+        <div class="ob-act"><button type="button" class="cta-btn fill-btn" data-ob-end="/jouer/boutique">Ouvrir mon premier pack</button><button type="button" class="cta-btn btn-ghost" data-ob-end="">Découvrir l'accueil</button></div>
+      </section>
+    </div>
+  </div>
+  </div>
 
   <div class="page page-layer" id="page-post" data-page="post">
   <div class="stage-shell page-wrap">
@@ -1056,53 +1028,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </div>
 
-  <div class="modal-layer" id="auth-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-    <div class="modal-dialog auth-box">
-      <div class="dialog-header">
-        <div>
-          <svg class="auth-mark" viewBox="-105 -87 210 210" aria-hidden="true"><use href="#ma-rotor-p"/></svg>
-          <h2 class="dialog-title" id="auth-title">Cockpit pilote</h2>
-          <p class="dialog-sub">Synchronise tes chronos et ton écurie sur tous tes appareils</p>
-          <p class="auth-reason" id="auth-reason" role="status" hidden></p>
-        </div>
-        <button type="button" class="dialog-close-btn" id="close-auth-modal" aria-label="Fermer">&times;</button>
-      </div>
-      <div class="dialog-tabs">
-        <button class="dialog-tab-btn active" id="tab-login-btn" type="button">Connexion</button>
-        <button class="dialog-tab-btn" id="tab-register-btn" type="button">Nouveau pilote</button>
-      </div>
-      <div class="dialog-body">
-        <button type="button" class="google-auth-btn" id="google-login-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.14v3.15C3.15 21.32 7.21 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.14C.41 8.09 0 9.77 0 12s.41 3.91 1.14 5.39l4.13-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.15 2.68 1.14 6.61l4.13 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-          <span>Continuer avec Google</span>
-        </button>
-        <button type="button" class="google-auth-btn apple-auth-btn" id="apple-login-btn" hidden style="display:none">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.5 2.7-1.3z"/></svg>
-          <span>Continuer avec Apple</span>
-        </button>
-        <div class="divider-or"><span>ou avec ton e-mail</span></div>
-
-        <form class="auth-form active" id="login-form">
-          <div class="input-stack"><label for="login-email">Adresse e-mail</label><input type="email" id="login-email" placeholder="pilote@motorauto.com" autocomplete="email" required></div>
-          <div class="input-stack"><label for="login-password">Mot de passe</label><input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required></div>
-          <button type="button" class="link-btn auth-forgot" id="forgot-password-btn">Mot de passe oublié ?</button>
-          <div class="form-feedback ok-txt" id="forgot-info" role="status"></div>
-          <div class="form-feedback error-txt" id="login-error" role="alert"></div>
-          <button type="submit" class="cta-btn fill-btn w-100" id="login-submit-btn"><span class="btn-text">Se connecter</span></button>
-        </form>
-
-        <form class="auth-form" id="register-form">
-          <div class="input-stack"><label for="register-username">Pseudo</label><input type="text" id="register-username" placeholder="Ex : ApexRacer" autocomplete="nickname" maxlength="24" required></div>
-          <div class="input-stack"><label for="register-email">Adresse e-mail</label><input type="email" id="register-email" placeholder="pilote@domaine.com" autocomplete="email" required></div>
-          <div class="input-stack"><label for="register-password">Mot de passe</label><input type="password" id="register-password" placeholder="6 caractères minimum" autocomplete="new-password" required minlength="6"></div>
-          <div class="input-stack"><label for="register-car">Ta voiture actuelle</label><input type="text" id="register-car" placeholder="Ex : 206 Quiksilver 1.6 16V" maxlength="80" required></div>
-          <label class="check-row consent-row"><input type="checkbox" id="register-consent" required><span>J'ai 15 ans ou plus et j'accepte les <a href="#/legal/cgu" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="#/legal/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
-          <div class="form-feedback error-txt" id="register-error" role="alert"></div>
-          <button type="submit" class="cta-btn fill-btn w-100">Créer un compte</button>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <div class="modal-layer" id="delete-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="delete-title">
     <div class="modal-dialog">

@@ -125,28 +125,9 @@
   }
 
   // ------------------------------------------------------------------ recherche vocale et recherches sans résultat
-  function voice() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, input = document.getElementById("global-search-input"), box = document.querySelector("#search-container .command-search-wrapper");
-    if (!SR || !input || !box || box.querySelector(".fp-mic")) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = "fp-mic"; b.setAttribute("aria-label", T("Recherche vocale"));
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
-    box.appendChild(b);
-    const kb = box.querySelector(".cmd-key-indicator"), kd = kb && getComputedStyle(kb).display !== "none";
-    b.style.right = kd ? "64px" : "12px"; input.style.paddingRight = kd ? "104px" : "52px";
-    let rec = null;
-    b.addEventListener("click", () => {
-      if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = (document.documentElement.lang || "fr") === "fr" ? "fr-FR" : document.documentElement.lang; rec.interimResults = false; rec.maxAlternatives = 1;
-      b.classList.add("on");
-      rec.onresult = (e) => { const t = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || ""; input.value = t.replace(/[.!?]+$/, ""); input.dispatchEvent(new Event("input", { bubbles: true })); input.focus(); };
-      rec.onerror = () => { C.toast("Micro indisponible ou refusé.", "err"); };
-      rec.onend = () => { b.classList.remove("on"); rec = null; };
-      try { rec.start(); } catch (_) { rec = null; b.classList.remove("on"); }
-    });
-  }
   const seenMiss = new Set();
   function watchMisses() {
-    const sug = document.getElementById("search-suggestions"), input = document.getElementById("global-search-input"); if (!sug || !input) return;
+    const sug = document.getElementById("catalog-suggestions"), input = document.getElementById("catalog-search-input"); if (!sug || !input) return;
     let t = 0;
     new MutationObserver(() => {
       clearTimeout(t); t = setTimeout(() => {
@@ -188,7 +169,7 @@
       const d = e.target.closest("[data-fp-done]"); if (d) closeReport(d.dataset.fpDone, "done");
       const r = e.target.closest("[data-fp-rej]"); if (r) closeReport(r.dataset.fpRej, "rejected");
     });
-    setTimeout(() => { voice(); watchMisses(); }, 1500);
+    setTimeout(() => { watchMisses(); }, 1500);
   });
   window.MAFichePlus = { adminPanel, rivals: (c) => rivals(c), lineage: (c) => lineage(c) };
 })();

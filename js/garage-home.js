@@ -41,13 +41,6 @@
       if (saved === null) A.quiet(d, false);
     });
   }
-  /** visiteur : deux boutons d'action sous les chiffres du hero (créer un compte, parcourir le catalogue) */
-  function visitorCta() {
-    const st = document.querySelector("#page-home .hero-stats"); if (!st || document.getElementById("hero-cta")) return;
-    const d = document.createElement("div"); d.id = "hero-cta"; d.className = "hero-cta";
-    d.innerHTML = `<button type="button" class="cta-btn fill-btn" data-action="open-auth">${T("Créer un compte")}</button><a class="cta-btn btn-ghost" href="#/catalogue">${T("Parcourir le catalogue")}</a>`;
-    st.insertAdjacentElement("afterend", d);
-  }
   /** compte à rebours jusqu'au prochain pack du jour (minuit, heure de Paris) */
   let cdT = null;
   function nextMidnight() {
@@ -100,7 +93,7 @@
     if (!C) return;
     try { await C.authReady; } catch (_) { /* ignoré */ }
     const own = dress(), root = document.documentElement;
-    if (!C.user) { visitorCta(); homeAcc(false); root.classList.remove("ma-garage"); try { localStorage.removeItem("ma_in"); } catch (_) { /* ignoré */ } last = ""; return; }
+    if (!C.user) { homeAcc(false); root.classList.remove("ma-garage"); try { localStorage.removeItem("ma_in"); } catch (_) { /* ignoré */ } last = ""; return; }
     try { localStorage.setItem("ma_in", "1"); } catch (_) { /* ignoré */ }
     root.classList.add("ma-garage"); homeAcc(true);
     if (!own) { countdown(false); return; }
@@ -155,11 +148,6 @@
     ctx.Router.register("pilot", { enter: () => { dress(); paint(); } });
     document.addEventListener("ma:auth", () => setTimeout(paint, 60));
     latestNews();
-    // accueil visiteur : un clic sur une suggestion lance la recherche du catalogue
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-hsq]"), i = document.getElementById("global-search-input"); if (!b || !i) return;
-      i.value = b.dataset.hsq; i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    });
     setTimeout(paint, 1500);
     setInterval(() => { if (!document.hidden && onOwn()) paint(); }, 4000);
     // défis ou succès à récupérer : le bouton change tout de suite, sans attendre la minuterie

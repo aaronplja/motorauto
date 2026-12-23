@@ -12,7 +12,7 @@
   const linkFor = (uid) => (/^https?:$/.test(location.protocol) ? location.origin + "/" : "https://motorauto.fr/") + "?ref=" + encodeURIComponent(uid);
 
   async function tryClaim() {
-    const ref = store.get(); if (!ref || !C.user || ref === C.user.uid || !window.MAGameAPI) return;
+    const ref = store.get(); if (!ref || !C.user || (window.MAApp.needsSetup && window.MAApp.needsSetup()) || ref === C.user.uid || !window.MAGameAPI) return;
     try {
       const r = await window.MAGameAPI.call("claimReferral", { ref });
       store.del(); C.toast("Bienvenue ! Tu as reçu 1 pack bonus grâce à " + (r.referrerName || "ton parrain") + ".", "ok");
@@ -45,6 +45,7 @@
   window.MAReferral = { mount, linkFor };
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
+    document.addEventListener("ma:auth", () => { if (ctx.user && store.get()) { tries = 0; setTimeout(tryClaim, 2500); } });   // après le choix du nom de pilote
     ctx.auth.onAuthStateChanged((u) => { if (u && store.get()) { tries = 0; setTimeout(tryClaim, 2500); } });
   });
 })();

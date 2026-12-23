@@ -46,6 +46,5 @@
  "social/profile-stats.js:label",
  "social/profile-stats.js:o.text != null ? o.text : nf(value)",
  "social/profile-stats.js:title",
- "social/social.js:mentionHtml(c.text)",
- "studio-home.js:T(label)"
+ "social/social.js:mentionHtml(c.text)"
 ]
