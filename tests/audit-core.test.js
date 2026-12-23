@@ -173,6 +173,11 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("accueil : salutation selon l'heure ; défis et succès : tout récupérer ; mini-jeux renommés Entraînement", () => {
+  const h = read("js/home-stories.js"), p = read("js/game/play.js"), m = read("js/game/minigames.js"), r = read("js/router.js");
+  assert(["Bonjour", "Bon après-midi", "Bonsoir", "Bonne nuit"].every((x) => h.includes('"' + x + '"')) && /id="home-hello"/.test(read("pages/home.html")) && /home: back\(null\)/.test(r));
+  assert(/data-chal-all/.test(p) && /claimAll\(\)/.test(p) && /data-ac-all/.test(m) && /acAll\(\)/.test(m) && /minijeux: back\("Entraînement"/.test(r));
+});
 ok("visiteurs : page de connexion plein écran, inscription en 6 étapes, catalogue et liens partagés ouverts", () => {
   const h = read("index.src.html"), o = read("js/onboarding.js"), a = read("js/app.js"), rt = read("js/router.js"), home = read("pages/home.html"), seo = read("scripts/build-seo.js");
   assert(!/visitor-landing|hero-stage/.test(home) && !/id="auth-modal"/.test(h) && /id="page-welcome"/.test(h), "ancien accueil visiteur retiré");

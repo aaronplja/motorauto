@@ -515,3 +515,8 @@ html button.cg-shopbtn.cg-artbtn.cg-ratesbtn:hover, html button.cg-shopbtn.cg-ar
 html .page-head-actions .salon-btn { padding: 1.1rem 1.2rem; justify-content: flex-start; text-align: left; }
 html .page-head-actions .salon-btn .salon-t { margin: 0; padding: 0; text-align: left; justify-items: start; }
 html .page-head-actions .salon-btn .salon-t b, html .page-head-actions .salon-btn .salon-t small { display: block; margin: 0; text-align: left; }
+
+/* Défis et succès : « Tout récupérer » et total des gains */
+.claim-all { display: flex; width: 100%; max-width: 34rem; min-height: 54px; margin: 0 auto 1.1rem; font-size: 1.05rem; } .ac-sum + .claim-all { margin-top: 1rem; } .claim-all:disabled { opacity: .7; }
+.ac-card.ac-total { max-height: 88dvh; overflow-y: auto; } .ac-gains { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0; } .ac-gains span { flex: 1 1 5.5rem; display: grid; gap: .15rem; padding: .8rem .5rem; border-radius: 18px; background: var(--bg-elevated); color: var(--color-secondary); font-size: .85rem; } .ac-gains b { color: var(--color-ink); font: 400 1.35rem/1.1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
+.ac-won { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 8rem)); justify-content: center; gap: .6rem; margin: 0 0 1.1rem; text-align: left; } .ac-won .tcg { width: 100%; pointer-events: none; }

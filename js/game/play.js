@@ -66,7 +66,8 @@
       <article class="chal ${dl.claimed ? "claimed" : dl.done ? "ready" : ""}"><span class="chal-ico" aria-hidden="true">${dl.icon}</span>
         <div class="chal-main"><b>${esc(dl.label)}</b><div class="xp-bar small" aria-hidden="true"><i style="width:${dpct}%"></i></div><small>${dl.value} / ${dl.goal} · récompense ${rewardText(dl.reward)}</small></div>
         ${dl.claimed ? `<span class="chal-done">✓ Récupéré</span>` : dl.done ? `<button type="button" class="cta-btn fill-btn compact-btn${busyId === dl.id ? " ma-busy" : ""}" data-chal-claim="${esc(dl.id)}" ${busy ? "disabled" : ""}>Récupérer</button>` : `<a class="cta-btn btn-ghost compact-btn" href="${hintOf(dl.id)}">Y aller</a>`}</article>`) : "";
-    const html = dailyHtml + chalAcc("chal-week", "Défis de la semaine", `${done} / ${weekly.items.length} récupérés · <b id="chal-left">${remaining(weekly.endsAt - Date.now())}</b> restantes`, true, `
+    const nReady = readyCount(), allBtn = nReady || allRun ? `<button type="button" class="cta-btn fill-btn claim-all" data-chal-all ${busy ? "disabled" : ""}>${allRun ? T("Récupération…") + " " + allRun : T("Tout récupérer") + " (" + nReady + ")"}</button>` : "";
+    const html = allBtn + dailyHtml + chalAcc("chal-week", "Défis de la semaine", `${done} / ${weekly.items.length} récupérés · <b id="chal-left">${remaining(weekly.endsAt - Date.now())}</b> restantes`, true, `
       <div class="xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${weekly.items.length}" aria-valuenow="${done}"><i style="width:${(done / weekly.items.length) * 100}%"></i></div>
       <div class="chal-list">${weekly.items.map((x) => {
         const pct = Math.round((x.value / x.goal) * 100);
@@ -81,6 +82,21 @@
   function hintOf(id) {
     id = String(id).replace(/^d-/, "").replace(/1$|3$/, (m) => m);
     return { "pack": "#/jouer/boutique", like3: "#/catalogue/vehicules", comment1: "#/catalogue/vehicules", react2: "#/catalogue/vehicules", chat3: "#/chat", packs5: "#/jouer/boutique", comment5: "#/catalogue/vehicules", duel3: "#/duel", share3: "#/catalogue", like15: "#/catalogue", chat5: "chat.html", packs3: "#/jouer/cartes", daily3: "#/jouer/cartes", comment2: "#/catalogue", duel1: "#/duel", share1: "#/catalogue", lap1: "#/classement/chronos", like5: "#/catalogue", react3: "#/catalogue", vote1: "#/jouer/concours", trade1: "#/jouer/echanges", wish3: "#/jouer/cartes" }[id] || "#/jouer";
+  }
+  /** récupère d'un coup tous les défis terminés (un appel serveur par défi, l'un après l'autre) */
+  let allRun = "";
+  async function claimAll() {
+    if (busy || !weekly) return; const list = weekly.items.concat(weekly.daily ? [weekly.daily] : []).filter((x) => x.done && !x.claimed); if (!list.length) return;
+    busy = true; let dust = 0, packs = 0, ok = 0, err = "";
+    for (let i = 0; i < list.length; i++) {
+      allRun = (i + 1) + " / " + list.length; busyId = list[i].id; renderChallenges();
+      try { const r = await window.MAGameAPI.call("claimChallenge", { id: list[i].id }); window.MACards.applyDoc(r.doc); list[i].claimed = true; ok++; dust += (r.reward && r.reward.dust) || 0; packs += ((r.reward && r.reward.bonus) || 0) + (r.perfect ? weekly.perfectBonus || 1 : 0); }
+      catch (e) { err = (e && e.message) || "Erreur"; }
+    }
+    busy = false; busyId = ""; allRun = ""; renderChallenges(); paintChalDot();
+    if (ok) C.toast(ok + " " + T(ok > 1 ? "défis récupérés" : "défi récupéré") + " : " + [dust ? "+" + dust + " " + T("cristaux") : "", packs ? "+" + packs + " " + T(packs > 1 ? "packs bonus" : "pack bonus") : ""].filter(Boolean).join(" · "), "ok");
+    if (err) C.toast(err, "err");
+    loadWeekly(true).then(renderChallenges).catch(() => {});
   }
   async function claim(id) {
     if (busy) return; busy = true; busyId = id; renderChallenges();
@@ -258,7 +274,7 @@
       else if (p.tab === "defis") { renderChallenges(); await loadWeekly(true); renderChallenges(); paintChalDot(); tick = setInterval(() => { const el = document.getElementById("chal-left"); if (el && weekly) el.textContent = remaining(weekly.endsAt - Date.now()); else clearInterval(tick); }, 30000); }
     } });
     document.addEventListener("ma:auth", () => { weekly = null; weeklyAt = 0; const cur = ["apercu", "minijeux", "troc", "communaute"].find((k) => ctx.Router.is("play", { tab: k })); if (cur) renderHub(cur); else if (ctx.Router.is("play", { tab: "defis" })) { renderChallenges(); loadWeekly(true).then(renderChallenges).catch(() => {}); } });
-    document.addEventListener("click", (e) => { const c = e.target.closest("[data-chal-claim]"); if (c) claim(c.dataset.chalClaim); });
+    document.addEventListener("click", (e) => { const c = e.target.closest("[data-chal-claim]"); if (c) claim(c.dataset.chalClaim); else if (e.target.closest("[data-chal-all]")) claimAll(); });
     document.addEventListener("ma:duel-done", () => log("duel"));
     document.addEventListener("ma:shared", () => log("share"));
     document.addEventListener("ma:cards", () => { weeklyAt = 0; paintShopDot(); paintBadgeDot(); });

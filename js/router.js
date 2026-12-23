@@ -171,7 +171,7 @@
   const CARTES = "/jouer/cartes", PLUS = "/jouer/plus", DEFIS = "/jouer/communaute", MINI = "/jouer/minijeux";
   /** [titre, page de retour] ; titre null = écrit par la page elle-même (nom du club, du circuit, document légal…) ; pas de retour sur les pages de la barre du bas */
   const HEADS = {
-    home: back("Accueil"), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), magazines: back("Magazines", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
+    home: back(null), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), magazines: back("Magazines", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
     car: back("Fiche voiture", "/catalogue/vehicules"), brand: back("Marque", "/catalogue/vehicules"), engine: back("Moteur", "/catalogue/moteurs"),
     fusion: back("Fusion", CARTES), cardmarket: back("Marché de cartes", "/jouer/echanges"), wishfeed: back("Souhaits", "/jouer/echanges"), campaign: back("Histoire", "/jouer"), duel: back("Duel", MINI), plusmoins: back("Plus ou moins", MINI), quizgame: back(null, MINI), achievements: back("Succès", DEFIS),
     clubs: back("Clubs", "/communaute"), club: back(null, "/clubs"), market: back("Annonces", "/communaute"), commcar: back("Voiture de pilote", "/communaute/voitures"), circuit: back(null, "/classement/circuits"),
@@ -179,7 +179,7 @@
   };
   const TAB_HEADS = {
     play: { apercu: back("Jeux"), cartes: back("Cartes", "/jouer"), plus: back("Plus", CARTES), boutique: back("Boutique", CARTES), albums: back("Albums", PLUS), raretes: back("Raretés", PLUS), vitrine: back("Ma vitrine", PLUS), collection: back("Collection", CARTES), echanges: back("Échanges", CARTES),
-      minijeux: back("Mini-jeux", "/campagne"), communaute: back("Défis", "/jouer"), defis: back("Défis personnels", DEFIS), cadres: back("Cadres et titres", "/pilotes"), communautaires: back("Défis communautaires", DEFIS), concours: back("Défis communautaires", DEFIS) },
+      minijeux: back("Entraînement", "/campagne"), communaute: back("Défis", "/jouer"), defis: back("Défis personnels", DEFIS), cadres: back("Cadres et titres", "/pilotes"), communautaires: back("Défis communautaires", DEFIS), concours: back("Défis communautaires", DEFIS) },
     community: { apercu: back("Communauté", "/"), fil: back("Fil", "/communaute"), pilotes: back("Membres", "/communaute"), voitures: back("Garages", "/communaute") },
     leaderboard: { apercu: back("Classement", "/communaute"), chronos: back("Chronos", "/classement"), circuits: back("Circuits", "/classement"), voitures: back("Modèles", "/classement"), pilotes: back("Pilotes", "/classement"), collection: back("Collectionneurs", "/classement") },
     settings: { apercu: back("Réglages", "/pilotes"), profil: back("Compte", "/reglages"), ambiance: back("Ambiance", "/reglages"), notifications: back("Notifications", "/reglages"), carte: back("Vie privée", "/reglages") },

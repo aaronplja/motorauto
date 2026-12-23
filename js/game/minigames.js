@@ -389,10 +389,11 @@
     const goal = typeof b.goal === "function" ? b.goal() : b.goal, cur = Math.min(goal, b.get(s) || 0);
     return { on: earned.has(b.id), goal, cur, pct: goal ? Math.round((cur / goal) * 100) : 0 };
   }
+  const acList = () => window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/.test(b.id));
   async function acRender() {
     const root = rootOf("achievements"); if (!root) return;
     if (!C.user) { root.innerHTML = loginNote(T("voir tes succès")); return; }
-    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/.test(b.id));
+    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = acList();
     const toClaim = (b) => earned.has(b.id) && !rwDone(b.id), nClaim = B.filter(toClaim).length;
     const list = B.filter((b) => (ac.filter === "all" || (ac.filter === "claim" ? toClaim(b) : (ac.filter === "on") === earned.has(b.id))) && (ac.tier === "all" || (b.tier || "bronze") === ac.tier));
     const count = (t) => `${B.filter((b) => b.tier === t && earned.has(b.id)).length} / ${B.filter((b) => b.tier === t).length}`;
@@ -401,6 +402,7 @@
     const sorted = list.map((b) => ({ b, i: acInfo(b, s, earned), c: toClaim(b) })).sort((x, y) => (y.c - x.c) || (y.i.on - x.i.on) || (y.i.pct - x.i.pct));
     root.innerHTML = `${window.MAGame.levelHtml(s)}
       <div class="ac-sum"><span><b>${s.badges.length}</b> / ${B.length} ${T("succès")}</span>${["", "silver", "gold"].map((t) => `<span class="ac-t ${t}">${tierName(t)} <b>${count(t)}</b></span>`).join("")}</div>
+      ${nClaim || acRun ? `<button type="button" class="cta-btn fill-btn claim-all" data-ac-all ${acRun ? "disabled" : ""}>${acRun ? T("Récupération…") + " " + acRun : T("Tout récupérer") + " (" + nClaim + ")"}</button>` : ""}
       <div class="chip-row" role="group" aria-label="${T("Filtrer")}">${[["all", T("Tous")], ["claim", T("Récompense à récupérer") + (nClaim ? ` <b class="ac-n">${nClaim}</b>` : "")], ["on", T("Obtenus")], ["off", T("À débloquer")]].map(([k, l]) => chip("f", k, l, ac.filter)).join("")}</div>
       <div class="chip-row" role="group" aria-label="${T("Palier")}">${[["all", T("Tous les paliers")], ["bronze", T("Bronze")], ["silver", T("Argent")], ["gold", T("Or")]].map(([k, l]) => chip("t", k, l, ac.tier)).join("")}</div>
       <p class="ac-hint">${T("Touche un succès pour voir son détail.")}</p>
@@ -435,6 +437,24 @@
     document.addEventListener("keydown", key);
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-ac-x]")) close(); });
     const x = ov.querySelector("[data-ac-x]"); if (x) x.focus();
+  }
+  /** récupère d'un coup toutes les récompenses de succès, puis montre le total et les cartes gagnées */
+  let acRun = "";
+  async function acAll() {
+    if (acRun || !C.user) return; const uid = C.user.uid, earned = new Set(window.MAGame.statsOf(uid).badges), list = acList().filter((b) => earned.has(b.id) && !rwDone(b.id)); if (!list.length) return;
+    let dust = 0, packs = 0, ok = 0, err = ""; const cards = [], paint = () => { const b = document.querySelector("[data-ac-all]"); if (b) { b.disabled = true; b.textContent = T("Récupération…") + " " + acRun; } };
+    for (let i = 0; i < list.length; i++) {
+      acRun = (i + 1) + " / " + list.length; paint();
+      try { const r = await window.MAGameAPI.call("claimBadgeReward", { id: list[i].id }), w = r.reward || {}; if (!C.user || C.user.uid !== uid) break; window.MACards.applyDoc(r.doc); ok++; dust += w.dust || 0; packs += w.packs || 0; if (w.card) cards.push(w.card); }
+      catch (e) { err = (e && e.message) || "Erreur"; }
+    }
+    acRun = ""; document.dispatchEvent(new CustomEvent("ma:badgeclaim")); if (C.Router.is("achievements")) acRender(); if (err) C.toast(err, "err"); if (!ok) return;
+    const ov = document.createElement("div"); ov.className = "ac-sheet"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", T("Récompenses récupérées"));
+    ov.innerHTML = `<div class="ac-card on ac-total"><button type="button" class="ac-x" data-ac-x aria-label="${T("Fermer")}">×</button><h3>${T("Récompenses récupérées")}</h3><p class="ac-state ok">${ok} ${T("succès")}</p>
+      <div class="ac-gains">${dust ? `<span><b>+${window.MAGame.nf(dust)}</b>${T("cristaux")}</span>` : ""}${packs ? `<span><b>+${packs}</b>${T(packs > 1 ? "packs bonus" : "pack bonus")}</span>` : ""}${cards.length ? `<span><b>+${cards.length}</b>${T(cards.length > 1 ? "cartes" : "carte")}</span>` : ""}</div>
+      ${cards.length ? `<div class="ac-won">${cards.map((id) => { const c = window.MACards.cardObj(id); return c ? window.MACards.cardHtml(c, { owned: true, count: 0 }) : ""; }).join("")}</div>` : ""}<button type="button" class="cta-btn fill-btn" data-ac-x>${T("Super !")}</button></div>`;
+    document.body.appendChild(ov); const key = (e) => { if (e.key === "Escape") close(); }, close = () => { ov.remove(); document.removeEventListener("keydown", key); };
+    document.addEventListener("keydown", key); ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-ac-x]")) close(); }); ov.querySelector("[data-ac-x]").focus();
   }
   async function acEnter() {
     const root = rootOf("achievements"); if (root && C.user) root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`;
@@ -473,6 +493,7 @@
       if (t.closest("[data-qz-menu]")) { qz.state = "menu"; qz.err = ""; qzRender(); return; }
       if ((b = t.closest("[data-ac-f]"))) { ac.filter = b.dataset.acF; acRender(); }
       else if ((b = t.closest("[data-ac-t]"))) { ac.tier = b.dataset.acT; acRender(); }
+      else if (t.closest("[data-ac-all]")) acAll();
       else if ((b = t.closest("[data-ac-open]"))) { if (C.user) acSheet(b.dataset.acOpen); }
       else if ((b = t.closest("[data-ac-claim]"))) {
         const id = b.dataset.acClaim; b.disabled = true;
