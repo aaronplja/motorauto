@@ -173,3 +173,8 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("profil : la date du changement de pseudo est relue au chargement (sinon Firestore refuse tout enregistrement) ; la bannière n'écrit que son champ", () => {
+  const a = read("js/app.js");
+  assert(/usernameAt: d\.usernameAt \|\| null/.test(a) && /if \(profile\.usernameAt\) data\.usernameAt = profile\.usernameAt/.test(a));
+  assert(/\.update\(\{ carPhoto: url \}\)/.test(a));
+});

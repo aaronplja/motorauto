@@ -710,7 +710,8 @@
           emailNotifs: (pSnap && pSnap.exists ? pSnap.data().emailNotifs : d.emailNotifs) !== false,
           emailLogin: !(pSnap && pSnap.exists) || pSnap.data().emailLogin !== false,
           emailEvent: !(pSnap && pSnap.exists) || pSnap.data().emailEvent !== false,
-          instagram: d.instagram || "", snapchat: d.snapchat || "", tiktok: d.tiktok || ""
+          instagram: d.instagram || "", snapchat: d.snapchat || "", tiktok: d.tiktok || "",
+          usernameAt: d.usernameAt || null   // renvoyé tel quel à chaque enregistrement : sans lui, les règles Firestore refusent la mise à jour du profil
         };
 
         // Migration des anciens profils : favoris/chronos étaient dans le document public.
@@ -882,8 +883,8 @@
       await ref.put(await MA.resizeImage(v, 1600, 0.88), { contentType: "image/jpeg" });
       url = await ref.getDownloadURL();
     } else if (v) { url = safeUrl(v); if (!url) throw new Error("adresse d'image non valide."); }
-    const old = profile.carPhoto; profile.carPhoto = url;
-    try { await saveProfile(); } catch (e) { profile.carPhoto = old; throw e; }
+    await db.collection("users").doc(currentUser.uid).update({ carPhoto: url });   // un seul champ : le reste du profil n'est pas réécrit
+    profile.carPhoto = url;
     $("settings-car-photo").value = url; $("settings-car-preview").src = url || FALLBACK_CAR;
     return url;
   }
