@@ -174,7 +174,6 @@ button .mi,.btn .mi,a .mi{pointer-events:none}
 /* pilotes connectés : on remplace le grand hero par le Garage et on range les blocs par priorité */
 html.ma-garage #page-home .hero-stage{display:none}
 html.ma-garage #page-home.page-on{display:flex;flex-direction:column}
-html.ma-garage #page-home>#home-garage{order:1}
 html.ma-garage #page-home>#cod-home{order:2}
 html.ma-garage #page-home>#home-contest{order:3}
 html.ma-garage #page-home>section:has(#home-events){order:5}

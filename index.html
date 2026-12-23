@@ -43,9 +43,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=5ef2d21cf5","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=1177395343"></script>
+  <script defer src="js/bundle1.min.js?v=2996071cef"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=9b34f64d0f"></script>
+  <script defer src="js/bundle3.min.js?v=e53b59a975"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=5b7766decd">
+  <link rel="stylesheet" href="css/bundle.min.css?v=0587d67577">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#2fa9c0));background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -511,18 +511,19 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="public-profile-modal" data-page="pilot">
   <div class="stage-shell page-wrap">
+    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified" id="pilot-kicker">Communauté</span><h1 class="page-title">Pilote</h1></div></header>
     <nav data-section="pilotes"></nav>
-    <a class="back-link" href="#/communaute/pilotes" data-back="#/communaute/pilotes">← Tous les pilotes</a>
     <section class="pro-hero pv3" aria-labelledby="pub-profile-name">
-      <div class="pv3-cover" id="pub-cover" aria-hidden="true"></div>
-      <div class="pv3-id">
+      <div class="pv3-banner">
+        <div class="pv3-cover" id="pub-cover" aria-hidden="true"></div>
         <div class="pv3-av"><img id="pub-profile-avatar" src="" alt="Avatar du pilote" class="profile-avatar pro-avatar" data-fallback="avatar"></div>
         <div class="pv3-who">
-          <h1 class="page-title" id="pub-profile-name">Pilote</h1>
-          <span class="status-tag-verified pv3-tag" id="pub-profile-subtitle">Pilote</span>
+          <h2 class="pv3-name" id="pub-profile-name">Pilote</h2>
+          <span class="pv3-tag" id="pub-profile-subtitle">Pilote</span>
           <p class="pv3-car" id="pub-profile-car">Projet : -</p>
           <p class="presence-line" id="pub-presence" hidden></p>
         </div>
+        <button type="button" class="pv3-gear" id="pub-menu-btn" aria-haspopup="dialog" aria-label="Options du profil" title="Options du profil"><span class="pg-own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="pg-visit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span></button>
       </div>
       <div class="pro-stats pv3-stats" id="pub-social">
         <button type="button" class="pro-stat social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>
@@ -530,20 +531,26 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <div class="pro-stat" id="pub-stat-cards"><b>–</b><span>cartes</span></div>
         <div class="pro-stat" id="pub-stat-level"><b>–</b><span>niveau</span></div>
       </div>
-      <div class="pv3-actions">
+      <div class="pv3-actions" id="pub-actions">
         <button type="button" class="cta-btn fill-btn compact-btn follow-btn" data-action="toggle-follow" hidden>Suivre</button>
-        <a class="icon-btn pub-gear" id="pub-settings-btn" href="#/reglages/profil" aria-label="Réglages" title="Réglages" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
-        <button type="button" class="cta-btn fill-btn compact-btn" id="pub-edit-btn" hidden><span class="mi-w"><i class="mi mi-pencil" data-e="✏" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg><b class="mi-t">✏</b></i> Personnaliser le profil</span></button>
-        <button type="button" class="cta-btn fill-btn compact-btn" id="pub-battle-btn" data-battle-challenge hidden>Défier en bataille</button>
-        <button type="button" class="cta-btn btn-ghost compact-btn" data-action="show-stats"><span class="mi-w"><i class="mi mi-chart" data-e="📊" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16"/><path d="M7.5 12h2.5v5H7.5zM12 8h2.5v9H12zM16.5 10.5H19V17h-2.5z" fill="currentColor" stroke="none"/></svg><b class="mi-t">📊</b></i> Caractéristiques</span></button>
-        <a class="cta-btn btn-ghost compact-btn" id="pub-suivi-btn" href="#/garage/suivi" hidden>Suivi de ma voiture</a>
-        <button type="button" class="cta-btn btn-ghost compact-btn" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
-        <button type="button" class="cta-btn btn-ghost compact-btn grade-btn" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
+        <button type="button" class="cta-btn btn-ghost compact-btn" id="pub-battle-btn" data-battle-challenge hidden>Défier en bataille</button>
       </div>
       <p id="pub-profile-bio" class="profile-bio pv3-bio">Aucune bio renseignée.</p>
       <div id="pub-socials"></div>
-      <div class="badge-row" id="pub-profile-badges"></div>
+      <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
+      <div id="pub-src" hidden>
+        <a id="pub-settings-btn" href="#/reglages/profil" hidden>Réglages</a>
+        <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
+        <button type="button" id="pub-stats-btn" data-action="show-stats">Caractéristiques</button>
+        <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
+        <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
+      </div>
+    </section>
+    <!-- tableau de bord personnel (venu de l'accueil) : visible seulement sur son propre profil, rempli par js/garage-home.js -->
+    <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
+    <section class="pv3-more" aria-label="Niveau et badges">
       <div class="pv2-level pv3-level" id="pub-level-card" hidden></div>
+      <div class="badge-row" id="pub-profile-badges"></div>
     </section>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none"><span class="mi-w"><i class="mi mi-lock" data-e="🔒" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 11h12v9H6z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/><path d="M12 14.5a1.3 1.3 0 1 0 .01 0z" fill="currentColor" stroke="none"/></svg><b class="mi-t">🔒</b></i> Ce pilote garde son garage privé.</span></div>
     <nav class="pro-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">
@@ -1103,7 +1110,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <a class="touch-bar-item" href="#/jouer" data-touch="play" aria-label="Jeux"><i class="touch-dot" id="touch-play-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><mask id="dock-dice-mask"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="0.9" y="9.5" width="13.4" height="13.4" rx="3.6" fill="#000" stroke="none"/></mask></defs><rect x="2.6" y="11.2" width="10" height="10" rx="2.4"/><rect x="11" y="3" width="9.5" height="9.5" rx="2.4" transform="rotate(16 15.75 7.75)" mask="url(#dock-dice-mask)"/><g fill="currentColor" stroke="none"><circle cx="5.9" cy="14.5" r=".8"/><circle cx="7.6" cy="16.2" r=".8"/><circle cx="9.3" cy="17.9" r=".8"/><circle cx="14.6" cy="6" r=".8"/><circle cx="17.7" cy="9.1" r=".8"/></g></svg><span>Jeux</span></a>
     <a class="touch-bar-item active" href="#/" data-touch="home" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Accueil</span></a>
     <a class="touch-bar-item" href="#/chat" data-touch="chat" aria-label="Chat"><i class="touch-dot" id="touch-chat-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></a>
-    <a class="touch-bar-item" href="#/pilotes" data-touch="pilotes" aria-label="Profil"><i class="chip-avatar touch-me-av" id="touch-pilot-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></i><span>Profil</span></a>
+    <a class="touch-bar-item" href="#/pilotes" data-touch="pilotes" aria-label="Pilote"><i class="chip-avatar touch-me-av" id="touch-pilot-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></i><span>Pilote</span></a>
   </nav>
 
   <!-- ============ FENÊTRES ============ -->

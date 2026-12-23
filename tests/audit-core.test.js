@@ -116,7 +116,8 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(/MA\.notif\.setExtra/.test(nw) && /function setExtra/.test(cm) && /notif-news/.test(cm + nw), "nouveautés injectées dans le panneau");
   assert(/chip-gear/.test(h) && /is-gear/.test(nv), "roue crantée sur le bouton du compte");
   ["#/admin", "#/reglages/profil", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
-  assert(!/#\/pilote\/|#\/garage|#\/classement/.test(nv.slice(nv.indexOf("function build"), nv.indexOf("function build") + 1800)), "le reste du menu est ailleurs");
+  assert(nv.includes("#/garage/suivi"), "Suivi de ma voiture dans le menu");
+  assert(!/#\/pilote\/|#\/garage(?!\/suivi)|#\/classement/.test(nv.slice(nv.indexOf("function build"), nv.indexOf("function build") + 1800)), "le reste du menu est ailleurs");
   assert(nv.indexOf("#/pilotes") >= 0 && /chip-avatar/.test(nv), "Mon espace en tête du menu, photo de profil sur le bouton du compte");
   assert(/const inner = !!backTo && !landing/.test(rt), "pages internes de Jouer : retour au lieu de la barre des univers");
 });

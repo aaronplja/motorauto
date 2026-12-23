@@ -1,28 +1,7 @@
 /* Accueil du pilote connecté : titre « Bon retour », bandeau de la voiture du jour, résumé compact et menus déroulants.
    Le visiteur garde son accueil (les menus y restent ouverts et ne se replient pas). */
-html.ma-garage #page-home>#home-garage-rest { order: 3; }
 html.ma-garage #page-home>#home-contest { order: 4; }
-/* bouton « Bon retour » : grand rotor qui déborde, flamme de la série dans son rond, clic = mon profil */
-html.ma-garage .gh-hero { container-type: inline-size; position: relative; display: flex; align-items: flex-end; overflow: hidden; min-height: clamp(7.2rem, 26.5vw, 14rem); padding: clamp(.7rem, 3.4vw, 1.3rem) clamp(.8rem, 4vw, 1.5rem); border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
-html.ma-garage a.gh-hero:hover, html.ma-garage a.gh-hero:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
-html.ma-garage a.gh-hero:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-html.ma-garage .gh-hero .gh-title { position: relative; z-index: 1; width: max-content; max-width: 100%; margin: 0; font-size: clamp(1.2rem, 9.4cqw, 4.2rem); line-height: 1.02; }
-.gh-tagrow { position: absolute; z-index: 1; left: clamp(.8rem, 4vw, 1.5rem); top: clamp(.7rem, 3.4vw, 1.3rem); display: flex; align-items: center; gap: max(.5rem, 1.8cqw); }
-.gh-tag { display: inline-flex; align-items: center; gap: .5em; height: max(1.45rem, 3.8cqw); padding: 0 max(.6rem, 1.9cqw); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated)); color: var(--accent-ink, var(--accent)); font: 700 max(.52rem, 1.55cqw)/1 var(--font-sans, 'Inter', system-ui, sans-serif); letter-spacing: .15em; text-transform: uppercase; white-space: nowrap; }
-.gh-tag svg { width: .9em; height: .9em; fill: var(--accent); flex: none; }
-.gh-dots { width: max(3.5rem, 16cqw); height: auto; fill: var(--accent); opacity: .5; }
-.gh-det { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
-.gh-det .dl { stroke: var(--accent); opacity: .5; }
-.gh-det .ds { fill: var(--accent); }
-.gh-hero.gh-nodet .gh-det { display: none; }
-.gh-hero-art { --ra: min(51.5cqw, 24rem); position: absolute; width: var(--ra); height: var(--ra); right: calc(var(--ra) * -.2286); bottom: calc(var(--ra) * -.386); pointer-events: none; overflow: visible; }
-.gh-hero-art .gh-rot { fill: var(--accent); }
-.gh-hero-art .gh-fl { fill: var(--bg-elevated); }
-.gh-hero-art .gh-n { fill: var(--color-ink); font: 700 20px var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
-.gh-hero-art .gh-j { fill: var(--color-ink); font: 700 6px var(--font-sans, system-ui, sans-serif); letter-spacing: 1.1px; }
-html.ma-garage .gh-title em { overflow-wrap: anywhere; }
-
-/* bouton dynamique de l'accueil : une illustration par état (pack, roue, défis, succès, pack bonus, calme) ; vert plein quand il y a quelque chose à récupérer */
+/* bouton dynamique du profil : une illustration par état (pack, roue, défis, succès, pack bonus, calme) ; vert plein quand il y a quelque chose à récupérer */
 html.ma-garage a.gh-cta.gh-cta2 { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; gap: 0; overflow: hidden; height: auto; min-height: 7.75rem; padding: 1rem 1.3rem 1.1rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); box-shadow: none; text-align: left; --i1: var(--accent); --i2: color-mix(in srgb, var(--accent) 58%, var(--bg-elevated)); --i3: color-mix(in srgb, var(--accent) 28%, var(--bg-elevated)); }
 html.ma-garage a.gh-cta.gh-cta2.ready { border-color: transparent; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 66%, #000)); color: var(--on-accent, #fff); box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--accent) 80%, #000); --i1: var(--on-accent, #fff); --i2: color-mix(in srgb, var(--on-accent, #fff) 60%, var(--accent)); --i3: color-mix(in srgb, var(--accent) 62%, #000); }
 html.ma-garage a.gh-cta2, html.ma-garage a.gh-cta2:hover { text-decoration: none; }
@@ -147,8 +126,7 @@ html.ma-garage .home-contest-card .hc-go { display: inline-block; justify-self: 
 /* espacement unique entre tous les blocs de l'accueil du pilote */
 html.ma-garage #page-home.page-on { --gh-gap: .7rem; gap: var(--gh-gap); }
 html.ma-garage #page-home.page-on > section { margin-block: 0; }
-html.ma-garage #page-home.page-on > #home-garage, html.ma-garage #page-home.page-on > #cod-home, html.ma-garage #page-home.page-on > #home-garage-rest, html.ma-garage #page-home.page-on > #home-contest { padding-block: 0; }
-html.ma-garage #page-home.page-on > #home-garage-rest { display: flex; flex-direction: column; gap: var(--gh-gap); }
+html.ma-garage #page-home.page-on > #cod-home, html.ma-garage #page-home.page-on > #home-contest { padding-block: 0; }
 html.ma-garage .gh-rest > * { margin: 0; }
 html.ma-garage .gh-rest .gh-grid, html.ma-garage .gh-rest .gh-duo { gap: var(--gh-gap); }
 html.ma-garage .gh-rest .gh-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }

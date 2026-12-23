@@ -207,7 +207,7 @@
   }
 
   function decorateProfile(uid) {
-    const host = document.getElementById("pub-social");
+    const host = document.getElementById("pub-src");   // affiché dans le menu « ⋯ » du profil
     if (!host) return;
     let b = document.getElementById("pub-mute-btn");
     const show = C.isAdmin && C.user && uid !== C.user.uid && !C.MA.admins.has(uid);

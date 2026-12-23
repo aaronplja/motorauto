@@ -52,10 +52,10 @@ ok("avatars : jamais étirés (badge d'en-tête du chat)", () => {
   assert.ok(/\.conv-badge \.avatar \{ position: absolute; inset: 0;[^}]*object-fit: cover/.test(c), "avatar du badge en absolu 100 %");
   assert.ok(/aspect-ratio: 1 \/ 1/.test(read("css/components/float.css")), "avatars ronds : ratio 1/1");
 });
-ok("accueil : un seul bandeau garage (pas de dessins concurrents)", () => {
+ok("pilote : un seul tableau de bord (pas de dessins concurrents)", () => {
   const g = read("js/garage-home.js");
   assert.ok(/let painting = false/.test(g) && /async function paint1\(/.test(g), "verrou anti-chevauchement");
-  assert.ok(/querySelectorAll\("#home-garage"\)\.forEach\(\(x, i\) => \{ if \(i\) x\.remove\(\); \}\)/.test(g), "doublons retirés");
+  assert.ok(!/home-garage/.test(g) && (read("index.html").match(/id="pilot-garage"/g) || []).length === 1, "tableau de bord : une seule place, sur le profil");
 });
 ok("filtre : glissement sans rebond", () => {
   const t = read("css/themes/themefix.css");
@@ -225,7 +225,7 @@ ok("apparition des pages sans clignotement, espace Pilotes harmonisé, croix uni
   assert.ok(/<script defer src="js\/page-reveal\.js"><\/script>/.test(idx), "script chargé par la page");
   assert.ok(/classList\.add\(cls\)/.test(rv) && /page-chat/.test(rv) && /"ma:route"/.test(rv), "seuls les blocs présents au changement de page sont étiquetés, jamais le salon");
   const rt = read("js/router.js");
-  assert.ok(!/\["Carte", "#\/communaute\/carte"/.test(rt) && /tab === "evenements" \|\| r\.params\.tab === "carte"/.test(rt), "Sorties et Carte réunies dans la barre de la communauté");
+  assert.ok(!/"Sorties"/.test(read("js/router.js")), "Sorties supprimées de la barre de la communauté");
   assert.ok(/wrap\.insertBefore\(nav, wrap\.firstElementChild\)/.test(rt), "barre de l'espace Pilotes toujours en tête de page");
   const ps = read("css/components/pilotspace.css");
   assert.ok(/nav\[data-section="pilotes"\]\.play-bar:not\(\.inner\)/.test(ps) && /html \.play-bar\.inner \.play-back \{ align-self: stretch/.test(ps), "carte de navigation unique et bouton retour aligné");

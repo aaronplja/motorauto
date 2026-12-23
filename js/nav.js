@@ -9,6 +9,7 @@
   let layer = null, lastFocus = null;
 
   const ICON = {
+    car: '<path d="M5 17H3v-5l2-5h13l3 5v5h-2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M9.500 17.500h5M4 12h16"/>',
     garage: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
     cards: '<rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><path d="M9 3.5h8a2 2 0 0 1 2 2V17"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>',
@@ -38,7 +39,8 @@
       ? `<div class="me-card"><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Pilote connecté"}</small></div></div>`
       : `<div class="me-card guest"><div class="me-who"><b>Bienvenue sur MOTORAUTO</b><small>Connecte-toi pour ton garage, tes cartes et le salon.</small></div><button type="button" class="cta-btn me-login" data-me="login">Connexion</button></div>`;
     const rows = [
-      user ? row("#/pilotes", "user", "Mon espace") : "",
+      user ? row("#/pilotes", "user", "Pilote") : "",
+      user ? row("#/garage/suivi", "car", "Suivi de ma voiture") : "",
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
       row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO</span>'),
       (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
@@ -114,7 +116,7 @@
   window.addEventListener("hashchange", () => { if (isOpen()) close(); });
   window.addEventListener("resize", () => { if (isOpen()) close(); });
   // connecté : le bouton du compte devient une simple roue crantée ; visiteur : « Connexion »
-  // barre du bas : l'onglet « Profil » affiche la photo (et le cadre équipé) du pilote connecté
+  // barre du bas : l'onglet « Pilote » affiche la photo (et le cadre équipé) du pilote connecté
   function syncTab() {
     const av = $("touch-pilot-av"); if (!av) return;
     const c = ctx(), u = c.user;

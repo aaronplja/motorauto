@@ -1,5 +1,5 @@
 /**
- * MOTORAUTO — bouton flottant « Pack du jour » : visible sur les pages (sauf l'accueil, qui a déjà le gros bouton)
+ * MOTORAUTO — bouton flottant « Pack du jour » : visible sur les pages (sauf son propre profil, qui a déjà le bouton dynamique)
  * tant que le pack gratuit du jour n'a pas été ouvert. Il ne touche pas aux barres du site.
  */
 (function () {
@@ -13,10 +13,10 @@
     btn.hidden = false;
   }
   function tick() {
-    const h = location.hash;
+    const h = location.hash, own = !!(C && C.user && (h.startsWith("#/pilotes") || h === "#/pilote/" + encodeURIComponent(C.user.uid)));
     const ae = document.activeElement, typing = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
     // jamais par-dessus un formulaire : pages de saisie (réglages, contact, admin), champ en cours d'édition ou fenêtre ouverte
-    const skip = !C || !C.user || h === "" || h === "#" || h === "#/" || /^#\/(jouer|reglages|contact|admin|chat|garage\/voitures)/.test(h) || typing || document.body.classList.contains("modal-open");
+    const skip = !C || !C.user || own || /^#\/(jouer|reglages|contact|admin|chat|garage\/voitures)/.test(h) || typing || document.body.classList.contains("modal-open");
     if (skip || !window.MACards || !window.MAGame) return show(false);
     const doc = window.MACards.mine(); if (!doc) return show(false);
     show(doc.lastPack !== window.MAGame.day());
