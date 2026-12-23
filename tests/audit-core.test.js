@@ -186,3 +186,8 @@ ok("accueil : bulles « stories » (voiture du jour, série, concours photo) à 
   assert(/G\.badgeReward/.test(hs) && /MAContest\.vote/.test(hs), "vraies récompenses, même vote que la page du concours");
   assert(/register\("Contest"/.test(ct) && /ma:contest/.test(ct));
 });
+ok("ordinateur : barre du haut avec Pilote et Communauté distincts, bulles en forme de rotor", () => {
+  const h = read("index.src.html"), rt = read("js/router.js"), st = read("css/components/stories.css");
+  assert(/href="#\/communaute" data-nav="communaute"/.test(h) && /href="#\/pilotes" data-nav="pilotes"/.test(h) && /const COMMU = /.test(rt));
+  assert(/css\/components\/desktop\.css/.test(h) && /--rotor-ring/.test(st) && /rotate\(-6\)/.test(st) && /class="st-camera"/.test(read("js/home-stories.js")));
+});

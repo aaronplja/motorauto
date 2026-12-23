@@ -1,0 +1,35 @@
+/* Ordinateur (1000 px et plus) : mise en page des écrans pensés d'abord pour le téléphone */
+@media (min-width: 1000px) {
+  /* barre du haut : bouton sélectionné en relief, couleur d'accent, comme la barre du bas du téléphone */
+  html .desktop-navigation .nav-link.active, html[data-tone="dark"] .desktop-navigation .nav-link.active { color: var(--on-accent, #fff) !important; border-color: rgba(255, 255, 255, .35);
+    background: linear-gradient(180deg, color-mix(in srgb, #fff 14%, transparent), transparent 55%), color-mix(in srgb, var(--accent) 92%, transparent) !important;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3px 6px rgba(0, 0, 0, .14), 0 10px 18px -10px var(--accent), 0 2px 6px rgba(0, 0, 0, .18); }
+  html .desktop-navigation .nav-link.active svg { color: inherit; }
+
+  /* menus en tuiles : une seule rangée de tuiles égales, plus de bandeau vide */
+  html .hub-grid-main:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  html .hub-grid-main:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+  html .hub-grid.hub-grid-main:has(> :nth-child(3):last-child) > .hub-tile, html .hub-grid.hub-grid-main:has(> :nth-child(5):last-child) > .hub-tile { grid-column: auto; min-height: 13.5rem; }
+  html .hub-grid-main:has(> :nth-child(5):last-child) .hub-txt b { font-size: 1.25rem; }
+  html #page-main .hub-grid-main > .hub-tile.hub-full.hub-art-s, html .hub-grid-main > .hub-tile.hub-full { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  html .hub-grid-main > .hub-tile.hub-full .hub-txt { max-width: 100%; }
+  html .hub-grid-main > .hub-tile.hub-full > .hub-art.hub-art-s { top: .9rem; right: .9rem; height: 52%; }
+
+  html .hub-grid-main:has(> :nth-child(3):last-child) .hub-txt b { font-size: 1.45rem; }
+  html .hub-grid-main > .hub-tile.hub-full > .hub-art:not(.hub-art-s) { max-width: 56%; }
+  html .hub-grid-main > .hub-tile.hub-full[href="#/campagne"] > .hub-art { inset: 0 auto 0 56%; width: auto; height: 100%; max-width: none; transform: none; }
+
+  /* Cartes : trois tuiles puis deux rangées de deux */
+  html .cg-hubbtns { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  html .cg-hubbtns > .cg-hb { grid-column: span 2; }
+  html .cg-hubbtns > .cg-shopbtn { grid-column: span 3; min-height: 8rem; }
+
+  /* bulles de l'accueil plus grandes */
+  .home-stories { gap: 1.6rem; min-height: 9.4rem; overflow: visible; }
+  .hs-b { width: 8.2rem; }
+  .hs-r { width: 8.2rem; height: 8.2rem; margin: -1.15rem 0 -.2rem; }
+  .hs-b small { font-size: .9rem; }
+  .hs-fire b { font-size: 1.9rem; }
+  .hs-b:hover .hs-r { transform: scale(1.05) rotate(3deg); }
+}
+@media (min-width: 1000px) and (max-width: 1279px) { html .desktop-navigation .nav-link { width: auto; min-width: 64px; padding: 0 .55rem; } }

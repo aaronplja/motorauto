@@ -137,10 +137,12 @@
     }
   }
 
+  const COMMU = ["community", "commcar", "club", "clubs", "leaderboard", "circuit", "market"];
   function setActiveNav(name, tab) {
     const key = name === "play" && tab === "cadres" ? "pilotes" : NAV_OF[name] || "";   // « Cadres et titres » s'ouvre depuis le profil
+    const top = COMMU.includes(name) ? "communaute" : key;   // barre du haut (ordinateur) : Communauté et Pilote sont deux entrées distinctes
     document.querySelectorAll(".desktop-navigation .nav-link").forEach((l) => {
-      const on = l.dataset.nav === key;
+      const on = l.dataset.nav === top;
       l.classList.toggle("active", on);
       if (on) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
     });
