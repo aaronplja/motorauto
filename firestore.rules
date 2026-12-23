@@ -915,17 +915,6 @@ service cloud.firestore {
     }
 
     // --- Propositions d'échange : visibles par les deux pilotes et l'admin ; créées / traitées par le serveur (Cloud Functions)
-    // --- Éditeur visuel de l'interface : mise en page publiée (lisible par tous) et brouillon / versions (admins uniquement)
-    match /ui_layout/{docId} {
-      allow read: if docId == 'live' || isAdmin();
-      allow create, update: if isAdmin() && (docId == 'live' || docId == 'draft') && request.resource.data.layout is string && request.resource.data.layout.size() < 900000;
-      allow delete: if false;
-    }
-    match /ui_layout_versions/{vid} {
-      allow read, create, delete: if isAdmin();
-      allow update: if false;
-    }
-
     // --- Batailles de cartes entre joueurs : créées et menées par le serveur (Cloud Functions) ; lisibles par les deux joueurs
     match /card_battles/{bid} {
       allow read: if signedIn() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
@@ -1333,34 +1322,6 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['days'])
         && request.resource.data.days is map
         && request.resource.data.days.size() <= 80;
-    }
-
-    // --- Mentorat : pilotes volontaires (niveau 4 et plus, vérifié côté appli) et demandes
-    match /mentors/{uid} {
-      allow read: if true;
-      allow create, update: if isOwner(uid) && notMuted()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.get('avatar', '').size() <= 500
-        && request.resource.data.createdAt == request.time;
-      allow delete: if isOwner(uid) || isAdmin();
-    }
-    match /mentor_requests/{rid} {
-      allow read: if true;
-      allow create: if signedIn() && notMuted()
-        && rid == request.resource.data.mentorUid + '_' + request.auth.uid
-        && request.resource.data.keys().hasOnly(['mentorUid', 'uid', 'name', 'status', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.mentorUid != request.auth.uid
-        && request.resource.data.status == 'open'
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.createdAt == request.time
-        && exists(/databases/$(database)/documents/mentors/$(request.resource.data.mentorUid));
-      allow update: if signedIn() && resource.data.mentorUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status == 'accepted';
-      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // --- Réponses toutes prêtes de la messagerie (admins) ---

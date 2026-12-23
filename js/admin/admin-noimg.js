@@ -128,7 +128,7 @@
   }
 
   function sync() {
-    const host = document.getElementById("open-site-editor"); if (!host) return;
+    const host = document.getElementById("admin-tools-slot"); if (!host) return;
     let b = document.getElementById("ani-btn");
     if (!(C && C.isAdmin)) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "ani-btn"; b.className = "cta-btn btn-ghost"; b.textContent = "🖼️ Voitures sans image"; b.onclick = open; host.insertAdjacentElement("afterend", b); }

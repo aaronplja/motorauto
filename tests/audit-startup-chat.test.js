@@ -226,10 +226,8 @@ ok("apparition des pages sans clignotement, espace Pilotes harmonisé, croix uni
   assert.ok(/classList\.add\(cls\)/.test(rv) && /page-chat/.test(rv) && /"ma:route"/.test(rv), "seuls les blocs présents au changement de page sont étiquetés, jamais le salon");
   const rt = read("js/router.js");
   assert.ok(!/"Sorties"/.test(read("js/router.js")), "Sorties supprimées de la barre de la communauté");
-  assert.ok(/wrap\.insertBefore\(nav, wrap\.firstElementChild\)/.test(rt), "barre de l'espace Pilotes toujours en tête de page");
-  const ps = read("css/components/pilotspace.css");
-  assert.ok(/nav\[data-section="pilotes"\]\.play-bar:not\(\.inner\)/.test(ps) && /html \.play-bar\.inner \.play-back \{ align-self: stretch/.test(ps), "carte de navigation unique et bouton retour aligné");
-  assert.ok(/css\/components\/pilotspace\.css/.test(idx) && /css\/base\/closebtn\.css/.test(idx), "feuilles chargées");
+  assert.ok(!/data-section=/.test(idx) && !/class="back-link/.test(idx), "plus aucune barre d'accès rapide dans les pages");
+  assert.ok(/css\/components\/page-head\.css/.test(idx) && /css\/base\/closebtn\.css/.test(idx), "feuilles chargées");
   const cb = read("css/base/closebtn.css");
   ["dialog-close-btn", "ov-x", "ac-x", "guide-x", "me-close", "pe-x", "vt-x", "lightbox-x", "lightbox-close"].forEach((c) => assert.ok(cb.indexOf("." + c) >= 0, "croix : " + c));
   assert.ok(/display: inline-flex !important; align-items: center; justify-content: center/.test(cb) && /mask: var\(--x-mask\)/.test(cb), "croix dessinée au centre exact");
@@ -299,19 +297,16 @@ ok("design system : en-tête unique, échelle de texte ≥ 12 px, cartes et bout
   });
   assert.deepStrictEqual(small, [], "texte plus petit que 12 px : " + small.slice(0, 5).join(" | "));
   assert.ok(/--btn-h: 44px/.test(sys) && /--btn-h-sm: 36px/.test(sys) && /--r-card/.test(sys) && /--r-tile/.test(sys) && /--r-row/.test(sys), "échelle de boutons et trois rayons de carte");
-  assert.ok(/status-tag-verified">Jouer<\/span><h1 class="page-title">Mode duel/.test(idx), "étiquette de section sur chaque page");
-  assert.ok(/ma\.tab\./.test(read("js/router.js")), "dernier onglet de chaque section mémorisé");
+  assert.ok((idx.match(/class="page-head hd"/g) || []).length >= 25, "même en-tête (retour + titre) sur toutes les pages");
+  assert.ok(!/ma\.tab\./.test(read("js/router.js")), "une section s'ouvre toujours sur son menu");
   assert.ok(/typing/.test(read("js/game/fab-pack.js")) && /reglages\|contact\|admin/.test(read("js/game/fab-pack.js")), "bouton flottant masqué sur les formulaires");
   assert.ok(/nEng/.test(read("js/app.js")) && /catégorie<\/small>/.test(read("js/app.js")), "fiche voiture : deuxième rangée d'essentiels");
   assert.ok(/"🚧":"warn"/.test(read("js/emoji-icons.js")), "émojis restants reliés aux icônes");
 });
 ok("structure : Pilotes = Mon espace / Communauté / Classement, libellés uniques, accueil réordonné, tuiles de Jouer, squelettes, profil hiérarchisé", () => {
   const rt = read("js/router.js"), idx = read("index.src.html");
-  assert.ok(/PILOT_GROUPS = \[\["espace", "Mon espace"\], \["communaute", "Communauté"\], \["classement", "Classement"\]\]/.test(rt), "trois univers dans Pilotes");
-  const sub = rt.slice(rt.indexOf("espace: [[\"Profil\""), rt.indexOf("communaute: [[\"Fil\""));
-  ["Profil", "Suivi"].forEach((l) => assert.ok(!sub.includes('["' + l + '"'), "Mon espace n'a plus de barre : " + l)); ["Aperçu", "Mes voitures", "Réglages"].forEach((l) => assert.ok(!sub.includes('["' + l + '"'), "Mon espace ne contient plus " + l));
-  assert.ok(/\["Garages", "#\/communaute\/voitures"/.test(rt) && /\["Modèles", "#\/classement\/voitures"/.test(rt) && /\["profil", "Compte"\]/.test(rt), "libellés en double renommés");
-  assert.ok(idx.indexOf('id="home-contest"') < idx.indexOf('id="home-feed-sec"') && idx.indexOf('id="home-feed-sec"') < idx.indexOf('id="home-community"'), "accueil : défi et sorties avant le fil, puis les garages");
+  assert.ok(/id="comm-hub-classements"/.test(idx) && /class="set-hub/.test(idx), "Classement et Réglages s'ouvrent sur un menu");
+  assert.ok(!/id="home-feed-sec"|id="home-community"/.test(idx) && idx.indexOf('id="brand-marquee"') > idx.indexOf('id="cathub-root"'), "accueil allégé, bandeau des marques dans le catalogue");
   assert.ok(/hub-grid \{ grid-template-columns: repeat\(2/.test(read("css/system.css")), "tuiles de Jouer en deux colonnes");
   assert.ok(!/<div class="empty-note">Chargement/.test(read("js/app.js")) && /skel-wrap/.test(read("js/app.js")), "squelettes à la place des « Chargement… »");
   assert.ok(idx.indexOf('id="pub-social"') < idx.indexOf('class="pv3-actions"'), "profil : chiffres clés avant les actions");

@@ -130,9 +130,9 @@
     });
   }
 
-  // bouton dans la page Administration (sous « Ouvrir l'éditeur visuel »)
+  // bouton dans la page Administration (outils)
   function syncBtn() {
-    const host = document.getElementById("open-site-editor");
+    const host = document.getElementById("admin-tools-slot");
     let b = document.getElementById("ma-maint-btn");
     if (!host) return;
     if (!(C && C.isAdmin)) { if (b) b.remove(); return; }

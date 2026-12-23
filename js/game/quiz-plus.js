@@ -213,7 +213,7 @@
     if (a.length) addWrong({ q: txt, o, a });
   }
   function adminBtn() {
-    const host = document.getElementById("ani-btn") || document.getElementById("open-site-editor"); let b = document.getElementById("qzp-admin-btn");
+    const host = document.getElementById("ani-btn") || document.getElementById("admin-tools-slot"); let b = document.getElementById("qzp-admin-btn");
     if (!(C && C.isAdmin) || !host) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "qzp-admin-btn"; b.className = "cta-btn btn-ghost"; b.textContent = "❓ Questions proposées"; b.onclick = adminOpen; host.insertAdjacentElement("afterend", b); }
   }

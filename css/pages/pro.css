@@ -118,7 +118,6 @@
 @media (max-width: 480px) { .mp-hero { padding: 1.1rem .95rem; } .mpa-edit-row { grid-template-columns: minmax(0, 1fr); } .mpa-mini button { min-width: 44px; min-height: 44px; } }
 
 /* titre de la page : « MOTORAUTO » ne se coupe jamais, même à 320 px */
-#page-pro .page-title { font-size: clamp(1.9rem, 9.5vw, 3.4rem); overflow-wrap: normal; word-break: keep-all; }
 
 /* ---- admin PRO : sections, fiches, accès offerts */
 .mpa-tabs { display: flex; flex-wrap: wrap; gap: .35rem; padding: .3rem; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line); }

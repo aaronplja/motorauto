@@ -151,8 +151,6 @@
 .club-clash h3{margin:0 0 6px}.club-clash p{margin:4px 0;font-size:.88rem}
 .clash-last.won{color:#27c07a}.clash-last.lost{color:#ff7a7a}
 .mm-region{max-width:190px;font-size:.78rem;border-radius: 999px;padding:5px 10px}
-.mentor-zone{margin-top:12px;padding:12px;border-radius: 12px;background:rgba(80,180,255,.08);display:grid;gap:8px}
-.mentor-zone p{margin:0}.mentor-reqs{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mentor-reqs li{display:flex;gap:8px;align-items:center;justify-content:space-between}
 
 /* Bouton pass de saison (haut de Jouer) : fond du site, contour bronze */
 .ssn-cta-wrap{margin:0 0 14px}

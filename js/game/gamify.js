@@ -22,11 +22,11 @@
     if (loading) return loading;
     loading = (async () => {
       const app = window.MAApp;
-      const [laps, , usersSnap, streakSnap, colSnap, entSnap, winSnap, gsSnap, wlSnap, flSnap, mentSnap] = await Promise.all([
+      const [laps, , usersSnap, streakSnap, colSnap, entSnap, winSnap, gsSnap, wlSnap, flSnap] = await Promise.all([
         safe(app.getLaps(), []), safe(window.MASocial ? window.MASocial.loadStats(force) : null, null), safe(C.db.collection("users").limit(400).get(), null),
         safe(C.db.collection("streaks").limit(500).get(), null), safe(C.db.collection("collections_public").limit(500).get(), null),
         safe(C.db.collection("contest_entries").where("status", "==", "approved").limit(500).get(), null), safe(C.db.collection("contests").limit(80).get(), null),
-        safe(C.db.collection("gstats").limit(500).get(), null), safe(C.db.collection("wishlists").limit(500).get(), null), safe(C.db.collection("follows").limit(500).get(), null), safe(C.db.collection("mentor_requests").where("status", "==", "accepted").limit(500).get(), null)
+        safe(C.db.collection("gstats").limit(500).get(), null), safe(C.db.collection("wishlists").limit(500).get(), null), safe(C.db.collection("follows").limit(500).get(), null)
       ]);
       if (window.MACards && window.MACards.loadRarOv) await safe(window.MACards.loadRarOv(), null);
       await safe(app.loadCommunityOnce ? app.loadCommunityOnce() : null, null);
@@ -76,7 +76,6 @@
       });
       if (gsSnap) gsSnap.forEach((d) => { const x = d.data(), s = get(d.id); s.fuse = Number(x.fuse) || 0; s.sold = Number(x.sold) || 0; s.bought = Number(x.bought) || 0; s.pm = Number(x.pmBest) || 0; s.quizDone = Number(x.quizDone) || 0; s.quizPerfect = Number(x.quizPerfect) || 0; s.quizL3 = Number(x.quizL3) || 0; s.quizPts = Number(x.quizPts) || 0; });
       if (wlSnap) wlSnap.forEach((d) => { get(d.id).wish = ((d.data().ids) || []).length; });
-      if (mentSnap) mentSnap.forEach((d) => { const x = d.data(); if (x.mentorUid) get(x.mentorUid).mentored++; });
       if (flSnap) flSnap.forEach((d) => { const x = d.data(); get(d.id).follows = ((x.cars) || []).length + ((x.brands) || []).length; });
       if (entSnap) entSnap.forEach((d) => { const x = d.data(); if (x.uid) get(x.uid).entries++; });
       if (winSnap) winSnap.forEach((d) => { const x = d.data(); if (x.winnerUid) get(x.winnerUid).wins++; });

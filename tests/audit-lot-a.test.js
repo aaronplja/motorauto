@@ -4,7 +4,7 @@ const { assert, read, ok } = require("./_helpers");
 
 ok("CLS : la marge négative du hero est contenue dans #page-home (UI-206)", () => { assert(/#page-home\.page-on \{ display: flow-root; \}/.test(read("css/system.css"))); });
 ok("tailles minimales de texte (UI-202)", () => { const c = read("css/system.css"); assert(/max\(12px, \.8em\)/.test(c) && /\.spec-u \{ font-size: max\(11px/.test(c)); });
-ok("un h1 sur Contact et sur l'accueil (UX-201)", () => { assert(/<h1>Une idée/.test(read("pages/contact.html")) && /id="home-sr-h1"/.test(read("pages/home.html"))); });
+ok("un h1 sur Contact et sur l'accueil (UX-201)", () => { assert(/<h1 class="page-title">Contact/.test(read("pages/contact.html")) && /id="home-sr-h1"/.test(read("pages/home.html"))); });
 ok("focus sur le titre après changement de page, bandeau hors-ligne, claviers mobiles (UX-202/205/207)", () => {
   const j = read("js/ux-polish.js"); assert(/h\.focus\(\{ preventScroll: true \}\)/.test(j) && /ma-offline/.test(j) && /enterkeyhint/.test(j) && /inputmode/.test(j));
 });

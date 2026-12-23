@@ -1,16 +1,8 @@
   <div class="page page-layer" id="admin-panel-modal" data-page="admin">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-        <div class="page-head-text">
-          <span class="status-tag-verified">Administration</span>
-          <h1 class="page-title">Administration</h1>
-          <p class="page-sub">Tableau de bord, modération, catalogue et journal des actions.</p>
-          <button type="button" class="cta-btn fill-btn" id="open-site-editor">Ouvrir l'éditeur visuel de l'interface</button>
-        </div>
-        
-      </header>
-    <nav data-section="admin"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Administration</h1></header>
     <section class="tab-panel" data-tab="tableau" hidden>
+      <div class="admin-quick admin-tools"><i id="admin-tools-slot" hidden></i></div>
       <div class="adm-block-head"><h2>À traiter</h2><span>Ce qui attend une décision</span></div>
       <div id="admin-inbox"><div class="empty-note">Chargement…</div></div>
       <div id="adm-dash"></div>

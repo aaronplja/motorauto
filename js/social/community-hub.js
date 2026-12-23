@@ -1,5 +1,5 @@
 /**
- * MOTORAUTO — pages d'accueil des trois groupes de la Communauté (Pilotes, Clubs, Classements), présentées comme celles de « Jouer ».
+ * MOTORAUTO — menus en tuiles de la Communauté et des Classements, présentés comme ceux de « Jeux ».
  */
 (function () {
   "use strict";
@@ -20,27 +20,19 @@
       ${tile("#/communaute/pilotes", I.membres, "Membres", "Retrouve les pilotes.", "", "membres")}
       ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures des pilotes.", "", "garages")}
       ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club.", "", "clubs")}
-      ${tile("#/classement/chronos", I.classement, "Classement", "Chronos et records.", "", "classement")}
+      ${tile("#/classement", I.classement, "Classement", "Chronos et records.", "", "classement")}
     </div>`,
-    pilotes: () => `<div class="hub-grid">
-      ${tile("#/communaute/pilotes", "👥", "Liste des pilotes", "Retrouve les pilotes.", "hub-feature", "membres")}
-      ${tile("#/communaute/voitures", "🚗", "Voitures des pilotes", "Les voitures des pilotes.", "", "garages")}
-      ${tile("#/communaute/fil", "📰", "Fil d'actualité", "L'actualité des pilotes.", "", "fil")}
-      ${tile("#/chat", "💬", "Salon", "Discute en direct.")}
-    </div>`,
-    clubs: () => `<div class="hub-grid">
-      ${tile("#/clubs", "🛡️", "Clubs", "Rejoins un club.", "hub-feature", "clubs")}
-    </div>`,
-    classements: () => `<div class="hub-grid">
-      ${tile("#/classement/chronos", "⏱️", "Chronos", "Meilleurs temps.", "hub-feature")}
-      ${tile("#/classement/circuits", "🏁", "Circuits", "Circuits et records.")}
-      ${tile("#/classement/voitures", "🚘", "Voitures", "Voitures préférées.")}
-      ${tile("#/classement/pilotes", "🏆", "Pilotes", "XP et niveau.")}
-      ${tile("#/classement/collection", "🎴", "Cartes", "Collectionneurs.")}
+    classements: () => `<div class="hub-grid hub-grid-main">
+      ${tile("#/classement/chronos", "⏱️", "Chronos", "Meilleurs temps.", "", "classement")}
+      ${tile("#/classement/circuits", "🏁", "Circuits", "Circuits et records.", "", "circuits")}
+      ${tile("#/classement/voitures", "🚘", "Modèles", "Voitures préférées.", "", "vehicules")}
+      ${tile("#/classement/pilotes", "🏆", "Pilotes", "XP et niveau.", "", "membres")}
+      ${tile("#/classement/collection", "🎴", "Cartes", "Collectionneurs.", "", "boutique")}
     </div>`
   };
   function draw() { Object.keys(HUBS).forEach((k) => { const el = document.getElementById("comm-hub-" + k); if (el) el.innerHTML = HUBS[k](); }); }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    ctx.Router.register("community", { enter: (p) => { document.body.dataset.commTab = p.tab || ""; if (p.tab === "apercu" || /^hub-/.test(p.tab || "")) draw(); } });
+    ctx.Router.register("community", { enter: (p) => { document.body.dataset.commTab = p.tab || ""; if (p.tab === "apercu") draw(); } });
+    ctx.Router.register("leaderboard", { enter: (p) => { if (p.tab === "apercu") draw(); } });
   });
 })();

@@ -8,7 +8,6 @@
 }
 
 /* ---- UI-01 : un seul gabarit d'en-tête de page (étiquette, titre, sous-titre, filet) */
-.page-head:not(:has(.garage-id)) { border-top: 1px solid var(--stroke-line); padding-top: .9rem; }
 .page-head .status-tag-verified { letter-spacing: .16em; }
 .page-head .page-title { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.08; text-wrap: balance; }
 .page-head .page-sub { max-width: 60ch; }

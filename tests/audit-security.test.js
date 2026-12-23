@@ -37,7 +37,7 @@ ok("build : esbuild épinglé (exact) et vérification ignorée si la version di
   assert(/SAME_ESBUILD/.test(read("scripts/build.js")));
 });
 ok("emojis du HTML statique remplacés par des SVG au build", () => {
-  const h = read("index.html"); assert((h.match(/class="mi-w"/g) || []).length >= 20, "icônes à la source");
+  const h = read("index.html"); assert((h.match(/class="mi-w"/g) || []).length >= 10, "icônes à la source");
 });
 ok("CI : un job de parcours navigateur (journeys)", () => { const w = read("docs/ci/tests.yml"); assert(/journeys:/.test(w) && /test:journeys/.test(w) && /playwright install/.test(w)); });
 

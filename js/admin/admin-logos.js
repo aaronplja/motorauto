@@ -127,7 +127,7 @@
   }
 
   function sync() {
-    const host = document.getElementById("ani-btn") || document.getElementById("open-site-editor"); if (!host) return;
+    const host = document.getElementById("ani-btn") || document.getElementById("admin-tools-slot"); if (!host) return;
     let b = document.getElementById("abl-btn");
     if (!(C && C.isAdmin)) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "abl-btn"; b.className = "cta-btn btn-ghost"; b.textContent = "Logos de marques"; b.onclick = open; host.insertAdjacentElement("afterend", b); }

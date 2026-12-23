@@ -392,7 +392,7 @@
   async function acRender() {
     const root = rootOf("achievements"); if (!root) return;
     if (!C.user) { root.innerHTML = loginNote(T("voir tes succès")); return; }
-    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4)$/.test(b.id));
+    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/.test(b.id));
     const toClaim = (b) => earned.has(b.id) && !rwDone(b.id), nClaim = B.filter(toClaim).length;
     const list = B.filter((b) => (ac.filter === "all" || (ac.filter === "claim" ? toClaim(b) : (ac.filter === "on") === earned.has(b.id))) && (ac.tier === "all" || (b.tier || "bronze") === ac.tier));
     const count = (t) => `${B.filter((b) => b.tier === t && earned.has(b.id)).length} / ${B.filter((b) => b.tier === t).length}`;

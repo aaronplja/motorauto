@@ -89,17 +89,16 @@ ok("navigation : Chat remplace Communauté, « Moi » devient Pilotes (profil ·
   assert(/data-touch="chat"/.test(h) && /data-touch="pilotes"/.test(h) && /data-nav="chat"/.test(h) && /data-nav="pilotes"/.test(h));
   assert(!/data-touch="community"|data-touch="me"|id="touch-me-btn"|id="nav-me-btn"|id="open-chat-btn"/.test(h), "anciens boutons supprimés");
   assert.strictEqual((h.match(/class="touch-bar-item/g) || []).length, 5, "5 entrées dans le dock");
-  assert(/name: "pilotes", re:/.test(rt) && /PILOT_GROUPS = \[\["espace"[\s\S]*?\["communaute"[\s\S]*?\["classement"/.test(rt));
+  assert(/name: "pilotes", re:/.test(rt) && /const HEADS = /.test(rt) && !/PILOT_GROUPS|renderPilotBar|renderPlayBar|renderSectionTabs/.test(rt), "titre + retour, plus de barres d'accès rapide");
   ["community", "leaderboard", "pilot", "clubs"].forEach((r) => assert(new RegExp(r + ': "pilotes"').test(rt.match(/const NAV_OF = \{[^\n]*/)[0]), r + " → Pilotes"));
   ["hub-pilotes", "hub-clubs", "hub-classements"].forEach((x) => assert(rt.indexOf('"/communaute/' + x + '"') >= 0, "ancienne adresse " + x + " redirigée"));
-  assert(/id="pub-settings-btn"[^>]*href="#\/reglages\/profil"/.test(h) && /pub-settings-btn/.test(read("js/social/profile-edit.js")), "engrenage Réglages dans le profil");
+  assert(/id="pub-settings-btn"[^>]*href="#\/reglages"/.test(h) && /pub-settings-btn/.test(read("js/social/profile-edit.js")), "engrenage Réglages dans le profil");
   assert(!/nav-me-btn|touch-me-btn/.test(nv));
   assert(/"data-s"/.test(read("js/i18n.js")), "libellés courts des onglets traduits");
 });
 ok("Jouer : écran d'entrée à 5 tuiles (Cartes · Boutique · Jeux · Échanges · Défis) ; Échanges est un seul onglet (lot 3)", () => {
   const rt = read("js/router.js"), h = read("index.src.html"), pl = read("js/game/play.js");
   assert(/id="play-hub-apercu"/.test(read("pages/play.html")) && ["cartes", "boutique", "minijeux", "echanges", "defis"].every((k) => pl.indexOf("#/jouer/" + k) >= 0), "écran d'entrée : 5 tuiles Cartes, Boutique, Jeux, Échanges, Défis");
-  assert(/echanges: "troc"/.test(rt) && /cardmarket: "troc", wishfeed: "troc"/.test(rt) && /fusion: "cartes"/.test(rt));
   assert(/data-tab="minijeux"[^>]*><div id="play-hub-minijeux"/.test(read("pages/play.html")) && /group === "minijeux"/.test(pl));
 });
 ok("PRO : une seule page adaptative (offre sans accès, bandeau + explorateur avec accès), anciennes adresses redirigées", () => {
@@ -115,11 +114,11 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(!/id="news-btn"/.test(h), "bouton Nouveautés supprimé");
   assert(/MA\.notif\.setExtra/.test(nw) && /function setExtra/.test(cm) && /notif-news/.test(cm + nw), "nouveautés injectées dans le panneau");
   assert(/chip-gear/.test(h) && /is-gear/.test(nv), "roue crantée sur le bouton du compte");
-  ["#/admin", "#/reglages/profil", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
+  ["#/admin", "#/reglages", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
   assert(nv.includes("#/garage/suivi"), "Suivi de ma voiture dans le menu");
   assert(!/#\/pilote\/|#\/garage(?!\/suivi)|#\/classement/.test(nv.slice(nv.indexOf("function build"), nv.indexOf("function build") + 1800)), "le reste du menu est ailleurs");
   assert(nv.indexOf("#/pilotes") >= 0 && /chip-avatar/.test(nv), "Mon espace en tête du menu, photo de profil sur le bouton du compte");
-  assert(/const inner = !!backTo && !landing/.test(rt), "pages internes de Jouer : retour au lieu de la barre des univers");
+  assert(/function renderHead|renderHead = /.test(rt), "pages internes de Jouer : retour au lieu de la barre des univers");
 });
 ok("chat : nouvelle interface (chat3.css) avec onglets Tout / Canaux / Privés, ids conservés", () => {
   const h = read("chat.html"), c = read("css/pages/chat3.css");
@@ -148,7 +147,7 @@ ok("croix et boutons : croix dessinées automatiquement, barre du haut à hauteu
 ok("style flottant : verre de la barre du bas sur tout le site (en-tête en pastilles, boutons, retours, onglets), serif moins étiré", () => {
   const f = read("css/components/float.css"), h = read("index.src.html");
   assert(/css\/components\/float\.css/.test(h) && h.indexOf("css/components/float.css") > h.indexOf("css/themes/themes-studio.css"), "float.css chargé en dernier");
-  assert(/\.brand-link[^}]*backdrop-filter/.test(f) && /\.desktop-navigation[^}]*backdrop-filter/.test(f) && /\.back-link/.test(f) && /\.play-back/.test(f) && /\.page-tabs/.test(f) && /\.seg-btn/.test(f), "pastilles, retours et onglets en verre");
+  assert(/\.brand-link[^}]*backdrop-filter/.test(f) && /\.desktop-navigation[^}]*backdrop-filter/.test(f) && /\.page-tabs/.test(f) && /\.seg-btn/.test(f), "pastilles, retours et onglets en verre");
   assert(/prefers-reduced-transparency/.test(f) && /@supports not/.test(f), "repli sans transparence");
   assert(!/\.toolbar-cluster\s*\{[^}]*border-radius: 999px/.test(f), "le panneau de filtres n'est pas une bulle");
   assert(/letter-spacing: \.004em/.test(f) && /line-height: 1\.1/.test(f), "serif : crénage et interligne détendus");

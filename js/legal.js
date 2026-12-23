@@ -103,14 +103,12 @@
         <p>Ces conditions peuvent évoluer ; la date de mise à jour figure en haut de page, et la poursuite de l'utilisation vaut acceptation. Elles sont soumises au droit français. Contact : ${mail()}.</p>`
     }
   };
-  const ORDER = ["mentions", "confidentialite", "cgu"];
 
   function render(params) {
     const key = DOCS[params.doc] ? params.doc : "mentions", d = DOCS[key];
-    const root = document.getElementById("legal-root"), title = document.getElementById("legal-title"), nav = document.getElementById("legal-nav");
+    const root = document.getElementById("legal-root"), title = document.getElementById("legal-title");
     if (!root) return;
     title.textContent = d.title;
-    nav.innerHTML = ORDER.map((k) => `<a class="page-tab${k === key ? " active" : ""}" href="#/legal/${k}"${k === key ? ' aria-current="page"' : ""}>${esc(DOCS[k].title)}</a>`).join("");
     root.innerHTML = d.html();
     document.title = d.title + " | MOTORAUTO";
   }

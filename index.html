@@ -42,10 +42,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=5ef2d21cf5","quiz":"js/lazy-quiz.min.js?v=8b63385a7d","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=2996071cef"></script>
+  <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=13b1a4432e","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
+  <script defer src="js/bundle1.min.js?v=d21586db7a"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=e53b59a975"></script>
+  <script defer src="js/bundle3.min.js?v=88408b871d"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=0587d67577">
+  <link rel="stylesheet" href="css/bundle.min.css?v=ce83640931">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--spx-bg,var(--bg-core,#0b0e0c));--sp-ink:var(--spx-ink,var(--color-ink,#fff));--sp-ac:var(--spx-ac,var(--accent,#2fa9c0));background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -115,6 +115,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div id="page-main" class="app-pages" tabindex="-1">
   <div class="page" id="page-home" data-page="home">
+  <div class="stage-shell home-head"><header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Accueil</p></header></div>
   <!-- ============ ACCUEIL VISITEUR (non connecté) ============ -->
   <section class="stage-shell vl" id="visitor-landing" aria-labelledby="vl-title">
     <p class="vl-issue"><span>N° 1 · L'archive vivante</span></p>
@@ -191,7 +192,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         </div>
       </div>
     </div>
-    <a class="scroll-hint" href="#home-feed-sec" aria-label="Descendre vers l'actualité"><span></span></a>
+    <a class="scroll-hint" href="#visitor-more" aria-label="Descendre"><span></span></a>
   </section>
 
   <!-- ============ CHIFFRES ET RACCOURCIS (visiteur) ============ -->
@@ -206,34 +207,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </nav>
   </section>
 
-  <!-- ============ BANDEAU DES MARQUES ============ -->
-  <section class="brand-marquee" aria-label="Marques du catalogue">
-    <div class="marquee-track" id="brand-marquee"></div>
-  </section>
-
-
-
-  
-
   <section class="stage-shell home-section home-contest" id="home-contest" hidden></section>
-
-
-
-  <section class="stage-shell home-section">
-    <div class="home-cols">
-      <div class="home-col">
-        <details class="acc home-acc" data-acc="home-top" open><summary><span class="acc-t"><b>Les plus aimées</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><div class="top-mini" id="home-top-cars"></div><a class="link-more" href="#/classement/voitures"><span class="mi-w">Classement&nbsp;<i class="mi mi-arrow_r" data-e="➔" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg><b class="mi-t">➔</b></i></span></a></div></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="stage-shell home-section" id="home-feed-sec">
-    <details class="acc home-acc" data-acc="home-feed" open><summary><span class="acc-t"><b>Fil d'actualité</b><small>Nouveaux pilotes, nouvelles voitures et nouveaux records</small></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><div class="feed-list" id="home-feed" aria-live="polite"></div><a class="link-more" href="#/communaute/fil"><span class="mi-w">Tout voir&nbsp;<i class="mi mi-arrow_r" data-e="➔" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg><b class="mi-t">➔</b></i></span></a></div></details>
-  </section>
-
-  <section class="stage-shell home-section">
-    <details class="acc home-acc" data-acc="home-garages" open><summary><span class="acc-t"><b>Dans les garages</b><small>Les dernières voitures publiées par les pilotes</small></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><div class="comm-grid" id="home-community"></div><a class="link-more" href="#/communaute/voitures"><span class="mi-w">Toutes les voitures&nbsp;<i class="mi mi-arrow_r" data-e="➔" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg><b class="mi-t">➔</b></i></span></a></div></details>
-  </section>
 
   <!-- ============ APPEL À REJOINDRE ============ -->
   <section class="stage-shell">
@@ -251,21 +225,17 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-cathub" data-page="cathub">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Le catalogue</h1><p class="page-sub">Les voitures, leurs moteurs et la presse d'époque.</p></div></header>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Catalogue</h1></header>
     <div id="cathub-root"></div>
   </div>
+  <section class="brand-marquee" aria-label="Marques du catalogue">
+    <div class="marquee-track" id="brand-marquee"></div>
+  </section>
   </div>
   <div class="page" id="page-catalog" data-page="catalog">
   <main class="stage-shell page-wrap" id="main-catalog-view">
     <aside class="cat-side">
-    <header class="page-head">
-        <div class="page-head-text">
-          <span class="status-tag-verified">Archive</span>
-          <h1 class="page-title" id="catalog-title">Le catalogue</h1>
-          
-        </div>
-        
-      </header>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title" id="catalog-title">Véhicules</h1></header>
     <a class="cta-btn btn-ghost cat-frise-btn" id="catalog-frise-btn" href="#/frise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><path d="M7 10V6M14 14v4"/></svg>Frise chronologique</a>
     <p class="count-stream" id="results-count" aria-live="polite">Calcul de l'archive en cours…</p>
     <div class="toolbar-cluster">
@@ -363,34 +333,22 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-engines" data-page="engines">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Les moteurs</h1><p class="page-sub" id="engines-sub">Chaque moteur du catalogue, avec les voitures qui le partagent.</p></div></header>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Moteurs</h1></header>
+    <p class="hd-sub" id="engines-sub"></p>
     <div class="catalog-search"><input type="search" id="engines-q" class="search-input" placeholder="Rechercher un moteur, un code, une architecture…" aria-label="Rechercher un moteur" autocomplete="off"></div>
     <div id="engines-root"></div>
   </div>
   </div>
   <div class="page page-layer" id="page-magazines" data-page="magazines">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Archive</span><h1 class="page-title">Les magazines</h1><p class="page-sub">La presse automobile d'époque, numéro par numéro.</p></div></header>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Magazines</h1></header>
     <div id="magazines-root"></div>
   </div>
   </div>
   <div class="page page-layer" id="page-community" data-page="community">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-        <div class="page-head-text">
-          <span class="status-tag-verified">Pilotes et clubs</span>
-          <h1 class="page-title">La communauté</h1>
-          <p class="page-sub">Les pilotes, leurs voitures et l'actualité du site.</p>
-        </div>
-        <div class="page-head-actions"><a class="salon-btn" href="#/chat"><span class="salon-t"><b>Ouvrir le salon</b><small>Discute avec toute la communauté.</small></span><svg class="hub-art salon-art" viewBox="0 0 110 80" aria-hidden="true" focusable="false"><path d="M18 12H92Q102 12 102 22V48Q102 58 92 58H48L30 72V58H18Q8 58 8 48V22Q8 12 18 12Z" class="f-ac s-acd" stroke-width="2.6" stroke-linejoin="round"/><circle cx="38" cy="35" r="4" class="f-bg"/><circle cx="55" cy="35" r="4" class="f-bg"/><circle cx="72" cy="35" r="4" class="f-bg"/></svg></a></div>
-      </header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/chat" data-back="#/chat" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Communauté</h1></header>
     <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-apercu"></div></section>
-    <section class="tab-panel" data-tab="hub-pilotes" hidden><div id="comm-hub-pilotes"></div></section>
-    <section class="tab-panel" data-tab="hub-clubs" hidden><div id="comm-hub-clubs"></div></section>
-    <section class="tab-panel" data-tab="hub-classements" hidden><div id="comm-hub-classements"></div></section>
     <section class="tab-panel" data-tab="fil" hidden>
       <div class="seg-switch" role="tablist" aria-label="Filtrer le fil"><button type="button" role="tab" class="seg-btn active" data-feed-mode="all">Tout</button><button type="button" role="tab" class="seg-btn" data-feed-mode="follow">Mes abonnements</button></div>
       <div class="feed-list" id="feed-list" aria-live="polite"></div>
@@ -416,15 +374,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="leaderboard-modal" data-page="leaderboard">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-        <div class="page-head-text">
-          <span class="status-tag-verified">Chronos & records</span>
-          <h1 class="page-title">Les classements</h1>
-          <p class="page-sub">Chronos mondiaux, circuits et voitures préférées de la communauté.</p>
-        </div>
-        
-      </header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Classement</h1></header>
+    <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-classements"></div></section>
     <section class="tab-panel" data-tab="chronos" hidden>
       <div class="lb-filters">
           <label class="lb-field"><span>Circuit</span><select id="leaderboard-track-select" class="custom-select" aria-label="Choisir un circuit"></select></label>
@@ -485,17 +436,15 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-circuit" data-page="circuit">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/classement/circuits" data-back="#/classement/circuits">← Tous les circuits</a>
-    <header class="page-head">
-      <div class="page-head-text"><span class="status-tag-verified">Circuit</span><h1 class="page-title" id="circuit-title">Circuit</h1><p class="page-sub" id="circuit-sub"></p></div>
-    </header>
+    <header class="page-head hd"><a class="hd-back" href="#/classement/circuits" data-back="#/classement/circuits" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title" id="circuit-title">Circuit</h1></header>
+    <p class="hd-sub" id="circuit-sub"></p>
     <div id="circuit-body"></div>
   </div>
 </div>
 
   <div class="page page-layer" id="vehicle-modal" data-page="car">
   <div class="stage-shell page-wrap sheet-wrap">
-    <a class="back-link" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules">← Retour au catalogue</a>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Fiche voiture</p></header>
     <article class="vehicle-sheet page-box">
       <div id="vehicle-detail-content"></div>
     </article>
@@ -504,15 +453,14 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-commcar" data-page="commcar">
   <div class="stage-shell page-wrap sheet-wrap">
-    <a class="back-link" href="#/communaute/voitures" data-back="#/communaute/voitures">← Voitures des pilotes</a>
+    <header class="page-head hd"><a class="hd-back" href="#/communaute/voitures" data-back="#/communaute/voitures" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Voiture de pilote</p></header>
     <article class="vehicle-sheet page-box" id="commcar-content" aria-live="polite"></article>
   </div>
 </div>
 
   <div class="page page-layer" id="public-profile-modal" data-page="pilot">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified" id="pilot-kicker">Communauté</span><h1 class="page-title">Pilote</h1></div></header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Pilote</h1></header>
     <section class="pro-hero pv3" aria-labelledby="pub-profile-name">
       <div class="pv3-banner">
         <div class="pv3-cover" id="pub-cover" aria-hidden="true"></div>
@@ -539,8 +487,9 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <div id="pub-socials"></div>
       <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
       <div id="pub-src" hidden>
-        <a id="pub-settings-btn" href="#/reglages/profil" hidden>Réglages</a>
+        <a id="pub-settings-btn" href="#/reglages" hidden>Réglages</a>
         <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
+        <button type="button" id="pub-banner-btn">Modifier ma bannière</button>
         <button type="button" id="pub-stats-btn" data-action="show-stats">Caractéristiques</button>
         <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
         <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
@@ -581,7 +530,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="garage-modal" data-page="garage">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Suivi de ma voiture</h1></header>
+    <div class="page-head-legacy" hidden>
       <div class="page-head-text garage-id">
         <img id="garage-pilot-avatar" src="" alt="Ta photo de profil" class="garage-avatar" data-fallback="avatar">
         <div class="garage-id-text">
@@ -592,8 +542,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         </div>
       </div>
       <div class="page-head-actions"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="show-stats" data-self="1"><span class="mi-w"><i class="mi mi-chart" data-e="📊" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16"/><path d="M7.5 12h2.5v5H7.5zM12 8h2.5v9H12zM16.5 10.5H19V17h-2.5z" fill="currentColor" stroke="none"/></svg><b class="mi-t">📊</b></i> Caractéristiques</span></button><button type="button" class="secondary-destructive-btn" id="logout-btn">Se déconnecter</button></div>
-    </header>
-    <nav data-section="pilotes"></nav>
+    </div>
     <section class="tab-panel" data-tab="apercu" hidden>
       <div class="social-row" id="garage-social">
           <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b> abonnés</button>
@@ -631,17 +580,9 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="admin-panel-modal" data-page="admin">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-        <div class="page-head-text">
-          <span class="status-tag-verified">Administration</span>
-          <h1 class="page-title">Administration</h1>
-          <p class="page-sub">Tableau de bord, modération, catalogue et journal des actions.</p>
-          <button type="button" class="cta-btn fill-btn" id="open-site-editor">Ouvrir l'éditeur visuel de l'interface</button>
-        </div>
-        
-      </header>
-    <nav data-section="admin"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Administration</h1></header>
     <section class="tab-panel" data-tab="tableau" hidden>
+      <div class="admin-quick admin-tools"><i id="admin-tools-slot" hidden></i></div>
       <div class="adm-block-head"><h2>À traiter</h2><span>Ce qui attend une décision</span></div>
       <div id="admin-inbox"><div class="empty-note">Chargement…</div></div>
       <div id="adm-dash"></div>
@@ -677,14 +618,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-play" data-page="play">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-      <div class="page-head-text">
-        <span class="status-tag-verified">Cartes, jeux & défis</span>
-        <h1 class="page-title">Jouer</h1>
-        <p class="page-sub">Cartes à collectionner, mini-jeux, défis de la semaine et défis communautaires.</p>
-      </div>
-    </header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Jeux</h1></header>
         <section class="tab-panel" data-tab="apercu" hidden><div id="play-hub-apercu"></div></section>
     <section class="tab-panel" data-tab="cartes albums raretes vitrine collection boutique" hidden><div id="cards-root"></div></section>
     <section class="tab-panel" data-tab="echanges" hidden><div id="trades-root"></div><div id="cardmarket-root" hidden></div><div id="wishfeed-root" hidden></div></section>
@@ -698,9 +632,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-settings" data-page="settings">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Mon espace</span><h1 class="page-title">Réglages</h1><p class="page-sub">Ton profil, l'ambiance du site, les notifications que tu veux recevoir et ta présence sur la carte.</p></div></header>
-    <nav data-section="pilotes"></nav>
-    <nav data-section="settings"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Réglages</h1></header>
+    <section class="tab-panel" data-tab="apercu" hidden><nav class="set-hub" aria-label="Réglages"><a class="me-row" href="#/reglages/profil"><span class="me-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7"/></svg></span><span class="me-label"><b>Compte</b><small>Pseudo, photo, voiture, réseaux</small></span><i class="me-chev" aria-hidden="true">›</i></a><a class="me-row" href="#/reglages/ambiance"><span class="me-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v3M12 19.500v3M4.200 4.200l2.100 2.100M17.700 17.700l2.100 2.100M1.500 12h3M19.500 12h3M4.200 19.800l2.100-2.100M17.700 6.300l2.100-2.100"/></svg></span><span class="me-label"><b>Ambiance</b><small>Thème, couleurs et langue</small></span><i class="me-chev" aria-hidden="true">›</i></a><a class="me-row" href="#/reglages/notifications"><span class="me-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.700 21a2 2 0 0 1-3.400 0"/></svg></span><span class="me-label"><b>Notifications</b><small>Ce que tu veux recevoir</small></span><i class="me-chev" aria-hidden="true">›</i></a><a class="me-row" href="#/reglages/carte"><span class="me-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="me-label"><b>Vie privée</b><small>Qui voit quoi</small></span><i class="me-chev" aria-hidden="true">›</i></a></nav></section>
     <section class="tab-panel" data-tab="profil" hidden>
       <div class="settings-box open">
           <div class="verify-banner" id="verify-banner" hidden role="status"><span>Ton adresse e-mail n'est pas encore vérifiée. Ouvre le lien reçu par e-mail.</span><span class="verify-actions"><button type="button" class="cta-btn btn-ghost compact-btn" id="verify-resend">Renvoyer l'e-mail</button><button type="button" class="cta-btn btn-ghost compact-btn" id="verify-check">J'ai vérifié</button></span></div>
@@ -807,8 +740,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-duel" data-page="duel">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Jouer</span><h1 class="page-title">Mode duel</h1><p class="page-sub">Choisis n'importe quelles deux voitures (catalogue, communauté, les tiennes) : 0-100, 0-200, 400 m ou 1000 m, sol sec ou mouillé. Le calcul tient compte de la boîte, de l'adhérence, de l'aérodynamique et du poids.</p></div></header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer/minijeux" data-back="#/jouer/minijeux" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Duel</h1></header>
     <div id="duel-root"></div>
   </div>
   </div>
@@ -858,21 +790,22 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-brand" data-page="brand">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules">← Catalogue</a>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Marque</p></header>
     <div id="brand-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-engine" data-page="engine">
   <div class="stage-shell page-wrap">
-    <a class="back-link" href="#/catalogue/moteurs" data-back="#/catalogue/moteurs">← Moteurs</a>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue/moteurs" data-back="#/catalogue/moteurs" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Moteur</p></header>
     <div id="engine-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-notfound" data-page="notfound">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Erreur 404</span><h1 class="page-title">Cette page n'existe pas</h1><p class="lap-meta" id="nf-path"></p></div></header>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Page introuvable</h1></header>
+    <p class="lap-meta" id="nf-path"></p>
     <p class="nf-text">Le lien est peut-être ancien ou mal recopié. Reprends la route depuis l'un de ces points d'entrée.</p>
     <div class="nf-actions"><a class="cta-btn fill-btn" href="#/">Retour à l'accueil</a><a class="cta-btn btn-ghost" href="#/catalogue">Parcourir le catalogue</a><a class="cta-btn btn-ghost" href="#/contact">Signaler un problème</a></div>
   </div>
@@ -880,9 +813,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-about" data-page="about">
   <div class="stage-shell page-wrap">
-    <nav data-section="infos"></nav>
-    <a class="back-link" href="#/" data-back="#/">← Accueil</a>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">À propos</span><h1 class="page-title">MOTORAUTO</h1><p class="page-sub">L'archive des sportives de route, écrite par ceux qui les conduisent.</p></div></header>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">À propos</h1></header>
     <dl class="about-stats" aria-label="Le site en chiffres">
       <div><dt>Véhicules</dt><dd id="about-cars">–</dd></div>
       <div><dt>Motorisations</dt><dd id="about-engines">–</dd></div>
@@ -911,35 +842,29 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-legal" data-page="legal">
   <div class="stage-shell page-wrap">
-    <nav data-section="infos"></nav>
-    <a class="back-link" href="#/" data-back="#/">← Accueil</a>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Informations légales</span><h1 class="page-title" id="legal-title">Mentions légales</h1></div></header>
-    <nav class="page-tabs legal-nav" id="legal-nav" aria-label="Documents légaux"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title" id="legal-title">Mentions légales</h1></header>
     <article class="legal-doc" id="legal-root"></article>
   </div>
   </div>
 
   <div class="page page-layer" id="page-clubs" data-page="clubs">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Communauté</span><h1 class="page-title">Clubs & équipes</h1><p class="page-sub">Rejoins un club par marque ou par région : fil privé entre membres et classement.</p></div></header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Clubs</h1></header>
     <div id="clubs-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-club" data-page="club">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Communauté</span><h1 class="page-title">Club</h1><p class="page-sub"></p></div></header>
-    <nav data-section="pilotes"></nav>
-    <a class="back-link" href="#/clubs" data-back="#/clubs">← Tous les clubs</a>
+    <header class="page-head hd"><a class="hd-back" href="#/clubs" data-back="#/clubs" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Club</h1></header>
+    <p class="hd-sub page-sub"></p>
     <div id="club-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-market" data-page="market">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Communauté</span><h1 class="page-title">Annonces entre pilotes</h1><p class="page-sub">Vends ou échange des pièces. Signale toute annonce douteuse.</p></div></header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Annonces</h1></header>
     <div id="market-root"></div>
   </div>
   </div>
@@ -947,14 +872,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-fusion" data-page="fusion">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
-      <div class="page-head-text">
-        <span class="status-tag-verified">Jouer</span>
-        <h1 class="page-title">Fusion</h1>
-        <p class="page-sub">Transforme tes doublons en cartes d'un échelon supérieur.</p>
-      </div>
-    </header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer/cartes" data-back="#/jouer/cartes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Fusion</h1></header>
     <div class="play-sec-head"><h2 class="play-sec-title">Fusion de cartes</h2><p class="play-sec-sub">5 doublons du même échelon = 1 carte de l'échelon au-dessus.</p></div>
     <div id="fusion-root"></div>
   </div>
@@ -962,48 +880,42 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-plusmoins" data-page="plusmoins">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Jouer</span><h1 class="page-title">Plus ou moins</h1><p class="page-sub">Deux voitures, une seule bonne réponse. Jusqu'où iras-tu sans faute ?</p></div></header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer/minijeux" data-back="#/jouer/minijeux" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Plus ou moins</h1></header>
     <div id="plusmoins-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-quizgame" data-page="quizgame">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Jouer</span><h1 class="page-title">Quiz</h1><p class="page-sub">Marques, histoire, moteurs, sport auto : choisis ta catégorie et ton niveau.</p></div></header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer/minijeux" data-back="#/jouer/minijeux" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Quiz</h1></header>
     <div id="quizgame-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-achievements" data-page="achievements">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Jouer</span><h1 class="page-title">Succès</h1><p class="page-sub">Tous tes badges et ta progression.</p></div></header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer/communaute" data-back="#/jouer/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Succès</h1></header>
     <div id="achievements-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-campaign" data-page="campaign">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Jouer</span><h1 class="page-title">Histoire</h1><p class="page-sub">Parcours le monde : chaque pays est un chapitre fait de quiz et de batailles de cartes.</p></div></header>
-    <nav data-section="play"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/jouer" data-back="#/jouer" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Histoire</h1></header>
     <div id="campaign-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-timeline" data-page="timeline">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Catalogue</span><h1 class="page-title">Frise chronologique</h1><p class="page-sub">Toute l'histoire de l'automobile sur une ligne.</p></div></header>
-    <a class="back-link" href="#/catalogue" data-back="#/catalogue">← Catalogue</a>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Frise chronologique</h1></header>
     <div id="timeline-root"></div>
   </div>
   </div>
 
   <div class="page page-layer" id="page-pro" data-page="pro">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">PRO</span><h1 class="page-title">MOTORAUTO PRO</h1><p class="page-sub">Les modifications de ta voiture, rédigées et relues par l'équipe.</p></div></header>
-    <a class="back-link" href="#/" data-back="#/">← Accueil</a>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">MOTORAUTO PRO</h1></header>
     <div id="pro-offer"></div>
     <div id="pro-account"></div>
     <div id="pro-explorer"></div>
@@ -1013,9 +925,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="page-news" data-page="news">
   <div class="stage-shell page-wrap">
-    <nav data-section="infos"></nav>
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified">Accueil</span><h1 class="page-title">Nouveautés</h1><p class="page-sub">Le journal des mises à jour de MOTORAUTO.</p></div></header>
-    <a class="back-link" href="#/" data-back="#/">← Accueil</a>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Nouveautés</h1></header>
     <div id="news-root"></div>
   </div>
   </div>
@@ -1026,12 +936,10 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page" id="page-contact" data-page="contact">
   <section class="stage-shell page-wrap contact-section" id="contact">
-    <nav data-section="infos"></nav>
-    <a class="back-link" href="#/" data-back="#/">← Accueil</a>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Contact</h1></header>
     <div class="contact-card">
       <div class="contact-intro">
-        <span class="contact-kicker">Contact</span>
-        <h1>Une idée, un bug, une voiture manquante&nbsp;?</h1>
+        <h2>Une idée, un bug, une voiture manquante&nbsp;?</h2>
         <p>Écris-nous : ta demande arrive directement dans la messagerie privée de l'administrateur, dans le salon. Il te répond là-bas, tu es prévenu par la cloche.</p>
         <ul class="contact-points">
           <li><b>Ajout de véhicule</b> : indique la version, le moteur et une source.</li>

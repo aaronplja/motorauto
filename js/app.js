@@ -870,6 +870,24 @@
     }
   }
 
+  /** bannière du profil (champ carPhoto) : v = fichier image, adresse https, ou "" pour la retirer ; renvoie l'adresse enregistrée */
+  async function setBanner(v) {
+    if (!currentUser) throw new Error("connecte-toi d'abord.");
+    let url = "";
+    if (v && typeof v !== "string") {
+      if (!/^image\//.test(v.type)) throw new Error("choisis un fichier image.");
+      if (v.size > 25 * 1024 * 1024) throw new Error("image trop volumineuse (25 Mo maximum).");
+      if (!storage) throw new Error("le stockage de photos n'est pas disponible.");
+      const ref = storage.ref(`car_photos/${currentUser.uid}/${Date.now()}.jpg`);
+      await ref.put(await MA.resizeImage(v, 1600, 0.88), { contentType: "image/jpeg" });
+      url = await ref.getDownloadURL();
+    } else if (v) { url = safeUrl(v); if (!url) throw new Error("adresse d'image non valide."); }
+    const old = profile.carPhoto; profile.carPhoto = url;
+    try { await saveProfile(); } catch (e) { profile.carPhoto = old; throw e; }
+    $("settings-car-photo").value = url; $("settings-car-preview").src = url || FALLBACK_CAR;
+    return url;
+  }
+
   async function saveProfileSettings() {
     if (!currentUser) return;
     const sbtn = $("save-profile-settings-btn"); MA.busy(sbtn, true);
@@ -3309,6 +3327,7 @@
   // pont vers les modules (social, communauté, circuits, admin, garage)
   window.MAApp = {
     moveGlider: () => moveGlider(),
+    setBanner,
     refreshPublic: () => { if (pubUid) return renderPublicProfile(pubUid); },
     compareWith: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); if (compareIds.length >= 2) openCompare(); else MA.toast("Ce comparateur n'existe plus.", "err"); },
     ctx: () => ({

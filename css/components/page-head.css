@@ -1,0 +1,37 @@
+/* MOTORAUTO — en-tête commun à toutes les pages : bouton retour rond + titre, sur une seule ligne. Rien d'autre (ni étiquette, ni sous-titre, ni barre d'onglets). Contenu : js/router.js (HEADS). */
+.page-head.hd { position: relative; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: .8rem; min-height: 46px; margin: 0 0 1.1rem; padding: 0; border: 0; }
+.page-head.hd .page-title { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; font: 400 clamp(1.35rem, 6.2vw, 2.1rem)/1.15 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--color-ink); overflow-wrap: anywhere; text-wrap: balance; }
+.hd-back { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid color-mix(in srgb, #fff 45%, transparent); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 10px 22px -12px rgba(0,0,0,.4), 0 2px 5px rgba(0,0,0,.08); text-decoration: none; transition: transform .2s var(--ease-out, ease); }
+:where(:root[data-tone="dark"]) .hd-back { background: color-mix(in srgb, var(--bg-surface) 80%, transparent); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 22px -12px rgba(0,0,0,.7); }
+.hd-back[hidden] { display: none; }
+.hd-back svg { width: 21px; height: 21px; margin-left: -2px; }
+.hd-back:active { transform: scale(.93); }
+.hd-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .hd-back:hover { transform: translateX(-2px); } }
+.hd-sub { margin: -.5rem 0 1rem; color: var(--color-secondary); font-size: .92rem; }
+.hd-sub:empty { display: none; }
+html:not(.ma-garage) .home-head { display: none; }
+html.ma-garage #page-home.page-on > .home-head { order: 0; width: min(var(--st-w, 1360px), 100% - 2rem); margin-inline: auto; padding: 0; }
+html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .4rem; }
+/* Réglages : menu */
+.set-hub { display: grid; gap: .6rem; }
+.set-hub .me-row { min-height: 70px; padding: .7rem 1rem; border: 1px solid var(--stroke-line); border-radius: 20px; background: var(--bg-surface); text-decoration: none; }
+.set-hub .me-ico { width: 42px; height: 42px; border-radius: 50%; }
+.set-hub .me-label { display: grid; gap: .1rem; white-space: normal; }
+.set-hub .me-label b { font-size: 1.02rem; }
+.set-hub .me-label small { color: var(--color-muted); font-size: .8rem; font-weight: 500; }
+@media (min-width: 760px) { .set-hub { grid-template-columns: 1fr 1fr; } }
+.admin-tools { margin-bottom: 1rem; }
+/* bandeau des marques, en bas du catalogue */
+#page-cathub .brand-marquee { margin-top: 1.4rem; }
+.contact-section { margin-block-start: 0; }
+#page-main .page-wrap > .page-head.hd, #page-catalog .page-head.hd { margin-top: 0; }
+/* menus en tuiles : un titre long ne passe plus sur le dessin */
+@media (max-width: 759px) {
+  html .hub-grid-main > .hub-tile.hub-art-tile.hub-art-s:not(.hub-full) { min-height: 12rem; }
+  html .hub-grid-main > .hub-tile.hub-art-s:not(.hub-full) > .hub-art.hub-art-s { height: 45%; }
+  html .hub-grid-main > .hub-tile.hub-art-s:not(.hub-full) .hub-txt b { font-size: clamp(.98rem, 4.6vw, 1.25rem); line-height: 1.12; }
+}
+@media (max-width: 899px) { #page-catalog main.page-wrap { padding-top: clamp(1.4rem, 4vw, 2.6rem); } }
+#page-cathub .brand-marquee { margin-top: -1.4rem; }
+#page-cathub > .page-wrap { padding-bottom: 2.4rem; }

@@ -1,6 +1,7 @@
   <div class="page page-layer" id="garage-modal" data-page="garage">
   <div class="stage-shell page-wrap">
-    <header class="page-head">
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Suivi de ma voiture</h1></header>
+    <div class="page-head-legacy" hidden>
       <div class="page-head-text garage-id">
         <img id="garage-pilot-avatar" src="" alt="Ta photo de profil" class="garage-avatar" data-fallback="avatar">
         <div class="garage-id-text">
@@ -11,8 +12,7 @@
         </div>
       </div>
       <div class="page-head-actions"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="show-stats" data-self="1">📊 Caractéristiques</button><button type="button" class="secondary-destructive-btn" id="logout-btn">Se déconnecter</button></div>
-    </header>
-    <nav data-section="pilotes"></nav>
+    </div>
     <section class="tab-panel" data-tab="apercu" hidden>
       <div class="social-row" id="garage-social">
           <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b> abonnés</button>

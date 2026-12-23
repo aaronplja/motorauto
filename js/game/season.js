@@ -29,7 +29,7 @@
   // ------------------------------------------------------------------ cadres et titres, rangés par catégorie avec les conditions
   const CATS = ["Niveau", "Série de connexion", "Jours sur le site", "Packs ouverts", "Cartes", "Campagne", "Défis", "Échanges", "Batailles", "Chrono et circuits", "Classement et clubs", "Saison", "Marques", "Autres succès"];
   const CAT_ICON = { "Niveau": "⭐", "Série de connexion": "🔥", "Jours sur le site": "📅", "Packs ouverts": "🎁", "Cartes": "🃏", "Campagne": "🗺️", "Défis": "🎯", "Échanges": "🔄", "Batailles": "⚔️", "Chrono et circuits": "⏱️", "Classement et clubs": "🏆", "Saison": "🌟", "Marques": "🚗", "Autres succès": "🎖️" };
-  const HIDDEN_BADGES = /^(event1|rsvp3)$/;
+  const HIDDEN_BADGES = /^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/;
   let openCats = new Set(["Niveau", "Série de connexion"]);
   function catOf(def) {
     if (def.src === "mile") return window.MAMiles.cat(def.fam);

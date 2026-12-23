@@ -1,7 +1,6 @@
   <div class="page page-layer" id="public-profile-modal" data-page="pilot">
   <div class="stage-shell page-wrap">
-    <header class="page-head"><div class="page-head-text"><span class="status-tag-verified" id="pilot-kicker">Communauté</span><h1 class="page-title">Pilote</h1></div></header>
-    <nav data-section="pilotes"></nav>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Pilote</h1></header>
     <section class="pro-hero pv3" aria-labelledby="pub-profile-name">
       <div class="pv3-banner">
         <div class="pv3-cover" id="pub-cover" aria-hidden="true"></div>
@@ -28,8 +27,9 @@
       <div id="pub-socials"></div>
       <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
       <div id="pub-src" hidden>
-        <a id="pub-settings-btn" href="#/reglages/profil" hidden>Réglages</a>
+        <a id="pub-settings-btn" href="#/reglages" hidden>Réglages</a>
         <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
+        <button type="button" id="pub-banner-btn">Modifier ma bannière</button>
         <button type="button" id="pub-stats-btn" data-action="show-stats">Caractéristiques</button>
         <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
         <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>

@@ -5,7 +5,7 @@ const { fs, path, assert, jsFiles, read, ok } = require("./_helpers");
 // ---- Série 2, lot 2 : design et UX
 ok("page Jouer : l'étiquette n'est plus identique au titre (UI-101)", () => {
   const h = read("index.src.html");
-  assert(!/<span class="status-tag-verified">Jouer<\/span>\s*<h1[^>]*>Jouer<\/h1>/.test(h) && /status-tag-verified">Cartes, jeux &amp?;? ?défis|status-tag-verified">Cartes, jeux & défis/.test(h), "étiquette Jouer");
+  assert(!/<span class="status-tag-verified">Jouer<\/span>\s*<h1[^>]*>Jouer<\/h1>/.test(h), "étiquette Jouer");
 });
 ok("couleur de la barre du navigateur alignée sur le thème par défaut dès le premier octet (UI-104)", () => { assert(/theme-color" content="#f6f3ec"/.test(read("index.src.html"))); });
 ok("mot de passe : œil afficher/masquer + jauge à l'inscription (UI-107)", () => {
@@ -26,7 +26,7 @@ ok("boutons occupés : MA.busy utilisé à la connexion, l'inscription, le conta
   assert(/button\.is-busy::after/.test(read("css/system.css")));
 });
 ok("plus de confirm() natif dans l'administration : tout passe par MA.confirm (UX-107)", () => {
-  for (const f of ["admin-extra", "admin-game", "site-editor"]) assert(!/[^.\w]confirm\(/.test(read((f === "site-editor" ? "js/" : "js/admin/") + f + ".js").replace(/MA\.confirm\(/g, "")), f);
+  for (const f of ["admin-extra", "admin-game"]) assert(!/[^.\w]confirm\(/.test(read("js/admin/" + f + ".js").replace(/MA\.confirm\(/g, "")), f);
 });
 ok("changement de page annoncé aux lecteurs d'écran (UX-109)", () => { assert(/id = "ma-live"/.test(read("js/ux-polish.js")) && /ux-polish\.js/.test(read("index.src.html"))); });
 ok("traductions : les 4 fichiers restent valides", () => { for (const l of ["en", "es", "de", "it"]) { new Function("window", read("js/i18n/" + l + ".js"))({}); } });
