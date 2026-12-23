@@ -173,6 +173,12 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("cartes : Fusion et Échanges côte à côte, bouton Plus (Albums, Raretés, Ma vitrine, Comprendre les cartes)", () => {
+  const c = read("js/game/cards.js"), r = read("js/router.js"), more = c.slice(c.indexOf("cg-hubbtns cg-more"), c.indexOf("cg-hubbtns cg-duo")), duo = c.slice(c.indexOf("cg-hubbtns cg-duo"), c.indexOf("cg-hubbtns cg-duo") + 1500);
+  for (const k of ["#/jouer/albums", "#/jouer/raretes", "#/jouer/vitrine", "data-card-guide"]) assert(more.includes(k) && !duo.includes(k), k);
+  assert(duo.indexOf("#/jouer/boutique") < duo.indexOf("#/fusion") && duo.indexOf("#/fusion") < duo.indexOf("#/jouer/echanges") && duo.indexOf("#/jouer/echanges") < duo.indexOf("#/jouer/plus"));
+  assert(/plus: "more"/.test(c) && /plus: back\("Plus", CARTES\)/.test(r) && /albums: back\("Albums", PLUS\)/.test(r) && /data-tab="cartes plus albums/.test(read("pages/play.html")));
+});
 ok("posts : fil de l'accueil, publication, règles, signalement et suppression de compte", () => {
   const h = read("index.src.html"), p = read("js/social/posts.js"), c = read("js/social/post-composer.js"), fr = read("firestore.rules"), sr = read("storage.rules"), hs = read("js/home-stories.js"), rt = read("js/router.js"), del = read("functions/delete-account.js");
   assert(/js\/social\/posts\.js/.test(h) && /js\/social\/post-composer\.js/.test(h) && /id="posts-feed"/.test(h) && /id="page-post"/.test(h) && /id="page-posts"/.test(h) && /id="pub-posts-btn"/.test(h));

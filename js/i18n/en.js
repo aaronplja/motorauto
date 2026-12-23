@@ -2496,4 +2496,5 @@
 "Post publié !": "Post published!",
 "Partager dans le fil": "Share to feed",
 "Dans le fil": "To the feed",
+"Albums, raretés, vitrine, aide.": "Albums, rarities, showcase, help.",
 }]);

@@ -956,8 +956,8 @@
   }
   const kindLabel = { country: "Pays", decade: "Décennies", brand: "Marques", category: "Familles", theme: "Thèmes" };
   const ICN = (d) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  /** écran Cartes : trois boutons (Albums, Raretés, Ma vitrine) et, dessous, un grand bouton Boutique */
-  function hubHtml() {
+  /** écran Cartes : Boutique, Fusion et Échanges côte à côte, puis « Plus » ; page Plus (more) : Albums, Raretés, Ma vitrine, Comprendre les cartes */
+  function hubHtml(more) {
     const sets = allSets(), full = sets.filter((s) => s.ids.length && s.ids.every((id) => countOf(id) > 0)).length;
     const nRar = ORDER.filter((r) => C.cars.some((c) => rarityOf(c) === r)).length;
     const nShow = ((showcase && showcase.ids) || []).filter((id) => isOwned(id) && cardObj(id)).length;
@@ -965,14 +965,17 @@
     const A = (window.MAEmoji && window.MAEmoji.hubArt) || {};
     const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
     const wide = (cls, attrs, key, ico, t, sub, tag) => `<${tag || "a"} ${tag === "button" ? 'type="button" ' : ""}class="cg-shopbtn cg-artbtn ${cls}" ${attrs}>${A[key] ? A[key]() : `<span class="cg-sb-ico">${ICN(ico)}</span>`}<span class="cg-sb-t"><b>${t}</b><small>${sub}</small></span></${tag || "a"}>`;
-    return `<div class="cg-hubbtns">
+    if (more) return `<div class="cg-hubbtns cg-more">
       ${hb("#/jouer/albums", "albums", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>', "Albums", "Tes séries.")}
       ${hb("#/jouer/raretes", "raretes", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', "Raretés", "Tous les niveaux.")}
       ${hb("#/jouer/vitrine", "vitrine", '<path d="M5 4h14v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14M9 21h6"/>', "Ma vitrine", "Expose tes cartes.")}
+      <button type="button" class="cg-hb cg-hb-art" data-card-guide>${A.comprendre ? A.comprendre() : ""}<b>Comprendre les cartes</b><small>IC, IP et échelons.</small></button>
+    </div>`;
+    return `<div class="cg-hubbtns cg-duo">
       ${wide(packReady ? "has-pack" : "", 'href="#/jouer/boutique"', "boutique", '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', "Boutique", "Achète packs et cartes.")}
-      ${wide("", 'href="#/fusion"', "fusion", '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/>', "Fusion", "Fusionne tes doublons.")}
-      ${wide("", 'href="#/jouer/echanges"', "echanges", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', "Échanges", "Échange tes doublons.")}
-      ${wide("cg-guidebtn", "data-card-guide", "comprendre", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/>', "Comprendre les cartes", "IC, IP et échelons.", "button")}
+      ${hb("#/fusion", "fusion", '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/>', "Fusion", "Fusionne tes doublons.")}
+      ${hb("#/jouer/echanges", "echanges", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', "Échanges", "Échange tes doublons.")}
+      ${wide("cg-plusbtn", 'href="#/jouer/plus"', "plus", '<path d="M12 5v14M5 12h14"/>', "Plus", "Albums, raretés, vitrine, aide.")}
     </div>`;
   }
   /** page Raretés : un bouton par rareté ; un clic affiche les cartes de cette rareté */
@@ -1263,7 +1266,7 @@
     if (best) { let tot = 0; by[best].sort((a, b) => doc.owned[b] - doc.owned[a]).forEach((id) => { if (tot < FN && sel.length < 12) { sel.push(id); tot += doc.owned[id] - 1; } }); }
     atRender();
   }
-  const CARD_TABS = { cartes: "hub", albums: "albums", raretes: "raretes", vitrine: "vitrine", collection: "all", boutique: "shop" };
+  const CARD_TABS = { cartes: "hub", plus: "more", albums: "albums", raretes: "raretes", vitrine: "vitrine", collection: "all", boutique: "shop" };
   const isCardsRoute = () => !!(C && C.Router && Object.keys(CARD_TABS).some((t) => C.Router.is("play", { tab: t })));
 
   // ----- structure de la page
@@ -1276,11 +1279,11 @@
       <button type="button" class="cg-dust" data-dust-log title="Historique des cristaux"><span class="cg-di">${window.MA.dustIcon(22)}</span><b>${doc.dust}</b><small>cristaux · ${doc.frags || 0} fragment${(doc.frags || 0) > 1 ? "s" : ""}${dups ? " · " + dups + " doublon" + (dups > 1 ? "s" : "") : ""}</small></button>`;
     document.querySelectorAll("#cards-root [data-ctab]").forEach((b) => { const on = b.dataset.ctab === ctab; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
     const shop = document.getElementById("cg-shop"), mine = document.getElementById("cg-mine"), hub = document.getElementById("cg-hub");
-    shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub"; mine.hidden = cview === "shop";
+    shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub" && cview !== "more"; mine.hidden = cview === "shop" || cview === "more";
     const gridOn = cview === "all" || cview === "hub" || (cview === "raretes" && !!rarSel), blk = mine.querySelector('section[aria-label="Collection"]'); if (blk) blk.hidden = !gridOn;
     if (cview === "shop") shop.innerHTML = (notice ? `<p class="tcg-alert" role="status">⚠ ${C.esc(notice)}</p>` : "") + shopHtml();
     else {
-      if (cview === "hub") hub.innerHTML = hubHtml();
+      if (cview === "hub" || cview === "more") hub.innerHTML = hubHtml(cview === "more");
       const t = document.getElementById("cg-mine-top");
       if (t) {
         t.innerHTML = cview === "hub" ? "" : cview === "albums" ? albumsHtml() : cview === "vitrine" ? `${showcaseHtml()}${myCarsHtml()}` : cview === "raretes" ? raretesHtml() : "";

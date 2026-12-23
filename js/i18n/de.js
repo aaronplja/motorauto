@@ -2496,4 +2496,5 @@
 "Post publié !": "Beitrag veröffentlicht!",
 "Partager dans le fil": "Im Feed teilen",
 "Dans le fil": "In den Feed",
+"Albums, raretés, vitrine, aide.": "Alben, Seltenheiten, Vitrine, Hilfe.",
 }]);

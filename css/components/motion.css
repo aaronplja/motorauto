@@ -11,6 +11,7 @@ html[data-album-ready] .hub-tile[href="#/jouer/cartes"],
 html[data-badge-ready] .play-subtabs a[href="#/succes"],
 html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"],
 html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"],
+html[data-album-ready] .cg-artbtn[href="#/jouer/plus"],
 html[data-album-ready] .cg-hb[href="#/jouer/albums"] { position: relative; }
 html[data-badge-ready] .hub-tile:is([href="#/jouer/defis"], [href="#/succes"])::after,
 html[data-chal-ready] .hub-tile[href="#/jouer/defis"]::after,
@@ -18,6 +19,7 @@ html[data-album-ready] .hub-tile[href="#/jouer/cartes"]::after,
 html[data-badge-ready] .play-subtabs a[href="#/succes"]::after,
 html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
 html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,
+html[data-album-ready] .cg-artbtn[href="#/jouer/plus"]::after,
 html[data-album-ready] .cg-hb[href="#/jouer/albums"]::after { content: ""; position: absolute; top: var(--dot-top); left: var(--dot-side); z-index: 3; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px var(--bg-surface, var(--bg-core)); animation: maDotPulse 1.8s ease-in-out infinite; pointer-events: none; }
 html[data-badge-ready] .play-subtabs a[href="#/succes"]::after { top: -3px; right: -3px; left: auto; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg-core); }
 html[data-badge-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]::after,

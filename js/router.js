@@ -16,7 +16,7 @@
     { name: "car", re: /^\/voiture\/([^/]+)\/?$/, keys: ["id"] },
     { name: "commcar", re: /^\/voiture-pilote\/([^/]+)\/?$/, keys: ["id"] },
     { name: "community", re: /^\/communaute(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "fil", "voitures", "pilotes"] },
-    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "cadres", "concours", "communautaires"] },
+    { name: "play", re: /^\/jouer(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "cartes", "plus", "albums", "raretes", "vitrine", "collection", "boutique", "echanges", "minijeux", "communaute", "defis", "cadres", "concours", "communautaires"] },
     { name: "pilotes", re: /^\/pilotes\/?$/, keys: [] },
     { name: "chat", re: /^\/chat(?:\/(.+?))?\/?$/, keys: ["sub"] },
     { name: "leaderboard", re: /^\/classement(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "chronos", "circuits", "voitures", "pilotes", "collection"] },
@@ -166,7 +166,7 @@
 
   // ---------------------------------------------------------------- en-tête commun : bouton retour + titre, identique sur toutes les pages
   const back = (t, b) => [t, b || ""];
-  const CARTES = "/jouer/cartes", DEFIS = "/jouer/communaute", MINI = "/jouer/minijeux";
+  const CARTES = "/jouer/cartes", PLUS = "/jouer/plus", DEFIS = "/jouer/communaute", MINI = "/jouer/minijeux";
   /** [titre, page de retour] ; titre null = écrit par la page elle-même (nom du club, du circuit, document légal…) ; pas de retour sur les pages de la barre du bas */
   const HEADS = {
     home: back("Accueil"), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), magazines: back("Magazines", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
@@ -176,7 +176,7 @@
     garage: back("Suivi de ma voiture", "/pilotes"), pro: back("MOTORAUTO PRO", "/"), contact: back("Contact", "/"), news: back("Nouveautés", "/"), about: back("À propos", "/"), legal: back(null, "/"), notfound: back("Page introuvable", "/")
   };
   const TAB_HEADS = {
-    play: { apercu: back("Jeux"), cartes: back("Cartes", "/jouer"), boutique: back("Boutique", CARTES), albums: back("Albums", CARTES), raretes: back("Raretés", CARTES), vitrine: back("Ma vitrine", CARTES), collection: back("Collection", CARTES), echanges: back("Échanges", CARTES),
+    play: { apercu: back("Jeux"), cartes: back("Cartes", "/jouer"), plus: back("Plus", CARTES), boutique: back("Boutique", CARTES), albums: back("Albums", PLUS), raretes: back("Raretés", PLUS), vitrine: back("Ma vitrine", PLUS), collection: back("Collection", CARTES), echanges: back("Échanges", CARTES),
       minijeux: back("Mini-jeux", "/campagne"), communaute: back("Défis", "/jouer"), defis: back("Défis personnels", DEFIS), cadres: back("Cadres et titres", "/pilotes"), communautaires: back("Défis communautaires", DEFIS), concours: back("Défis communautaires", DEFIS) },
     community: { apercu: back("Communauté", "/"), fil: back("Fil", "/communaute"), pilotes: back("Membres", "/communaute"), voitures: back("Garages", "/communaute") },
     leaderboard: { apercu: back("Classement", "/communaute"), chronos: back("Chronos", "/classement"), circuits: back("Circuits", "/classement"), voitures: back("Modèles", "/classement"), pilotes: back("Pilotes", "/classement"), collection: back("Collectionneurs", "/classement") },

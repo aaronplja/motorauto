@@ -472,6 +472,12 @@ html .cg-hubbtns .cg-artbtn.has-pack::after { top: .75rem; left: 1.2rem; right: 
 .cg-hb-art > .hub-art.hub-art-wide { max-width: 90%; }
 .cg-hb-art b { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: clamp(1.05rem, 4.6vw, 1.3rem); line-height: 1.05; letter-spacing: -.01em; }
 .cg-hb-art small { font-size: .72rem; }
+/* Cartes : Boutique, Fusion | Échanges, Plus ; page Plus : quatre tuiles */
+html .cg-hubbtns.cg-duo, html .cg-hubbtns.cg-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html .cg-hubbtns.cg-duo > .cg-shopbtn { grid-column: 1 / -1; } html .cg-hubbtns:is(.cg-duo, .cg-more) > .cg-hb { grid-column: auto; }
+.cg-hubbtns:is(.cg-duo, .cg-more) > .cg-hb-art > .hub-art.hub-art-b { right: auto; max-width: 88%; }
+button.cg-hb { font: inherit; text-align: left; cursor: pointer; appearance: none; }
+@media (min-width: 1000px) { html .cg-hubbtns.cg-more { grid-template-columns: repeat(4, minmax(0, 1fr)); } html .cg-hubbtns:is(.cg-duo, .cg-more) > .cg-hb-art { min-height: 11rem; } }
 /* Boutique : pack du jour et pack bonus */
 html .cg-free .cg-gift.cg-gift-art { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; text-align: left; min-height: 9.8rem; padding: .9rem 1rem; gap: .1rem; background: var(--bg-elevated); }
 html .cg-free .cg-gift.cg-gift-art.ready { background: var(--bg-elevated); }

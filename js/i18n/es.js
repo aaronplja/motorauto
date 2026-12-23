@@ -2496,4 +2496,5 @@
 "Post publié !": "¡Publicado!",
 "Partager dans le fil": "Compartir en el muro",
 "Dans le fil": "En el muro",
+"Albums, raretés, vitrine, aide.": "Álbumes, rarezas, vitrina, ayuda.",
 }]);
