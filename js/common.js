@@ -299,7 +299,7 @@
       if (n.type === "dm") return `Message de ${who}`;
       if (n.type === "follow") return `${who} s'est abonné à toi`;
       if (n.type === "role") return "Grade d'administrateur";
-      if (n.type === "like") return `${who} aime ta voiture`;
+      if (n.type === "like") return `${who} aime ${/#\/post\//.test(n.link || "") ? "ton post" : "ta voiture"}`;
       if (n.type === "comment") return `${who} a commenté`;
       if (n.type === "event") return `${who} participe à ta sortie`;
       if (n.type === "maint") return "Rappel d'entretien";
@@ -440,7 +440,7 @@
     const VERB = { reply: "t'a répondu", mention: "t'a mentionné", dm: "a envoyé", follow: "s'est abonné à toi", like: "aime ta voiture", comment: "a commenté", event: "participe à ta sortie" };
     function headline(n) {
       const who = MA.esc(n.from || "Un pilote");
-      if (VERB[n.type]) return `<b>${who}</b> ${VERB[n.type]}${n.type === "dm" && n.text ? " :" : ""}`;
+      if (VERB[n.type]) return `<b>${who}</b> ${n.type === "like" && /#\/post\//.test(n.link || "") ? "aime ton post" : VERB[n.type]}${n.type === "dm" && n.text ? " :" : ""}`;
       return `<b>${MA.esc(typeLabel(n))}</b>`;
     }
     const hueOf = (str) => { let h = 0; for (const c of String(str || "?")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -472,7 +472,7 @@
     function groupHead(n) {
       const f = (n._froms || []).filter(Boolean);
       if (!n._ids || n._ids.length < 2 || !VERB[n.type]) return null;
-      const verb = { like: "aiment ta voiture", follow: "se sont abonnés à toi", event: "participent à ta sortie" }[n.type];
+      const verb = { like: /#\/post\//.test(n.link || "") ? "aiment ton post" : "aiment ta voiture", follow: "se sont abonnés à toi", event: "participent à ta sortie" }[n.type];
       const names = f.slice(0, 2).map((x) => "<b>" + MA.esc(x) + "</b>"), rest = n._ids.length - names.length;
       return names.join(", ") + (rest > 0 ? " et " + rest + " autre" + (rest > 1 ? "s" : "") : "") + " " + verb;
     }

@@ -55,6 +55,17 @@ service firebase.storage {
       allow update: if false;
     }
 
+    // Posts de l'accueil : photos (réduites par le navigateur) et vidéos (100 Mo maximum), lecture publique
+    match /posts_media/{uid}/{fileName} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && ((request.resource.contentType.matches('image/.*') && request.resource.size < 12 * 1024 * 1024)
+          || (request.resource.contentType.matches('video/.*') && request.resource.size < 101 * 1024 * 1024));
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow update: if false;
+    }
+
     match /avatars/{uid}/{fileName} {
       allow read: if true;
       allow create: if request.auth != null

@@ -173,6 +173,16 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("posts : fil de l'accueil, publication, règles, signalement et suppression de compte", () => {
+  const h = read("index.src.html"), p = read("js/social/posts.js"), c = read("js/social/post-composer.js"), fr = read("firestore.rules"), sr = read("storage.rules"), hs = read("js/home-stories.js"), rt = read("js/router.js"), del = read("functions/delete-account.js");
+  assert(/js\/social\/posts\.js/.test(h) && /js\/social\/post-composer\.js/.test(h) && /id="posts-feed"/.test(h) && /id="page-post"/.test(h) && /id="page-posts"/.test(h) && /id="pub-posts-btn"/.test(h));
+  assert(/hs-add" data-post-new/.test(hs) && !/hs-add"[^>]*data-story/.test(hs), "la bulle + est un bouton, pas une story");
+  for (const k of ["photo", "video", "thought", "card", "pack", "lap", "car"]) assert(c.includes('["' + k + '"') && fr.includes("d.type == '" + k + "'") && p.includes('p.type === "' + k + '"'), "type " + k);
+  assert(/match \/posts\/\{pid\}/.test(fr) && /match \/post_likes\/\{lid\}/.test(fr) && /match \/post_comments\/\{cid\}/.test(fr) && /match \/saved_posts\/\{pid\}/.test(fr) && /match \/posts_media\/\{uid\}/.test(sr));
+  const id = String(9999999999999 - Date.now()).padStart(13, "0") + "_abcd1234"; assert(/^[0-9]{13}_[a-z0-9]{8}$/.test(id) && fr.includes("^[0-9]{13}_[a-z0-9]{8}$"));
+  assert(/"posts", "post_likes", "post_comments"/.test(del) && /posts_media\//.test(del), "tout part avec le compte");
+  assert(/name: "post", re:/.test(rt) && /name: "posts", re:/.test(rt) && /object-fit: contain/.test(read("css/components/posts.css")), "photos jamais coupées");
+});
 ok("profil : la date du changement de pseudo est relue au chargement (sinon Firestore refuse tout enregistrement) ; la bannière n'écrit que son champ", () => {
   const a = read("js/app.js");
   assert(/usernameAt: d\.usernameAt \|\| null/.test(a) && /if \(profile\.usernameAt\) data\.usernameAt = profile\.usernameAt/.test(a));

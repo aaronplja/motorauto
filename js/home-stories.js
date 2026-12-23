@@ -144,7 +144,8 @@
     const box = document.getElementById("home-stories"); if (!box || !C) return;
     const L = build(), S = seen(); if (!L.length) return;
     const html = L.map((s) => `<button type="button" class="hs-b${S[s.id] === s.key ? " seen" : ""}" data-story="${s.id}" aria-label="${esc(s.title + (s.sub ? " : " + s.sub : ""))}"><span class="hs-r"><span class="hs-i">${s.thumb}</span></span><small>${esc(s.label)}</small></button>`).join("");
-    if (html !== last || !box.querySelector("[data-story]")) { last = html; box.innerHTML = html; }
+    const add = C.user ? `<button type="button" class="hs-b hs-add" data-post-new aria-label="${T("Ajouter un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter un post")}</small></button>` : "";   // un bouton, pas une story (js/social/post-composer.js)
+    if (html !== last || !box.querySelector("[data-story]")) { last = html; box.innerHTML = add + html; }
   }
   async function refresh() {
     if (!C || !C.cars) return;

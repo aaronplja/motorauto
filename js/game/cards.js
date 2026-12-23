@@ -517,6 +517,8 @@
     const theme = shopId && shopId !== "world" ? packTheme(shopId) : null;
     results.forEach((r) => { const u = r.image || (r.car && r.car.image); if (u && C.safeUrl(u)) { const im = new Image(); im.decoding = "async"; im.src = C.safeUrl(u); if (im.decode) im.decode().catch(() => {}); } });
     const pa = PA(), pkId = pa ? pa.idFor(shopId || "", kind) : "";
+    // dernier pack ouvert : proposé tel quel dans l'écran « Nouveau post »
+    try { localStorage.setItem("ma_last_pack", JSON.stringify({ uid: C.user.uid, at: Date.now(), cards: results.map((r) => r.car.id).slice(0, 12), label: theme ? "Pack " + theme.label : shopId && G.PACKS[shopId] && G.PACKS[shopId].label ? "Pack " + G.PACKS[shopId].label.replace(/^Pack /, "") : kind === "bonus" ? "Pack bonus" : "Pack du jour" })); } catch (_) { /* ignoré */ }
     const rank = (r) => (r === "special" ? ORDER.length + 2 : ORDER.length - ORDER.indexOf(r));
     const best = results.reduce((b, r) => (rank(rarityOf(r.car)) > rank(rarityOf(b.car)) ? r : b), results[0]);
     const html0 = `<div class="pk3" id="pk3"><h2>${theme ? C.esc("Pack " + theme.label) : "Ton pack"}</h2><button type="button" class="pk3-pack ${C.esc(kind || "daily")}${pa ? " pkx-btn arrive" : theme ? " country" : ""}" id="pk3-open" ${pa ? `style="--wk:${pa.color(pkId)}"` : theme ? `style="${theme.style}"` : ""} aria-label="Ouvrir le pack">${pa ? pa.face(pkId) + `<i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i>` : theme ? packInner(shopId) : `<b>MOTOR<span>AUTO</span></b>`}</button><p class="tcg-hint">Touche le pack pour l'ouvrir</p></div>`;
@@ -588,6 +590,7 @@
         const sa = o.querySelector("#tcg-again-shop"); if (sa) sa.addEventListener("click", () => { closeOverlay(); setTimeout(() => openPack("shop", shopAgain), 220); });
         if (again) o.querySelector("#tcg-end").insertAdjacentHTML("afterbegin", `<button type="button" class="cta-btn btn-ghost" id="tcg-again">Ouvrir un autre pack</button>`);
         const ag = o.querySelector("#tcg-again"); if (ag) ag.addEventListener("click", () => { closeOverlay(); setTimeout(() => openPack(again), 220); });
+        if (window.MAComposer) { o.querySelector("#tcg-end").insertAdjacentHTML("afterbegin", `<button type="button" class="cta-btn btn-ghost" id="tcg-feed">Partager dans le fil</button>`); o.querySelector("#tcg-feed").addEventListener("click", () => { closeOverlay(); setTimeout(() => window.MAComposer.open({ type: "pack" }), 220); }); }
         // grille à plusieurs colonnes dont la dernière ligne n'est pas pleine (3 cartes sur 2 colonnes sur mobile) : les boutons prennent la case libre, au lieu de flotter par-dessus le récapitulatif
         const grid = o.querySelector(".tcg-flips"), endBox = o.querySelector("#tcg-end"), cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0;
         if (grid && endBox && cols > 1 && results.length % cols !== 0) { endBox.classList.add("in-grid"); grid.appendChild(endBox); }
@@ -704,6 +707,7 @@
     if (n > 0 && !peek && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-lock aria-pressed="${isLk(id)}">${isLk(id) ? "🔓 Déverrouiller" : "🔒 Verrouiller"}</button>`);
     if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-share>↗ Partager</button>`);
     if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-chatshare>💬 Dans un chat</button>`);
+    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-feedshare>Dans le fil</button>`);
     if (n === 0 && !sp && R.craft > 0) actions.push(`<button type="button" class="cta-btn fill-btn${doc && doc.dust < R.craft ? " lack" : ""}" data-craft ${doc && doc.dust >= R.craft ? "" : "disabled"}>Fabriquer (${R.craft} ${window.MA.dustIcon(14)})${doc && doc.dust < R.craft ? ` · il manque ${R.craft - doc.dust}` : ""}</button>`);
     if (n === 0 && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-wish aria-pressed="${inWish}">${inWish ? "★ Dans ma wishlist" : "☆ Wishlist"}</button>`);
     actions.push(`<button type="button" class="cta-btn btn-ghost" data-close>Fermer</button>`);
@@ -733,6 +737,7 @@
       else if (e.target.closest("[data-nav]")) stepDetail(Number(e.target.closest("[data-nav]").dataset.nav));
       else if (e.target.closest("[data-swap]")) { closeOverlay(); if (window.MATrades) window.MATrades.prefill(id); C.Router.go("/jouer/echanges"); }
       else if (e.target.closest("[data-chatshare]") && window.MAShareCar) { closeOverlay(); window.MAShareCar.open(id, { card: car, rarity: RAR[rarityOf(car)].label }); }
+      else if (e.target.closest("[data-feedshare]") && window.MAComposer) { closeOverlay(); window.MAComposer.open({ type: "card", card: id }); }
       else if (e.target.closest("[data-share]") && window.MAShare) window.MAShare.shareCard(car, RAR[rarityOf(car)].label, numberOf(car));
     });
     const first = o.querySelector(".cta-btn"); if (first) first.focus({ preventScroll: true });

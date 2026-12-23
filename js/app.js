@@ -2428,7 +2428,7 @@
       if (snap.empty) { box.innerHTML = `<div class="empty-note">Aucun message signalé. 👌</div>`; return; }
       const rows = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
       box.innerHTML = rows.map((r) => {
-        const where = r.msgPath.startsWith("feed/") ? "Fil d'actualité" : r.msgPath.startsWith("comments/") ? "Réponse du fil" : r.msgPath.startsWith("global_chat") ? "Salon général" : r.msgPath.startsWith("custom_channels") ? "Canal #" + (r.msgPath.split("/")[1] || "") : "Message privé";
+        const where = r.msgPath.startsWith("posts/") ? "Post de l'accueil" : r.msgPath.startsWith("post_comments/") ? "Commentaire d'un post" : r.msgPath.startsWith("feed/") ? "Fil d'actualité" : r.msgPath.startsWith("comments/") ? "Réponse du fil" : r.msgPath.startsWith("global_chat") ? "Salon général" : r.msgPath.startsWith("custom_channels") ? "Canal #" + (r.msgPath.split("/")[1] || "") : "Message privé";
         return `
           <div class="admin-msg">
             <div class="admin-msg-head"><span class="msg-type">${esc(REPORT_REASONS[r.reason] || r.reason)}</span><b>${esc(r.msgPilot)}</b><span class="lap-meta">${esc(where)} · signalé par ${esc(r.reporter)}</span></div>
@@ -2437,6 +2437,7 @@
             <div class="admin-row-actions">
               <button type="button" class="secondary-destructive-btn" data-action="rp-delete" data-id="${esc(r.id)}" data-path="${esc(r.msgPath)}">Supprimer le message</button>
               <button type="button" class="cta-btn btn-ghost compact-btn" data-action="rp-dismiss" data-id="${esc(r.id)}">Ignorer</button>
+              ${r.msgPath.startsWith("posts/") ? `<a class="cta-btn btn-ghost compact-btn" href="#/post/${encodeURIComponent(r.msgId)}">Voir le post</a>` : ""}
               ${r.msgUid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="open-profile" data-uid="${esc(r.msgUid)}">Voir le pilote</button>` : ""}
             </div>
           </div>`;
@@ -2448,7 +2449,7 @@
   }
   async function resolveReport(id, path) {
     try {
-      if (path) { try { await db.doc(path).delete(); } catch (e) { if (e.code === "permission-denied") throw e; } }
+      if (path) { try { if (path.startsWith("post_comments/") && window.MAPosts) await window.MAPosts.delComment(path.split("/")[1]); else await db.doc(path).delete(); } catch (e) { if (e.code === "permission-denied") throw e; } }
       await db.collection("reports").doc(id).update({ status: path ? "deleted" : "dismissed" });
       logAdmin(path ? "report-delete" : "report-dismiss", { target: id, detail: path ? "message du salon supprimé" : "signalement ignoré" });
       MA.toast(path ? "Message supprimé." : "Signalement ignoré.", "ok");

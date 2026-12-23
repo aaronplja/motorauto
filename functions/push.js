@@ -32,7 +32,7 @@ function titleOf(n) {
     case "mention": return who + " t'a mentionné";
     case "dm": return "Message de " + who;
     case "follow": return who + " s'est abonné à toi";
-    case "like": return who + " aime ta voiture";
+    case "like": return who + (/#\/post\//.test(n.link || "") ? " aime ton post" : " aime ta voiture");
     case "comment": return who + " a commenté";
     case "event": return who + " participe à ta sortie";
     case "maint": return "Rappel d'entretien";
@@ -51,7 +51,7 @@ function bodyOf(n) {
     case "mention": return who + " t'a mentionné" + (t ? " : " + t : "");
     case "comment": return who + " a commenté" + (t ? " : " + t : "");
     case "follow": return who + " s'est abonné à toi";
-    case "like": return who + " aime ta voiture";
+    case "like": return who + (/#\/post\//.test(n.link || "") ? " aime ton post" : " aime ta voiture");
     case "event": return who + " participe à ta sortie";
     default: return t ? titleOf(n) + " : " + t : titleOf(n);
   }

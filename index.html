@@ -43,9 +43,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=13b1a4432e","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121"};</script>
-  <script defer src="js/bundle1.min.js?v=c50011911b"></script>
+  <script defer src="js/bundle1.min.js?v=20807b39bb"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=985a3a1f28"></script>
+  <script defer src="js/bundle3.min.js?v=d1808c69e0"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -53,7 +53,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=7818803455">
+  <link rel="stylesheet" href="css/bundle.min.css?v=dbb2624036">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -118,6 +118,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page" id="page-home" data-page="home">
   <div class="stage-shell home-head"><header class="page-head hd hd-main"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Accueil</p></header></div>
   <section class="stage-shell home-stories" id="home-stories" aria-label="À la une"></section>
+  <section class="stage-shell home-posts" id="home-posts" aria-label="Fil des pilotes" hidden><div class="posts-list" id="posts-feed" aria-live="off"></div><div class="posts-end" id="posts-end" hidden></div></section>
   <!-- ============ ACCUEIL VISITEUR (non connecté) ============ -->
   <section class="stage-shell vl" id="visitor-landing" aria-labelledby="vl-title">
     <p class="vl-issue"><span>N° 1 · L'archive vivante</span></p>
@@ -372,6 +373,22 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   </div>
 </div>
 
+  <div class="page page-layer" id="page-post" data-page="post">
+  <div class="stage-shell page-wrap">
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Post</h1></header>
+    <div id="post-one"></div>
+  </div>
+</div>
+
+  <div class="page page-layer" id="page-posts" data-page="posts">
+  <div class="stage-shell page-wrap">
+    <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Posts du pilote</h1></header>
+    <div class="seg-switch posts-switch" id="posts-switch" role="tablist" aria-label="Mes posts ou mes enregistrements" hidden><button type="button" role="tab" class="seg-btn active" data-pg="mine" aria-selected="true">Publiés</button><button type="button" role="tab" class="seg-btn" data-pg="saved" aria-selected="false">Enregistrés</button></div>
+    <div class="posts-grid" id="posts-grid"></div>
+    <button type="button" class="cta-btn btn-ghost w-100 mt" id="posts-grid-more" hidden>Voir plus</button>
+  </div>
+</div>
+
   <div class="page page-layer" id="leaderboard-modal" data-page="leaderboard">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Classement</h1></header>
@@ -485,6 +502,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       </div>
       <p id="pub-profile-bio" class="profile-bio pv3-bio">Aucune bio renseignée.</p>
       <div id="pub-socials"></div>
+      <a class="pub-posts" id="pub-posts-btn" href="#/posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Posts du pilote</span></a>
       <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
       <div id="pub-src" hidden>
         <a id="pub-settings-btn" href="#/reglages" hidden>Réglages</a>

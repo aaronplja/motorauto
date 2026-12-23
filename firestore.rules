@@ -159,6 +159,12 @@ service cloud.firestore {
           && request.resource.data.dateMs is number;
       }
 
+      // --- Posts enregistrés : visibles du seul pilote
+      match /saved_posts/{pid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      }
+
       // --- Notifications (réponses, mentions, messages privés, abonnements, décisions admin)
       match /notifications/{nid} {
         allow read, delete: if isOwner(uid);
@@ -604,6 +610,96 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // --- Posts de l'accueil (photos, vidéo, pensée, carte, pack, chrono, fiche) -------------------------------
+    // Lecture publique (un lien partagé s'ouvre sans compte). Création : à son nom, daté du serveur, 15 s entre deux posts,
+    // compteurs à zéro ; une carte partagée doit être dans la collection du pilote et un chrono doit être le sien.
+    function postDoc(pid) { return /databases/$(database)/documents/posts/$(pid); }
+    function validPostKind(d) {
+      return (d.type == 'photo' && d.media.size() >= 1 && d.media[0].u.matches('https://firebasestorage.googleapis.com/.*'))
+        || (d.type == 'video' && d.media.size() == 0 && d.video is map && d.video.u.matches('https://firebasestorage.googleapis.com/.*'))
+        || (d.type == 'thought' && d.media.size() == 0 && d.text.size() >= 1 && d.text.size() <= 400)
+        || (d.type == 'car' && d.media.size() == 0 && d.data.car is string && d.data.car.size() <= 80)
+        || (d.type == 'card' && d.media.size() == 0 && d.data.card is string
+            && get(/databases/$(database)/documents/collections/$(request.auth.uid)).data.owned.get(d.data.card, 0) > 0)
+        || (d.type == 'pack' && d.media.size() == 0 && d.data.cards is list && d.data.cards.size() >= 1 && d.data.cards.size() <= 12
+            && d.data.label is string && d.data.label.size() <= 60
+            && get(/databases/$(database)/documents/collections/$(request.auth.uid)).data.owned.get(d.data.cards[0], 0) > 0)
+        || (d.type == 'lap' && d.media.size() == 0 && d.data.lap is string
+            && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.pilotUid == request.auth.uid
+            && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.chrono == d.data.chrono
+            && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.track == d.data.track);
+    }
+    match /posts/{pid} {
+      allow read: if true;
+      allow create: if signedIn() && notMuted() && rateOkS(15)
+        && pid.matches('^[0-9]{13}_[a-z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'type', 'text', 'media', 'video', 'bg', 'data', 'nLikes', 'nCom', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'type', 'text', 'media', 'data', 'nLikes', 'nCom', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.get('avatar', '') is string && request.resource.data.get('avatar', '').size() <= 500
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.media is list && request.resource.data.media.size() <= 10
+        && request.resource.data.get('bg', 0) is int && request.resource.data.get('bg', 0) >= 0 && request.resource.data.get('bg', 0) <= 6
+        && request.resource.data.data is map && request.resource.data.data.size() <= 6
+        && request.resource.data.nLikes == 0 && request.resource.data.nCom == 0
+        && request.resource.data.createdAt == request.time
+        && validPostKind(request.resource.data);
+      // l'auteur corrige son texte ; les compteurs ne bougent que d'une unité, avec le j'aime ou le commentaire correspondant dans le même lot
+      allow update: if signedIn() && (
+        (resource.data.uid == request.auth.uid && notMuted()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          && request.resource.data.edited == true
+          && request.resource.data.text is string && request.resource.data.text.size() <= (resource.data.type == 'thought' ? 400 : 2000))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nLikes'])
+          && ((request.resource.data.nLikes == resource.data.nLikes + 1
+                && !exists(/databases/$(database)/documents/post_likes/$(pid + '_' + request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/post_likes/$(pid + '_' + request.auth.uid)))
+            || (request.resource.data.nLikes == resource.data.nLikes - 1
+                && exists(/databases/$(database)/documents/post_likes/$(pid + '_' + request.auth.uid))
+                && !existsAfter(/databases/$(database)/documents/post_likes/$(pid + '_' + request.auth.uid)))))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nCom', 'lastCom'])
+          && request.resource.data.lastCom is string && request.resource.data.lastCom.matches('^[0-9]{13}_[a-z0-9]{8}$')
+          && ((request.resource.data.nCom == resource.data.nCom + 1
+                && !exists(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom))
+                && getAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom)).data.post == pid)
+            || (request.resource.data.nCom == resource.data.nCom - 1
+                && get(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom)).data.post == pid
+                && !existsAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom))))));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /post_likes/{lid} {
+      allow read: if true;
+      allow create: if signedIn() && notMuted()
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.post is string
+        && lid == request.resource.data.post + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(postDoc(request.resource.data.post)).data.nLikes == get(postDoc(request.resource.data.post)).data.nLikes + 1;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && (!exists(postDoc(resource.data.post)) || !existsAfter(postDoc(resource.data.post))
+            || getAfter(postDoc(resource.data.post)).data.nLikes == get(postDoc(resource.data.post)).data.nLikes - 1);
+    }
+    match /post_comments/{cid} {
+      allow read: if true;
+      allow create: if signedIn() && notMuted() && rateOkS(5)
+        && cid.matches('^[0-9]{13}_[a-z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'uid', 'name', 'avatar', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.get('avatar', '') is string && request.resource.data.get('avatar', '').size() <= 500
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.post is string
+        && request.resource.data.owner == get(postDoc(request.resource.data.post)).data.uid
+        && getAfter(postDoc(request.resource.data.post)).data.lastCom == cid;
+      allow update: if false;
+      // l'auteur du commentaire, l'auteur du post ou un administrateur
+      allow delete: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.owner == request.auth.uid));
     }
 
     // --- Fil d'actualité (nouveaux membres, voitures, records, fiches, sorties)
