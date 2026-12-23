@@ -2497,4 +2497,9 @@
 "Partager dans le fil": "Share to feed",
 "Dans le fil": "To the feed",
 "Albums, raretés, vitrine, aide.": "Albums, rarities, showcase, help.",
+"Vérifie ton adresse e-mail": "Verify your e-mail address",
+"Ouvre le lien reçu par e-mail pour sécuriser ton compte. Pense à regarder dans les indésirables.": "Open the link we e-mailed you to secure your account. Check your spam folder too.",
+"C'est fait": "Done",
+"Active les notifications": "Turn on notifications",
+"Messages privés, réponses, j'aime, échanges de cartes et défis : tu es prévenu tout de suite.": "Private messages, replies, likes, card trades and challenges: know right away.",
 }]);

@@ -116,10 +116,11 @@
     const box = document.createElement("aside");
     box.id = "push-ask"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Activer les notifications");
     const ios = kind === "ios";
-    box.innerHTML = '<div class="push-ask-txt"><b>' + (ios ? "Installe MOTORAUTO pour être prévenu" : "Reste dans la course") + '</b><span>' +
+    box.className = "nudge";
+    box.innerHTML = (ios ? '<span class="nudge-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7v7M8.8 10.5h6.4M11 18.5h2"/></svg></span>' : '<span class="nudge-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg></span>') + "<b>" + (ios ? "Installe MOTORAUTO pour être prévenu" : "Active les notifications") + "</b><p>" +
       (ios ? "Touche le bouton Partager de Safari puis « Sur l\u2019écran d\u2019accueil ». Ouvre ensuite le site depuis son icône pour activer les notifications."
-           : "Active les notifications : messages privés, réponses, échanges de cartes, défis.") + '</span></div>' +
-      '<div class="push-ask-btns">' + (ios ? "" : '<button type="button" class="cta-btn fill-btn compact-btn" data-push-yes>Activer</button>') + '<button type="button" class="ghost-btn compact-btn" data-push-no>' + (ios ? "Compris" : "Plus tard") + '</button></div>';
+           : "Messages privés, réponses, j'aime, échanges de cartes et défis : tu es prévenu tout de suite.") + "</p>" +
+      '<div class="nudge-act">' + (ios ? "" : '<button type="button" class="cta-btn fill-btn" data-push-yes>Activer</button>') + '<button type="button" class="cta-btn btn-ghost" data-push-no>' + (ios ? "Compris" : "Plus tard") + "</button></div>";
     document.body.appendChild(box);
     box.addEventListener("click", async (e) => {
       if (e.target.closest("[data-push-no]")) { closeAsk(); return; }

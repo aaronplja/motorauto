@@ -2497,4 +2497,9 @@
 "Partager dans le fil": "Compartir en el muro",
 "Dans le fil": "En el muro",
 "Albums, raretés, vitrine, aide.": "Álbumes, rarezas, vitrina, ayuda.",
+"Vérifie ton adresse e-mail": "Verifica tu correo electrónico",
+"Ouvre le lien reçu par e-mail pour sécuriser ton compte. Pense à regarder dans les indésirables.": "Abre el enlace que recibiste para proteger tu cuenta. Mira también en el correo no deseado.",
+"C'est fait": "Ya está",
+"Active les notifications": "Activa las notificaciones",
+"Messages privés, réponses, j'aime, échanges de cartes et défis : tu es prévenu tout de suite.": "Mensajes privados, respuestas, me gusta, intercambios y desafíos: te avisamos al momento.",
 }]);

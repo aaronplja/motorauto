@@ -173,6 +173,10 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("invitations e-mail et notifications : même carte au style du site", () => {
+  const y = read("js/my-year.js"), p = read("js/push.js"), c = read("css/components/nudge.css");
+  assert(/className = "nudge"/.test(y) && /data-verify-done/.test(y) && /className = "nudge"/.test(p) && /data-push-yes/.test(p) && /\.nudge \{/.test(c) && /css\/components\/nudge\.css/.test(read("index.src.html")));
+});
 ok("cartes : Fusion et Échanges côte à côte, bouton Plus (Albums, Raretés, Ma vitrine, Comprendre les cartes)", () => {
   const c = read("js/game/cards.js"), r = read("js/router.js"), more = c.slice(c.indexOf("cg-hubbtns cg-more"), c.indexOf("cg-hubbtns cg-duo")), duo = c.slice(c.indexOf("cg-hubbtns cg-duo"), c.indexOf("cg-hubbtns cg-duo") + 1500);
   for (const k of ["#/jouer/albums", "#/jouer/raretes", "#/jouer/vitrine", "data-card-guide"]) assert(more.includes(k) && !duo.includes(k), k);

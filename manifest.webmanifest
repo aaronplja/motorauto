@@ -4,8 +4,8 @@
   "description": "Phases, motorisations et records de centaines de sportives, classement des chronos et salon des pilotes.",
   "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#0b0e0c",
-  "theme_color": "#0b0e0c",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
   "lang": "fr",
   "icons": [
     {

@@ -15,7 +15,7 @@ ok("démarrage D2 (tracé), chargement C8 (respiration) et icône noire", () => 
   assert.ok(/maSpin/.test(bl) && /mask:/.test(bl), "rotor qui tourne (masque)");
   const fav = src.split("\n").filter((l) => /rel="icon"/.test(l)).join("");
   assert.ok(/%23f6f3ec/.test(fav) && /%230b6477/.test(fav) && !/%23ef4444/.test(fav), "favicon crème / rotor bleu pétrole géant");
-  assert.strictEqual(JSON.parse(read("manifest.webmanifest")).background_color, "#0b0e0c");
+  assert.strictEqual(JSON.parse(read("manifest.webmanifest")).background_color, "#f6f3ec");
   const lt = read("js/loading-tips.js");
   assert.ok(/Unbounded/.test(lt) && !/ltSpin/.test(lt), "écran d'attente : police du logo + marque");
 });

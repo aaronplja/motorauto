@@ -51,11 +51,17 @@
   function bar() {
     let b = $("ma-verify-bar");
     if (!b) {
-      b = document.createElement("div"); b.id = "ma-verify-bar"; b.setAttribute("role", "status"); b.hidden = true;
-      b.innerHTML = '<span>Vérifie ton adresse e-mail pour sécuriser ton compte.</span><button type="button" data-verify-resend>Renvoyer le lien</button><button type="button" data-verify-hide aria-label="Masquer">×</button>';
+      b = document.createElement("div"); b.id = "ma-verify-bar"; b.className = "nudge"; b.setAttribute("role", "status"); b.hidden = true;
+      b.innerHTML = '<span class="nudge-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><b>Vérifie ton adresse e-mail</b><p>Ouvre le lien reçu par e-mail pour sécuriser ton compte. Pense à regarder dans les indésirables.</p><div class="nudge-act"><button type="button" class="cta-btn fill-btn" data-verify-done>C\'est fait</button><button type="button" class="cta-btn btn-ghost" data-verify-resend>Renvoyer le lien</button></div><button type="button" class="nudge-x" data-verify-hide aria-label="Masquer">×</button>';
       document.body.appendChild(b);
       b.addEventListener("click", async (e) => {
         if (e.target.closest("[data-verify-hide]")) { b.hidden = true; try { sessionStorage.setItem("ma_verify_hide", "1"); } catch (_) { /* ignoré */ } return; }
+        if (e.target.closest("[data-verify-done]")) {
+          const u = C.auth.currentUser; if (!u) return;
+          try { await u.reload(); if (C.auth.currentUser.emailVerified) { b.hidden = true; C.toast("Adresse vérifiée, merci !", "ok"); } else C.toast("Pas encore vérifiée : ouvre d'abord le lien reçu par e-mail.", "err"); }
+          catch (_) { C.toast("Vérification impossible pour le moment.", "err"); }
+          return;
+        }
         if (e.target.closest("[data-verify-resend]")) {
           const u = C.auth.currentUser; if (!u) return;
           try { await u.sendEmailVerification(); C.toast("E-mail de vérification envoyé.", "ok"); b.hidden = true; }

@@ -2497,4 +2497,9 @@
 "Partager dans le fil": "Im Feed teilen",
 "Dans le fil": "In den Feed",
 "Albums, raretés, vitrine, aide.": "Alben, Seltenheiten, Vitrine, Hilfe.",
+"Vérifie ton adresse e-mail": "Bestätige deine E-Mail-Adresse",
+"Ouvre le lien reçu par e-mail pour sécuriser ton compte. Pense à regarder dans les indésirables.": "Öffne den Link aus der E-Mail, um dein Konto zu schützen. Sieh auch im Spam-Ordner nach.",
+"C'est fait": "Erledigt",
+"Active les notifications": "Benachrichtigungen aktivieren",
+"Messages privés, réponses, j'aime, échanges de cartes et défis : tu es prévenu tout de suite.": "Private Nachrichten, Antworten, Likes, Kartentausch und Herausforderungen: sofort Bescheid wissen.",
 }]);
