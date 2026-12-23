@@ -37,9 +37,8 @@
     let box = document.getElementById("sh-visitor");
     if (C.user) { if (box) box.remove(); return; }
     if (box) return;
-    const anchor = document.getElementById("cod-home") || document.querySelector("#page-home .hero-stage"); if (!anchor) return;
-    const cod = document.querySelector("#cod-home .cod-card"), codId = cod ? decodeURIComponent((cod.getAttribute("href") || "").split("/").pop()) : "";
-    const today = C.carsById.get(codId);
+    const anchor = document.querySelector("#page-home .hero-stage"); if (!anchor) return;
+    const today = window.MACarOfDay ? window.MACarOfDay.today() : null, codId = today ? today.id : "";
     const recent = C.cars.filter((c) => photo(c)).sort((a, b) => yEnd(b) - yEnd(a));
     const seen = new Set(), picks = [];
     for (const c of recent) { if (c.id === codId || seen.has(c.brand)) continue; seen.add(c.brand); picks.push(c); if (picks.length === 3) break; }

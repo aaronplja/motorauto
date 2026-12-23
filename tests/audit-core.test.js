@@ -178,3 +178,11 @@ ok("profil : la date du changement de pseudo est relue au chargement (sinon Fire
   assert(/usernameAt: d\.usernameAt \|\| null/.test(a) && /if \(profile\.usernameAt\) data\.usernameAt = profile\.usernameAt/.test(a));
   assert(/\.update\(\{ carPhoto: url \}\)/.test(a));
 });
+ok("accueil : bulles « stories » (voiture du jour, série, concours photo) à la place des tuiles", () => {
+  const h = read("index.src.html"), st = read("js/stories.js"), hs = read("js/home-stories.js"), ct = read("js/game/contest.js"), cd = read("js/catalogue/car-of-day.js");
+  assert(/id="home-stories"/.test(h) && !/id="home-contest"/.test(h) && !/cod-home/.test(cd), "tuiles retirées");
+  assert(/js\/stories\.js/.test(h) && /js\/home-stories\.js/.test(h) && /css\/components\/stories\.css/.test(h));
+  assert(/aria-modal/.test(st) && /"Escape"/.test(st) && /ArrowRight/.test(st) && /prefers-reduced-motion/.test(st), "clavier, lecteur d'écran, mouvement réduit");
+  assert(/G\.badgeReward/.test(hs) && /MAContest\.vote/.test(hs), "vraies récompenses, même vote que la page du concours");
+  assert(/register\("Contest"/.test(ct) && /ma:contest/.test(ct));
+});

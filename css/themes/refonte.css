@@ -257,10 +257,6 @@ body::before { position: absolute; inset: 0 0 auto 0; height: 70vh; max-height: 
 @media (hover: none), (max-width: 999px) { .tcg-shiny::before { animation: none; } }
 
 /* ===== Concours (accueil + page) ===== */
-.home-contest-card { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 16px; text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 22%, var(--bg-surface, #151a26)), var(--bg-surface, #151a26)); transition: transform .15s; }
-.home-contest-card:hover { transform: translateY(-2px); }
-.home-contest-card > div { display: grid; gap: .15rem; min-width: 0; flex: 1; } .home-contest-card small { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .75rem; }
-.home-contest-card b { font-size: 1.15rem; } .home-contest-card span { color: var(--color-muted); font-size: .85rem; } .home-contest-card em { font-style: normal; font-size: .8rem; color: var(--color-muted); }
 .hc-ico { font-size: 2rem; } .hc-go { font-style: normal; font-weight: 800; color: var(--accent); white-space: nowrap; }
 @media (max-width: 560px) { .hc-go { display: none; } }
 .contest-desc { margin: .3rem 0; }

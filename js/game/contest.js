@@ -134,7 +134,7 @@
       else { await ref.set({ contest: month, uid: C.user.uid, entry: entryId, createdAt: C.FieldValue.serverTimestamp() }); C.toast(cur ? "Vote déplacé ♥" : "Vote enregistré ♥ (un seul vote par mois, tu peux le changer)", "ok"); }
       await load(true);
     } catch (ex) { C.toast("Vote impossible : " + ex.message, "err"); }
-    busy = false; render();
+    busy = false; render(); document.dispatchEvent(new CustomEvent("ma:contest"));
   }
   async function reportEntry(id) {
     if (!C.requireLogin()) return;
@@ -154,23 +154,17 @@
     o.addEventListener("click", close); document.addEventListener("keydown", key); document.body.appendChild(o); o.querySelector("button").focus();
   }
 
-  /** bandeau de l'accueil : seulement quand un concours est ouvert */
-  async function homeBanner() {
-    const box = document.getElementById("home-contest"); if (!box) return;
-    try {
-      const all = await C.db.collection("contests").limit(60).get();
-      const list = all.docs.map((d) => Object.assign({ id: d.id }, d.data())), c = featured(list);
-      if (!c || c.status !== "open") { box.hidden = true; box.innerHTML = ""; return; }
-      let n = 0; try { n = (await C.db.collection("contest_entries").where("contest", "==", c.id).where("status", "==", "approved").limit(300).get()).size; } catch (_) { if (window.MAErrors) window.MAErrors.report("silencieux", _); }
-      const esc = C.esc;
-      box.innerHTML = `<a class="home-contest-card" href="#/jouer/communautaires"><svg class="hc-art" viewBox="-6 0 130 110" aria-hidden="true" focusable="false"><g transform="translate(66 8) rotate(11)"><rect width="40" height="48" rx="4" class="c"/><rect x="4" y="4" width="32" height="32" rx="2" class="b"/><path class="a" d="M4 36 L14 22 L21 30 L27 24 L36 36Z"/><circle class="a" cx="28" cy="13" r="3.5"/></g><g transform="translate(40 14) rotate(-9)"><rect width="40" height="48" rx="4" class="p0"/><rect x="4" y="4" width="32" height="32" rx="2" class="b"/><path class="a" d="M4 36 L14 22 L21 30 L27 24 L36 36Z"/><circle class="a" cx="28" cy="13" r="3.5"/></g><g transform="translate(-4 36) scale(.62)"><circle cx="50" cy="50" r="46" class="ring"/><path class="a" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(0 50 50)"/><path class="b" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(60 50 50)"/><path class="a" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(120 50 50)"/><path class="b" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(180 50 50)"/><path class="a" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(240 50 50)"/><path class="b" d="M50 10 A40 40 0 0 1 84.6 30 L50 50Z" transform="rotate(300 50 50)"/><circle cx="50" cy="50" r="13" class="hole"/><circle cx="44" cy="44" r="4" class="shine"/></g></svg><div><small>Concours photo · ${esc(endText(c))}</small><b>« ${esc(c.theme)} »</b>${c.desc ? `<span>${esc(String(c.desc).slice(0, 110))}</span>` : ""}<em>${n} photo${n > 1 ? "s" : ""} en lice</em><i class="hc-go">Participer</i></div></a>`;
-      box.hidden = false;
-    } catch (_) { box.hidden = true; }
+  /** aperçu léger pour la bulle de l'accueil : concours du moment et participations (les votes ne sont lus qu'à l'ouverture) */
+  async function peek() {
+    const all = await C.db.collection("contests").limit(60).get(), c = featured(all.docs.map((d) => Object.assign({ id: d.id }, d.data())));
+    if (!c) return { contest: null, entries: [] };
+    const s = await C.db.collection("contest_entries").where("contest", "==", c.id).where("status", "==", "approved").limit(300).get().catch(() => null);
+    return { contest: c, entries: s ? s.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)) : [] };
   }
+  window.MA.register("Contest", { peek, load, vote, report: reportEntry, photosOf, endText, openForm: () => { formOpen = true; }, state: () => ({ contest, entries, mine, vote: myVote(), tally: tally(), open: !!contest && contest.status === "open" }) });
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
-    ctx.Router.register("home", { enter: () => { homeBanner(); } });
     ctx.Router.register("play", { enter: async (p) => {
       if (p.tab !== "concours" && p.tab !== "communautaires") return;
       render();
