@@ -2550,4 +2550,10 @@
 "défi récupéré": "reto reclamado",
 "Récompenses récupérées": "Recompensas reclamadas",
 "Super !": "¡Genial!",
+"Mises à jour précédentes": "Actualizaciones anteriores",
+"Le fil des pilotes : leurs photos, vidéos, cartes et chronos, au même endroit.": "El muro de los pilotos: sus fotos, vídeos, cartas y tiempos en un solo lugar.",
+"La bulle « + » publie un post dans le fil": "La burbuja «+» publica en el muro",
+"Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Las demás burbujas se abren como historias: coche del día, tu racha, concurso de fotos",
+"Touche deux fois une photo pour l'aimer": "Toca dos veces una foto para darle me gusta",
+"La loupe en haut cherche partout : voitures, pilotes, cartes": "La lupa de arriba busca en todo: coches, pilotos, cartas",
 }]);

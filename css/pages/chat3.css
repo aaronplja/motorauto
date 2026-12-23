@@ -292,3 +292,8 @@ html[data-anim="reduced"] .chat-rv { animation: none !important; }
 .chat-h1 { flex: none; margin: 1.5rem 1rem .4rem; padding: 0; font: 400 clamp(2.3rem, 11vw, 3.7rem)/1.05 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.035em; color: var(--color-ink); }
 .chat-h1::after { content: ""; display: block; width: 3.4rem; height: 6px; margin-top: .75rem; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
 @media (min-width: 900px) { .chat-h1 { font-size: 2.3rem; } }
+
+/* mêmes choix actifs et mêmes surfaces que le reste du site */
+.side-tabs { background: var(--bg-surface); border: 1px solid var(--stroke-line); } .side-tabs button[aria-selected="true"], .side-tabs button[aria-selected="true"]:hover { background: var(--accent); color: var(--on-accent, #fff); box-shadow: none; }
+:is(.conv-item, .conv-row, .conv, button, a):has(> .conv-art-svg), .conv-art { background: var(--bg-surface) !important; } .conv-art-svg .ca-cut { stroke: var(--bg-surface); } .conv-art-svg .ca-hub { fill: var(--bg-surface); }
+#chat-side .empty-note { border: 1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent); border-radius: 22px; background: var(--bg-surface); } #chat-side input[type="search"] { background: var(--bg-surface); }

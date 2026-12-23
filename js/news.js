@@ -37,7 +37,20 @@
     return all().filter((n) => n.published !== false && String(n.date || "") > seen).length;
   }
   function body(text) {
-    return C.esc(text).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>").replace(/(^|\s)(#\/[\w\-/%]+)/g, (m, a, h) => `${a}<a href="${h}">${h}</a>`)}</p>`).join("");
+    // « ## Titre » et « - ligne » pour les textes structurés ; un long bloc d'un seul tenant est découpé phrase par phrase
+    const link = (s) => s.replace(/(^|\s)(#\/[\w\-/%]+)/g, (m, a, h) => `${a}<a href="${h}">${T("Voir")}</a>`);
+    const list = (l) => `<ul>${l.map((x) => `<li>${link(x)}</li>`).join("")}</ul>`;
+    return C.esc(text).split(/\n{2,}/).map((p) => {
+      const L = p.split("\n"); let h = ""; if (/^## /.test(L[0])) h = `<h4>${L.shift().slice(3)}</h4>`;
+      if (L.length && L.every((x) => /^- /.test(x))) return h + list(L.map((x) => x.slice(2)));
+      const one = L.join("\n"); if (one.length > 420) return h + list(one.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/));
+      return h + (one ? `<p>${link(one.replace(/\n/g, "<br>"))}</p>` : "");
+    }).join("");
+  }
+  /** entrée plus ancienne : repliée, titre et date */
+  function old(n) {
+    const t = pick(n); let date = n.date || ""; try { date = new Date(n.date + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "long", year: "numeric" }); } catch (_) { /* brut */ }
+    return `<details class="nw-old"><summary><span><b>${C.esc(t.title)}</b><small>${C.esc(date)}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="nw-body">${body(t.body)}</div></details>`;
   }
   function item(n) {
     const k = KINDS[n.kind] || KINDS.site, t = pick(n), fresh = String(n.date || "") > (window.__maNewsSeen || "");
@@ -78,7 +91,7 @@
     root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i></div>`;
     await loadRemote(true);
     const list = all().filter((n) => n.published !== false || C.isAdmin);
-    root.innerHTML = adminForm() + `<div class="nw-list">${list.map(item).join("") || `<div class="empty-note">${T("Rien à signaler pour l'instant.")}</div>`}</div>` + (await subsHtml());
+    root.innerHTML = adminForm() + `<div class="nw-list">${list.map((n, i) => (i && n.seed ? (list.findIndex((x, k) => k && x.seed) === i ? `<h2 class="nw-t">${T("Mises à jour précédentes")}</h2>` : "") + old(n) : item(n))).join("") || `<div class="empty-note">${T("Rien à signaler pour l'instant.")}</div>`}</div>` + (await subsHtml());
     const latest = all().filter((n) => n.published !== false).map((n) => String(n.date || "")).sort().pop();
     if (latest) seenSet(latest);
     document.dispatchEvent(new CustomEvent("ma:news-seen"));

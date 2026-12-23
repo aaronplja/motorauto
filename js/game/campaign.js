@@ -102,7 +102,7 @@
         const ch = by[iso], playable = ch && ch.trials.length > 0, isSel = ch && ch.id === sel;
         ctx.beginPath(); let any = false; for (const r of rings) any = ringPath(ctx, r, S) || any; if (!any) continue;
         ctx.globalAlpha = 1;
-        if (ch) { ctx.fillStyle = ch.color; ctx.globalAlpha = isSel ? 0.85 : playable ? 0.55 : 0.3; }
+        if (ch) { ctx.fillStyle = col.accent; ctx.globalAlpha = isSel ? 0.85 : playable ? 0.55 : 0.3; }
         else { ctx.fillStyle = col.ink; ctx.globalAlpha = 0.17; }
         ctx.fill();
         ctx.globalAlpha = ch ? 0.9 : 0.3; ctx.strokeStyle = isSel ? col.accent : col.ink; ctx.lineWidth = Math.max(1, dpr * (isSel ? 1.6 : 0.6)); ctx.stroke();
@@ -117,9 +117,9 @@
       const q = proj(ch.lon, ch.lat, S); if (!q[2]) return;
       const isSel = ch.id === sel, playable = ch.trials.length > 0, fin = D.chapterDone(ch, done, lvl), r = dpr * (isSel ? 9 : 6.5);
       pins.push({ id: ch.id, x: q[0] / dpr, y: q[1] / dpr, r: Math.max(16, r / dpr + 8) });
-      if (isSel) { const t = (performance.now() % 1600) / 1600; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * dpr * 14, 0, 7); ctx.strokeStyle = ch.color; ctx.globalAlpha = 1 - t; ctx.lineWidth = dpr * 2; ctx.stroke(); ctx.globalAlpha = 1; }
+      if (isSel) { const t = (performance.now() % 1600) / 1600; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * dpr * 14, 0, 7); ctx.strokeStyle = col.accent; ctx.globalAlpha = 1 - t; ctx.lineWidth = dpr * 2; ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = fin ? "#f5c04a" : playable ? "#fff" : "rgba(255,255,255,.55)"; ctx.fill();
-      ctx.lineWidth = dpr * 2.2; ctx.strokeStyle = ch.color; ctx.stroke();
+      ctx.lineWidth = dpr * 2.2; ctx.strokeStyle = col.accent; ctx.stroke();
       if (isSel) { ctx.font = `700 ${Math.round(dpr * 12)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = col.ink; ctx.globalAlpha = 0.95; ctx.fillText(ch.name, q[0], q[1] - r - dpr * 7); ctx.globalAlpha = 1; }
     });
     ctx.restore();
@@ -219,7 +219,7 @@
     const ch = D.byId(sel); if (!ch) { el.innerHTML = ""; return; }
     if (!D.levelUnlocked(lvl, done)) lvl = "easy";
     const e = C.esc, L = D.levelOf(lvl), trials = D.trialsOf(ch, lvl), total = trials.length * 3, got = D.chapterStars(ch, done, lvl), sty = ST() && ST().of(ch.id, lvl);
-    const head = `<header class="cp-head"><span class="cp-dot" style="--c:${ch.color}"></span><div><h2>${e(T(ch.name))}</h2><small>${e(ch.era)}</small></div>${trials.length ? `<span class="cp-total" title="${T("Étoiles obtenues")}">${star(true)}<b>${got}</b> / ${total}</span>` : ""}</header>`;
+    const head = `<header class="cp-head"><span class="cp-dot" style="--c:var(--accent)"></span><div><h2>${e(T(ch.name))}</h2><small>${e(ch.era)}</small></div>${trials.length ? `<span class="cp-total" title="${T("Étoiles obtenues")}">${star(true)}<b>${got}</b> / ${total}</span>` : ""}</header>`;
     if (!trials.length) { el.innerHTML = head + `<p class="cp-blurb">${e(ch.blurb)}</p><div class="cp-soon">${ICO.lock}<div><b>${T("Chapitre bientôt disponible")}</b><small>${T("Les épreuves arrivent dans une prochaine mise à jour.")}</small></div></div>`; return; }
     const cur = D.current(done), playOk = D.canPlay(ch, done, lvl), nx = playOk ? D.nextTrial(ch, done, lvl) : -1;
     const lockedBy = cur && !(cur.id === ch.id && cur.lv === lvl) ? cur : null;

@@ -2550,4 +2550,10 @@
 "défi récupéré": "Herausforderung abgeholt",
 "Récompenses récupérées": "Belohnungen abgeholt",
 "Super !": "Super!",
+"Mises à jour précédentes": "Frühere Updates",
+"Le fil des pilotes : leurs photos, vidéos, cartes et chronos, au même endroit.": "Der Feed der Fahrer: Fotos, Videos, Karten und Rundenzeiten an einem Ort.",
+"La bulle « + » publie un post dans le fil": "Die „+“-Blase veröffentlicht einen Beitrag im Feed",
+"Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Die anderen Blasen öffnen sich wie Storys: Auto des Tages, deine Serie, Fotowettbewerb",
+"Touche deux fois une photo pour l'aimer": "Tippe doppelt auf ein Foto, um es zu liken",
+"La loupe en haut cherche partout : voitures, pilotes, cartes": "Die Lupe oben sucht überall: Autos, Fahrer, Karten",
 }]);

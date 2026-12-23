@@ -173,6 +173,11 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
   assert(/max-width: 700px\)[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) auto/.test(f) && /\.side-label \{ display: none/.test(f), "filtres du catalogue : 2 rangées défilantes + marque / tri / filtres");
 });
 console.log(n + " vérifications audit OK");
+ok("homogénéité et animations : feuille finale, sorties animées, nouveautés structurées", () => {
+  const h = read("index.src.html"), n = read("js/news.js"), a = read("js/anim-out.js"), last = [...h.matchAll(/href="(css\/[^"]+\.css)"/g)].pop()[1];
+  assert.strictEqual(last, "css/components/harmony.css", "dernière feuille chargée"); assert(/js\/anim-out\.js/.test(h) && /ma-ghost/.test(a) && /prefers-reduced-motion/.test(a));
+  assert(/nw-old/.test(n) && /id: "s-2026-12-23"/.test(read("js/news-seed.js")) && /tx = t \+ \(n \? ","/.test(read("js/home-stories.js")));
+});
 ok("accueil : salutation selon l'heure ; défis et succès : tout récupérer ; mini-jeux renommés Entraînement", () => {
   const h = read("js/home-stories.js"), p = read("js/game/play.js"), m = read("js/game/minigames.js"), r = read("js/router.js");
   assert(["Bonjour", "Bon après-midi", "Bonsoir", "Bonne nuit"].every((x) => h.includes('"' + x + '"')) && /id="home-hello"/.test(read("pages/home.html")) && /home: back\(null\)/.test(r));

@@ -2550,4 +2550,10 @@
 "défi récupéré": "sfida riscattata",
 "Récompenses récupérées": "Ricompense riscattate",
 "Super !": "Ottimo!",
+"Mises à jour précédentes": "Aggiornamenti precedenti",
+"Le fil des pilotes : leurs photos, vidéos, cartes et chronos, au même endroit.": "Il feed dei piloti: foto, video, carte e tempi in un solo posto.",
+"La bulle « + » publie un post dans le fil": "La bolla «+» pubblica un post nel feed",
+"Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Le altre bolle si aprono come storie: auto del giorno, la tua serie, concorso fotografico",
+"Touche deux fois une photo pour l'aimer": "Tocca due volte una foto per mettere mi piace",
+"La loupe en haut cherche partout : voitures, pilotes, cartes": "La lente in alto cerca ovunque: auto, piloti, carte",
 }]);

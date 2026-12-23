@@ -2550,4 +2550,10 @@
 "défi récupéré": "challenge claimed",
 "Récompenses récupérées": "Rewards claimed",
 "Super !": "Great!",
+"Mises à jour précédentes": "Previous updates",
+"Le fil des pilotes : leurs photos, vidéos, cartes et chronos, au même endroit.": "The drivers' feed: their photos, videos, cards and lap times in one place.",
+"La bulle « + » publie un post dans le fil": "The “+” bubble publishes a post to the feed",
+"Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "The other bubbles open like stories: car of the day, your streak, photo contest",
+"Touche deux fois une photo pour l'aimer": "Double-tap a photo to like it",
+"La loupe en haut cherche partout : voitures, pilotes, cartes": "The magnifier at the top searches everywhere: cars, drivers, cards",
 }]);

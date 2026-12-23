@@ -156,8 +156,8 @@
   /** titre de l'accueil : salutation selon l'heure de l'appareil + nom du pilote */
   function hello() {
     const el = document.getElementById("home-hello"); if (!el || !C) return; const h = new Date().getHours();
-    const t = T(h >= 5 && h < 12 ? "Bonjour" : h >= 12 && h < 18 ? "Bon après-midi" : h >= 18 && h < 22 ? "Bonsoir" : "Bonne nuit"), n = C.user ? C.pilotName() : "";
-    if (el.children[0].textContent !== t) el.children[0].textContent = t; if (el.children[1].textContent !== n) el.children[1].textContent = n;
+    const t = T(h >= 5 && h < 12 ? "Bonjour" : h >= 12 && h < 18 ? "Bon après-midi" : h >= 18 && h < 22 ? "Bonsoir" : "Bonne nuit"), n = C.user ? C.pilotName() : "", tx = t + (n ? "," : "");
+    if (el.children[0].textContent !== tx) el.children[0].textContent = tx; if (el.children[1].textContent !== n) el.children[1].textContent = n;
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
