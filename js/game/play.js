@@ -170,10 +170,9 @@
         ${artTile("duel", "#/duel", "Duel", T("Course en duel."), "")}
         ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "", 'data-battle-tile role="button"')}
       </div>` : `<div class="hub-grid hub-grid-main">
-        ${artTile("cadres", "#/jouer/cadres", T("Cadres et titres"), T("Ton style de pilote."), "")}
         ${artTile("persos", "#/jouer/defis", T("Défis personnels"), T("Semaine et saison."), st.chalBadge)}
         ${artTile("commu", "#/jouer/communautaires", T("Défis communautaires"), T("Concours des pilotes."), "")}
-        ${artTile("succes", "#/succes", T("Succès"), T("Badges et récompenses."), "")}
+        ${artTile("succes", "#/succes", T("Succès"), T("Badges et récompenses."), "", "hub-full")}
       </div>`;
       // pas de re-dessin identique (sinon les tuiles rejouent leur animation d'entrée : effet de clignotement)
       if (root.dataset.h === html) return;

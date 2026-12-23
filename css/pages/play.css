@@ -149,6 +149,10 @@
 /* ---- suivi garage ---- */
 .follow-sections { display: grid; gap: 1.5rem; }
 .follow-block { display: grid; gap: .8rem; }
+.follow-block[hidden] { display: none; }
+html #garage-modal .seg-switch.follow-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; width: 100%; margin-bottom: 1.1rem; }
+html #garage-modal .follow-tabs .seg-btn { width: 100%; min-height: 44px; padding-inline: .4rem; }
+html #garage-modal .follow-tabs .seg-btn.active { background: var(--accent) !important; color: var(--on-accent, #fff) !important; }
 
 /* ---- admin jeu ---- */
 .admin-sec-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }

@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — menu du profil : feuille qui monte du bas, ouverte par le bouton à droite du nom (sur la bannière).
- *   mon profil (roue crantée) : Réglages · Personnaliser le profil · Modifier ma bannière · Caractéristiques
+ *   mon profil (roue crantée) : Réglages · Personnaliser le profil · Modifier ma bannière · Cadres et titres · Caractéristiques
  *   profil visité (⋯)         : Caractéristiques · Proposer un échange · Bloquer · (admin) Nommer admin, Mettre en sourdine
  * Chaque ligne déclenche le bouton d'origine, gardé caché dans #pub-src : son fonctionnement ne change pas.
  */
@@ -14,6 +14,7 @@
     cog: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/>',
     pen: '<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500z"/><path d="M14.500 6l3 3"/>',
     img: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>',
+    medal: '<path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6"/><path d="M12 12.500l.9 1.700 1.900.3-1.400 1.300.3 1.900-1.700-.9-1.700.9.3-1.900-1.400-1.300 1.900-.3z"/>',
     bar: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
     swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
@@ -25,7 +26,7 @@
   function items() {
     const ok = (el) => (el && !el.hidden ? el : null), txt = (el) => (el ? el.textContent.trim() : "");
     const st = $("pub-stats-btn");
-    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["bar", st, T("Caractéristiques")]];
+    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Caractéristiques")]];
     const bl = ok($("pub-block-btn")), ad = ok($("pub-admin-btn")), mu = ok($("pub-mute-btn"));
     return [["bar", st, T("Caractéristiques")], ["swap", document.querySelector("#pub-challenge [data-trade-with]"), T("Proposer un échange")], ["ban", bl, txt(bl), 1], ["mute", mu, txt(mu), 1], ["shield", ad, txt(ad)]].filter((x) => x[1]);
   }

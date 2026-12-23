@@ -2379,4 +2379,6 @@
 "Succès prêts": "Achievements ready",
 "Récupérer mes succès": "Collect my achievements",
 "Lancer la roue du jour": "Spin today's wheel",
+"Budget": "Budget",
+"Journal": "Journal",
 }]);

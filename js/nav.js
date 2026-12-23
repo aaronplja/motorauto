@@ -13,6 +13,7 @@
     garage: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
     cards: '<rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><path d="M9 3.5h8a2 2 0 0 1 2 2V17"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/>',
     chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     bar: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
     sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
@@ -36,11 +37,11 @@
     const unread = window.MA && MA.unread ? MA.unread.count() : 0;
     const av = window.MA && MA.safeUrl ? MA.safeUrl(p.avatar) : "";
     const head = user
-      ? `<div class="me-card"><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Pilote connecté"}</small></div></div>`
+      ? `<a class="me-card" href="#/pilotes" data-me="close-link" aria-label="Voir mon profil"><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Pilote connecté"}</small></div></a>`
       : `<div class="me-card guest"><div class="me-who"><b>Bienvenue sur MOTORAUTO</b><small>Connecte-toi pour ton garage, tes cartes et le salon.</small></div><button type="button" class="cta-btn me-login" data-me="login">Connexion</button></div>`;
     const rows = [
-      user ? row("#/pilotes", "user", "Pilote") : "",
       user ? row("#/garage/suivi", "car", "Suivi de ma voiture") : "",
+      row("#/communaute", "people", "Communauté"),
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
       row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO</span>'),
       (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
@@ -93,7 +94,7 @@
     if (act === "theme") { close(); const b = $("theme-btn"); if (b) b.click(); return; }
     if (act === "login") { close(); const c = ctx(); if (c.requireLogin) c.requireLogin(); return; }
     if (act === "logout") { close(); const b = $("logout-btn"); if (b) b.click(); return; }
-    if (t.matches("a.me-row, .me-legal a")) close();
+    if (t.matches("a.me-row, a.me-card, .me-legal a")) close();
   }
 
   document.addEventListener("click", (e) => {

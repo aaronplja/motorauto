@@ -6,7 +6,7 @@
   "use strict";
   const G = window.MAGameCore;
   const WEIGHT = { mine: 0, mythic: 7, special: 6, shiny: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
-  let token = 0;
+  let token = 0, shown = "";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -20,16 +20,16 @@
   function ctx() { return window.MAApp && window.MAApp.ctx ? window.MAApp.ctx() : null; }
 
   async function render(uid, data) {
-    const my = ++token;
-    setTab("vitrine");
-    { const pr = $("pub-presence"); if (pr) { pr.hidden = true; if (window.MAPresence) window.MAPresence.get(uid).then((v) => { if (my !== token || !v) return; pr.textContent = v.text; pr.className = "presence-line" + (v.online ? " on" : ""); pr.hidden = false; }); } }
+    const my = ++token, same = shown === uid; shown = "";   // même pilote : la page reste affichée pendant l'actualisation
+    if (!same) setTab("vitrine");
+    { const pr = $("pub-presence"); if (pr) { if (!same) pr.hidden = true; if (window.MAPresence) window.MAPresence.get(uid).then((v) => { if (my !== token || !v) return; pr.textContent = v.text; pr.className = "presence-line" + (v.online ? " on" : ""); pr.hidden = false; }); } }
     const soc = $("pub-socials"); if (soc) soc.innerHTML = window.MANets ? window.MANets.html(data, esc) : "";
     if (window.MAIcons) window.MAIcons.apply($("public-profile-modal"));
     const vit = $("pub-vitrine"), sc = $("pub-stat-cards"), sl = $("pub-stat-level"), lc = $("pub-level-card");
-    if (lc) { lc.hidden = true; lc.innerHTML = ""; }
-    if (sc) sc.querySelector("b").textContent = "–";
-    if (sl) sl.querySelector("b").textContent = "–";
-    if (vit) vit.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
+    if (lc && !same) { lc.hidden = true; lc.innerHTML = ""; }
+    if (sc && !same) sc.querySelector("b").textContent = "–";
+    if (sl && !same) sl.querySelector("b").textContent = "–";
+    if (vit && !same) vit.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
     const C = ctx(); if (!C || !window.MACards) { if (vit) vit.innerHTML = ""; return; }
     let col = null;
     try {
@@ -59,6 +59,7 @@
       }
     } catch (_) { /* niveau indisponible */ }
     if (my !== token) return;
+    shown = uid;
     if (!ids.length) { vit.innerHTML = `<div class="empty-note">Ce pilote n'a pas encore ouvert de pack.</div>`; return; }
     ids.sort((a, b) => (WEIGHT[window.MACards.rarityOf(b)] - WEIGHT[window.MACards.rarityOf(a)]) || ((b.stats && b.stats.power) || 0) - ((a.stats && a.stats.power) || 0));
     const best = ids.slice(0, 6);

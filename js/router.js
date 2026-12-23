@@ -137,8 +137,8 @@
     }
   }
 
-  function setActiveNav(name) {
-    const key = NAV_OF[name] || "";
+  function setActiveNav(name, tab) {
+    const key = name === "play" && tab === "cadres" ? "pilotes" : NAV_OF[name] || "";   // « Cadres et titres » s'ouvre depuis le profil
     document.querySelectorAll(".desktop-navigation .nav-link").forEach((l) => {
       const on = l.dataset.nav === key;
       l.classList.toggle("active", on);
@@ -171,8 +171,8 @@
   };
   const TAB_HEADS = {
     play: { apercu: back("Jeux"), cartes: back("Cartes", "/jouer"), boutique: back("Boutique", CARTES), albums: back("Albums", CARTES), raretes: back("Raretés", CARTES), vitrine: back("Ma vitrine", CARTES), collection: back("Collection", CARTES), echanges: back("Échanges", CARTES),
-      minijeux: back("Mini-jeux", "/campagne"), communaute: back("Défis", "/jouer"), defis: back("Défis personnels", DEFIS), cadres: back("Cadres et titres", DEFIS), communautaires: back("Défis communautaires", DEFIS), concours: back("Défis communautaires", DEFIS) },
-    community: { apercu: back("Communauté", "/chat"), fil: back("Fil", "/communaute"), pilotes: back("Membres", "/communaute"), voitures: back("Garages", "/communaute") },
+      minijeux: back("Mini-jeux", "/campagne"), communaute: back("Défis", "/jouer"), defis: back("Défis personnels", DEFIS), cadres: back("Cadres et titres", "/pilotes"), communautaires: back("Défis communautaires", DEFIS), concours: back("Défis communautaires", DEFIS) },
+    community: { apercu: back("Communauté", "/"), fil: back("Fil", "/communaute"), pilotes: back("Membres", "/communaute"), voitures: back("Garages", "/communaute") },
     leaderboard: { apercu: back("Classement", "/communaute"), chronos: back("Chronos", "/classement"), circuits: back("Circuits", "/classement"), voitures: back("Modèles", "/classement"), pilotes: back("Pilotes", "/classement"), collection: back("Collectionneurs", "/classement") },
     settings: { apercu: back("Réglages", "/pilotes"), profil: back("Compte", "/reglages"), ambiance: back("Ambiance", "/reglages"), notifications: back("Notifications", "/reglages"), carte: back("Vie privée", "/reglages") },
     admin: { tableau: back("Administration", "/pilotes"), moderation: back("Modération", "/admin"), catalogue: back("Catalogue", "/admin"), jeu: back("Jeu", "/admin"), pro: back("PRO", "/admin"), journal: back("Journal", "/admin"), erreurs: back("Erreurs", "/admin") }
@@ -229,7 +229,7 @@
     }
     renderHead(pageEl, route);
     if (route.params.tab !== undefined) showTab(pageEl, route.params.tab);
-    setActiveNav(route.name);
+    setActiveNav(route.name, route.params.tab);
     document.title = titleOf(route, pageEl);
     // défilement : nouvelle adresse = haut de page tout de suite (pas d'animation depuis l'ancienne position) ; retour = retour exactement où on était
     if (pageChanged || !previous || previous.path !== route.path) {

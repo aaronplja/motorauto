@@ -152,7 +152,7 @@
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     ctx.Router.register("home", { enter: () => { setTimeout(paint, 50); latestNews(); } });
-    ctx.Router.register("pilot", { enter: () => { last = ""; dress(); setTimeout(paint, 30); } });
+    ctx.Router.register("pilot", { enter: () => { dress(); paint(); } });
     document.addEventListener("ma:auth", () => setTimeout(paint, 60));
     latestNews();
     // accueil visiteur : un clic sur une suggestion lance la recherche du catalogue

@@ -2379,4 +2379,6 @@
 "Succès prêts": "Erfolge bereit",
 "Récupérer mes succès": "Meine Erfolge abholen",
 "Lancer la roue du jour": "Glücksrad des Tages drehen",
+"Budget": "Budget",
+"Journal": "Tagebuch",
 }]);

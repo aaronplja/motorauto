@@ -2379,4 +2379,6 @@
 "Succès prêts": "Traguardi pronti",
 "Récupérer mes succès": "Ritira i miei traguardi",
 "Lancer la roue du jour": "Gira la ruota del giorno",
+"Budget": "Budget",
+"Journal": "Diario",
 }]);

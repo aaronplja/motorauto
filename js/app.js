@@ -1604,11 +1604,12 @@
   async function renderSocial(scope, uid) {
     const root = $(scope + "-social");
     if (!root) return;
-    root.querySelectorAll("[data-sc]").forEach((b) => { b.textContent = "–"; });
+    const first = root.querySelector(".social-count"), same = !!first && first.dataset.uid === uid;   // même pilote : on garde les chiffres affichés pendant l'actualisation
+    if (!same) root.querySelectorAll("[data-sc]").forEach((b) => { b.textContent = "–"; });
     root.querySelectorAll(".social-count").forEach((b) => { b.dataset.uid = uid; });
     const btn = root.querySelector(".follow-btn") || (root.parentElement && root.parentElement.querySelector(".follow-btn"));
     { const bb = $("pub-block-btn"); if (bb) { bb.dataset.uid = uid; bb.hidden = !(currentUser && currentUser.uid !== uid && scope === "pub"); bb.textContent = window.MABlocks && window.MABlocks.has(uid) ? "Débloquer" : "Bloquer"; } }
-    if (btn) { btn.dataset.uid = uid; btn.hidden = !!(currentUser && currentUser.uid === uid); btn.disabled = false; btn.classList.remove("on"); btn.textContent = "Suivre"; }
+    if (btn) { btn.dataset.uid = uid; btn.hidden = !!(currentUser && currentUser.uid === uid); btn.disabled = false; if (!same) { btn.classList.remove("on"); btn.textContent = "Suivre"; } }
     try {
       const mineP = !!(currentUser && currentUser.uid === uid);
       let hide = { followers: false, following: false };
@@ -1675,44 +1676,51 @@
   }
 
   function openPublicProfile(userId) { Router.go("/pilote/" + encodeURIComponent(userId)); }
-  let pubTok = 0;
+  let pubTok = 0, pubDone = "";
   async function renderPublicProfile(userId) {
     const tok = ++pubTok, stale = () => tok !== pubTok; let step = "lecture du profil";   // seule la dernière demande peint la page (un clic sur un autre pilote annule la précédente)
-    pubUid = userId; pubName = ""; pubAvatar = "";
-    $("pub-profile-name").textContent = "Chargement...";
-    $("pub-profile-avatar").removeAttribute("src");
-    $("pub-profile-car").textContent = "";
-    $("pub-profile-bio").textContent = "";
-    $("pub-profile-telemetry").innerHTML = "";
-    $("pub-profile-favorites").innerHTML = "";
-    $("pub-profile-private-warning").style.display = "none";
-    $("pub-profile-public-content").style.display = "block";
-    $("pub-profile-badges").innerHTML = "";
-    $("pub-profile-carcard").hidden = true;
-    $("pub-profile-cars").hidden = true;
-    $("pub-admin-btn").hidden = true;
+    const page = $("public-profile-modal"), same = pubDone === userId; pubDone = "";   // même pilote déjà affiché : on actualise sans vider la page
+    pubUid = userId;
+    if (!same) {
+      delete page.dataset.puid; pubName = ""; pubAvatar = "";
+      $("pub-profile-name").textContent = "Chargement...";
+      $("pub-profile-avatar").removeAttribute("src");
+      $("pub-profile-car").textContent = "";
+      $("pub-profile-bio").textContent = "";
+      $("pub-profile-telemetry").innerHTML = "";
+      $("pub-profile-favorites").innerHTML = "";
+      $("pub-profile-private-warning").style.display = "none";
+      $("pub-profile-public-content").style.display = "block";
+      $("pub-profile-badges").innerHTML = "";
+      $("pub-profile-carcard").hidden = true;
+      $("pub-profile-cars").hidden = true;
+      $("pub-admin-btn").hidden = true;
+    }
+    const paintHead = (d) => {
+      pubName = d.username || "Pilote"; pubAvatar = d.avatar || "";
+      $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
+      $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? "🚗 " + d.currentCar : "🚗 Voiture non renseignée";
+      const cv = $("pub-cover"), cu = safeUrl(d.carPhoto); if (cv) { cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); }
+      const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
+      $("pub-profile-bio").textContent = d.bio || "Ce pilote n'a pas rédigé de biographie.";
+      page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher
+    };
+    if (!same && currentUser && currentUser.uid === userId && profile && profile.username) paintHead(profile);   // son propre profil est déjà connu : pas d'attente
 
     try {
       const doc = await Promise.race([db.collection("users").doc(userId).get(), new Promise((_, no) => setTimeout(() => no(new Error("délai dépassé")), 8000))]);
       if (stale()) { console.info("Profil public : demande remplacée", userId); return; }
       step = "lecture des administrateurs";
-      if (!doc.exists) { $("pub-profile-name").textContent = "Pilote introuvable"; $("pub-profile-public-content").style.display = "none"; return; }
+      if (!doc.exists) { page.dataset.puid = userId; $("pub-profile-name").textContent = "Pilote introuvable"; $("pub-profile-public-content").style.display = "none"; return; }
       const data = doc.data();
-      pubName = data.username || "Pilote"; pubAvatar = data.avatar || "";
       await Promise.race([MA.admins.load(db), new Promise((r) => setTimeout(r, 3000))]);
       if (stale()) return;
-      $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
+      paintHead(data);
       refreshPubAdminBtn(userId);
       renderUserCars(userId);
       renderSocial("pub", userId);
-      $("pub-profile-car").textContent = data.currentCar && data.currentCar !== "Non renseignée" && data.currentCar !== "Projet Principal" ? "🚗 " + data.currentCar : "🚗 Voiture non renseignée";
-      { const cv = $("pub-cover"), cu = safeUrl(data.carPhoto); if (cv) { cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); } }
-      $("pub-profile-avatar").dataset.fallback = "avatar";
-      $("pub-profile-avatar").src = safeUrl(data.avatar) || FALLBACK_AVATAR;
-      $("pub-profile-bio").textContent = data.bio || "Ce pilote n'a pas rédigé de biographie.";
       renderCarShowcase(data);
       if (window.MAPilot) window.MAPilot.render(userId, data);
-      $("pub-profile-badges").innerHTML = "";
       fetchAllLaps().then(() => {
         if (pubUid === userId) {
           $("pub-profile-badges").innerHTML = badgesHtml(computeBadges(userId, data, null));
@@ -1742,10 +1750,13 @@
       $("pub-profile-favorites").innerHTML = favCars.length === 0
         ? `<div class="empty-note" style="grid-column: 1/-1;">Aucun favori dans l'écurie.</div>`
         : favCars.map(carCard).join("");
+      if (stale()) return;
+      pubDone = userId;
       document.dispatchEvent(new CustomEvent("ma:profile-garage", { detail: { uid: userId, favorites: g.favorites || [] } }));
       document.dispatchEvent(new CustomEvent("ma:profile-ready", { detail: { uid: userId } }));
     } catch (err) {
       console.error("Erreur profil public :", err);
+      if (!stale()) page.dataset.puid = userId;
       if (!stale()) $("pub-profile-name").innerHTML = `Profil indisponible <small class="lap-meta" style="display:block;font:inherit;font-size:.7rem">${esc(String((err && (err.code || err.message)) || "erreur"))} · ${esc(step)} · ${esc(String(userId).slice(0, 6))}</small> <button type="button" class="cta-btn btn-ghost compact-btn" data-action="retry-profile" data-uid="${esc(userId)}">Réessayer</button>`;
     }
   }

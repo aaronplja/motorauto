@@ -57,11 +57,6 @@
   function setView(v) { app.dataset.view = v; state.view = v; tell({ ma: "chat-view", view: v }); }
   // la page est intégrée au site (#/chat) : on prévient la page parente (vue affichée, prête, navigation)
   function tell(m) { try { if (window.parent && window.parent !== window) window.parent.postMessage(m, location.origin); } catch (_) { /* hors cadre */ } }
-  // bouton « Communauté » de la liste : dans le site, on change de page sans recharger ; seul (hors cadre), le lien normal s'applique
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("#goto-community"); if (!a || !window.parent || window.parent === window) return;
-    e.preventDefault(); tell({ ma: "chat-nav", hash: "#/communaute" });
-  });
 
   // ------------------------------------------------------------------ routage
   function parseHash() {

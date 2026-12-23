@@ -28,7 +28,7 @@
 
   async function render(uid) {
     const my = ++token, M = window.MACosm, MG = window.MAGame;
-    const hero = document.getElementById("pub-honors"); if (hero) { hero.hidden = true; hero.innerHTML = ""; }
+    const hero = document.getElementById("pub-honors"); if (hero && hero.dataset.uid !== uid) { hero.hidden = true; hero.innerHTML = ""; }
     const slot = document.getElementById("pub-cosm-slot"); if (slot) slot.innerHTML = "";
     if (!M || !MG || !C) return;
     let col = null, stats = null;
@@ -44,6 +44,7 @@
     if (eq.title && G.TITLES[eq.title]) chips.push(`<span class="ph-chip ph-chip-title">🎖 ${esc(T(G.TITLES[eq.title].name))}</span>`);
     if (eq.frame && G.FRAMES[eq.frame]) chips.push(`<span class="ph-chip" style="--cf:${G.FRAMES[eq.frame].color}"><i class="ph-dot"></i>${T("Cadre")} ${esc(T(G.FRAMES[eq.frame].name))}</span>`);
     const badgesHtml = top.map((b) => `<span class="ph-badge ${esc(b.tier || "")}" title="${esc(b.label)} — ${esc(b.desc || "")}">${b.icon}</span>`).join("");
+    if (hero) { hero.dataset.uid = uid; if (!chips.length && !top.length) hero.hidden = true; }
     if (hero && (chips.length || top.length)) {
       hero.innerHTML = (chips.length ? `<div class="ph-chips">${chips.join("")}</div>` : "") +
         (top.length ? `<div class="ph-badges" aria-label="${T("Meilleurs succès")}">${badgesHtml}${earned.size > top.length ? `<button type="button" class="ph-more" data-pt-go="badges">+${earned.size - top.length}</button>` : `<button type="button" class="ph-more" data-pt-go="badges">${T("Tout voir")} ›</button>`}</div>` : "");
@@ -65,7 +66,7 @@
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
     ctx.Router.register("pilot", { enter: (p) => {
-      ensure("pub-honors", "#pub-profile-bio", "afterend", "ph-honors").hidden = true;
+      { const h = ensure("pub-honors", "#pub-profile-bio", "afterend", "ph-honors"); if (h.dataset.uid !== p.uid) h.hidden = true; }
       ensure("pub-cosm-slot", "#pub-badges-slot", "afterend", "ph-cosm");
       render(p.uid);
     } });

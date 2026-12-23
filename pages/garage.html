@@ -38,10 +38,15 @@
       <button type="button" class="cta-btn fill-btn mt" data-action="mycar-new">+ Ajouter une voiture</button>
     </section>
     <section class="tab-panel" data-tab="suivi" hidden>
+      <div class="seg-switch follow-tabs" role="tablist" aria-label="Suivi de ma voiture">
+        <button type="button" role="tab" class="seg-btn active" data-ft="maint" id="ft-maint" aria-controls="follow-maint" aria-selected="true">Entretien</button>
+        <button type="button" role="tab" class="seg-btn" data-ft="costs" id="ft-costs" aria-controls="follow-costs" aria-selected="false">Budget</button>
+        <button type="button" role="tab" class="seg-btn" data-ft="journal" id="ft-journal" aria-controls="follow-journal" aria-selected="false">Journal</button>
+      </div>
       <div class="follow-sections">
-        <section class="follow-block" id="follow-maint"><div id="maint-root"></div></section>
-        <section class="follow-block" id="follow-costs"><div id="costs-root"></div></section>
-        <section class="follow-block" id="follow-journal"><div id="journal-root"></div></section>
+        <section class="follow-block" id="follow-maint" role="tabpanel" aria-labelledby="ft-maint"><div id="maint-root"></div></section>
+        <section class="follow-block" id="follow-costs" role="tabpanel" aria-labelledby="ft-costs" hidden><div id="costs-root"></div></section>
+        <section class="follow-block" id="follow-journal" role="tabpanel" aria-labelledby="ft-journal" hidden><div id="journal-root"></div></section>
       </div>
     </section>
 

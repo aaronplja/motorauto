@@ -17,6 +17,7 @@
     const now = Date.now();
     if (pg.id === lastPage && now - lastAt < 1500) return;       // simple changement d'onglet dans la même page : pas de nouvelle cascade
     lastPage = pg.id; lastAt = now;
+    if (pg.id === "public-profile-modal") return;                // profil : ses blocs arrivent du réseau, voir js/social/profile-reveal.js
     pg.querySelectorAll(".rv1, .rv2").forEach((e) => e.classList.remove("rv1", "rv2"));
     let i = 0;
     Array.prototype.forEach.call(pg.children, (c) => {

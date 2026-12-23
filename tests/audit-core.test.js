@@ -116,8 +116,13 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(/chip-gear/.test(h) && /is-gear/.test(nv), "roue crantée sur le bouton du compte");
   ["#/admin", "#/reglages", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
   assert(nv.includes("#/garage/suivi"), "Suivi de ma voiture dans le menu");
+  assert(/row\("#\/communaute", "people", "Communauté"\)/.test(nv) && !/goto-community/.test(read("chat.html")), "Communauté dans le menu, plus dans le chat");
+  assert(!/row\("#\/pilotes"/.test(nv), "plus de « Pilote » dans le menu (il est dans la barre du bas)");
+  assert(/pub-cadres-btn/.test(read("js/social/profile-menu.js")) && /id="pub-cadres-btn"/.test(h) && !/artTile\("cadres"/.test(read("js/game/play.js")), "Cadres et titres : dans la roue crantée du profil");
+  assert(["maint", "costs", "journal"].every((k) => new RegExp('data-ft="' + k + '"').test(h)), "suivi en trois onglets");
+  assert(/profile-reveal\.js/.test(h), "apparition du profil bloc par bloc");
   assert(!/#\/pilote\/|#\/garage(?!\/suivi)|#\/classement/.test(nv.slice(nv.indexOf("function build"), nv.indexOf("function build") + 1800)), "le reste du menu est ailleurs");
-  assert(nv.indexOf("#/pilotes") >= 0 && /chip-avatar/.test(nv), "Mon espace en tête du menu, photo de profil sur le bouton du compte");
+  assert(nv.indexOf("#/pilotes") >= 0 && /chip-avatar/.test(nv), "photo et nom en tête du menu = lien vers son profil, photo de profil sur le bouton du compte");
   assert(/function renderHead|renderHead = /.test(rt), "pages internes de Jouer : retour au lieu de la barre des univers");
 });
 ok("chat : nouvelle interface (chat3.css) avec onglets Tout / Canaux / Privés, ids conservés", () => {

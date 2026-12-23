@@ -2379,4 +2379,6 @@
 "Succès prêts": "Logros listos",
 "Récupérer mes succès": "Recoger mis logros",
 "Lancer la roue du jour": "Girar la rueda del día",
+"Budget": "Presupuesto",
+"Journal": "Diario",
 }]);

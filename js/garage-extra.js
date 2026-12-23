@@ -162,6 +162,11 @@
       el.innerHTML = gaugeBlock(e.detail.list, "", false);
     });
     document.addEventListener("click", async (e) => {
+      const ft = e.target.closest("[data-ft]");   // Suivi de ma voiture : Entretien · Budget · Journal
+      if (ft) {
+        document.querySelectorAll("[data-ft]").forEach((b) => { const on = b === ft; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); document.getElementById("follow-" + b.dataset.ft).hidden = !on; });
+        return;
+      }
       const g = e.target.closest("[data-gauge-share]");
       if (g) { const c = gaugeCars.find((x) => x.id === g.dataset.gaugeShare); if (c && window.MAShare) window.MAShare.gaugeImage(c, c.name, c.pilot); return; }
       const cd = e.target.closest("[data-cost-del]");
