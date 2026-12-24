@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — navigation v3 : Accueil · Catalogue · Jouer · Chat · Pilotes. Ce fichier gère le menu « Mon compte » (bouton du compte, en haut à droite) : raccourcis, administration, réglages, contact, légal, déconnexion.
- * Sur mobile : feuille qui monte du bas ; sur ordinateur : panneau sous l'en-tête.
+ * Un panneau qui arrive de la droite, sur mobile comme sur ordinateur ; il se ferme aussi en le poussant vers la droite.
  */
 (function () {
   "use strict";
@@ -61,28 +61,55 @@
   function isOpen() { return !!layer && layer.classList.contains("on"); }
   function setExpanded(v) { { const b = $("user-profile-btn"); if (b) b.setAttribute("aria-expanded", String(v)); } }
 
+  /** le contenu n'est refait que s'il a changé : le menu est prêt d'avance, l'ouverture n'a plus qu'à le faire glisser */
+  let made = "";
+  function prepare() {
+    if (!layer) {
+      layer = document.createElement("div"); layer.className = "me-layer";
+      layer.innerHTML = '<div class="me-backdrop" data-me="close"></div><div class="me-slot"></div>';
+      layer.addEventListener("click", onClick); layer.firstChild.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+      swipe(layer); document.body.appendChild(layer);
+    }
+    const h = build(); if (h !== made) { made = h; layer.lastChild.innerHTML = h; }
+  }
+  /** la croix se pose exactement sur la ligne des boutons du haut : même hauteur, même taille, quel que soit l'écran */
+  function line() {
+    const b = $("user-profile-btn"), s = layer && layer.querySelector(".me-sheet"); if (!b || !s) return;
+    const r = b.getBoundingClientRect(); if (!r.width) return; const gap = document.documentElement.clientWidth - r.right;
+    layer.style.setProperty("--mx-t", Math.max(4, r.top) + "px"); layer.style.setProperty("--mx-s", r.height + "px"); layer.style.setProperty("--mx-r", (gap <= 40 ? Math.max(8, gap) : 16) + "px");   // très grand écran : le bouton est loin du bord, la croix reste dans le coin du menu
+  }
   function open() {
     if (isOpen()) return close();
     lastFocus = document.activeElement;
-    if (!layer) {
-      layer = document.createElement("div");
-      layer.className = "me-layer";
-      layer.addEventListener("click", onClick);
-      document.body.appendChild(layer);
-    }
-    layer.innerHTML = '<div class="me-backdrop" data-me="close"></div>' + build();
-    requestAnimationFrame(() => layer.classList.add("on"));
+    prepare(); line();
+    void layer.offsetWidth; layer.classList.add("on");
     document.body.classList.add("me-open");
     setExpanded(true);
     const first = layer.querySelector(".me-row, .me-login");
-    if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+    if (first) setTimeout(() => { if (isOpen()) first.focus({ preventScroll: true }); }, 340);   // après le glissement
   }
   function close() {
-    if (!layer) return;
+    if (!isOpen()) return;
     layer.classList.remove("on");
     document.body.classList.remove("me-open");
     setExpanded(false);
     if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (_) { /* rien */ }
+  }
+  /** fermer en poussant le menu vers la droite : il suit le doigt */
+  function swipe(l) {
+    let p = null; const sh = () => l.querySelector(".me-sheet");
+    l.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && isOpen()) p = { x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, id: e.pointerId }; });
+    l.addEventListener("pointermove", (e) => {
+      if (!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (!p.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { p = null; return; } if (dx < 10) return; p.on = true; l.classList.add("drag"); try { l.setPointerCapture(p.id); } catch (_) { /* rien */ } }
+      sh().style.setProperty("--dx", Math.max(0, dx) + "px");
+    });
+    const up = (e) => {
+      if (!p || e.pointerId !== p.id) return; const d = p, dx = e.clientX - d.x, fast = dx / Math.max(1, e.timeStamp - d.t) > .5; p = null; if (!d.on) return;
+      l.classList.remove("drag"); sh().style.removeProperty("--dx");
+      if (e.type === "pointerup" && (dx > 90 || (fast && dx > 24))) close();
+    };
+    l.addEventListener("pointerup", up); l.addEventListener("pointercancel", up);
   }
   function onClick(e) {
     const t = e.target.closest("[data-me], a.me-row, .me-legal a");
@@ -93,7 +120,10 @@
     if (act === "theme") { close(); const b = $("theme-btn"); if (b) b.click(); return; }
     if (act === "login") { close(); const c = ctx(); if (c.requireLogin) c.requireLogin(); return; }
     if (act === "logout") { close(); const b = $("logout-btn"); if (b) b.click(); return; }
-    if (t.matches("a.me-row, a.me-card, .me-legal a")) close();
+    if (t.matches("a.me-row, a.me-card, .me-legal a")) {
+      close(); const to = t.getAttribute("href") || "";   // le menu part d'abord, la page se prépare juste après : les deux ne se gênent plus
+      if (to[0] === "#" && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); requestAnimationFrame(() => setTimeout(() => { location.hash = to; }, 60)); }
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -114,7 +144,9 @@
     }
   }, true);
   window.addEventListener("hashchange", () => { if (isOpen()) close(); });
-  window.addEventListener("resize", () => { if (isOpen()) close(); });
+  window.addEventListener("resize", () => { if (isOpen()) line(); });
+  // préparé quand le téléphone ne fait rien
+  const soon = () => (window.requestIdleCallback || setTimeout)(() => { if (!isOpen()) prepare(); }, { timeout: 3000 }); window.addEventListener("load", () => setTimeout(soon, 1500)); document.addEventListener("ma:auth", () => setTimeout(soon, 1500));
   // connecté : le bouton du compte devient une simple roue crantée ; visiteur : « Connexion »
   // barre du bas : l'onglet « Pilote » affiche la photo (et le cadre équipé) du pilote connecté
   function syncTab() {

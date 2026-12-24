@@ -50,6 +50,8 @@
   // 3b) clavier ouvert : la barre de navigation du bas s'efface pour ne rien recouvrir
   const isField = (t) => t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|button|submit|range|file|color)$/.test(t.type || "");
   document.addEventListener("focusin", (e) => { if (isField(e.target) && window.matchMedia("(max-width: 900px)").matches) body.classList.add("kb-open"); });
+  // Android : clavier refermé avec le geste retour, le champ garde le curseur ; la barre du bas doit revenir quand même
+  if (document.documentElement.classList.contains("kb-resize")) { let top = innerHeight, wid = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== wid) { wid = innerWidth; top = 0; } top = Math.max(top, innerHeight); body.classList.toggle("kb-open", isField(document.activeElement) && top - innerHeight > 120 && window.matchMedia("(max-width: 900px)").matches); }); }
   document.addEventListener("focusout", () => setTimeout(() => { if (!isField(document.activeElement)) body.classList.remove("kb-open"); }, 80));
 
   // 4) les onglets défilants montrent toujours l'onglet actif

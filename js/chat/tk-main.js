@@ -108,16 +108,18 @@
   // du champ, on la remonte de la dernière hauteur connue AVANT que le clavier ne s'ouvre : iOS voit le champ déjà au-dessus et ne décale pas la page.
   // S'il la décale quand même, la conversation est ramenée exactement sur la zone visible.
   const keys = (function () {
-    const vv = window.visualViewport, LS = "ma_kbh"; let on = false, kb = 0, pre = 0, t = 0, peak = 0;
+    const vv = window.visualViewport, LS = "ma_kbh", fit = de.classList.contains("kb-resize"); let on = false, kb = 0, pre = 0, t = 0, peak = 0;
     const room = () => K.view.el, stored = () => { try { const v = parseInt(localStorage.getItem(LS), 10); return v > 150 && v < 600 ? v : 0; } catch (_) { return 0; } };
     const set = (v) => { if (v === kb) return; kb = v; room().style.setProperty("--kb", v + "px"); de.classList.toggle("chat-kb", v > 0); };
+    /** Android : la page a déjà rétréci au-dessus du clavier, il reste à retirer la marge basse prévue pour la barre du téléphone */
+    const typed = () => { if (fit && !kb) de.classList.toggle("chat-kb", on && peak - innerHeight > 120 && document.activeElement === K.write.input()); };
     const pan = () => { const y = on && vv && vv.offsetTop > 0 ? Math.round(vv.offsetTop) : 0; room().style.setProperty("--pan", y + "px"); };
     function measure() {
-      if (!on || !vv || wide()) return; pan(); const raw = Math.max(0, Math.round(innerHeight - vv.height * (vv.scale || 1))); if (raw >= innerHeight * .7) return;
+      if (!on || !vv || wide()) return; pan(); typed(); const raw = Math.max(0, Math.round(innerHeight - vv.height * (vv.scale || 1))); if (raw >= innerHeight * .7) return;
       if (raw > 80) { clearTimeout(pre); pre = 0; clearTimeout(t); t = setTimeout(() => { set(raw + 6); try { localStorage.setItem(LS, String(raw)); } catch (_) { /* ignoré */ } }, kb ? 60 : 0); }
       else if (!pre) { clearTimeout(t); t = setTimeout(() => { if (!pre) set(0); }, 40); }
     }
-    function lift() { if (kb || !vv) return; set((stored() || Math.round(innerHeight * .38)) + 6); clearTimeout(pre); pre = setTimeout(() => { pre = 0; measure(); }, 900); }
+    function lift() { if (kb || !vv || fit) return; set((stored() || Math.round(innerHeight * .38)) + 6); clearTimeout(pre); pre = setTimeout(() => { pre = 0; measure(); }, 900); }
     // PWA iPhone : après la fermeture du clavier, la hauteur de la page peut rester trop courte ; on force un nouveau calcul
     function settle() { if (!on) return; pan(); if (vv && innerHeight - vv.height > 80) return; if (window.scrollY !== listY && !wide()) window.scrollTo(0, listY); if (peak - innerHeight > 4) { const s = document.createElement("div"); s.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100%;visibility:hidden"; document.body.appendChild(s); void s.offsetHeight; s.remove(); } }
     function bind() {
@@ -127,7 +129,7 @@
       ta.addEventListener("blur", () => { clearTimeout(pre); pre = 0; [60, 300, 700].forEach((d) => setTimeout(() => { if (document.activeElement !== ta) { measure(); settle(); } }, d)); });
       room().addEventListener("scroll", () => { room().scrollTop = 0; });   // iOS fait parfois défiler le conteneur lui-même
     }
-    return { bind, start() { on = true; peak = Math.max(peak, innerHeight); measure(); }, stop() { on = false; clearTimeout(pre); pre = 0; clearTimeout(t); const a = document.activeElement; if (a && K.view.el && K.view.el.contains(a)) a.blur(); set(0); pan(); } };
+    return { bind, start() { on = true; peak = Math.max(peak, innerHeight); measure(); }, stop() { on = false; typed(); clearTimeout(pre); pre = 0; clearTimeout(t); const a = document.activeElement; if (a && K.view.el && K.view.el.contains(a)) a.blur(); set(0); pan(); } };
   })();
 
   // ------------------------------------------------------------------ démarrage

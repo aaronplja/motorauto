@@ -99,10 +99,10 @@
     card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up);
     card.addEventListener("contextmenu", (e) => { if (!free(e.target)) e.preventDefault(); });
     // réponse en cours d'écriture : la story attend, le champ se place au-dessus du clavier
-    const vv = window.visualViewport, kb = () => { if (root) root.style.setProperty("--kb", (typing && vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + "px"); };
+    let full = [0, 0]; const vv = window.visualViewport, kb = () => { if (!root) return; const h = card.clientHeight, w = innerWidth; if (h > full[0] || w !== full[1]) { full = [h, w]; root.style.setProperty("--full", h + "px"); } root.style.setProperty("--kb", (typing && vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + "px"); };
     const write = (on) => { if (!root || typing === on) return; typing = on; root.classList.toggle("sty-typing", on); kb(); sync(); };
     card.addEventListener("focusin", (e) => write(e.target.matches("input"))); card.addEventListener("focusout", (e) => { if (e.target.matches("input")) setTimeout(() => { if (root && !(document.activeElement && document.activeElement.matches(".sty input"))) write(false); }, 0); });
-    if (vv) { const mine = root, go = () => { if (root === mine) kb(); else { vv.removeEventListener("resize", go); vv.removeEventListener("scroll", go); } }; vv.addEventListener("resize", go); vv.addEventListener("scroll", go); }
+    kb(); if (vv) { const mine = root, go = () => { if (root === mine) kb(); else { vv.removeEventListener("resize", go); vv.removeEventListener("scroll", go); } }; vv.addEventListener("resize", go); vv.addEventListener("scroll", go); }
     root.addEventListener("pointerdown", (e) => { if (e.target === root) { e.preventDefault(); root.dataset.out = "1"; } });
     root.addEventListener("click", (e) => { if (e.target === root && root.dataset.out) close(); });
   }

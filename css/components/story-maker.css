@@ -17,7 +17,7 @@ html[data-bulles="rotor"] .hs-sep { height: 4.6rem; margin-top: .5rem; }
 .sty-ti b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 html.sty-on .fab-pack { display: none !important; }
 .sty-slide.sp { background: #06090b; }
-.sp-box { position: absolute; inset: 0 0 auto; margin-inline: auto; height: min(100%, 100vw * 16 / 9); aspect-ratio: 9 / 16; overflow: hidden; }
+.sp-box { position: absolute; inset: 0 0 auto; margin-inline: auto; height: min(var(--full, 100%), 100vw * 16 / 9); aspect-ratio: 9 / 16; overflow: hidden; }
 .sty .sp-box :is(img, video) { position: absolute; max-width: none; border-radius: 0; pointer-events: none; background: none; } .sty .sp-box .sp-full { inset: 0; width: 100%; height: 100%; object-fit: cover; } .sp-box video { height: auto; }
 .sty-slide.sp::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 7.5rem; background: linear-gradient(180deg, rgba(4, 8, 10, .6), transparent); pointer-events: none; }
 .sp-low { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .6rem; padding: 2.4rem 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem); background: linear-gradient(180deg, transparent, rgba(4, 8, 10, .72)); }
@@ -80,3 +80,5 @@ html.sty-on .fab-pack { display: none !important; }
 .sp-ok { position: absolute; z-index: 4; left: 50%; top: 46%; padding: .7rem 1.2rem; border-radius: 99px; background: rgba(6, 12, 15, .82); color: #fff; font-weight: 600; white-space: nowrap; pointer-events: none; animation: spOk 1.7s ease forwards; } @keyframes spOk { 0%, 100% { opacity: 0; transform: translate(-50%, -30%); } 14%, 78% { opacity: 1; transform: translate(-50%, -50%); } }
 a.sty-ti { color: inherit; text-decoration: none; } a.sty-ti[href] { pointer-events: auto; }
 html[data-anim="reduced"] :is(.sp-fly, .sp-ok) { animation-duration: 1.7s; animation-name: spOk; }
+/* Android : la page se redimensionne avec le clavier, le texte prend la place libre et les réglages restent juste au-dessus */
+html.kb-resize .sm-ta { flex: 1 1 0; min-height: 0; }

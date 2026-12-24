@@ -28,7 +28,8 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 ## Rapidité
 - Site allégé partout, surtout sur téléphone : ouverture des pages, défilement, cartes et animations.
 - L'icône installée se met à jour correctement.
-- Android : le bas de l'écran prend la couleur de ton thème.
+- Menu en haut à droite plus fluide : il se ferme aussi en le poussant vers la droite.
+- Android : le bas de l'écran prend la couleur de ton thème et le champ de saisie se cale juste au-dessus du clavier.
 
 ## Style
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
