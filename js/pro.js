@@ -111,7 +111,7 @@
     if (!(window.MAPro && window.MAPro.admin)) { C.toast("Éditeur indisponible : recharge la page.", "err"); return; }
     await window.MAPro.admin.open(opts);
   }
-  document.addEventListener("ma:pro-changed", () => { modsCache.clear(); allMods = null; if (!$("mp-mods")) return; if (selCar) showMods(selCar); else renderLibrary(); });
+  document.addEventListener("ma:pro-changed", () => { modsCache.clear(); allMods = null; const ed = $("pro-editor"); if (!$("mp-mods") || (ed && ed.dataset.on === "1")) return; if (selCar) showMods(selCar); else renderLibrary(); });
 
   // ---------------------------------------------------------------- explorateur
   const norm = (s) => (C.normalize ? C.normalize(s) : String(s).toLowerCase());
