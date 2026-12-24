@@ -50,6 +50,7 @@ const LAZY = {
   admin: ["js/admin/admin-dot.js", "js/admin/admin-extra.js", "js/admin/admin-game.js", "js/admin/admin-logos.js", "js/admin/admin-noimg.js", "js/admin/admin-rarity.js", "js/admin/admin-steps.js", "js/pro-admin.js"],
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
+  story: ["js/social/story-maker.js"],
   chat: ["store", "view", "list", "room", "write", "main"].map((n) => "js/chat/tk-" + n + ".js")
 };
 const lazyOf = new Map(); Object.keys(LAZY).forEach((k) => LAZY[k].forEach((f) => lazyOf.set(f, k)));

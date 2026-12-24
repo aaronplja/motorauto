@@ -42,9 +42,11 @@
  "social/community-hub.js:T(title)",
  "social/pilot-honors.js:ti.slice().sort((a, b) => b[1] - a[1]).map(([id, on]) => titleTile(id, G.TITLES[id], on, eq.title === id)).join(\"\")",
  "social/pilot-profile.js:C.avatarImg(u.avatar, \"pilot-row-avatar\")",
+ "social/pilot-stories.js:place",
  "social/profile-stats.js:label",
  "social/profile-stats.js:o.text != null ? o.text : nf(value)",
  "social/profile-stats.js:title",
  "social/social.js:mentionHtml(c.text)",
- "social/stats.js:views.map((v, i) => { const o = Math.max(0, v - vi[i] - vo[i]), p = (n) => Math.round((n / max) * 100); return `<div title=\"${dl(days[i])"
+ "social/stats.js:views.map((v, i) => { const o = Math.max(0, v - vi[i] - vo[i]), p = (n) => Math.round((n / max) * 100); return `<div title=\"${dl(days[i])",
+ "social/story-maker.js:b(\"text\", \"text\", T(\"Texte\"), T(\"Sur un fond de couleur\"))"
 ]

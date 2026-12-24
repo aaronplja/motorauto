@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require(path.join(__dirname, "../functions/node_modules/@firebase/rules-unit-testing"));
-const { doc, setDoc, getDoc, getDocs, collection, query, where, updateDoc, deleteDoc, serverTimestamp, Timestamp } = require(path.join(__dirname, "../functions/node_modules/firebase/firestore"));
+const { doc, setDoc, getDoc, getDocs, collection, query, where, updateDoc, deleteDoc, serverTimestamp, Timestamp, writeBatch } = require(path.join(__dirname, "../functions/node_modules/firebase/firestore"));
 let fails = 0, n = 0;
 const check = async (label, p, expectOk) => { n++; try { await (expectOk ? assertSucceeds(p) : assertFails(p)); console.log("  ok - " + label); } catch (e) { fails++; console.log("  ÉCHEC - " + label + " : " + String(e.message).slice(0, 120)); } };
 (async () => {
@@ -107,6 +107,20 @@ const check = async (label, p, expectOk) => { n++; try { await (expectOk ? asser
   await check("TRICHE : l'admin peut corriger les compteurs", setDoc(doc(adm, "gstats/alice"), { quizPts: 10, updatedAt: serverTimestamp() }), true);
   await check("CONFIDENTIALITÉ : un visiteur ne lit pas la carte des pilotes", getDoc(doc(anon, "pilot_locations/alice")), false);
   await check("CONFIDENTIALITÉ : un pilote connecté la lit", getDoc(doc(alice, "pilot_locations/alice")), true);
+  // Stories des pilotes
+  const sid = (n) => "82018926844" + String(n).padStart(2, "0") + "_kbrzw970", story = (uid, h, x) => Object.assign({ uid, name: "Alice", avatar: "", kind: "img", u: "https://firebasestorage.googleapis.com/v0/b/x/o/i.jpg", p: "", o: "", fit: {}, bg: ["#111111", "#222222"], dur: 6, alt: "", hours: h, createdAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + h * 36e5) }, x || {});
+  const post = (d, uid, id, s) => { const b = writeBatch(d); b.set(doc(d, "stories/" + id), s); b.set(doc(d, "feed_rate/" + uid), { at: serverTimestamp() }); return b.commit(); };
+  await check("STORY : une durée inventée est refusée", post(alice, "alice", sid(1), story("alice", 24, { hours: 72, expiresAt: Timestamp.fromMillis(Date.now() + 72 * 36e5) })), false);
+  await check("STORY : une fin plus tardive que la durée choisie est refusée", post(alice, "alice", sid(2), story("alice", 12, { expiresAt: Timestamp.fromMillis(Date.now() + 48 * 36e5) })), false);
+  await check("STORY : au nom d'un autre, refusé", post(alice, "alice", sid(3), story("bob", 24)), false);
+  await check("STORY : un pilote publie sa story", post(alice, "alice", sid(4), story("alice", 24)), true);
+  await check("STORY : un visiteur non connecté ne la lit pas", getDoc(doc(anon, "stories/" + sid(4))), false);
+  await check("STORY : un autre pilote la lit", getDoc(doc(bob, "stories/" + sid(4))), true);
+  await check("STORY : il enregistre sa vue", setDoc(doc(bob, "stories/" + sid(4) + "/views/bob"), { uid: "bob", name: "Bob", avatar: "", at: serverTimestamp() }), true);
+  await check("STORY : il ne voit pas la liste des vues", getDocs(collection(bob, "stories/" + sid(4) + "/views")), false);
+  await check("STORY : l'auteur la voit", getDocs(collection(alice, "stories/" + sid(4) + "/views")), true);
+  await check("STORY : un autre pilote ne la supprime pas", deleteDoc(doc(bob, "stories/" + sid(4))), false);
+  await check("STORY : l'auteur la supprime", deleteDoc(doc(alice, "stories/" + sid(4))), true);
   await env.cleanup();
   console.log(fails ? "\n" + fails + " ÉCHEC(S) sur " + n : "\nTOUT OK (" + n + " vérifications)");
   process.exit(fails ? 1 : 0);

@@ -1,0 +1,132 @@
+/**
+ * MOTORAUTO — stories des pilotes (12 h, 24 h ou 2 jours) : bulles de l'accueil, lecture, vues, suppression et ménage.
+ *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, createdAt, expiresAt }
+ *   stories/{id}/views/{uid}  { uid, name, avatar, at }   lisible seulement par l'auteur de la story
+ * Photo : une seule image 1080 × 1920 déjà composée. Vidéo : le fichier + son aperçu (p) + un calque transparent (o) pour les textes et images ; « fit » donne sa place.
+ * Une story expirée n'est plus jamais affichée ; elle est effacée (fichiers compris) par la fonction cleanStories ou, à défaut, à la visite suivante de son auteur ou d'un admin.
+ * L'écran de création est dans js/social/story-maker.js (chargé à la demande).
+ */
+(function () {
+  "use strict";
+  const SEEN = "ma_pstories", STO = /^https:\/\/firebasestorage\.googleapis\.com\//;
+  let C = null, all = [], at = 0, busy = null, off = 0, cleaned = "";
+  const views = new Map();
+  const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), esc = (s) => C.esc(String(s == null ? "" : s));
+  const med = (u) => (STO.test(String(u || "")) ? C.safeUrl(u) : "") || "", me = () => (C.user ? C.user.uid : "");
+  const ms = (t) => (t && t.toMillis ? t.toMillis() : t instanceof Date ? t.getTime() : typeof t === "number" ? t : 0);
+  const now = () => Date.now() + off, num = (v, a, b, d) => { const n = Number(v); return isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
+  const colour = (c, d) => (/^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : d);
+  const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) || "{}") || {}; } catch (_) { return {}; } };
+  const eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const bin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+  const flag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.500 4L16 12H5"/></svg>';
+  const span = (d) => { const m = Math.max(1, Math.round(d / 60000)); return m < 60 ? m + " min" : m < 2880 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + " j"; };
+
+  /** décalage entre l'horloge de l'appareil et celle du serveur : les règles refusent une date de fin fantaisiste */
+  async function clock() {
+    try { const t0 = Date.now(), r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), d = Date.parse(r.headers.get("date") || ""); if (d) { const x = d - (t0 + Date.now()) / 2; off = Math.abs(x) > 90000 ? x : 0; } } catch (_) { off = 0; }
+    return now();
+  }
+  const keep = (d) => { const s = Object.assign({ id: d.id }, d.data()); s.t = ms(s.createdAt) || Date.now(); s.end = ms(s.expiresAt); return s; };
+  async function load(force) {
+    if (!C || !C.user) { all = []; at = 0; return; }
+    if (!force && Date.now() - at < 60000) return;
+    if (busy) return busy;
+    const uid = me();
+    busy = C.db.collection("stories").where("expiresAt", ">", new Date(now())).orderBy("expiresAt").limit(300).get()
+      .then((s) => { if (me() !== uid) return; all = s.docs.map(keep); at = Date.now(); clean(); })
+      .catch((e) => { at = Date.now(); console.warn("Stories :", e && e.message); }).then(() => { busy = null; });
+    return busy;
+  }
+  /** stories encore valables, regroupées par pilote : la mienne, puis celles que je n'ai pas vues, puis les plus récentes */
+  function groups() {
+    const by = new Map(), S = seen(), t = now();
+    all.filter((s) => s.end > t && med(s.u) && !(window.MABlocks && window.MABlocks.has(s.uid))).sort((a, b) => a.t - b.t).forEach((s) => { if (!by.has(s.uid)) by.set(s.uid, []); by.get(s.uid).push(s); });
+    return Array.from(by.entries()).map(([uid, l]) => ({ uid, l, own: uid === me(), last: l[l.length - 1].t, name: l[l.length - 1].name || T("Pilote"), avatar: l[l.length - 1].avatar, seen: (S[uid] || 0) >= l[l.length - 1].t }))
+      .sort((a, b) => b.own - a.own || a.seen - b.seen || b.last - a.last);
+  }
+  function mark(s) {
+    const S = seen(); if ((S[s.uid] || 0) >= s.t) return; const live = new Set(all.map((x) => x.uid)); Object.keys(S).forEach((k) => { if (!live.has(k)) delete S[k]; }); S[s.uid] = s.t;
+    try { localStorage.setItem(SEEN, JSON.stringify(S)); } catch (_) { /* ignoré */ }
+    if (!all.some((x) => x.uid === s.uid && x.t > s.t)) document.querySelectorAll(".hs-b.pil").forEach((b) => { if (b.dataset.story === "p:" + s.uid) b.classList.add("seen"); });
+    if (s.uid !== me()) C.db.collection("stories").doc(s.id).collection("views").doc(me()).set({ uid: me(), name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), at: C.FieldValue.serverTimestamp() }).catch(() => {});
+  }
+  const count = (s) => { const l = views.get(s.id); return l ? l.length + " " + T(l.length > 1 ? "vues" : "vue") : T("Vues"); };
+  async function readViews(s) {
+    try { const r = await C.db.collection("stories").doc(s.id).collection("views").limit(300).get(); views.set(s.id, r.docs.map((d) => Object.assign({ uid: d.id }, d.data())).sort((a, b) => ms(b.at) - ms(a.at))); } catch (_) { return; }
+    document.querySelectorAll("[data-ps-views]").forEach((b) => { if (b.dataset.psViews === s.id) b.lastElementChild.textContent = count(s); });
+  }
+
+  // ------------------------------------------------------------------ lecture
+  function slide(s) {
+    const own = s.uid === me(), f = s.fit || {}, c1 = colour(s.bg && s.bg[0], "#14303a"), c2 = colour(s.bg && s.bg[1], "#060d10"), u = med(s.u), alt = esc(s.alt || T("Story de") + " " + (s.name || T("Pilote")));
+    const w = num(f.w, 1, 1e4, 1080) / 10.8, place = `width:${w.toFixed(3)}%;left:${(num(f.x, -4000, 5000, 540) / 10.8).toFixed(3)}%;top:${(num(f.y, -6000, 8000, 960) / 19.2).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${num(f.r, -720, 720, 0).toFixed(2)}deg) scale(${num(f.s, .05, 20, 1).toFixed(4)})`;
+    const inner = s.kind === "vid" ? `<video src="${esc(u)}" style="${place}"${med(s.p) ? ` poster="${esc(med(s.p))}"` : ""} ${f.m ? " data-mute" : ""} playsinline preload="auto" aria-label="${alt}"></video>${med(s.o) ? `<img class="sp-full" src="${esc(med(s.o))}" alt="">` : ""}` : `<img class="sp-full" src="${esc(u)}" alt="${alt}" draggable="false">`;
+    const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
+      : `<a class="st-btn" href="#/chat/dm/${encodeURIComponent(s.uid)}">${T("Répondre")}</a><a class="st-btn ghost" href="#/pilote/${encodeURIComponent(s.uid)}">${T("Profil")}</a><span class="sp-gap"></span>${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button>`;
+    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: span(now() - s.t) + (own ? " · " + T("encore") + " " + span(s.end - now()) : ""),
+      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}</div><div class="sp-low">${low}</div>` };
+  }
+  const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"),
+    start: () => { const S = seen()[g.uid] || 0, i = g.l.findIndex((s) => s.t > S); return i < 0 ? 0 : i; }, slides: async () => { const t = now(); return g.l.filter((s) => s.end > t && all.includes(s)).map(slide); } }));
+
+  // ------------------------------------------------------------------ suppression et ménage
+  async function erase(s) {
+    const ref = C.db.collection("stories").doc(s.id), files = [s.u, s.p, s.o].filter((u) => STO.test(String(u || "")));
+    if (C.storage && C.storage.refFromURL) await Promise.all(files.map((u) => { try { return C.storage.refFromURL(u).delete().catch(() => {}); } catch (_) { return null; } }));
+    try { const v = await ref.collection("views").limit(400).get(); if (v.docs.length) { const b = C.db.batch(); v.docs.forEach((d) => b.delete(d.ref)); await b.commit(); } } catch (_) { /* vues déjà parties */ }
+    await ref.delete();
+  }
+  async function clean() {   // une fois par session : mes stories expirées, et toutes celles des autres si je suis admin
+    if (cleaned === me()) return; cleaned = me();
+    try {
+      const t = Date.now() - 60000, col = C.db.collection("stories"), s = await (C.isAdmin ? col.where("expiresAt", "<", new Date(t)).limit(40) : col.where("uid", "==", me()).limit(60)).get();
+      for (const x of s.docs.map(keep)) if (x.end && x.end < t) await erase(x).catch(() => {});
+    } catch (_) { /* facultatif */ }
+  }
+  async function remove(id) {
+    const s = all.find((x) => x.id === id); window.MAStories.close();
+    if (!s || !(await C.MA.confirm(T("Supprimer cette story ?"), { ok: T("Supprimer"), danger: true }))) return;
+    try { await erase(s); all = all.filter((x) => x !== s); fire(); C.toast(T("Story supprimée."), "ok"); } catch (e) { C.toast(T("Suppression refusée : ") + (e && e.message), "err"); }
+  }
+  /** suppression depuis un signalement (administration) */
+  async function removeById(id) { const d = await C.db.collection("stories").doc(id).get(); if (d.exists) await erase(keep(d)); all = all.filter((x) => x.id !== id); fire(); }
+  const fire = () => document.dispatchEvent(new CustomEvent("ma:pstories"));
+  function showViews(id) {
+    const l = views.get(id) || []; window.MAStories.close();
+    window.MAPosts.sheet(T("Vu par"), l.length ? `<ul class="sp-views">${l.map((v) => `<li><a href="#/pilote/${encodeURIComponent(v.uid)}" data-po-close>${C.avatarImg(v.avatar, "po-av")}<b>${esc(v.name || T("Pilote"))}</b><small>${ms(v.at) ? esc(span(now() - ms(v.at))) : ""}</small></a></li>`).join("")}</ul>` : `<p class="sp-none">${T("Personne n'a encore vu cette story.")}</p>`);
+  }
+  async function openOne(id) {
+    try { const d = await C.db.collection("stories").doc(id).get(); if (!d.exists) { C.toast(T("Cette story n'existe plus."), "err"); return; } const s = keep(d); if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus."), "err"); }
+  }
+
+  // ------------------------------------------------------------------ bouton « + » : story ou post
+  const IC = { story: '<circle cx="12" cy="12" r="8.500" stroke-dasharray="4.200 2.600"/><path d="M12 8.500v7M8.500 12h7"/>', post: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M7 16l3.500-3.500 2.500 2.500 2-2 2.500 3"/><circle cx="9" cy="8.800" r="1.300"/>' };
+  function choose() {
+    if (!C.user) { C.requireLogin(); return; }
+    if (C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return; }
+    if (window.MALazy) window.MALazy.load("story");
+    const big = (attr, ic, t, d) => `<button type="button" class="add-c" ${attr}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></i><span><b>${t}</b><small>${d}</small></span></button>`;
+    window.MAPosts.sheet(T("Ajouter"), `<div class="add-l">${big("data-story-new", IC.story, T("Story"), T("Photo, vidéo, grille ou texte. Disparaît après 12 h, 24 h ou 2 jours."))}${big("data-post-new", IC.post, T("Post"), T("Photos, vidéo, pensée, carte, chrono… Reste dans le fil."))}</div>`);
+  }
+  async function create() {
+    window.MAPosts.closeSheet(); if (!C.user) { C.requireLogin(); return; }
+    if (window.MALazy) await window.MALazy.load("story");
+    if (window.MAStoryMaker) window.MAStoryMaker.open(); else C.toast(T("Chargement impossible : vérifie ta connexion."), "err");
+  }
+  function published(s) { all.push(Object.assign(s, { t: now(), end: ms(s.expiresAt) })); fire(); if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/");
+    setTimeout(() => { const b = document.querySelector('.hs-b.pil[data-story="p:' + me() + '"]'), h = b && b.parentElement; if (h) h.scrollTo({ left: b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); }, 350); }
+
+  window.MA.register("PilotStories", { load, items, published, clock, removeById });
+  (window.MAModules = window.MAModules || []).push(function (ctx) {
+    C = ctx;
+    document.addEventListener("ma:auth", () => { all = []; at = 0; views.clear(); });
+    document.addEventListener("ma:blocks", fire);
+    document.addEventListener("click", (e) => {
+      const t = e.target, on = (a) => t.closest && t.closest("[" + a + "]"); let b;
+      if (on("data-add-new")) choose(); else if (on("data-story-new")) create();
+      else if ((b = on("data-ps-del"))) remove(b.dataset.psDel); else if ((b = on("data-ps-views"))) showViews(b.dataset.psViews); else if ((b = on("data-ps-open"))) openOne(b.dataset.psOpen);
+      else if ((b = on("data-ps-flag"))) { const s = all.find((x) => x.id === b.dataset.psFlag); window.MAStories.close(); if (s) window.MAPosts.report({ path: "stories/" + s.id, id: s.id, uid: s.uid, name: s.name, text: s.alt || (s.kind === "vid" ? "Story vidéo" : "Story photo"), what: "story" }); }
+    });
+  });
+})();

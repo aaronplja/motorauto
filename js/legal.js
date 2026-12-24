@@ -51,7 +51,7 @@
         <ul>
           <li><b>Compte</b> : adresse e-mail, mot de passe (géré par Firebase Authentication, jamais lisible par l'éditeur), pseudo.</li>
           <li><b>Profil (public)</b> : avatar, biographie, voiture actuelle, photo et modifications, réseaux sociaux (pseudos Instagram, TikTok, Snapchat), choix de rendre ton garage public ou privé.</li>
-          <li><b>Activité</b> : chronos, voitures publiées, commentaires, likes et notes, événements et inscriptions, annonces, messages du salon et messages privés, signalements, photos envoyées.</li>
+          <li><b>Activité</b> : chronos, voitures publiées, commentaires, likes et notes, événements et inscriptions, annonces, messages du salon et messages privés, signalements, photos envoyées, stories (effacées après 12 h, 24 h ou 2 jours selon ton choix ; tu vois qui a vu les tiennes, et leurs auteurs voient que tu as vu les leurs).</li>
           <li><b>Jeu</b> : collection de cartes, cristaux, défis, série de visites, échanges, participations au concours photo et votes.</li>
           <li><b>Technique</b> : date de dernière connexion, jetons de session. Aucune publicité, aucun traceur publicitaire.</li>
         </ul>

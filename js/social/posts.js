@@ -206,7 +206,7 @@
     l.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-por]"); if (!b) return; closeSheet();
       try {
-        await C.db.collection("reports").doc(C.user.uid + "_" + x.id).set({ msgPath: x.path, msgId: x.id.slice(0, 60), msgUid: String(x.uid || "").slice(0, 60), msgPilot: String(x.name || "Pilote").slice(0, 40), msgText: String(x.text || "").slice(0, 300), reporterUid: C.user.uid, reporter: C.pilotName().slice(0, 40), reason: b.dataset.por, details: "post de l'accueil", status: "open", createdAt: C.FieldValue.serverTimestamp() });
+        await C.db.collection("reports").doc(C.user.uid + "_" + x.id).set({ msgPath: x.path, msgId: x.id.slice(0, 60), msgUid: String(x.uid || "").slice(0, 60), msgPilot: String(x.name || "Pilote").slice(0, 40), msgText: String(x.text || "").slice(0, 300), reporterUid: C.user.uid, reporter: C.pilotName().slice(0, 40), reason: b.dataset.por, details: x.what || "post de l'accueil", status: "open", createdAt: C.FieldValue.serverTimestamp() });
         C.toast(T("Merci, le signalement a été transmis à l'administrateur."), "ok");
       } catch (er) { C.toast(er && er.code === "permission-denied" ? T("Tu as déjà signalé ça.") : T("Signalement impossible pour le moment."), er && er.code === "permission-denied" ? "ok" : "err"); }
     });
@@ -293,7 +293,7 @@
   /** post tout juste publié : en tête du fil, sans recharger */
   function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
 
-  window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, sheet, closeSheet, svg });
+  window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });

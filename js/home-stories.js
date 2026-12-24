@@ -139,19 +139,21 @@
     if (contest && contest.contest) { const c = contest.contest; out.push({ id: "contest", key: c.id + ":" + c.status + ":" + contest.entries.length, title: T("Concours photo"), sub: c.theme || "", label: T("Concours photo"), thumb: `<span class="hs-cam">${CAM}</span>`, slides: contestSlides }); }
     return out.map((s) => Object.assign(s, { onOpen: () => mark(s.id, s.key) }));
   }
+  const bubble = (s, isSeen) => `<button type="button" class="hs-b${s.pilot ? " pil" : ""}${isSeen ? " seen" : ""}" data-story="${esc(s.id)}" aria-label="${esc((s.pilot && !s.own ? T("Story de") + " " : "") + s.title + (s.sub ? " : " + s.sub : ""))}"><span class="hs-r"><span class="hs-i">${s.thumb}</span></span><small${s.pilot && !s.own ? " data-no-i18n" : ""}>${esc(s.label)}</small></button>`;
+  const pilots = () => (C.user && window.MAPilotStories ? window.MAPilotStories.items() : []);   // stories des pilotes : après celles de MOTORAUTO, derrière les pointillés
   let last = "";
   function draw() {
     const box = document.getElementById("home-stories"); if (!box || !C) return;
-    const L = build(), S = seen(); if (!L.length) return;
-    const html = L.map((s) => `<button type="button" class="hs-b${S[s.id] === s.key ? " seen" : ""}" data-story="${s.id}" aria-label="${esc(s.title + (s.sub ? " : " + s.sub : ""))}"><span class="hs-r"><span class="hs-i">${s.thumb}</span></span><small>${esc(s.label)}</small></button>`).join("");
-    const add = C.user ? `<button type="button" class="hs-b hs-add" data-post-new aria-label="${T("Ajouter un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter un post")}</small></button>` : "";   // un bouton, pas une story (js/social/post-composer.js)
+    const L = build(), S = seen(), P = pilots(); if (!L.length && !P.length) return;
+    const html = L.map((s) => bubble(s, S[s.id] === s.key)).join("") + (P.length ? `<i class="hs-sep" aria-hidden="true"></i>` + P.map((s) => bubble(s, s.seen)).join("") : ""); box.classList.toggle("has-p", P.length > 0);
+    const add = C.user ? `<button type="button" class="hs-b hs-add" data-add-new aria-label="${T("Ajouter une story ou un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter")}</small></button>` : "";   // un bouton, pas une story : story ou post (js/social/pilot-stories.js)
     if (html !== last || !box.querySelector("[data-story]")) { last = html; box.innerHTML = add + html; }
   }
   async function refresh() {
     if (!C || !C.cars) return;
     await Promise.all([Promise.resolve(C.authReady).catch(() => null), Promise.resolve(C.catReady).catch(() => null), window.MACarOfDay ? window.MACarOfDay.ready() : null]);
     draw();
-    await Promise.all([loadStreak().then(draw), peek().then(draw)]);
+    await Promise.all([loadStreak().then(draw), peek().then(draw), window.MAPilotStories ? window.MAPilotStories.load().then(draw) : null]);
   }
   /** titre de l'accueil : salutation selon l'heure de l'appareil + nom du pilote */
   function hello() {
@@ -164,9 +166,10 @@
     ctx.Router.register("home", { enter: () => { hello(); refresh(); } });
     hello(); setInterval(hello, 60000); document.addEventListener("ma:auth", hello); document.addEventListener("visibilitychange", hello);
     document.addEventListener("ma:auth", () => { streak = null; last = ""; if (ctx.Router.is("home")) refresh(); });
+    document.addEventListener("ma:pstories", draw);
     document.addEventListener("ma:contest", () => { cAt = 0; refreshVotes(); });
     document.addEventListener("click", (e) => {
-      const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = build(), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }
+      const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = build().concat(pilots()), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }
       const v = e.target.closest("[data-st-vote]"); if (v) { if (!C.user) { window.MAStories.close(); C.requireLogin(); return; } v.disabled = true; window.MAContest.vote(v.dataset.stVote); return; }
       const j = e.target.closest("[data-st-join]"); if (j) { if (C.user) window.MAContest.openForm(); return; }
       const r = e.target.closest("[data-st-report]"); if (r) { const id = r.dataset.stReport; window.MAStories.close(); window.MAContest.report(id); return; }

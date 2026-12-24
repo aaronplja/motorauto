@@ -195,7 +195,7 @@ ok("cartes : Fusion et Échanges côte à côte, bouton Plus (Albums, Raretés, 
 ok("posts : fil de l'accueil, publication, règles, signalement et suppression de compte", () => {
   const h = read("index.src.html"), p = read("js/social/posts.js"), c = read("js/social/post-composer.js"), fr = read("firestore.rules"), sr = read("storage.rules"), hs = read("js/home-stories.js"), rt = read("js/router.js"), del = read("functions/delete-account.js");
   assert(/js\/social\/posts\.js/.test(h) && /js\/social\/post-composer\.js/.test(h) && /id="posts-feed"/.test(h) && /id="page-post"/.test(h) && /id="page-posts"/.test(h) && /id="pub-posts-btn"/.test(h));
-  assert(/hs-add" data-post-new/.test(hs) && !/hs-add"[^>]*data-story/.test(hs), "la bulle + est un bouton, pas une story");
+  assert(/hs-add" data-add-new/.test(hs) && /data-post-new/.test(read("js/social/pilot-stories.js")) && !/hs-add"[^>]*data-story/.test(hs), "la bulle + est un bouton, pas une story");
   for (const k of ["photo", "video", "thought", "card", "pack", "lap", "car"]) assert(c.includes('["' + k + '"') && fr.includes("d.type == '" + k + "'") && p.includes('p.type === "' + k + '"'), "type " + k);
   assert(/match \/posts\/\{pid\}/.test(fr) && /match \/post_likes\/\{lid\}/.test(fr) && /match \/post_comments\/\{cid\}/.test(fr) && /match \/saved_posts\/\{pid\}/.test(fr) && /match \/posts_media\/\{uid\}/.test(sr));
   const id = String(9999999999999 - Date.now()).padStart(13, "0") + "_abcd1234"; assert(/^[0-9]{13}_[a-z0-9]{8}$/.test(id) && fr.includes("^[0-9]{13}_[a-z0-9]{8}$"));
@@ -268,3 +268,16 @@ ok("chat : la liste arrive avec la même animation que les autres pages, seuleme
   const m = read("js/chat/tk-main.js"), l = read("js/chat/tk-list.js"), r = read("css/base/reveal.css");
   assert(/const come = !live; hide\(come\); live = true; if \(come\) K\.list\.arrive\(\)/.test(m) && /wave\(e, "rv1"/.test(l) && /\.tk-side > \.rv1 \{ animation: rvUp/.test(r) && /\.tk-side \.tk-row\.rv2 \{ animation: rvPop/.test(r));
 });
+ok("stories des pilotes : durée au choix, après les pointillés, couleur à part, règles et ménage", () => {
+  const ps = read("js/social/pilot-stories.js"), mk = read("js/social/story-maker.js"), hs = read("js/home-stories.js"), css = read("css/components/story-maker.css"), fr = read("firestore.rules"), sr = read("storage.rules"), st = read("js/stories.js");
+  assert(/LIFE = \[\[12, "12 h"\], \[24, "24 h"\], \[48, "2 jours"\]\]/.test(mk) && /hours in \[12, 24, 48\]/.test(fr) && /match \/stories\/\{sid\}/.test(fr) && /match \/views\/\{uid\}/.test(fr) && /match \/stories_media\/\{uid\}/.test(sr));
+  assert(/L\.map\([^\n]*hs-sep[^\n]*P\.map/.test(hs) && /\.hs-sep \{[^}]*dotted/.test(css) && /\.hs-b\.pil \.hs-r \{ --conic:/.test(css), "MOTORAUTO devant, pointillés, autre contour");
+  assert(/data-story-new/.test(ps) && /story: \["js\/social\/story-maker\.js"\]/.test(read("scripts/build.js")), "bouton +, éditeur chargé à la demande");
+  assert(/getUserMedia/.test(mk) && /MediaRecorder/.test(mk) && /getTracks\(\)\.forEach\(\(t\) => t\.stop\(\)\)/.test(mk) && /const GRIDS/.test(mk), "photo et vidéo sur le moment, grille, caméra toujours relâchée");
+  assert(/addEventListener\("ended"/.test(st) && /cleanStories/.test(read("functions/index.js")) && /stories_media\//.test(read("functions/delete-account.js")));
+});
+{
+  const { cleanStories } = require("../functions/stories.js"), gone = [], files = [];
+  const mkDoc = (id, uid) => ({ id, data: () => ({ uid }), ref: id }), db = { collection: () => ({ where: (f, o, v) => { assert(f === "expiresAt" && o === "<" && v instanceof Date); return { limit: () => ({ get: async () => ({ docs: [mkDoc("8201892684490_kbrzw970", "u1"), mkDoc("bizarre", "u2")] }) }) }; } }), recursiveDelete: async (r) => gone.push(r) };
+  cleanStories({ db, bucket: { deleteFiles: async (o) => files.push(o.prefix) } }).then((n) => { assert.strictEqual(n, 2); assert.deepStrictEqual(files, ["stories_media/u1/8201892684490_kbrzw970_"]); console.log("  ok - ménage des stories : fichiers et vues"); }).catch((e) => { console.error(e); process.exit(1); });
+}
