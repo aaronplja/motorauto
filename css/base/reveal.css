@@ -10,6 +10,8 @@
   .page.page-on { animation: pageFade .22s ease-out both; }
   html.nav-back .page.page-on { animation: pageFade .16s ease-out both; }
   :where(.page.page-on) > :where(.rv1) { animation: rvUp .52s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
+  .tk-side > .rv1 { animation: rvUp .52s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
+  .tk-side .tk-row.rv2 { animation: rvPop .5s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
   :where(.page.page-on) > * > :where(.rv2) { animation: rvPop .5s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
 }
 /* profil : blocs révélés dans l'ordre par js/social/profile-reveal.js */

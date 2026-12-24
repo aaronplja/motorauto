@@ -97,9 +97,9 @@
   }
   async function enter(p) {
     if (!K.C.user) return; build(); if (session !== K.me()) begin(); const c = K.parse(p && p.sub);
-    if (!c) { hide(!live); live = true; return; }
+    if (!c) { const come = !live; hide(come); live = true; if (come) K.list.arrive(); return; }
     if (c.type === "private") { if (c.id === K.me()) { MA.toast(T("Tu ne peux pas t'écrire à toi-même."), "err"); K.C.Router.go("/chat", { replace: true }); return; } if (!K.pilots.has(c.id)) K.pilot(c.id).then((x) => { if (!x && K.convsReady && !K.convs.has(c.id) && K.view.room && K.view.room.c.id === c.id) { MA.toast(T("Ce pilote est introuvable."), "err"); K.C.Router.go("/chat", { replace: true }); } }); }
-    show(c); live = true;
+    const come = !live; show(c); live = true; if (come && wide()) K.list.arrive();
   }
   function leavePage() { if (K.view.room) hide(true); closeMenu(); live = false; }
 

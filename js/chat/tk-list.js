@@ -5,14 +5,23 @@
   let box = null, tab = "all", q = "", raf = 0;
   try { tab = sessionStorage.getItem("ma_chat_tab") || "all"; } catch (_) { /* ignoré */ }
   if (!["all", "channels", "dms"].includes(tab)) tab = "all";
-  const L = K.list = { mount, draw, active: "" };
+  const L = K.list = { mount, draw, arrive, active: "" };
+  // ---- arrivée depuis une autre page : même cascade que partout ailleurs (rvUp puis rvPop, voir css/base/reveal.css)
+  let t0 = 0, n0 = 0; const coming = () => performance.now() - t0 < 700;
+  const wave = (el, cls, at) => { el.classList.add(cls); el.__at = at; el.style.setProperty("--rvd", Math.round(at - performance.now()) + "ms"); };
+  function arrive() {
+    if (!box) return; box.querySelectorAll(".rv1, .rv2").forEach((e) => e.classList.remove("rv1", "rv2")); if (raf) cancelAnimationFrame(raf);
+    t0 = 0; drawNow(); t0 = performance.now(); n0 = 0; void box.offsetWidth; let i = 0;
+    Array.from(box.children).forEach((e) => { if (!e.hidden) wave(e, "rv1", t0 + 40 + Math.min(i++, 5) * 60); });
+    box.querySelectorAll(".tk-row").forEach((e) => { if (e.offsetParent) wave(e, "rv2", t0 + 170 + Math.min(n0++, 7) * 50); });
+  }
   const norm = (s) => K.C.normalize(String(s || ""));
   /** ne touche une ligne que si elle a changé : pas de clignotement, le défilement reste fluide */
   function patch(host, rows) {
     const old = new Map(Array.from(host.children).map((e) => [e.dataset.k, e])); let ref = host.firstElementChild;
     rows.forEach(([k, html]) => {
       let el = old.get(k); old.delete(k);
-      if (!el || el.__h !== html) { const t = document.createElement("template"); t.innerHTML = html.trim(); const n = t.content.firstElementChild; n.dataset.k = k; n.__h = html; if (el) { if (el === ref) ref = n; el.replaceWith(n); } el = n; if (el === ref) { ref = el.nextElementSibling; return; } }
+      if (!el || el.__h !== html) { const t = document.createElement("template"); t.innerHTML = html.trim(); const n = t.content.firstElementChild; n.dataset.k = k; n.__h = html; if (coming()) { if (!el) wave(n, "rv2", Math.max(performance.now(), t0 + 170 + Math.min(n0++, 7) * 50)); else if (el.__at) wave(n, "rv2", el.__at); } if (el) { if (el === ref) ref = n; el.replaceWith(n); } el = n; if (el === ref) { ref = el.nextElementSibling; return; } }
       if (el === ref) ref = ref.nextElementSibling; else host.insertBefore(el, ref);
     });
     old.forEach((e) => e.remove());

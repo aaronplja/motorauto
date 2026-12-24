@@ -264,3 +264,7 @@ ok("chat, données : fenêtre des derniers messages, suppression, reprise sans t
   r.stop(); r.start(); live(snap(201, 240)); assert.strictEqual(r.msgs.size, 40, "trop de nouveaux : pas de trou"); assert(r.more);
   assert.deepStrictEqual(K.parse("dm/abc"), { type: "private", id: "abc" }); assert.strictEqual(K.parse("n/importe"), null); assert.strictEqual(K.href({ type: "club", id: "a b" }), "#/chat/club/a%20b");
 });
+ok("chat : la liste arrive avec la même animation que les autres pages, seulement en venant d'ailleurs", () => {
+  const m = read("js/chat/tk-main.js"), l = read("js/chat/tk-list.js"), r = read("css/base/reveal.css");
+  assert(/const come = !live; hide\(come\); live = true; if \(come\) K\.list\.arrive\(\)/.test(m) && /wave\(e, "rv1"/.test(l) && /\.tk-side > \.rv1 \{ animation: rvUp/.test(r) && /\.tk-side \.tk-row\.rv2 \{ animation: rvPop/.test(r));
+});
