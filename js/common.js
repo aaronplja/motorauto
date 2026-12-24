@@ -312,8 +312,8 @@
       if (n.type === "game") return "Jeu MOTORAUTO";
       return n.from || "MOTORAUTO";
     };
-    const ICON_OF = { reply: "undo", mention: "at", dm: "mail", suggestion: "check", follow: "star", role: "shield", like: "heart", comment: "chat", event: "calendar", maint: "wrench", mute: "mute", game: "cards" };
-    const icon = (t) => (window.MAIcons ? window.MAIcons.svg(ICON_OF[t] || "bell", 18) : "•");
+    // pastille de la notification : émoji classique
+    const EMOJI = { reply: "💬", mention: "📣", dm: "✉️", suggestion: "✅", follow: "👋", role: "🛡️", like: "❤️", comment: "💬", event: "📍", maint: "🔧", mute: "🔇", game: "🎮" };
     function ago(ms) {
       const s = Math.max(1, Math.round((Date.now() - ms) / 1000));
       if (s < 60) return "à l'instant";
@@ -454,7 +454,14 @@
     function avatarOf(n) {
       const sys = !n.fromUid || ["maint", "role", "mute", "game"].includes(n.type);
       const ini = sys ? "M" : MA.esc(String(n.from || "?").trim().charAt(0).toUpperCase() || "?");
-      return `<span class="notif-av ${sys ? "sys" : ""}" ${sys ? "" : `style="--h:${hueOf(n.from)}"`}>${ini}<i class="notif-badge-ico">${icon(n.type)}</i></span>`;
+      const src = sys || !window.MANotifBanner ? undefined : window.MANotifBanner.peek(n.fromUid), ok = src !== undefined;
+      return `<span class="notif-av ${sys ? "sys" : ok ? "pic" : ""}" ${sys ? "" : `data-nu="${ok ? "" : MA.esc(n.fromUid)}" style="--h:${hueOf(n.from)}"`}>${ok ? photo(src) : ini}<i class="notif-badge-ico emo">${EMOJI[n.type] || "🔔"}</i></span>`;
+    }
+    const photo = (src) => (window.MAApp && window.MAApp.ctx ? window.MAApp.ctx().avatarImg(src, "notif-pic") : "");
+    /** photos de profil : lues une fois par pilote, posées sans redessiner la liste (l'initiale attend à leur place) */
+    function pictures() {
+      if (!window.MANotifBanner) return; const by = new Map(); panel.querySelectorAll('[data-nu]:not([data-nu=""])').forEach((e) => { const u = e.dataset.nu; if (!by.has(u)) by.set(u, []); by.get(u).push(e); });
+      by.forEach((els, u) => window.MANotifBanner.pic(u).then((src) => els.forEach((e) => { if (!e.isConnected || !e.dataset.nu) return; const h = photo(src); if (!h) return; e.dataset.nu = ""; e.classList.add("pic"); e.firstChild.remove(); e.insertAdjacentHTML("afterbegin", h); })).catch(() => {}));
     }
     function dayLabel(ms) {
       const d = new Date(ms), t = new Date(); t.setHours(0, 0, 0, 0);
@@ -499,6 +506,7 @@
         </div>`;
       }).join("") : (extra.html ? "" : `<div class="notif-empty">Rien pour l'instant.<br><small>Tu seras prévenu ici quand quelqu'un te répond, te mentionne ou t'écrit.</small></div>`);
       panel.innerHTML = `<div class="notif-head"><b>Notifications</b><span class="notif-actions"><button type="button" class="notif-all" ${unreadCount() ? "" : "disabled"}>Tout lire</button><button type="button" class="notif-clear" ${items.length ? "" : "disabled"} aria-label="Tout effacer" title="Tout effacer">${trash}</button></span></div>${extra.html}<div class="notif-list">${list}</div><a class="notif-foot" href="${/(^|\/)(index\.html)?$/.test(location.pathname) ? "" : "index.html"}#/nouveautes">Toutes les nouveautés</a>${undoBuf ? `<div class="notif-undo" role="status"><span>${undoBuf.length > 1 ? undoBuf.length + " notifications supprimées" : "Notification supprimée"}</span><button type="button" class="notif-undo-btn">Annuler</button></div>` : ""}`;
+      pictures();
     }
     function placePanel() {
       const r = anchor.getBoundingClientRect();
@@ -514,7 +522,7 @@
       anchor = btn; badge = btn.querySelector(".notif-badge");
       btn.hidden = !user;
       panel = document.createElement("div");
-      panel.className = "notif-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Notifications");
+      panel.className = "notif-panel"; panel.hidden = true; panel.dataset.noIcons = ""; panel.dataset.noicons = ""; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Notifications");
       document.body.appendChild(panel);
       btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
       btn.addEventListener("click", (e) => { e.stopPropagation(); panel.hidden ? openPanel() : closePanel(); });

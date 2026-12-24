@@ -26,6 +26,7 @@
     { name: "post", re: /^\/post\/([^/]+)(?:\/(c))?\/?$/, keys: ["id", "com"] },
     { name: "story", re: /^\/story\/([^/]+)\/?$/, keys: ["id"] },
     { name: "posts", re: /^\/posts\/([^/]+)\/?$/, keys: ["uid"] },
+    { name: "tag", re: /^\/tag\/([^/]+)\/?$/, keys: ["tag"] },
     { name: "garage", re: /^\/garage(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "voitures", "suivi"] },
     { name: "settings", re: /^\/reglages(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "profil", "ambiance", "notifications", "carte"] },
     { name: "admin", re: /^\/admin(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["tableau", "moderation", "catalogue", "jeu", "pro", "journal", "erreurs"] },
@@ -51,16 +52,16 @@
     { name: "legal", re: /^\/legal(?:\/([^/]+))?\/?$/, keys: ["doc"] }
   ];
   const PAGE_ID = {
-    welcome: "page-welcome", post: "page-post", posts: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", magazines: "page-magazines", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
+    welcome: "page-welcome", post: "page-post", posts: "page-posts", tag: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", magazines: "page-magazines", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
     leaderboard: "leaderboard-modal", circuit: "page-circuit", pilot: "public-profile-modal",
     pilotes: "page-pilotes", chat: "page-chat", garage: "garage-modal", settings: "page-settings", pro: "page-pro", engine: "page-engine", brand: "page-brand", admin: "admin-panel-modal", contact: "page-contact", legal: "page-legal",
     duel: "page-duel", compare: "page-catalog", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
     fusion: "page-fusion", cardmarket: "page-cardmarket", wishfeed: "page-wishfeed", plusmoins: "page-plusmoins", quizgame: "page-quizgame", achievements: "page-achievements", timeline: "page-timeline", campaign: "page-campaign", news: "page-news"
   };
   // entrée de menu mise en avant pour chaque page
-  const NAV_OF = { post: "home", posts: "pilotes", settings: "pilotes", garage: "pilotes", admin: "pilotes", pro: "home", contact: "home", legal: "home", about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", cardmarket: "play", wishfeed: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
+  const NAV_OF = { post: "home", tag: "home", posts: "pilotes", settings: "pilotes", garage: "pilotes", admin: "pilotes", pro: "home", contact: "home", legal: "home", about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", cardmarket: "play", wishfeed: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
   const TITLES = {
-    welcome: "MOTORAUTO | Archive automobile & communauté de pilotes", post: "Post | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", community: "Communauté | MOTORAUTO",
+    welcome: "MOTORAUTO | Archive automobile & communauté de pilotes", post: "Post | MOTORAUTO", tag: "Posts | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", community: "Communauté | MOTORAUTO",
     play: "Jouer | MOTORAUTO", chat: "Chat | MOTORAUTO", leaderboard: "Classements | MOTORAUTO", circuit: "Circuit | MOTORAUTO", pilot: "Pilote | MOTORAUTO", garage: "Mon garage | MOTORAUTO", settings: "Réglages | MOTORAUTO",
     admin: "Administration | MOTORAUTO", pro: "MOTORAUTO PRO | Modifications voiture par voiture", legal: "Informations légales | MOTORAUTO", engine: "Moteur | MOTORAUTO", brand: "Marque | MOTORAUTO", contact: "Contact | MOTORAUTO", commcar: "Voiture de pilote | MOTORAUTO", compare: "Comparateur | MOTORAUTO", duel: "Duel | MOTORAUTO", quiz: "Quiz | MOTORAUTO", club: "Club | MOTORAUTO", clubs: "Clubs | MOTORAUTO", market: "Annonces | MOTORAUTO", car: "Fiche véhicule | MOTORAUTO",
     fusion: "Fusion de cartes | MOTORAUTO", cardmarket: "Marché de cartes | MOTORAUTO", wishfeed: "Souhaits et échanges | MOTORAUTO", plusmoins: "Plus ou moins | MOTORAUTO", quizgame: "Quiz | MOTORAUTO", achievements: "Succès | MOTORAUTO", campaign: "Histoire | MOTORAUTO", campaign: "Histoire | MOTORAUTO", timeline: "Frise chronologique | MOTORAUTO", news: "Nouveautés | MOTORAUTO"
@@ -121,6 +122,7 @@
       case "post": return "/post/" + e(params.id);
       case "story": return "/story/" + e(params.id);
       case "posts": return "/posts/" + e(params.uid);
+      case "tag": return "/tag/" + e(params.tag);
       case "play": return "/jouer" + (params.tab ? "/" + params.tab : "");
       case "garage": return "/garage" + (params.tab ? "/" + params.tab : "");
       case "settings": return "/reglages" + (params.tab ? "/" + params.tab : "");

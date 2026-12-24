@@ -10,6 +10,9 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Un fil pour partager photos (jusqu'à 10), vidéos, pensées, cartes, packs, chronos et fiches voiture, avec j'aime, commentaires, enregistrement et partage, et le nombre de chacun sous chaque post.
 - Fil par 10 posts avec un bouton « Plus », en longueur ou en grille.
 - Commentaires : réponses, j'aime et mentions avec @. Les mentions marchent aussi dans les posts.
+- Ajoute des # dans tes posts : touche un mot, ou tape-le dans la recherche, pour voir tous les posts qui le contiennent.
+- Nouveau post « Sortie » : une date, une heure et un point sur une vraie carte, à ouvrir dans Google Maps, Waze ou Apple Plans. Tu choisis jusqu'à quand il reste affiché.
+- Notifications : la photo de profil des pilotes et de vrais emojis.
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
 - Les photos apparaissent en fondu, une fois prêtes.
@@ -19,6 +22,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Textes et images à placer au doigt, taille du texte réglable.
 - Pour 12 h, 24 h ou 2 jours, puis elles sont effacées pour de bon.
 - Pour tous les pilotes ou seulement tes abonnés.
+- Les stories pas encore vues passent devant, celles déjà vues vont à la fin.
 - Réponds à une story par un message ou réagis avec un emoji : l'auteur le reçoit en privé.
 - Les bulles défilent d'un bord à l'autre de l'écran.
 
@@ -52,6 +56,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.
+- Les pastilles rouges des défis et des succès sont au bon endroit.
 - Roue du jour redessinée aux couleurs du site.
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
 - Les mini-jeux s'appellent maintenant Entraînement.
@@ -64,7 +69,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
 
 ## Retirés
-- Pass de saison, sorties, mentorat et éditeur de mise en page.
+- Pass de saison, mentorat et éditeur de mise en page.
 
 ## 2026-12-03 — Campagne en 4 difficultés, catalogue en trois parties, Jouer allégé
 

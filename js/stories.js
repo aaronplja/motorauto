@@ -29,7 +29,7 @@
   }
   function close() {
     if (!root) return;
-    tok++; if (vid) vid.pause(); vid = null; wait = false; root.remove(); root = null; slides = []; document.documentElement.classList.remove("sty-on");
+    tok++; if (vid) vid.pause(); vid = null; wait = false; root.remove(); root = null; slides = []; document.documentElement.classList.remove("sty-on"); document.dispatchEvent(new CustomEvent("ma:storyclose"));
     if (back && back.isConnected && back.focus) try { back.focus({ preventScroll: true }); } catch (_) { /* rien */ }
   }
   async function story(i, at) {

@@ -800,7 +800,8 @@
         if (isDaily) { w.claimedDaily = (w.claimedDaily || []).concat([key]).slice(-14); }
         else {
           w.claimed.push(id); d.chal = (d.chal || 0) + 1;
-          if (items.every((c) => w.claimed.indexOf(c.id) >= 0)) { perfect = true; d.bonus += core.PERFECT_WEEK_BONUS; }
+          if (items.every((c) => c.id === "rsvp1" || w.claimed.indexOf(c.id) >= 0))   // « Rejoins une sortie » : les sorties n'existent plus, ce défi n'est plus affiché
+            { perfect = true; d.bonus += core.PERFECT_WEEK_BONUS; }
         }
         core.seasonAdd(d, core.SEASON_PTS.challenge + (perfect ? 30 : 0), null, now(), true);
         writeCol(tx, uid, d); writeWeekly(tx, uid, w);
@@ -1723,7 +1724,8 @@
       const cur = snap.exists ? Object.assign(core.blankCollection(), snap.data()) : core.blankCollection();
       core.recount(cur);
       const stats = await gatherStats(uid, cur, pool.list.length, pool);
-      if (stats.badges.indexOf(id) < 0) fail("failed-precondition", "Ce succès n'est pas encore obtenu.");
+      // « claimed » garde les succès déjà constatés par le serveur : un succès obtenu reste récupérable même si le compteur a baissé depuis (fusion, vente, échange)
+      if (stats.badges.indexOf(id) < 0 && (cur.claimed || []).indexOf(id) < 0) fail("failed-precondition", "Ce succès n'est pas encore obtenu.");
       const rw = core.badgeReward(b);
       return db.runTransaction(async (tx) => {
         const d = await readCol(tx, uid), done = d.bclaimed || [];

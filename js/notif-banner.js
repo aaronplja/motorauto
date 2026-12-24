@@ -32,6 +32,6 @@
     e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up); e.addEventListener("mouseenter", () => clearTimeout(timer)); e.addEventListener("mouseleave", () => { if (el === e) arm(); });
     b.addEventListener("click", () => { if (moved) return; const f = act; hide(); if (f) f(); });
   }
-  window.MA.register("NotifBanner", { show, hide });
-  (window.MAModules = window.MAModules || []).push(function (ctx) { C = ctx; document.addEventListener("ma:auth", () => hide()); });
+  window.MA.register("NotifBanner", { show, hide, pic, peek: (uid) => pics.get(uid) });
+  (window.MAModules = window.MAModules || []).push(function (ctx) { C = ctx; document.addEventListener("ma:auth", () => { hide(); pics.clear(); }); });
 })();

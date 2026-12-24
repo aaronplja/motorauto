@@ -7,7 +7,7 @@
  */
 (function () {
   "use strict";
-  const OPEN = new Set(["welcome", "cathub", "catalog", "car", "engines", "engine", "magazines", "brand", "timeline", "compare", "post", "posts", "pilot", "contact", "legal", "about", "notfound"]);
+  const OPEN = new Set(["welcome", "cathub", "catalog", "car", "engines", "engine", "magazines", "brand", "timeline", "compare", "post", "posts", "tag", "pilot", "contact", "legal", "about", "notfound"]);
   const STEPS = ["auth", "name", "photo", "car", "theme", "done"], KEY = "ma_ob";
   const AVATARS = ["casque-petrole", "casque-orange", "casque-violet", "jante", "volant", "rotor", "compteur", "piston"];
   let C = null, settled = false, step = "start", mode = "signup", wanted = "", pick = null, avatar = "", nameT = 0, nameTok = 0, busy = false;

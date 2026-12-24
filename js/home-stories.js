@@ -140,14 +140,30 @@
     return out.map((s) => Object.assign(s, { onOpen: () => mark(s.id, s.key) }));
   }
   const bubble = (s, isSeen) => `<button type="button" class="hs-b${s.pilot ? " pil" : ""}${isSeen ? " seen" : ""}" data-story="${esc(s.id)}" aria-label="${esc((s.pilot && !s.own ? T("Story de") + " " : "") + s.title + (s.sub ? " : " + s.sub : ""))}"><span class="hs-r"><span class="hs-i">${s.thumb}</span></span><small${s.pilot && !s.own ? " data-no-i18n" : ""}>${esc(s.label)}</small></button>`;
-  const pilots = () => (C.user && window.MAPilotStories ? window.MAPilotStories.items() : []);   // stories des pilotes : après celles de MOTORAUTO, derrière les pointillés
+  const pilots = () => (C.user && window.MAPilotStories ? window.MAPilotStories.items() : []);
+  const official = () => (window.MAPilotStories ? window.MAPilotStories.official() : []);   // stories MOTORAUTO publiées par un administrateur (nom, image et durée choisis)
+  /** ordre d'affichage ET de lecture : d'abord ce qui n'a pas été vu (MOTORAUTO puis pilotes), ensuite ce qui a déjà été vu, dans le même ordre */
+  function ordered() {
+    const S = seen(), all = official().concat(build().map((s) => Object.assign(s, { seen: S[s.id] === s.key })), pilots());
+    return all.filter((s) => !s.seen).concat(all.filter((s) => s.seen));
+  }
+  const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let last = "";
   function draw() {
     const box = document.getElementById("home-stories"); if (!box || !C) return;
-    const L = build(), S = seen(), P = pilots(); if (!L.length && !P.length) return;
-    const html = L.map((s) => bubble(s, S[s.id] === s.key)).join("") + (P.length ? `<i class="hs-sep" aria-hidden="true"></i>` + P.map((s) => bubble(s, s.seen)).join("") : ""); box.classList.toggle("has-p", P.length > 0);
+    if (window.MAStories && window.MAStories.isOpen()) return;   // la rangée se réorganise à la fermeture, pas derrière la story
+    const L = ordered(); if (!L.length) return; box.classList.toggle("has-p", L.some((s) => s.pilot) || L.length > 4);
+    // pointillés à chaque passage d'une story MOTORAUTO à une story de pilote (ou l'inverse)
+    const parts = []; L.forEach((s, i) => { if (i && !!L[i - 1].pilot !== !!s.pilot) parts.push(["sep" + i, `<i class="hs-sep" aria-hidden="true"></i>`]); parts.push([s.id, bubble(s, s.seen)]); }); const html = parts.map((x) => x[1]).join("");
     const add = C.user ? `<button type="button" class="hs-b hs-add" data-add-new aria-label="${T("Ajouter une story ou un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter")}</small></button>` : "";   // un bouton, pas une story : story ou post (js/social/pilot-stories.js)
-    if (html !== last || !box.querySelector("[data-story]")) { last = html; box.innerHTML = add + html; }
+    if (html !== last || !box.querySelector("[data-story]")) {
+      last = html; const old = new Map(); box.querySelectorAll("[data-story]").forEach((e) => old.set(e.dataset.story, { e, x: e.getBoundingClientRect().left, h: e.__h }));
+      const t = document.createElement("template"); t.innerHTML = add + html; const nodes = Array.from(t.content.children); let k = add ? 1 : 0;
+      // une bulle déjà affichée est déplacée, pas recréée : elle glisse vers sa nouvelle place
+      parts.forEach((p) => { const n = nodes[k], o = old.get(p[0]); if (o && o.h === p[1]) { o.e.style.animation = "none"; nodes[k] = o.e; } else { n.__h = p[1]; if (o) n.style.animation = "none"; } k++; });
+      box.replaceChildren(...nodes);
+      if (old.size && !calm()) nodes.forEach((n) => { const o = n.dataset && old.get(n.dataset.story), d = o ? o.x - n.getBoundingClientRect().left : 0; if (Math.abs(d) > 2 && n.animate) n.animate([{ transform: `translateX(${Math.max(-600, Math.min(600, d))}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" }); });
+    }
   }
   async function refresh() {
     if (!C || !C.cars) return;
@@ -166,10 +182,10 @@
     ctx.Router.register("home", { enter: () => { hello(); refresh(); } });
     hello(); setInterval(hello, 60000); document.addEventListener("ma:auth", hello); document.addEventListener("visibilitychange", hello);
     document.addEventListener("ma:auth", () => { streak = null; last = ""; if (ctx.Router.is("home")) refresh(); });
-    document.addEventListener("ma:pstories", draw);
+    document.addEventListener("ma:pstories", draw); document.addEventListener("ma:storyclose", () => { draw(); const b = document.getElementById("home-stories"); if (b) b.scrollTo({ left: 0, behavior: calm() ? "auto" : "smooth" }); });
     document.addEventListener("ma:contest", () => { cAt = 0; refreshVotes(); });
     document.addEventListener("click", (e) => {
-      const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = build().concat(pilots()), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }
+      const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = ordered(), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }
       const v = e.target.closest("[data-st-vote]"); if (v) { if (!C.user) { window.MAStories.close(); C.requireLogin(); return; } v.disabled = true; window.MAContest.vote(v.dataset.stVote); return; }
       const j = e.target.closest("[data-st-join]"); if (j) { if (C.user) window.MAContest.openForm(); return; }
       const r = e.target.closest("[data-st-report]"); if (r) { const id = r.dataset.stReport; window.MAStories.close(); window.MAContest.report(id); return; }

@@ -51,6 +51,7 @@ const LAZY = {
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
   story: ["js/social/story-maker.js"],
+  map: ["js/vendor/leaflet.js", "js/social/outing-map.js"],
   chat: ["store", "view", "list", "room", "write", "main"].map((n) => "js/chat/tk-" + n + ".js")
 };
 const lazyOf = new Map(); Object.keys(LAZY).forEach((k) => LAZY[k].forEach((f) => lazyOf.set(f, k)));

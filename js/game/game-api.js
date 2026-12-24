@@ -17,6 +17,9 @@
   };
   const SERVER_ONLY = { battleQueue: 1, battleReport: 1, battleDailyStart: 1, battleDailyPlay: 1, proposeTrade: 1, respondTrade: 1, cancelTrade: 1, claimSpecial: 1, adminBroadcast: 1, claimReferral: 1, claimSets: 1, marketList: 1, marketBuy: 1, marketCancel: 1 };
   const FALLBACK_CODES = /^(not-found|internal|unavailable|failed-to-fetch|unknown|cancelled)$/;
+  // en ligne, le serveur existe toujours : une panne passagère (mise à jour, réveil) ne doit pas faire basculer toute la visite en mode local, où la base refuse d'écrire
+  const LOCAL_OK = /^(localhost|127\.|\[::1\]|0\.0\.0\.0)|\.(test|localhost)$/.test(location.hostname);
+  const AGAIN = /^(claim|weekly|sync|touch|card|chrono|openAdvent|spinWheel|lockCard)/;   // sans risque à relancer : le serveur refuse un second gain
   let localMode = false, engine = null;
 
   const clean = (e) => String(e && e.code || "").replace(/^functions\//, "");
@@ -83,8 +86,11 @@
     if (!localMode) {
       const fns = window.MAFB && window.MAFB.functions;
       if (fns) {
-        try { return (await fns.httpsCallable(name)(data || {})).data; }
-        catch (e) {
+        const run = async () => (await fns.httpsCallable(name)(data || {})).data;
+        try { return await run(); }
+        catch (e0) {
+          let e = e0; const down = (x) => FALLBACK_CODES.test(clean(x)) || !!(x && /fetch|network|cors/i.test(x.message || ""));
+          if (!LOCAL_OK) { if (down(e) && AGAIN.test(name)) { await new Promise((r) => setTimeout(r, 1500)); try { return await run(); } catch (e2) { e = e2; } } throw friendly(e); }
           const code = clean(e);
           if (!FALLBACK_CODES.test(code) && !(e && /fetch|network|cors/i.test(e.message || ""))) throw friendly(e);
           localMode = true;

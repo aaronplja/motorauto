@@ -2,6 +2,7 @@
  * MOTORAUTO — stories des pilotes (12 h, 24 h ou 2 jours) : bulles de l'accueil, lecture, vues, suppression et ménage.
  *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, aud, to, createdAt, expiresAt }
  *     aud « all » : tous les pilotes connectés ; « fol » : seulement les abonnés du pilote au moment de la publication (leurs identifiants sont dans « to »)
+ *     aud « moto » : story MOTORAUTO, publiée par un administrateur ; name et avatar sont ceux choisis pour la bulle, durée de 1 à 31 jours, visible aussi sans compte
  *   stories/{id}/views/{uid}  { uid, name, avatar, at }   lisible seulement par l'auteur de la story
  * Photo : une seule image 1080 × 1920 déjà composée. Vidéo : le fichier + son aperçu (p) + un calque transparent (o) pour les textes et images ; « fit » donne sa place.
  * Une story expirée n'est plus jamais affichée ; elle est effacée (fichiers compris) par la fonction cleanStories ou, à défaut, à la visite suivante de son auteur ou d'un admin.
@@ -31,29 +32,30 @@
   }
   const keep = (d) => { const s = Object.assign({ id: d.id }, d.data()); s.t = ms(s.createdAt) || Date.now(); s.end = ms(s.expiresAt); return s; };
   async function load(force) {
-    if (!C || !C.user) { all = []; at = 0; return; }
+    if (!C) return;
     if (!force && Date.now() - at < 60000) return;
     if (busy) return busy;
     const uid = me();
     // trois lectures : publiques, réservées aux abonnés dont je fais partie, les miennes (chacune vérifiable par les règles, sans index à créer)
     const col = C.db.collection("stories"), get = (q) => q.get().then((s) => s.docs, (e) => { console.warn("Stories :", e && e.message); return []; });
-    busy = Promise.all([get(col.where("aud", "==", "all").limit(300)), get(col.where("to", "array-contains", uid).limit(200)), get(col.where("uid", "==", uid).limit(60))])
-      .then((r) => { if (me() !== uid) return; const m = new Map(); r.forEach((l) => l.forEach((d) => m.set(d.id, keep(d)))); all = Array.from(m.values()); at = Date.now(); clean(); })
+    busy = Promise.all([get(col.where("aud", "==", "moto").limit(60))].concat(uid ? [get(col.where("aud", "==", "all").limit(300)), get(col.where("to", "array-contains", uid).limit(200)), get(col.where("uid", "==", uid).limit(60))] : []))
+      .then((r) => { if (me() !== uid) return; const m = new Map(); r.forEach((l) => l.forEach((d) => m.set(d.id, keep(d)))); all = Array.from(m.values()); at = Date.now(); if (uid) clean(); })
       .catch(() => { at = Date.now(); }).then(() => { busy = null; });
     return busy;
   }
+  const moto = (s) => s.aud === "moto", gk = (s) => (moto(s) ? "m:" + String(s.name || "").trim().toLowerCase() : s.uid);   // les stories MOTORAUTO du même nom partagent une bulle
   /** stories encore valables, regroupées par pilote : la mienne, puis celles que je n'ai pas vues, puis les plus récentes */
-  function groups() {
+  function groups(off) {
     const by = new Map(), S = seen(), t = now();
-    all.filter((s) => s.end > t && med(s.u) && !(window.MABlocks && window.MABlocks.has(s.uid))).sort((a, b) => a.t - b.t).forEach((s) => { if (!by.has(s.uid)) by.set(s.uid, []); by.get(s.uid).push(s); });
-    return Array.from(by.entries()).map(([uid, l]) => ({ uid, l, own: uid === me(), last: l[l.length - 1].t, name: l[l.length - 1].name || T("Pilote"), avatar: l[l.length - 1].avatar, seen: (S[uid] || 0) >= l[l.length - 1].t }))
+    all.filter((s) => moto(s) === !!off && s.end > t && med(s.u) && !(window.MABlocks && window.MABlocks.has(s.uid))).sort((a, b) => a.t - b.t).forEach((s) => { const k = gk(s); if (!by.has(k)) by.set(k, []); by.get(k).push(s); });
+    return Array.from(by.entries()).map(([uid, l]) => ({ uid, l, own: !!uid && uid === me(), last: l[l.length - 1].t, name: l[l.length - 1].name || T("Pilote"), avatar: l[l.length - 1].avatar, seen: (S[uid] || 0) >= l[l.length - 1].t }))
       .sort((a, b) => b.own - a.own || a.seen - b.seen || b.last - a.last);
   }
   function mark(s) {
-    const S = seen(); if ((S[s.uid] || 0) >= s.t) return; const live = new Set(all.map((x) => x.uid)); Object.keys(S).forEach((k) => { if (!live.has(k)) delete S[k]; }); S[s.uid] = s.t;
+    const S = seen(), g = gk(s); if ((S[g] || 0) >= s.t) return; if (C.user) { const live = new Set(all.map(gk)); Object.keys(S).forEach((k) => { if (!live.has(k)) delete S[k]; }); } S[g] = s.t;
     try { localStorage.setItem(SEEN, JSON.stringify(S)); } catch (_) { /* ignoré */ }
-    if (!all.some((x) => x.uid === s.uid && x.t > s.t)) document.querySelectorAll(".hs-b.pil").forEach((b) => { if (b.dataset.story === "p:" + s.uid) b.classList.add("seen"); });
-    if (s.uid !== me()) C.db.collection("stories").doc(s.id).collection("views").doc(me()).set({ uid: me(), name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), at: C.FieldValue.serverTimestamp() }).catch(() => {});
+    if (!all.some((x) => gk(x) === g && x.t > s.t)) document.querySelectorAll(".hs-b").forEach((b) => { if (b.dataset.story === "p:" + g) b.classList.add("seen"); });
+    if (me() && s.uid !== me()) C.db.collection("stories").doc(s.id).collection("views").doc(me()).set({ uid: me(), name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), at: C.FieldValue.serverTimestamp() }).catch(() => {});
   }
   const count = (s) => { const l = views.get(s.id); return l ? l.length + " " + T(l.length > 1 ? "vues" : "vue") : T("Vues"); };
   async function readViews(s) {
@@ -67,11 +69,12 @@
     const w = num(f.w, 1, 1e4, 1080) / 10.8, place = `width:${w.toFixed(3)}%;left:${(num(f.x, -4000, 5000, 540) / 10.8).toFixed(3)}%;top:${(num(f.y, -6000, 8000, 960) / 19.2).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${num(f.r, -720, 720, 0).toFixed(2)}deg) scale(${num(f.s, .05, 20, 1).toFixed(4)})`;
     const inner = s.kind === "vid" ? `<video src="${esc(u)}" style="${place}"${med(s.p) ? ` poster="${esc(med(s.p))}"` : ""} ${f.m ? " data-mute" : ""} playsinline preload="auto" aria-label="${alt}"></video>${med(s.o) ? `<img class="sp-full" src="${esc(med(s.o))}" alt="">` : ""}` : `<img class="sp-full" src="${esc(u)}" alt="${alt}" draggable="false">`;
     const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><span class="sp-gap"></span><!--s--><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
+      : moto(s) ? `<span class="sp-gap"></span><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}`
       : `<div data-noicons data-no-icons class="sp-emo${react.has(s.id) ? " done" : ""}" role="group" aria-label="${T("Réagir à la story")}">${EMO.map((e) => `<button type="button" data-ps-emo="${e}" data-id="${esc(s.id)}" aria-label="${T("Réagir avec")} ${e}"${react.get(s.id) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>
         <form class="sp-say" data-ps-say="${esc(s.id)}"><input type="text" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="${T("Répondre à")} ${esc(s.name || T("Pilote"))}" aria-label="${T("Répondre à la story")}"><button type="submit" class="sp-ic sp-go" aria-label="${T("Envoyer")}">${plane}</button><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button></form>`;
     const send = s.aud === "fol" && !own ? "" : `<button type="button" class="sp-ic" data-ps-share="${esc(s.id)}" aria-label="${T("Partager cette story")}">${plane}</button>`;
-    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: span(now() - s.t) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : ""),
-      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
+    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: (moto(s) && !own ? "" : span(now() - s.t)) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : moto(s) && own ? " · MOTORAUTO" : ""),
+      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own || moto(s) ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
   }
   /** réponse ou réaction : un message privé à l'auteur, avec la story en vignette (affichée par js/chat/tk-view.js) */
   async function answer(id, text) {
@@ -94,12 +97,15 @@
     go.disabled = true; const ok = await answer(f.dataset.psSay, text); go.disabled = false;
     if (ok) { inp.value = ""; inp.blur(); over("sp-ok", T("Réponse envoyée")); }
   }
+  const from = (g) => { const S = seen()[g.uid] || 0, i = g.l.findIndex((s) => s.t > S); return i < 0 ? 0 : i; }, pages = (g) => { const t = now(); return g.l.filter((s) => s.end > t && all.includes(s)).map(slide); };
+  /** bulles MOTORAUTO publiées par un administrateur */
+  const official = () => groups(true).map((g) => { const f = g.l[from(g)]; return { id: "p:" + g.uid, seen: g.seen, title: g.name, label: g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"), first: med(f.kind === "vid" ? f.p : f.u), start: () => from(g), slides: async () => pages(g) }; });
   const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, href: g.own ? "" : "#/pilote/" + encodeURIComponent(g.uid), title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"), first: (() => { const S = seen()[g.uid] || 0, s = g.l.find((x) => x.t > S) || g.l[0]; return med(s.kind === "vid" ? s.p : s.u); })(),
     start: () => { const S = seen()[g.uid] || 0, i = g.l.findIndex((s) => s.t > S); return i < 0 ? 0 : i; }, slides: async () => { const t = now(); return g.l.filter((s) => s.end > t && all.includes(s)).map(slide); } }));
 
   // ------------------------------------------------------------------ suppression et ménage
   async function erase(s) {
-    const ref = C.db.collection("stories").doc(s.id), files = [s.u, s.p, s.o].filter((u) => STO.test(String(u || "")));
+    const ref = C.db.collection("stories").doc(s.id), files = [s.u, s.p, s.o].concat(moto(s) ? s.avatar : []).filter((u) => STO.test(String(u || "")));
     if (C.storage && C.storage.refFromURL) await Promise.all(files.map((u) => { try { return C.storage.refFromURL(u).delete().catch(() => {}); } catch (_) { return null; } }));
     try { const v = await ref.collection("views").limit(400).get(); if (v.docs.length) { const b = C.db.batch(); v.docs.forEach((d) => b.delete(d.ref)); await b.commit(); } } catch (_) { /* vues déjà parties */ }
     await ref.delete();
@@ -124,7 +130,7 @@
     window.MAPosts.sheet(T("Vu par"), l.length ? `<ul class="sp-views">${l.map((v) => `<li><a href="#/pilote/${encodeURIComponent(v.uid)}" data-po-close>${C.avatarImg(v.avatar, "po-av")}<b>${esc(v.name || T("Pilote"))}</b><small>${ms(v.at) ? esc(span(now() - ms(v.at))) : ""}</small></a></li>`).join("")}</ul>` : `<p class="sp-none">${T("Personne n'a encore vu cette story.")}</p>`);
   }
   async function openOne(id) {
-    try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, href: "#/pilote/" + encodeURIComponent(s.uid), title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
+    try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + gk(s), href: moto(s) ? "" : "#/pilote/" + encodeURIComponent(s.uid), title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
   }
   function share(id) { const s = all.find((x) => x.id === id); window.MAStories.close(); if (s) window.MAShareSheet.open({ kind: "story", id: s.id, name: s.name, text: s.alt, img: s.aud === "fol" ? "" : med(s.kind === "vid" ? s.p : s.u) }); }
 
@@ -143,9 +149,9 @@
     if (window.MAStoryMaker) window.MAStoryMaker.open(); else C.toast(T("Chargement impossible : vérifie ta connexion."), "err");
   }
   function published(s) { all.push(Object.assign(s, { t: now(), end: ms(s.expiresAt) })); fire(); if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/");
-    setTimeout(() => { const b = document.querySelector('.hs-b.pil[data-story="p:' + me() + '"]'), h = b && b.parentElement; if (h) h.scrollTo({ left: b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); }, 350); }
+    setTimeout(() => { const b = Array.from(document.querySelectorAll(".hs-b")).find((x) => x.dataset.story === "p:" + gk(s)), h = b && b.parentElement; if (h) h.scrollTo({ left: b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); }, 350); }
 
-  window.MA.register("PilotStories", { load, items, published, clock, removeById });
+  window.MA.register("PilotStories", { load, items, official, published, clock, removeById });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     // lien partagé #/story/… : l'accueil s'affiche, puis la story par-dessus

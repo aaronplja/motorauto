@@ -389,7 +389,7 @@
     const goal = typeof b.goal === "function" ? b.goal() : b.goal, cur = Math.min(goal, b.get(s) || 0);
     return { on: earned.has(b.id), goal, cur, pct: goal ? Math.round((cur / goal) * 100) : 0 };
   }
-  const acList = () => window.MAGame.BADGES.filter((b) => !/^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/.test(b.id));
+  const acList = () => window.MAGame.BADGES.filter((b) => !window.MAGame.HIDDEN.test(b.id));
   async function acRender() {
     const root = rootOf("achievements"); if (!root) return;
     if (!C.user) { root.innerHTML = loginNote(T("voir tes succès")); return; }

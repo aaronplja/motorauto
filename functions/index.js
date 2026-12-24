@@ -149,7 +149,7 @@ exports.deleteAccount = onCall({ region: REGION, maxInstances: 5, timeoutSeconds
 exports.pushOnNotification = require("./push").createPush({ db, messaging: admin.messaging(), region: REGION });
 
 // le 1er de chaque mois : clôture du concours photo précédent (gagnant, carte spéciale) et ouverture du suivant
-exports.cleanStories = onSchedule({ schedule: "*/10 * * * *", timeZone: "Europe/Paris", region: REGION }, async () => { const n = await require("./stories").cleanStories({ db, bucket: admin.storage().bucket(), log: (id, e) => logger.warn("Story " + id, e) }); if (n) logger.info("stories expirées effacées", n); });
+exports.cleanStories = onSchedule({ schedule: "*/10 * * * *", timeZone: "Europe/Paris", region: REGION }, async () => { const n = await require("./stories").cleanStories({ db, bucket: admin.storage().bucket(), log: (id, e) => logger.warn("Story " + id, e) }); if (n) logger.info("stories expirées effacées", n); const p = await require("./posts").cleanPosts({ db, log: (id, e) => logger.warn("Post " + id, e) }); if (p) logger.info("sorties arrivées à échéance effacées", p); });
 exports.closeDueContests = onSchedule({ schedule: "20 0 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.closeDueContests(); });
 exports.wishOffers = onSchedule({ schedule: "5 8 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.wishOffers(); });
 exports.wishDigest = onSchedule({ schedule: "40 9 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.wishDigest(); });

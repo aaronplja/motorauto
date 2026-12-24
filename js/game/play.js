@@ -38,7 +38,7 @@
     let n = 0;
     try {
       const d = window.MACards && window.MACards.mine ? window.MACards.mine() : null;
-      if (d && window.MAGame) { const done = new Set(d.bclaimed || []); n = window.MAGame.statsOf(C.user.uid).badges.filter((id) => !done.has(id)).length; }
+      if (d && window.MAGame) { const done = new Set(d.bclaimed || []); n = window.MAGame.statsOf(C.user.uid).badges.filter((id) => !done.has(id) && !window.MAGame.HIDDEN.test(id)).length; }
     } catch (_) { n = 0; }
     root.toggleAttribute("data-badge-ready", n > 0);
     if (window.MACards && window.MACards.albumDot) window.MACards.albumDot();
@@ -207,7 +207,7 @@
       ]);
       if (col) { st.cards = `${col.count} / ${C.cars.length + window.MAGameCore.CIRCUIT_CARDS.length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs, offres et roue"; st.shopBadge = canDaily(col) ? "1" : ""; }
       st.trade = trades ? `${trades} proposition${trades > 1 ? "s" : ""} à traiter` : "Échange tes doublons avec les pilotes"; st.tradeBadge = trades ? String(trades) : "";
-      if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = wk.items.filter((x) => x.done && !x.claimed).length; st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
+      if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = readyCount(); st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
       if (C.Router.is("play", { tab: "apercu" })) { draw(st); renderEvents(); if (window.MAReferral) window.MAReferral.mount(root); }
       return;
     }
@@ -229,7 +229,7 @@
     renderEvents(); if (window.MAReferral) window.MAReferral.mount(root);
     if (!C.user) return;
     const [wk, contest] = await Promise.all([loadWeekly(), C.db.collection("contests").doc(month).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)]);
-    if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = wk.items.filter((x) => x.done && !x.claimed).length; st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
+    if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = readyCount(); st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
     if (contest) st.contest = contest.status === "open" ? `Thème : « ${contest.theme} »` : `Concours de ${G.monthLabel(month)} terminé`;
     if (C.Router.is("play", { tab: "communaute" })) { draw(st); renderEvents(); if (window.MAReferral) window.MAReferral.mount(root); }
   }

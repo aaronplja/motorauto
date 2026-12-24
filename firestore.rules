@@ -639,13 +639,19 @@ service cloud.firestore {
         || (d.type == 'lap' && d.media.size() == 0 && d.data.lap is string
             && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.pilotUid == request.auth.uid
             && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.chrono == d.data.chrono
-            && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.track == d.data.track);
+            && get(/databases/$(database)/documents/global_laps/$(d.data.lap)).data.track == d.data.track)
+        || (d.type == 'outing' && d.media.size() == 0 && d.data.keys().hasOnly(['date', 'time', 'lat', 'lng', 'place', 'at'])
+            && d.data.date is string && d.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && d.data.time is string && d.data.time.matches('^([0-9]{2}:[0-9]{2})?$')
+            && d.data.lat is number && d.data.lat >= -85 && d.data.lat <= 85
+            && d.data.lng is number && d.data.lng >= -180 && d.data.lng <= 180
+            && d.data.place is string && d.data.place.size() <= 80 && d.data.at is number);
     }
     match /posts/{pid} {
       allow read: if true;
       allow create: if signedIn() && notMuted() && rateOkS(15)
         && pid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'type', 'text', 'media', 'video', 'bg', 'data', 'nLikes', 'nCom', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'type', 'text', 'media', 'video', 'bg', 'data', 'nLikes', 'nCom', 'createdAt', 'tags', 'expiresAt'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'type', 'text', 'media', 'data', 'nLikes', 'nCom', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
@@ -656,11 +662,15 @@ service cloud.firestore {
         && request.resource.data.data is map && request.resource.data.data.size() <= 6
         && request.resource.data.nLikes == 0 && request.resource.data.nCom == 0
         && request.resource.data.createdAt == request.time
+        // hashtags du texte (10 au plus) ; fin d'affichage : seulement pour une sortie (type 'outing')
+        && request.resource.data.get('tags', []) is list && request.resource.data.get('tags', []).size() <= 10
+        && (!('expiresAt' in request.resource.data) || (request.resource.data.type == 'outing' && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time))
         && validPostKind(request.resource.data);
       // l'auteur corrige son texte ; les compteurs ne bougent que d'une unité, avec le j'aime ou le commentaire correspondant dans le même lot
       allow update: if signedIn() && (
         (resource.data.uid == request.auth.uid && notMuted()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'tags'])
+          && request.resource.data.get('tags', []) is list && request.resource.data.get('tags', []).size() <= 10
           && request.resource.data.edited == true
           && request.resource.data.text is string && request.resource.data.text.size() <= (resource.data.type == 'thought' ? 400 : 2000))
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nLikes'])
@@ -689,18 +699,33 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
+    // --- Hashtags connus de la recherche : seulement un mot présent dans un post dont on est l'auteur
+    match /post_tags/{tag} {
+      allow read: if true;
+      allow create, update: if signedIn() && notMuted()
+        && request.resource.data.keys().hasOnly(['k', 't', 'post', 'at'])
+        && request.resource.data.k == tag && tag.size() <= 30
+        && request.resource.data.t is string && request.resource.data.t.size() <= 30
+        && request.resource.data.post is string && request.resource.data.post.matches('^[0-9]{13}_[a-z0-9]{8}$')
+        && request.resource.data.at == request.time
+        && get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.auth.uid
+        && tag in get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.get('tags', []);
+      allow delete: if isAdmin();
+    }
     // --- Stories des pilotes : 12 h, 24 h ou 2 jours. aud = 'all' : tous les connectés ; 'fol' : seulement les abonnés listés dans « to ». À son nom, 10 s entre deux stories ;
     //     la date de fin doit correspondre à la durée choisie (10 min de tolérance). Une story ne se modifie pas.
+    //     aud = 'moto' : story MOTORAUTO, réservée aux administrateurs, de 1 à 31 jours, lisible sans compte.
     function storyDoc(sid) { return /databases/$(database)/documents/stories/$(sid); }
     function storyUrl(u) { return u is string && u.size() <= 800 && u.matches('https://firebasestorage.googleapis.com/.*'); }
     match /stories/{sid} {
-      allow read: if signedIn() && (resource.data.aud == 'all' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.to || isAdmin());
+      allow read: if resource.data.aud == 'moto' || signedIn() && (resource.data.aud == 'all' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.to || isAdmin());
       allow create: if signedIn() && notMuted() && rateOkS(10)
         && sid.matches('^[0-9]{13}_[a-z0-9]{8}$')
         && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
         && request.resource.data.to is list
         && ((request.resource.data.aud == 'all' && request.resource.data.to.size() == 0)
+          || (request.resource.data.aud == 'moto' && isAdmin() && request.resource.data.to.size() == 0)
           || (request.resource.data.aud == 'fol' && request.resource.data.to.size() >= 1 && request.resource.data.to.size() <= 1500))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
@@ -713,7 +738,8 @@ service cloud.firestore {
         && request.resource.data.bg is list && request.resource.data.bg.size() == 2
         && request.resource.data.dur is number && request.resource.data.dur >= 1 && request.resource.data.dur <= 61
         && request.resource.data.alt is string && request.resource.data.alt.size() <= 300
-        && request.resource.data.hours in [12, 24, 48]
+        && (request.resource.data.hours in [12, 24, 48]
+          || (request.resource.data.aud == 'moto' && request.resource.data.hours is int && request.resource.data.hours >= 24 && request.resource.data.hours <= 744 && request.resource.data.hours % 24 == 0))
         && request.resource.data.createdAt == request.time
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
@@ -729,7 +755,7 @@ service cloud.firestore {
           && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 500
           && request.resource.data.at == request.time
           && get(storyDoc(sid)).data.uid != uid
-          && (get(storyDoc(sid)).data.aud == 'all' || uid in get(storyDoc(sid)).data.to);
+          && (get(storyDoc(sid)).data.aud in ['all', 'moto'] || uid in get(storyDoc(sid)).data.to);
         allow read: if isAdmin() || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);
         allow update: if false;
         allow delete: if isAdmin() || isOwner(uid) || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);

@@ -22,7 +22,7 @@
   // ------------------------------------------------------------------ ouverture, étapes, fermeture
   function open() {
     if (R) shut(); back = document.activeElement;
-    S = { step: "", bg: null, layers: [], pal: 0, auto: null, hours: 24, aud: savedAud(), sel: null, busy: false, cells: [], grid: 0, n: 0 };
+    S = { step: "", bg: null, layers: [], pal: 0, auto: null, hours: 24, aud: savedAud(), moto: { name: "MOTORAUTO", days: 7, blob: null, src: "" }, sel: null, busy: false, cells: [], grid: 0, n: 0 };
     R = document.createElement("div"); R.className = "sm"; R.setAttribute("role", "dialog"); R.setAttribute("aria-modal", "true"); R.setAttribute("aria-label", T("Nouvelle story"));
     R.innerHTML = `<div class="sm-stage" tabindex="-1"></div><div class="sm-bar"></div><input type="file" data-smf="any" accept="image/*,video/*" hidden><input type="file" data-smf="layer" accept="image/*" hidden><input type="file" data-smf="cell" accept="image/*" multiple hidden><input type="file" data-smf="shot" accept="image/*" capture="environment" hidden><input type="file" data-smf="film" accept="video/*" capture="environment" hidden>`;
     document.body.appendChild(R); document.documentElement.classList.add("sty-on");
@@ -30,7 +30,7 @@
   }
   const savedAud = () => { try { return localStorage.getItem("ma_story_aud") === "fol" ? "fol" : "all"; } catch (_) { return "all"; } };
   function shut() {
-    if (!R) return; stopCam(); if (S && S.bg) drop(S.bg); R.remove(); R = null; S = null; document.documentElement.classList.remove("sty-on");
+    if (!R) return; stopCam(); if (S && S.bg) drop(S.bg); if (S && S.moto.src) URL.revokeObjectURL(S.moto.src); R.remove(); R = null; S = null; document.documentElement.classList.remove("sty-on");
     if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
   }
   const drop = (b) => { if (b && b.src) { if (b.el) b.el.pause(); URL.revokeObjectURL(b.src); } };
@@ -150,8 +150,27 @@
       <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
     const art = q(".sm-art"), m = b && (b.kind === "vid" ? b.el : b.cv); if (m) { m.className = "sm-m"; m.removeAttribute("style"); art.appendChild(m); if (b.kind === "vid") { b.el.muted = !b.snd; b.el.currentTime = 0; b.el.play().catch(() => { b.el.muted = true; b.el.play().catch(() => {}); }); } }
     S.layers.forEach((l) => art.appendChild(l.cv)); paint();
-    q(".sm-bar").innerHTML = `<div class="sm-seg" role="group" aria-label="${T("Durée de la story")}">${LIFE.map((x) => `<button type="button" data-life="${x[0]}" aria-pressed="${x[0] === S.hours}">${T(x[1])}</button>`).join("")}</div><div class="sm-seg" role="group" aria-label="${T("Qui peut la voir ?")}">${[["all", "Tous"], ["fol", "Abonnés"]].map((x) => `<button type="button" data-aud="${x[0]}" aria-pressed="${x[0] === S.aud}">${T(x[1])}</button>`).join("")}</div><button type="button" class="sm-go" data-sm="send">${T("Publier")}</button>`;
+    R.classList.toggle("adm", !!C.isAdmin); bar();
     if (!b && !S.layers.length) typeText(null);
+  }
+  const LOGO = "assets/icon-petrole-192.png", days = (n) => n + " " + T(n > 1 ? "jours" : "jour");
+  /** durée + public ; un administrateur a un troisième choix, MOTORAUTO : le nom, l'image et la durée remplacent alors 12 h / 24 h / 2 jours */
+  function bar() {
+    const m = S.moto, off = S.aud === "moto", seg = (name, l, attr, cur) => `<div class="sm-seg" role="group" aria-label="${T(name)}">${l.map((x) => `<button type="button" data-${attr}="${x[0]}" aria-pressed="${x[0] === cur}">${T(x[1])}</button>`).join("")}</div>`;
+    q(".sm-bar").innerHTML = seg("Qui peut la voir ?", [["all", "Tous"], ["fol", "Abonnés"]].concat(C.isAdmin ? [["moto", "MOTORAUTO"]] : []), "aud", S.aud) + (off ? `<button type="button" class="sm-mb" data-sm="moto"><img src="${esc(m.src || LOGO)}" alt=""><span><b data-no-i18n>${esc(m.name)}</b><small>${days(m.days)}</small></span><em>${T("Modifier")}</em></button>` : seg("Durée de la story", LIFE, "life", S.hours)) + `<button type="button" class="sm-go" data-sm="send">${T("Publier")}</button>`;
+  }
+  /** réglages d'une story MOTORAUTO : nom et image de la bulle, durée de 1 à 31 jours */
+  function motoSheet() {
+    const m = S.moto, d = { days: m.days, blob: m.blob, src: m.src }, o = document.createElement("div"); o.className = "sm-type sm-moto"; if (S.bg && S.bg.kind === "vid") S.bg.el.pause();
+    o.innerHTML = `<div class="sm-tt"><button type="button" class="sm-tx" data-mo="no">${T("Annuler")}</button><button type="button" class="sm-tx b" data-mo="ok">${T("OK")}</button></div><div class="sm-mf"><h2>${T("Story MOTORAUTO")}</h2>
+      <div class="sm-mr"><button type="button" class="sm-mi" data-mo="pic" aria-label="${T("Choisir l'image de la bulle")}"><img src="${esc(d.src || LOGO)}" alt=""><i>${svg("pic")}</i></button><label><span>${T("Nom sous la bulle")}</span><input type="text" maxlength="40" autocomplete="off" value="${esc(m.name)}"></label></div>
+      <p id="sm-md">${T("Durée")} : <b>${days(d.days)}</b></p><div class="sm-days" role="group" aria-labelledby="sm-md">${Array.from({ length: 31 }, (_, i) => `<button type="button" data-day="${i + 1}" aria-pressed="${i + 1 === d.days}" aria-label="${days(i + 1)}">${i + 1}</button>`).join("")}</div><input type="file" accept="image/*" hidden></div>`;
+    R.appendChild(o); const f = o.querySelector("input[type=file]"), name = o.querySelector("input[type=text]"), stage = q(".sm-stage"); stage.style.height = stage.offsetHeight + "px";
+    const free = (src) => { if (src && src !== m.src) URL.revokeObjectURL(src); };
+    o.done = (ok) => { if (!o.isConnected) return; const n = name.value.trim().slice(0, 40); if (ok) { if (d.src !== m.src && m.src) URL.revokeObjectURL(m.src); Object.assign(m, { name: n || "MOTORAUTO", days: d.days, blob: d.blob, src: d.src }); } else free(d.src); o.remove(); setTimeout(() => { if (R && !q(".sm-type")) stage.style.height = ""; }, 700); if (S.bg && S.bg.kind === "vid") S.bg.el.play().catch(() => {}); bar(); };
+    f.addEventListener("change", async () => { const x = f.files && f.files[0]; f.value = ""; if (!x) return; try { const b = await C.MA.resizeImage(x, 400, .88); if (!o.isConnected) return; free(d.src); d.blob = b; d.src = URL.createObjectURL(b); o.querySelector(".sm-mi img").src = d.src; } catch (_) { err("Cette image ne peut pas être lue par ton navigateur."); } });
+    o.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.day) { d.days = +b.dataset.day; o.querySelector("#sm-md b").textContent = days(d.days); o.querySelectorAll("[data-day]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); } else if (b.dataset.mo === "pic") f.click(); else o.done(b.dataset.mo === "ok"); });
+    name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); name.blur(); } });
   }
   const css = (el, o) => { el.style.width = (o.w / W) * 100 + "%"; el.style.left = (o.x / W) * 100 + "%"; el.style.top = (o.y / H) * 100 + "%"; el.style.transform = `translate(-50%,-50%) rotate(${o.r}deg) scale(${o.s})`; };
   function paint() {
@@ -239,14 +258,14 @@
     else if (b.dataset.lay) grid(+b.dataset.lay);
     else if (b.dataset.smMode) { if (b.dataset.smMode !== S.mode) cam(b.dataset.smMode); }
     else if (b.dataset.life) { S.hours = +b.dataset.life; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
-    else if (b.dataset.aud) { S.aud = b.dataset.aud; try { localStorage.setItem("ma_story_aud", S.aud); } catch (_) { /* ignoré */ } b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
+    else if (b.dataset.aud) { const was = S.aud; S.aud = b.dataset.aud; if (S.aud !== "moto") try { localStorage.setItem("ma_story_aud", S.aud); } catch (_) { /* ignoré */ } bar(); if (S.aud === "moto" && was !== "moto") motoSheet(); }
     else if (b.dataset.do) act(b.dataset.do);
     else if (k === "close") leave(); else if (k === "back") start(); else if (k === "cam") cam("photo"); else if (k === "gal") q('[data-smf="any"]').click(); else if (k === "grid") grid(4); else if (k === "text") { S.pal = 0; S.auto = null; edit(); }
     else if (k === "flip") cam(S.mode, S.face === "user" ? "environment" : "user"); else if (k === "shot") shoot(); else if (k === "nshot") q('[data-smf="shot"]').click(); else if (k === "nfilm") q('[data-smf="film"]').click(); else if (k === "merge") merge();
     else if (k === "addtext") typeText(null); else if (k === "addpic") q('[data-smf="layer"]').click();
     else if (k === "bg") { S.pal++; if (S.pal >= PAL.length) S.pal = S.auto ? -1 : 0; paint(); }
     else if (k === "snd") { S.bg.snd = !S.bg.snd; S.bg.el.muted = !S.bg.snd; b.querySelector("i").innerHTML = svg(S.bg.snd ? "on" : "off"); b.setAttribute("aria-label", T(S.bg.snd ? "Couper le son" : "Activer le son")); }
-    else if (k === "send") send();
+    else if (k === "moto") motoSheet(); else if (k === "send") send();
   }
 
   // ------------------------------------------------------------------ publication
@@ -258,12 +277,13 @@
   async function send() {
     if (!S.bg && !S.layers.length) { err("Ajoute d'abord un texte ou une image."); return; }
     const my = S, uid = C.user && C.user.uid, id = window.MAPosts.newId(), b = my.bg, vid = b && b.kind === "vid", done = []; if (!uid) return; if (!C.storage) { err("Publication impossible : vérifie ta connexion."); return; }
-    S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = Array.from(R.querySelectorAll(".sm-seg")); btn.disabled = true; life.forEach((x) => { x.inert = true; }); q(".sm-stage").inert = true;
+    S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = Array.from(R.querySelectorAll(".sm-seg, .sm-mb")), off = my.aud === "moto", hours = off ? my.moto.days * 24 : my.hours; btn.disabled = true; life.forEach((x) => { x.inert = true; }); q(".sm-stage").inert = true;
     const show = (x) => { if (R && S === my) { btn.style.setProperty("--p", Math.round(x * 100) + "%"); btn.textContent = T("Envoi") + " " + Math.round(x * 100) + " %"; } }; show(0);
     const put = (name, blob, type, on) => new Promise((ok, ko) => { const ref = C.storage.ref(`stories_media/${uid}/${id}_${name}`), t = ref.put(blob, { contentType: type, cacheControl: "public,max-age=172800" }); done.push(ref); if (t.on) t.on("state_changed", (s) => on && on(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0)); t.then(() => ref.getDownloadURL()).then(ok, ko); });
     try {
       const now = window.MAPilotStories.clock(), alt = my.layers.filter((l) => l.kind === "text").map((l) => l.text).join(" · ").slice(0, 300);
-      const doc = { uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), kind: vid ? "vid" : "img", u: "", p: "", o: "", fit: {}, bg: cols(), dur: 6, alt, hours: my.hours, aud: my.aud, to: [] };
+      const doc = { uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), kind: vid ? "vid" : "img", u: "", p: "", o: "", fit: {}, bg: cols(), dur: 6, alt, hours, aud: my.aud, to: [] };
+      if (off) { doc.name = my.moto.name; doc.avatar = my.moto.blob ? await put("a.jpg", my.moto.blob, "image/jpeg") : location.origin + "/" + LOGO; }
       if (my.aud === "fol") { doc.to = (await C.db.collection("users").doc(uid).collection("followers").limit(1500).get()).docs.map((d) => d.id); if (!doc.to.length) throw Object.assign(new Error("aucun abonné"), { code: "no-fol" }); }
       if (vid) {
         const type = (b.file.type || "video/mp4").split(";")[0], tot = b.file.size;
@@ -271,9 +291,9 @@
         doc.p = await put("p.jpg", await toBlob(b.poster, "image/jpeg", .8), "image/jpeg"); if (my.layers.length) doc.o = await put("o.png", await toBlob(compose(true), "image/png"), "image/png");
         doc.u = await put("v." + (/quicktime/.test(type) ? "mov" : /webm/.test(type) ? "webm" : "mp4"), b.file, type, tot ? show : null);
       } else doc.u = await put("i.jpg", await toBlob(compose(false), "image/jpeg", .88), "image/jpeg", show);
-      doc.expiresAt = new Date((await now) + my.hours * 3600000);
+      doc.expiresAt = new Date((await now) + hours * 3600000);
       const w = C.db.batch(); w.set(C.db.collection("stories").doc(id), Object.assign({ createdAt: C.FieldValue.serverTimestamp() }, doc)); w.set(C.db.collection("feed_rate").doc(uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();
-      if (S === my) shut(); window.MAPilotStories.published(Object.assign({ id }, doc)); C.toast(T(my.hours === 48 ? "Story publiée pour 2 jours !" : my.hours === 12 ? "Story publiée pour 12 h !" : "Story publiée pour 24 h !"), "ok");
+      if (S === my) shut(); window.MAPilotStories.published(Object.assign({ id }, doc)); C.toast(off ? T("Story MOTORAUTO publiée pour") + " " + days(my.moto.days) + " !" : T(my.hours === 48 ? "Story publiée pour 2 jours !" : my.hours === 12 ? "Story publiée pour 12 h !" : "Story publiée pour 24 h !"), "ok");
     } catch (e) {
       console.warn("Story :", e && e.message); done.forEach((r) => { try { const x = r.delete && r.delete(); if (x && x.catch) x.catch(() => {}); } catch (_) { /* rien */ } });
       err(e && e.code === "no-fol" ? "Tu n'as pas encore d'abonné : choisis « Tous »." : e && (e.code === "permission-denied" || e.code === "storage/unauthorized") ? "Publication refusée : attends quelques secondes puis réessaie." : "Publication impossible : vérifie ta connexion.");
@@ -283,7 +303,7 @@
   document.addEventListener("keydown", (e) => {
     if (!R || document.querySelector(".ma-confirm")) return; const ty = q(".sm-type"), k = e.key;
     if (k === "Escape") { e.stopPropagation(); e.preventDefault(); if (ty) ty.done(true); else if (S.step === "cam" || S.step === "grid" && !S.cells.some((c) => c.cv)) start(); else leave(); return; }
-    if (k === "Tab") { const f = Array.from((ty || R).querySelectorAll("button, textarea, [data-l]")).filter((x) => x.offsetParent !== null && !x.disabled && !x.closest("[inert]")); if (!f.length) return; const a = document.activeElement, i = f.indexOf(a); if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } return; }
+    if (k === "Tab") { const f = Array.from((ty || R).querySelectorAll("button, textarea, input[type=text], [data-l]")).filter((x) => x.offsetParent !== null && !x.disabled && !x.closest("[inert]")); if (!f.length) return; const a = document.activeElement, i = f.indexOf(a); if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } return; }
     if (ty || S.step !== "edit" || !S.sel || S.busy) return; const l = S.sel, d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[k];
     if (d) { e.preventDefault(); l.x = clamp(l.x + d[0], -200, W + 200); l.y = clamp(l.y + d[1], -200, H + 200); paint(); } else if (k === "Delete" || k === "Backspace") { e.preventDefault(); remove(l); } else if (k === "Enter" && l.kind === "text" && document.activeElement === l.cv) { e.preventDefault(); typeText(l); }
   }, true);

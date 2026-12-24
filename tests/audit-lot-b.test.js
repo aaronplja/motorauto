@@ -4,7 +4,7 @@ const { assert, read, ok } = require("./_helpers");
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 
 ok("aucun catch vide : chaque erreur ignorée est commentée ou signalée (TECH-201)", () => {
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) && !/\.min\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "vendor" ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) && !/\.min\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
   const bad = walk(path.join(root, "js")).filter((f) => /catch\s*(\([^)]*\))?\s*\{\s*\}/.test(fs.readFileSync(f, "utf8")));
   assert.deepStrictEqual(bad, []);
 });

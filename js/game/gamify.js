@@ -211,7 +211,8 @@
     } catch (e) { /* silencieux */ }
   }
 
-  window.MAGame = { BADGES, badgeReward: G.badgeReward, LEVELS, levelOf, loadAll, statsOf, blockHtml, levelHtml, badgeGridHtml, day: () => day(), nf, finish,
+  const HIDDEN = /^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/;   // succès des fonctions retirées (sorties, mentorat) : ni affichés, ni signalés par une pastille
+  window.MAGame = { HIDDEN, BADGES, badgeReward: G.badgeReward, LEVELS, levelOf, loadAll, statsOf, blockHtml, levelHtml, badgeGridHtml, day: () => day(), nf, finish,
     earned: (uid) => statsOf(uid).badges, invalidate: () => { cache.at = 0; } };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {

@@ -4,7 +4,8 @@
  *   post_likes/{id_uid}   { post, uid, createdAt }                 post_comments/{cid} { post, owner, uid, name, avatar, text, parent?, nLikes?, createdAt }
  *   comment_likes/{cid_uid} { c, post, uid, createdAt }        post_shares/{id_uid}    { post, uid, createdAt } (un partage compté par pilote)
  *   users/{uid}/saved_posts/{id} { at, n: true si compté }         (privé)
- * type : photo · video · thought (pensée) · card · pack · lap (chrono) · car (fiche).
+ *   post_tags/{mot}       { k: mot, t: écrit par le pilote, post, at }    (suggestions de la recherche ; les posts gardent leurs mots dans « tags »)
+ * type : photo · video · thought (pensée) · card · pack · lap (chrono) · car (fiche) · outing (sortie : js/social/outing.js, avec expiresAt facultatif).
  * Les identifiants commencent par un temps inversé : trier par identifiant = du plus récent au plus ancien, sans index à créer.
  * L'écran de publication est dans js/social/post-composer.js.
  */
@@ -31,6 +32,19 @@
     if (m < 1) return T("à l'instant"); if (m < 60) return m + " min"; if (m < 1440) return Math.floor(m / 60) + " h"; if (m < 10080) return Math.floor(m / 1440) + " j";
     return new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: Date.now() - ms > 3e10 ? "numeric" : undefined });
   }
+  // ------------------------------------------------------------------ hashtags
+  const TAG = /(^|[^\p{L}\p{N}_&#/])#([\p{L}\p{N}_]{2,30})(?![\p{L}\p{N}_])/gu;
+  const tagKey = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").slice(0, 30);
+  const each = (text, fn) => String(text || "").replace(TAG, (m, a, w) => { if (/\p{L}/u.test(w)) fn(w); return m; });   // « #1 » reste un simple numéro
+  const tagsOf = (text) => { const out = new Map(); each(text, (w) => { const k = tagKey(w); if (k.length > 1 && out.size < 10 && !out.has(k)) out.set(k, w); }); return out; };
+  /** texte d'un post, échappé, avec ses # cliquables */
+  function rich(text) {
+    const s = String(text || ""); let out = "", last = 0, m; TAG.lastIndex = 0;
+    while ((m = TAG.exec(s))) { if (!/\p{L}/u.test(m[2])) continue; const i = m.index + m[1].length; out += esc(s.slice(last, i)) + `<a class="po-tag" data-no-i18n href="#/tag/${encodeURIComponent(tagKey(m[2]))}">#${esc(m[2])}</a>`; last = i + 1 + m[2].length; }
+    return out + esc(s.slice(last));
+  }
+  /** fait connaître les mots à la recherche ; sans effet sur la publication si l'écriture échoue */
+  function announce(id, map) { map.forEach((w, k) => { try { C.db.collection("post_tags").doc(k).set({ k, t: w, post: id, at: C.FieldValue.serverTimestamp() }).catch(() => {}); } catch (_) { /* facultatif */ } }); }
   const I = {
     heart: '<path d="M12 20.5s-8-4.700-8-11a4.600 4.600 0 0 1 8-3 4.600 4.600 0 0 1 8 3c0 6.300-8 11-8 11z"/>',
     com: '<path d="M20.500 11.800a8 8 0 0 1-8.500 7.700 9 9 0 0 1-3.300-.6L4 20.500l1.300-4A7.300 7.300 0 0 1 3.500 11.800 8 8 0 0 1 12 4a8 8 0 0 1 8.500 7.800z"/>',
@@ -50,7 +64,7 @@
   const LOAD = '<span class="ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span>';
   const cardOf = (id) => { try { return window.MACards ? window.MACards.cardObj(String(id)) : null; } catch (_) { return null; } };
   const cardEl = (id) => { const c = cardOf(id); if (!c) return `<div class="po-nocard">${T("Carte introuvable")}</div>`; try { return window.MACards.cardHtml(c, { owned: true, count: 0 }); } catch (_) { return `<div class="po-nocard">${esc(nameOf(c))}</div>`; } };
-  const label = { card: "a partagé une carte", pack: "a ouvert un pack", lap: "a partagé un chrono", car: "a partagé une fiche", thought: "a partagé une pensée", video: "a partagé une vidéo", photo: "" };
+  const label = { card: "a partagé une carte", pack: "a ouvert un pack", lap: "a partagé un chrono", car: "a partagé une fiche", thought: "a partagé une pensée", outing: "propose une sortie", video: "a partagé une vidéo", photo: "" };
   function body(p) {
     const d = p.data || {};
     if (p.type === "photo") {
@@ -62,7 +76,8 @@
       const v = p.video || {}, u = med(v.u); if (!u) return "";
       return `<div class="po-media po-vid" style="aspect-ratio:${ratio(v)}"><video src="${esc(u)}"${med(v.p) ? ` poster="${esc(med(v.p))}"` : ""} playsinline muted loop preload="none"></video><span class="po-play" aria-hidden="true">${svg("play")}</span><button type="button" class="po-snd" data-po-snd aria-label="${T("Activer le son")}">${svg("mute")}</button><i class="po-prog" aria-hidden="true"></i></div>`;
     }
-    if (p.type === "thought") { const t = String(p.text || ""), n = t.length, bg = Math.max(0, Math.min(6, Number(p.bg) | 0)); return `<div class="po-th po-bg${bg} ${n < 60 ? "xl" : n < 150 ? "l" : "m"}"><p>${esc(t)}</p></div>`; }
+    if (p.type === "thought") { const t = String(p.text || ""), n = t.length, bg = Math.max(0, Math.min(6, Number(p.bg) | 0)); return `<div class="po-th po-bg${bg} ${n < 60 ? "xl" : n < 150 ? "l" : "m"}"><p>${rich(t)}</p></div>`; }
+    if (p.type === "outing") return window.MAOuting.card(p);
     if (p.type === "card") return `<div class="po-item"><div class="po-card">${cardEl(d.card)}</div></div>`;
     if (p.type === "pack") { const ids = (Array.isArray(d.cards) ? d.cards : []).slice(0, 12); return `<div class="po-item"><b class="po-t">${esc(d.label || T("Pack"))}</b><div class="po-cards n${Math.min(ids.length, 5)}">${ids.map((id) => `<div class="po-card">${cardEl(id)}</div>`).join("")}</div></div>`; }
     if (p.type === "lap") {
@@ -79,7 +94,7 @@
   function acts(p) {
     const on = !!liked.get(p.id), sv = saved.has(p.id), c = Math.max(0, p.nCom | 0), btn = (cls, attr, k, name, n, press) => `<button type="button" class="po-a${cls}" ${attr}${press == null ? "" : ` aria-pressed="${press}"`} aria-label="${T(name)}${n ? " (" + nf(n) + ")" : ""}">${svg(k)}<span class="po-c" data-no-i18n>${n > 0 ? short(n) : ""}</span></button>`;
     return `<div class="po-acts">${btn(" like" + (on ? " on" : ""), "data-po-like", "heart", "J'aime", p.nLikes | 0, on)}${btn("", "data-po-com", "com", "Commenter", c)}${btn("", "data-po-share", "share", "Partager", p.nShares | 0)}${btn(" save" + (sv ? " on" : ""), "data-po-save", "save", "Enregistrer", p.nSaves | 0, sv)}</div>
-      ${p.type !== "thought" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${esc(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
+      ${p.type !== "thought" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${rich(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
       <button type="button" class="po-link" data-po-com>${c ? T(c > 1 ? "Voir les commentaires" : "Voir le commentaire") : T("Ajouter un commentaire")}</button>`;
   }
   function html(p) {
@@ -93,7 +108,8 @@
 
   // ------------------------------------------------------------------ lecture
   const keep = (d) => { const p = Object.assign({ id: d.id }, d.data()); posts.set(p.id, p); return p; };
-  const hidden = (p) => !!(window.MABlocks && window.MABlocks.has(p.uid));
+  const expired = (p) => { const e = p.expiresAt && window.MAOuting.expires(p); return !!e && e < Date.now(); };   // sortie passée : cachée tout de suite, effacée par le serveur dans les minutes qui suivent
+  const hidden = (p) => !!(window.MABlocks && window.MABlocks.has(p.uid)) || expired(p);
   async function mine(ids) {   // mes j'aime et mes enregistrements pour les posts affichés
     if (!C.user) { liked.clear(); return; }
     const u = C.user.uid;
@@ -241,7 +257,7 @@
     const l = sheet(T("Modifier le texte"), `<form class="po-edit"><textarea maxlength="${max}" rows="5" data-focus data-at data-mention-ok aria-label="${T("Texte du post")}">${esc(p.text || "")}</textarea><button type="submit" class="cta-btn fill-btn w-100">${T("Enregistrer")}</button></form>`);
     l.querySelector("form").addEventListener("submit", async (e) => {
       e.preventDefault(); const text = l.querySelector("textarea").value.trim().slice(0, max); if (p.type === "thought" && !text) return;
-      try { await C.db.collection("posts").doc(p.id).update({ text, edited: true }); p.text = text; p.edited = true; closeSheet(); document.querySelectorAll(`.po[data-post="${p.id}"]`).forEach((el) => { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) el.replaceWith(t.firstElementChild); }); }
+      try { await C.db.collection("posts").doc(p.id).update({ text, edited: true, tags: Array.from(tagsOf(text).keys()) }); announce(p.id, tagsOf(text)); p.text = text; p.edited = true; closeSheet(); document.querySelectorAll(`.po[data-post="${p.id}"]`).forEach((el) => { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) el.replaceWith(t.firstElementChild); }); }
       catch (er) { C.toast(T("Modification refusée : ") + (er && er.message), "err"); }
     });
   }
@@ -297,19 +313,20 @@
   // ------------------------------------------------------------------ page d'un post et posts d'un pilote
   async function enterPost(r) {
     const box = $("post-one"); if (!box) return; const id = r.id; box.innerHTML = skel;
-    try { const [s] = await Promise.all([C.db.collection("posts").doc(id).get(), ready()]); if (!C.Router.is("post")) return; if (!s.exists) { box.innerHTML = `<div class="empty-note">${T("Ce post n'existe plus.")}</div>`; return; } const p = keep(s); await Promise.resolve(C.authReady).catch(() => null); await mine([id]); box.innerHTML = ""; mount(box, [p]); if (!box.children.length) box.innerHTML = `<div class="empty-note">${T("Tu as bloqué ce pilote.")}</div>`; else if (r.com) comments(id); }
+    try { const [s] = await Promise.all([C.db.collection("posts").doc(id).get(), ready()]); if (!C.Router.is("post")) return; if (!s.exists || expired(Object.assign({}, s.data()))) { box.innerHTML = `<div class="empty-note">${T("Ce post n'existe plus.")}</div>`; return; } const p = keep(s); await Promise.resolve(C.authReady).catch(() => null); await mine([id]); box.innerHTML = ""; mount(box, [p]); if (!box.children.length) box.innerHTML = `<div class="empty-note">${T("Tu as bloqué ce pilote.")}</div>`; else if (r.com) comments(id); }
     catch (_) { box.innerHTML = `<div class="empty-note">${T("Post indisponible pour le moment.")}</div>`; }
   }
   function tile(p) {
     const m = p.type === "photo" ? med(p.media && p.media[0] && p.media[0].u) : p.type === "video" ? med(p.video && p.video.p) : "", d = p.data || {}; let inner;
     if (m) inner = `${LOAD}<img src="${esc(m)}" alt="" loading="lazy" decoding="async" data-fade>`; else if (p.type === "video") inner = `<span class="pst-ic">${svg("play")}</span>`;
     else if (p.type === "thought") inner = `<span class="pst-th po-bg${Math.max(0, Math.min(6, Number(p.bg) | 0))}">${esc(String(p.text || "").slice(0, 90))}</span>`;
+    else if (p.type === "outing") inner = window.MAOuting.tile(p);
     else if (p.type === "lap") inner = `<span class="pst-lap"><b>${esc(d.chrono)}</b><small>${esc(d.track)}</small></span>`;
     else if (p.type === "car") { const c = C.carsById.get(d.car), im = c && C.safeUrl(c.image); inner = im ? `<img src="${esc(im)}" alt="" loading="lazy" data-fallback="car">` : `<span class="pst-lap"><small>${esc(c ? nameOf(c) : "")}</small></span>`; }
     else inner = `<span class="pst-cards">${(p.type === "pack" ? (d.cards || []).slice(0, 3) : [d.card]).map((id) => `<i>${cardEl(id)}</i>`).join("")}</span>`;
     return `<a class="pst-t" href="#/post/${encodeURIComponent(p.id)}" data-po-tile="${esc(p.id)}" aria-label="${T("Voir le post")}">${inner}${p.type === "photo" && p.media.length > 1 ? `<em>${svg("multi")}</em>` : p.type === "video" ? `<em>${svg("play")}</em>` : ""}</a>`;
   }
-  const gr = { uid: "", mode: "mine", last: null, tok: 0 };
+  const gr = { uid: "", tag: "", mode: "mine", last: null, tok: 0 };
   async function grid(reset) {
     const box = $("posts-grid"), btn = $("posts-grid-more"); if (!box) return; const my = reset ? ++gr.tok : gr.tok; if (reset) { gr.last = null; box.innerHTML = Array(6).fill('<i class="skel pst-t"></i>').join(""); btn.hidden = true; }
     let L = [], n = 0;
@@ -319,32 +336,37 @@
         let q = C.db.collection("users").doc(gr.uid).collection("saved_posts").limit(GRID); if (gr.last) q = q.startAfter(gr.last);
         const s = await q.get(); n = s.docs.length; if (n) gr.last = s.docs[n - 1];
         L = (await Promise.all(s.docs.map((d) => C.db.collection("posts").doc(d.id).get().catch(() => null)))).filter((x) => x && x.exists).map(keep);
-      } else { let q = C.db.collection("posts").where("uid", "==", gr.uid).limit(GRID); if (gr.last) q = q.startAfter(gr.last); const s = await q.get(); n = s.docs.length; if (n) gr.last = s.docs[n - 1]; L = s.docs.map(keep); }
+      } else { let q = (gr.mode === "tag" ? C.db.collection("posts").where("tags", "array-contains", gr.tag) : C.db.collection("posts").where("uid", "==", gr.uid)).limit(GRID); if (gr.last) q = q.startAfter(gr.last); const s = await q.get(); n = s.docs.length; if (n) gr.last = s.docs[n - 1]; L = s.docs.map(keep); }
     } catch (e) { console.warn("Posts du pilote :", e && e.message); }
     if (my !== gr.tok) return; if (reset) box.innerHTML = ""; L = L.filter((p) => !hidden(p));
     box.insertAdjacentHTML("beforeend", L.map(tile).join("")); btn.hidden = n < GRID;
-    if (reset && !L.length) box.innerHTML = `<div class="po-empty wide"><p>${T(gr.mode === "saved" ? "Aucun post enregistré. Touche le marque-page sous un post pour le garder ici." : gr.uid === me() ? "Tu n'as encore rien publié." : "Ce pilote n'a encore rien publié.")}</p>${gr.mode !== "saved" && gr.uid === me() ? `<button type="button" class="cta-btn fill-btn" data-post-new>${T("Ajouter un post")}</button>` : ""}</div>`;
+    if (reset && !L.length) box.innerHTML = `<div class="po-empty wide"><p>${T(gr.mode === "tag" ? "Aucun post avec ce mot pour le moment." : gr.mode === "saved" ? "Aucun post enregistré. Touche le marque-page sous un post pour le garder ici." : gr.uid === me() ? "Tu n'as encore rien publié." : "Ce pilote n'a encore rien publié.")}</p>${gr.mode === "mine" && gr.uid === me() ? `<button type="button" class="cta-btn fill-btn" data-post-new>${T("Ajouter un post")}</button>` : ""}</div>`;
   }
   async function enterPosts(r) {
     await Promise.resolve(C.authReady).catch(() => null); if (!C.Router.is("posts")) return;
     const own = r.uid === me(), sw = $("posts-switch"), pg = $("page-posts"), h = pg.querySelector(".page-title"), a = pg.querySelector(".hd-back");
-    if (gr.uid !== r.uid) gr.mode = "mine"; gr.uid = r.uid; if (!own) gr.mode = "mine"; sw.hidden = !own;
+    if (gr.uid !== r.uid || gr.mode === "tag") gr.mode = "mine"; gr.uid = r.uid; if (!own) gr.mode = "mine"; sw.hidden = !own;
     sw.querySelectorAll("[data-pg]").forEach((b) => { const on = b.dataset.pg === gr.mode; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
     h.textContent = T(own ? "Mes posts" : "Posts du pilote"); a.setAttribute("href", "#/pilote/" + encodeURIComponent(r.uid)); a.setAttribute("data-back", "#/pilote/" + encodeURIComponent(r.uid)); grid(true);
   }
+  /** tous les posts qui contiennent un même # */
+  async function enterTag(r) {
+    await Promise.resolve(C.authReady).catch(() => null); if (!C.Router.is("tag")) return; const pg = $("page-posts"), a = pg.querySelector(".hd-back"), h = pg.querySelector(".page-title");
+    gr.mode = "tag"; gr.uid = ""; gr.tag = tagKey(r.tag); $("posts-switch").hidden = true; h.textContent = "#" + gr.tag; h.dataset.noI18n = ""; a.setAttribute("href", "#/"); a.setAttribute("data-back", "#/"); grid(true);
+  }
   /** post tout juste publié : en tête du fil, sans recharger */
-  function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); mentions(p, p.text || "", "post"); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); if (view() === "grid") paintFeed(); else { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } foot(); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
+  function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); mentions(p, p.text || "", "post"); announce(p.id, tagsOf(p.text)); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); if (view() === "grid") paintFeed(); else { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } foot(); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
 
   // apparition en fondu : l'image n'est montrée qu'une fois entièrement décodée (plus d'affichage par morceaux)
   const reveal = (e) => { const i = e.target; if (!i || i.tagName !== "IMG" || !("fade" in i.dataset) || i.classList.contains("in")) return; const ok = () => { i.classList.add("in"); const l = i.parentElement && i.parentElement.querySelector(":scope > .ld"); if (l) l.classList.add("off"); }; if (e.type === "load" && i.decode) i.decode().then(ok, ok); else ok(); };
   document.addEventListener("load", reveal, true); document.addEventListener("error", reveal, true);
 
-  window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
+  window.MA.register("Posts", { tagsOf, tagKey, published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });
     R.register("post", { enter: enterPost, leave: () => { const b = $("post-one"); if (b) b.innerHTML = ""; } });
-    R.register("posts", { enter: enterPosts });
+    R.register("posts", { enter: enterPosts }); R.register("tag", { enter: enterTag });
     document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
     document.addEventListener("ma:blocks", () => { document.querySelectorAll(".po[data-post]").forEach((el) => { const p = posts.get(el.dataset.post); if (p && hidden(p)) el.remove(); }); });
     document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
