@@ -45,9 +45,8 @@
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
       row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO</span>'),
       (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
-      btnRow("theme", "sun", "Ambiance visuelle"),
+      user ? "" : btnRow("theme", "sun", "Ambiance visuelle"),   // connecté : dans Réglages (la page Réglages demande un compte)
       row("#/reglages", "cog", "Réglages", "", 'data-me-link'),
-      row("#/nouveautes", "news", "Nouveautés"),
       row("#/contact", "mail", "Contact")
     ].join("");
     return `

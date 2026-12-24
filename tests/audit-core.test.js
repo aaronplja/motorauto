@@ -116,7 +116,7 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(/chip-gear/.test(h) && /is-gear/.test(nv), "roue crantée sur le bouton du compte");
   ["#/admin", "#/reglages", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
   assert(nv.includes("#/garage/suivi"), "Suivi de ma voiture dans le menu");
-  assert(/row\("#\/communaute", "people", "Communauté"\)/.test(nv) && !/goto-community/.test(read("chat.html")), "Communauté dans le menu, plus dans le chat");
+  assert(/row\("#\/communaute", "people", "Communauté"\)/.test(nv) , "Communauté dans le menu, plus dans le chat");
   assert(!/row\("#\/pilotes"/.test(nv), "plus de « Pilote » dans le menu (il est dans la barre du bas)");
   assert(/pub-cadres-btn/.test(read("js/social/profile-menu.js")) && /id="pub-cadres-btn"/.test(h) && !/artTile\("cadres"/.test(read("js/game/play.js")), "Cadres et titres : dans la roue crantée du profil");
   assert(["maint", "costs", "journal"].every((k) => new RegExp('data-ft="' + k + '"').test(h)), "suivi en trois onglets");
@@ -125,25 +125,15 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(nv.indexOf("#/pilotes") >= 0 && /chip-avatar/.test(nv), "photo et nom en tête du menu = lien vers son profil, photo de profil sur le bouton du compte");
   assert(/function renderHead|renderHead = /.test(rt), "pages internes de Jouer : retour au lieu de la barre des univers");
 });
-ok("chat : nouvelle interface (chat3.css) avec onglets Tout / Canaux / Privés, ids conservés", () => {
-  const h = read("chat.html"), c = read("css/pages/chat3.css");
-  assert(/css\/pages\/chat3\.css/.test(h) && !/chat2\.css|chatglass\.css/.test(h), "chat3 remplace chat2 + chatglass");
-  assert(h.indexOf("chat3.css") > h.indexOf("themes-studio.css"), "chargé en dernier");
-  ["chat-channels-list", "chat-convs-list", "chat-send-form", "chat-input-message", "chat-messages-container", "dm-picker", "emoji-panel", "side-tabs"].forEach((id) => assert(h.indexOf('id="' + id + '"') >= 0, "#" + id));
-  assert(/data-tab="all"[\s\S]*data-tab="channels"[\s\S]*data-tab="dms"/.test(h) && /data-grp="dms"/.test(h));
-  assert(/\[data-grp="dms"\]/.test(c) && /@media \(max-width: 860px\)/.test(c));
-});
-ok("chat v3.2 : page du site (#/chat) intégrée sans rechargement, en-tête flottant, nom cliquable, bulles avec heure", () => {
-  const h = read("chat.html"), c = read("css/pages/chat3.css"), g = read("js/chat/chatglass.js"), cp = read("js/chat/chat-plus.js"), ch = read("js/chat/chat.js"), ce = read("js/chat/chat-embed.js"), rt = read("js/router.js"), ix = read("index.src.html");
-  assert(/name: "chat", re:/.test(rt) && /chat: "page-chat"/.test(rt) && /chat: "chat"/.test(rt), "route #/chat");
-  assert(/id="page-chat"/.test(ix) && /js\/chat\/chat-embed\.js/.test(ix) && /data-nav="chat"/.test(ix) && !/href="chat\.html"/.test(ix), "page + liens vers #/chat");
-  assert(/location\.replace\("index\.html#\/chat"/.test(h) && !/id="mobile-touch-bar"/.test(h), "chat.html seul → redirigé ; plus de dock en double");
-  assert(/chat-view/.test(ch) && /chat-ready/.test(ch) && /chat-conv/.test(ce) && /on-chat/.test(ce), "la page parente suit la vue (liste / conversation)");
-  assert(/html\.chat-conv \.app-header/.test(read("css/themes/refonte.css")), "en-tête masqué dans une conversation (mobile)");
-  assert(/id="conv-pill"/.test(h) && /class="back-list fl-btn"/.test(h) && /--fl-bg/.test(c) && /\.compose-wrap \{ position: absolute/.test(c), "pilule + boutons + saisie flottants");
-  assert(/chat-nav/.test(g) && /conv-pill/.test(g), "toucher le nom ouvre le profil");
-  assert(/LOUPE/.test(cp) && !/textContent = "🔍"/.test(cp), "loupe dessinée, plus d'emoji");
-  assert(/class="b-time"/.test(ch) && /class="msg-meta"/.test(ch), "heure dans la bulle, pseudo + admin + titre dans la bulle");
+ok("chat : partie du site (plus de page dans la page), chargé à la demande, ancienne adresse redirigée", () => {
+  const ix = read("index.src.html"), rt = read("js/router.js"), h = read("chat.html"), bd = read("scripts/build.js"), m = read("js/chat/tk-main.js"), c = read("css/pages/talk.css");
+  assert(/name: "chat", re:/.test(rt) && /chat: "page-chat"/.test(rt) && /id="page-chat"/.test(ix) && /data-nav="chat"/.test(ix) && !/href="chat\.html"/.test(ix), "route #/chat");
+  assert(!/<iframe/.test(read("pages/chat.html")) && !/createElement\("iframe"\)/.test(read("js/chat/chat-boot.js") + m), "aucun cadre intégré");
+  assert(/chat: \["store", "view", "list", "room", "write", "main"\]/.test(bd) && /js\/chat\/chat-boot\.js/.test(ix), "chargement à la demande");
+  assert(/location\.replace\("index\.html#\/chat"/.test(h) && !/<script defer/.test(h), "chat.html ne fait que rediriger");
+  assert(/flex-direction: column-reverse/.test(c) && /@media \(min-width: 1000px\)/.test(c) && /visualViewport/.test(m), "fil ancré en bas, deux colonnes sur ordinateur, clavier du téléphone");
+  assert(/id="chat-input-message"/.test(read("js/chat/tk-write.js")) && /\.tk-txt/.test(read("js/chat/mentions.js")) && /\.tk-txt/.test(read("js/chat/pilot-mentions.js")), "mentions de voitures et de pilotes");
+  ["K.link = (c) => \"chat.html#\"", "\"dm_\" + K.me()"].forEach((x) => assert(read("js/chat/tk-store.js").includes(x), "notifications inchangées : " + x));
 });
 ok("croix et boutons : croix dessinées automatiquement, barre du haut à hauteur unique, plus de double croix dans la recherche", () => {
   assert(/x-drawn/.test(read("js/a11y.js")) && /\.x-drawn::before/.test(read("css/base/base.css")));
@@ -163,7 +153,6 @@ ok("barre du haut : mêmes dimensions que le chat (50 px), pas de rectangle au r
   assert(/html\[data-anim\] \.app-header\.is-scrolling[^{]*\{[^}]*background: none !important/.test(f), "plus de fond plein pendant le défilement");
   assert(/\.app-header\.hide-up \.brand-link/.test(f) && /transform: none !important;/.test(f), "repli pastille par pastille, sans parent animé");
   assert(/\.page-tabs\.fit \.page-tab \{ border-radius: 999px !important/.test(f) && /align-self: stretch/.test(f), "onglet actif : pilule pleine hauteur de la barre");
-  assert(/html\.on-chat, html\.on-chat body \{ background: var\(--bg-core\)/.test(f), "fond du chat sans bandeau");
 });
 ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtres du catalogue compacts sur mobile", () => {
   const f = read("css/components/float.css");
@@ -233,7 +222,7 @@ ok("ordinateur : barre du haut avec Pilote et Communauté distincts, bulles en f
 });
 ok("ambiance : clair ou sombre, bulles rondes de base ou rotor, grand titre sur les pages principales", () => {
   const h = read("index.src.html"), t = read("pages/modals/theme.html"), st = read("css/components/stories.css");
-  assert.strictEqual((t.match(/data-set-theme=/g) || []).length, 2); assert.strictEqual((t.match(/data-set-bulles=/g) || []).length, 2);
+  ["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre"].forEach((x) => assert(t.includes('data-set-theme="' + x + '"') && read("js/common.js").includes('"' + x + '"') && h.includes(x), x)); assert.strictEqual((t.match(/data-set-bulles=/g) || []).length, 2);
   assert(/ma_bulles/.test(h) && /=== "rotor" \? "rotor" : "rond"/.test(read("js/home-stories.js")) && /data-bulles="rotor"/.test(st));
   assert(/hd-main/.test(read("js/router.js")) && /\.hd-main \.page-title/.test(read("css/components/page-head.css")));
 });
@@ -248,4 +237,30 @@ ok("PRO : éditeur simplifié — une fiche par écran, texte collé, plusieurs 
   const doc = a.match(/return \{ carId: car,[\s\S]*?\};/)[0];
   ["carId", "cat", "sub", "title", "description", "gain", "difficulty", "cost", "compat", "risks", "homolog", "engineKey", "status", "order", "author", "authorName", "reviewedBy", "reviewedByName"].forEach((k) => assert(new RegExp("\\b" + k + "\\b").test(doc) && r.includes("'" + k + "'"), k));
   assert(/function parsePaste/.test(a) && /data-pa-xadd/.test(a) && /batch\.commit/.test(a) && !/Marquer relu/.test(a));
+});
+ok("modules à la demande lancés une seule fois ; histoire : un seul écouteur ; retour = page d'avant", () => {
+  const z = read("js/lazy.js"), c = read("js/game/campaign.js"), r = read("js/router.js");
+  assert(/ran\.has\(fn\)/.test(z) && !/mods\.slice\(before\)/.test(z), "chargements simultanés");
+  assert(/root\.dataset\.on/.test(c) && /if \(starting \|\| document\.querySelector/.test(c), "épreuve ouverte une fois");
+  assert(/maPos/.test(r) && /a\[data-back\]/.test(r) && /if \(pos > 0\)/.test(r) && !/internalMoves/.test(r), "retour par l'historique réel");
+});
+ok("statistiques : connectés et non connectés comptés à part, mêmes champs dans les règles", () => {
+  const st = read("js/social/stats.js"), r = read("firestore.rules"), b = r.slice(r.indexOf("match /site_stats/"), r.indexOf("match /set_claims/"));
+  ["vIn", "vOut", "uIn", "uOut", "pIn", "pOut"].forEach((k) => assert(b.split("'" + k + "'").length > 3 && st.includes('"' + k + '"'), k));
+  assert(!/uid|email/.test(st.slice(st.indexOf("async function track"), st.indexOf("async function panel"))), "aucune donnée personnelle");
+});
+ok("chat, données : fenêtre des derniers messages, suppression, reprise sans trou", () => {
+  let live = null; const ts = (n) => ({ toMillis: () => n });
+  const doc = (n) => ({ id: "m" + n, data: () => ({ uid: "x", text: "t" + n, timestamp: ts(n) }), metadata: { hasPendingWrites: false } });
+  const q = { orderBy: () => q, limit: () => q, onSnapshot: (o, f) => { if (typeof o === "object") live = f; return () => {}; }, doc: () => q, collection: () => q, set: () => Promise.resolve() };
+  const win = { MA: { chatKey: (c) => c.type, safeUrl: (x) => x }, MAFB: {} };
+  new Function("window", "document", "navigator", "location", read("js/chat/tk-store.js"))(win, { hidden: false }, { onLine: true }, {});
+  const K = win.MATalkKit; K.C = { user: { uid: "me" }, db: q, FieldValue: { serverTimestamp: () => 0 } };
+  const r = K.room({ type: "global", id: "global" }), snap = (a, b, ch) => ({ docs: Array.from({ length: b - a + 1 }, (_, i) => doc(b - i)), empty: false, metadata: {}, docChanges: () => ch || [] });
+  r.start(); live(snap(61, 100)); assert.strictEqual(r.msgs.size, 40); assert(r.more);
+  live(snap(62, 101, [{ type: "added", doc: doc(101) }, { type: "removed", doc: doc(61) }])); assert.strictEqual(r.msgs.size, 41, "sorti de la fenêtre : gardé");
+  live(snap(61, 100, [{ type: "removed", doc: doc(101) }])); assert(!r.msgs.has("m101"), "message récent retiré = supprimé");
+  r.stop(); r.start(); live(snap(63, 102)); assert(r.msgs.has("m61") && r.msgs.has("m102"), "reprise : anciens gardés");
+  r.stop(); r.start(); live(snap(201, 240)); assert.strictEqual(r.msgs.size, 40, "trop de nouveaux : pas de trou"); assert(r.more);
+  assert.deepStrictEqual(K.parse("dm/abc"), { type: "private", id: "abc" }); assert.strictEqual(K.parse("n/importe"), null); assert.strictEqual(K.href({ type: "club", id: "a b" }), "#/chat/club/a%20b");
 });

@@ -9,11 +9,11 @@
   if (!IDX.length) return;
   const byId = new Map(IDX.map((r) => [r[0].toLowerCase(), r]));
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
-  const onChat = /chat\.html/i.test(location.pathname);
+  const onChat = false;
   const href = (id) => (onChat ? "index.html" : "") + "#/voiture/" + encodeURIComponent(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TOKEN = /(^|[\s(\[>.,;:!?])#([a-z0-9][a-z0-9._-]{2,80})/gi;
-  const SELECTORS = ".bubble .txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
+  const SELECTORS = ".tk-txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
 
   // ------------------------------------------------------------------ transformation du texte affiché
   function linkNode(rec) {

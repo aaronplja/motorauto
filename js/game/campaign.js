@@ -248,10 +248,16 @@
   // ------------------------------------------------------------------ épreuves
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const pick = (a, n) => shuffle(a).slice(0, n);
-  function play(trial) {
+  let starting = false;
+  /** une seule épreuve à la fois (double toucher, réseau lent) */
+  async function play(trial) {
+    if (starting || document.querySelector(".cp-run, .tcg-overlay.bat")) return;
+    starting = true; try { await playNow(trial); } finally { starting = false; }
+  }
+  async function playNow(trial) {
     const pc = D.byId(trial.chId); if (pc && !D.canPlay(pc, done, trial.diff)) { C.toast("Termine d'abord l'histoire en cours.", "err"); return; }
-    if (trial.type === "battle") { runBattle(trial, pc || D.byId(sel)); return; }
-    runItems(trial, () => makeItems(trial));
+    if (trial.type === "battle") { await runBattle(trial, pc || D.byId(sel)); return; }
+    await runItems(trial, () => makeItems(trial));
   }
   // ------------------------------------------------------------------ bataille de campagne (propre à la campagne : 3 manches, cartes du chapitre, IA réglée selon l'avancée)
   const BSTATS = [["power", "Puissance", "ch", 1], ["speed", "Vitesse", "km/h", 1], ["zero", "0 à 100", "s", -1]];
@@ -444,7 +450,7 @@
       </section>
       <section class="cp-side" id="cp-panel" aria-live="polite"></section></div>`;
     bindCanvas(cv());
-    root.addEventListener("click", (ev) => {
+    if (root.dataset.on) { /* déjà à l'écoute : la page est redessinée à chaque arrivée, un clic ne doit compter qu'une fois */ } else { root.dataset.on = "1"; root.addEventListener("click", (ev) => {
       const m = ev.target.closest("[data-cpmode]"); if (m) { setMode(m.dataset.cpmode); return; }
       const z = ev.target.closest("[data-cpz]");
       if (z) { const c = cv(), w = c.clientWidth / 2, h = c.clientHeight / 2; if (z.dataset.cpz === "reset") { view.k = 1; view.fk = 1; view.fx = 0; view.fy = 13; tween = null; } else zoomAt(z.dataset.cpz === "in" ? 1.5 : 1 / 1.5, w, h); kick(); return; }
@@ -452,7 +458,7 @@
       if (lb) { if (!D.levelUnlocked(lb.dataset.cplv, done)) { const k = D.LEVELS.findIndex((l) => l.id === lb.dataset.cplv); C.toast(T("Termine tous les pays en") + " " + T(D.LEVELS[k - 1].label) + " " + T("pour ouvrir cette difficulté."), "err"); return; } lvl = lb.dataset.cplv; try { localStorage.setItem(LV_KEY, lvl); } catch (_) { /* ignoré */ } panel(); draw(); return; }
       const t = ev.target.closest("[data-trial]"); if (!t) return;
       const ch = D.byId(sel), trial = ch && D.trialsOf(ch, lvl).find((x) => x.id === t.dataset.trial); if (trial) play(trial);
-    });
+    }); }
     setMode(mode); panel();
     loadGeo().then(() => { const l = document.getElementById("cp-load"); if (l) l.remove(); kick(); }).catch(() => { const l = document.getElementById("cp-load"); if (l) l.textContent = T("Carte indisponible : les chapitres restent accessibles ci-dessous."); });
   }

@@ -9,9 +9,9 @@ ok("démarrage D2 (tracé), chargement C8 (respiration) et icône noire", () => 
   const src = read("index.src.html");
   assert.ok(/<style id="splash-css">[\s\S]*spTurn[\s\S]*Unbounded/.test(src) && /id="ma-rotor-p"/.test(src), "splash : rotor géant qui tourne + police Unbounded");
   assert.ok(!/sp-line/.test(src), "plus de barre de progression dans le splash");
-  assert.ok(/href="css\/components\/brand-loader\.css"/.test(src) && /brand-loader\.css/.test(read("chat.html")), "feuille du chargement liée (site + chat)");
+  assert.ok(/href="css\/components\/brand-loader\.css"/.test(src), "feuille du chargement liée (site + chat)");
   const bl = read("css/components/brand-loader.css");
-  ["\\.spinner", "\\.chat-embed-spin", "\\.ptr span", "\\.skel-wrap::before", "\\.tcg-skeleton::before", "\\.ma-busy::after", "#ltips \\.lt-sp"].forEach((r) => assert.ok(new RegExp(r).test(bl), "loader : " + r));
+  ["\\.ptr span", "\\.skel-wrap::before", "\\.tcg-skeleton::before", "\\.ma-busy::after", "#ltips \\.lt-sp"].forEach((r) => assert.ok(new RegExp(r).test(bl), "loader : " + r));
   assert.ok(/maSpin/.test(bl) && /mask:/.test(bl), "rotor qui tourne (masque)");
   const fav = src.split("\n").filter((l) => /rel="icon"/.test(l)).join("");
   assert.ok(/%23f6f3ec/.test(fav) && /%230b6477/.test(fav) && !/%23ef4444/.test(fav), "favicon crème / rotor bleu pétrole géant");
@@ -47,11 +47,6 @@ ok("en-tête : revient au changement de page", () => {
 });
 
 // ---- série z9 : avatars, accueil, filtre, chat iPhone, date
-ok("avatars : jamais étirés (badge d'en-tête du chat)", () => {
-  const c = read("css/pages/chat3.css");
-  assert.ok(/\.conv-badge \.avatar \{ position: absolute; inset: 0;[^}]*object-fit: cover/.test(c), "avatar du badge en absolu 100 %");
-  assert.ok(/aspect-ratio: 1 \/ 1/.test(read("css/components/float.css")), "avatars ronds : ratio 1/1");
-});
 ok("pilote : un seul tableau de bord (pas de dessins concurrents)", () => {
   const g = read("js/garage-home.js");
   assert.ok(/let painting = false/.test(g) && /async function paint1\(/.test(g), "verrou anti-chevauchement");
@@ -61,63 +56,10 @@ ok("filtre : glissement sans rebond", () => {
   const t = read("css/themes/themefix.css");
   assert.ok(/animation:adv-up \.26s cubic-bezier\(\.22,\.9,\.3,1\)/.test(t) && !/adv-up \.28s var\(--m-spring/.test(t));
 });
-ok("chat iPhone : page redimensionnée seulement clavier ouvert, saisie au niveau du dock, plus de date flottante", () => {
-  const j = read("js/chat/chat.js"), e = read("js/chat/chat-embed.js"), c = read("css/pages/chat3.css");
-  assert.ok(!/--vvh/.test(j) && /window\.addEventListener\("resize", fit\)/.test(j), "le chat ne mesure plus le clavier lui-même");
-  assert.ok(/chat-blur/.test(j) && /chat-blur/.test(e) && /function settle\(\)/.test(e), "page du site remise en place après le clavier");
-  assert.ok(/max\(6px, calc\(var\(--safe-bottom, 0px\) - 12px\)\)/.test(c), "saisie au niveau du dock");
-  assert.ok(/\.day-sep \{ position: static;/.test(c) && !/\.day-sep \{[^}]*position: sticky/.test(c), "date non collante");
-});
 
 // ---- série z10 : chat iPhone (hauteur réduite après le clavier, recouvrement en haut)
-ok("chat iPhone : recalcul de la hauteur après le clavier, salon sous la barre du haut, voile en haut de conversation", () => {
-  const e = read("js/chat/chat-embed.js"), g = read("js/glassbar.js"), c = read("css/pages/chat3.css");
-  assert.ok(/let peak = window\.innerHeight/.test(e) && /function remeasure\(\)/.test(e) && /sentinel\.style\.display = "none"/.test(e), "contournement du bug de hauteur iOS");
-  assert.ok(/function fitTop\(\)/.test(e) && /getBoundingClientRect\(\)\.bottom/.test(e), "le salon commence sous la barre réelle");
-  assert.ok(/box: "border-box"/.test(g) && /addEventListener\("resize", setH\)/.test(g), "hauteur de la barre du haut recalculée (encoche comprise)");
-  assert.ok(/\.conv-head::before \{ display: block !important;[^}]*linear-gradient/.test(c), "voile sous l'heure en conversation");
-});
 
 // ---- série z11 : chat iPhone (décalage persistant, saisie sous le clavier, cadres débloqués)
-ok("chat iPhone : seule la saisie suit le clavier (--kb), cadre et liste immobiles, page du site défilable pour revenir à sa place", () => {
-  const e = read("js/chat/chat-embed.js"), r = read("css/themes/refonte.css"), c = read("css/pages/chat.css"), c3 = read("css/pages/chat3.css");
-  assert.ok(/function layout\(now\)/.test(e) && /window\.innerHeight - vv\.height/.test(e) && /"--kb"/.test(e), "hauteur du clavier transmise au chat");
-  assert.ok(!/host\.style\.bottom = bottom/.test(e) && /host\.style\.top = topBase; host\.style\.bottom = "";/.test(e), "le cadre ne bouge pas");
-  assert.ok(/translate3d\(0, calc\(-1 \* max\(var\(--kb, 0px\), var\(--kbp, 0px\)\)\), 0\)/.test(c3), "la saisie monte avec le clavier");
-  assert.ok(/classList\.toggle\("chat-kb", open\)/.test(e) && /kbOpen \? 0 : px\(cs\.paddingBottom\)/.test(e), "marge basse nulle clavier ouvert, dock masqué");
-  assert.ok(/html\.on-chat \{ overflow-x: hidden; overflow-y: auto;/.test(r) && /min-height: calc\(100dvh \+ 2px\)/.test(r) && !/html\.on-chat, html\.on-chat body \{ overflow: hidden; \}/.test(r), "plus d'overflow:hidden sur la page du site");
-  assert.ok(/html\.chat-kb #mobile-touch-bar \{ display: none/.test(r), "dock masqué clavier ouvert");
-  assert.ok(!/--vvh|--vvt/.test(c) && /body\.chat-page \{[^}]*height: 100%/.test(c), "la page du chat remplit son cadre");
-});
-ok("chat : cadres débloqués visibles autour des pdp (anneau propre, pas de filtre sur la photo)", () => {
-  const c = read("css/pages/chat3.css");
-  assert.ok(/\.chat-app img\.avatar\.cosm-f \{[^}]*filter: none;[^}]*box-shadow:[^}]*var\(--cf/.test(c), "anneau prioritaire sur l'ombre d'avatar du chat");
-  assert.ok(/@keyframes chatFrameGlow/.test(c) && /cf-prism[^{]*\{ animation: chatFrameGlow/.test(c.replace(/\n/g, " ")), "animation sans hue-rotate");
-  assert.ok(!/\.chat-app img\.avatar\.cosm-f \{[^}]*overflow: visible/.test(c), "la photo reste ronde");
-});
-ok("chat iPhone : saisie en cours signalée au site, la disposition au-dessus du clavier n'est pas annulée pendant l'animation", () => {
-  const j = read("js/chat/chat.js"), e = read("js/chat/chat-embed.js");
-  assert.ok(/tell\(\{ ma: "chat-focus" \}\)/.test(j) && /tell\(\{ ma: "chat-blur" \}\)/.test(j), "le chat signale focus et blur");
-  assert.ok(/d\.ma === "chat-focus"\) \{ hold = true/.test(e) && /hold && Date\.now\(\) - lastOpenAt < 1200/.test(e), "pas de remise en place pendant la saisie");
-});
-ok("chat iPhone : hauteur de clavier stable (90 ms), valeurs absurdes ignorées, marge pour la barre d'accessoires iOS", () => {
-  const e = read("js/chat/chat-embed.js");
-  assert.ok(/stabT = setTimeout\(\(\) => layout\(true\), 90\)/.test(e) && /window\.innerHeight \* 0\.7/.test(e), "stabilisation");
-  assert.ok(/\(kbPx \+ 8\) \+ "px"/.test(e), "marge au-dessus de la barre d'accessoires");
-});
-ok("chat iPhone : saisie remontée dès le toucher (avant le clavier), zone visible suivie sans bouger l'en-tête, conteneurs non défilables", () => {
-  const e = read("js/chat/chat-embed.js"), j = read("js/chat/chat.js"), c = read("css/pages/chat3.css");
-  assert.ok(/d\.ma === "chat-pre"\) pre\(\)/.test(e) && /function pre\(\)/.test(e) && /ma_kbh/.test(e), "pré-remontée avec la dernière hauteur connue");
-  assert.ok(/function pan\(\)/.test(e) && /translate3d\(0,/.test(e) && /vv\.offsetTop/.test(e), "cadre ramené sur la zone visible");
-  assert.ok(/tell\(\{ ma: "chat-pre" \}\)/.test(j) && /const still = \(\) =>/.test(j), "le chat annonce le toucher et remet les conteneurs à zéro");
-  assert.ok(/@supports \(overflow: clip\) \{ html, body\.chat-page, \.chat-app \{ overflow: clip; \} \}/.test(c), "overflow:clip");
-});
-ok("chat iPhone : le clavier s'ouvre (barre remontée au relâchement du doigt, focus donné par le chat, repli natif si échec)", () => {
-  const j = read("js/chat/chat.js"), c = read("css/pages/chat3.css");
-  assert.ok(/input\.addEventListener\("touchend"/.test(j) && /e\.preventDefault\(\);\s*wrap\.style\.setProperty\("--kbp"/.test(j) && /input\.focus\(\{ preventScroll: true \}\)/.test(j), "remontée au relâchement puis focus");
-  assert.ok(!/input\.addEventListener\("(touchstart|pointerdown)", \(\) => tell/.test(j), "rien ne bouge pendant le toucher");
-  assert.ok(/native = true/.test(j) && /max\(var\(--kb, 0px\), var\(--kbp, 0px\)\)/.test(c), "repli natif et remontée provisoire");
-});
 ok("démarrage rapide : comparateurs réutilisés, recherche calculée à la demande, logos testés par index, images du catalogue différées", () => {
   const a = read("js/app.js"), u = read("js/utils.js"), b = read("js/catalogue/brand-logos.js"), cd = read("js/game/cards.js");
   assert.ok(/const COLL = new Intl\.Collator\("fr"\), COLL_NUM = new Intl\.Collator\("fr", \{ numeric: true \}\)/.test(a), "comparateurs créés une fois");
@@ -186,7 +128,6 @@ ok("voiture du jour (téléphone), niveaux du quiz (ordinateur), bandeau Compare
   assert.ok(/\.qz-cat\{container-type:inline-size\}/.test(t) && /@container \(max-width:318px\)\{\.qz-cat \.qz-levels\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}\}/.test(t), "niveaux en 2 × 2 quand 4 ne tiennent pas");
   assert.ok(/html\.on-chat #compare-tray\{display:none!important\}/.test(t), "bandeau Comparer masqué dans le salon");
   assert.ok(!require("fs").existsSync(require("path").join(__dirname, "..", "css/chat2.css")) && !require("fs").existsSync(require("path").join(__dirname, "..", "css/chatglass.css")), "anciennes feuilles du salon supprimées");
-  assert.ok(/Touche « Nouveau » pour écrire à un pilote\./.test(read("js/chat/chat.js")), "texte d'aide du salon sans pictogramme décalé");
 });
 ok("site ouvert depuis longtemps : il se recharge seul quand une nouvelle version est en ligne (hors saisie, partie ou salon), une seule fois par version", () => {
   const u = read("js/update-check.js"), s = read("index.src.html");
@@ -243,7 +184,7 @@ ok("sécurité : règles anti-triche, en-têtes Vercel, échappement des listes 
   const v = JSON.parse(read("vercel.json")), h = {}; v.headers.forEach((x) => x.headers.forEach((y) => { h[y.key] = y.value; }));
   ["X-Frame-Options", "Strict-Transport-Security", "Permissions-Policy", "Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy"].forEach((k) => assert.ok(h[k], "en-tête " + k));
   assert.ok(/frame-ancestors 'self'/.test(h["Content-Security-Policy"]) && /object-src 'none'/.test(h["Content-Security-Policy"]) && /gstatic\.com/.test(h["Content-Security-Policy"]), "politique couvrant Firebase");
-  assert.ok(/<option value="\$\{esc\(c\.text\)\}">\$\{esc\(c\.title\)\}<\/option>/.test(read("js/chat/chat.js")), "réponses rapides échappées");
+  assert.ok(/data-no-i18n>\$\{esc\(x\[0\]\)\}/.test(read("js/chat/tk-main.js")), "réponses rapides échappées");
   // aucune donnée de pilote injectée sans échappement dans un innerHTML (contrôle strict, sur une même ligne)
   const fs = require("fs"), path = require("path"), bad = [];
   jsFiles().filter((f) => /\.js$/.test(f) && !/bundle|lazy|^data-|^game-|car-index|car-variants/.test(f)).forEach((f) => {
@@ -256,13 +197,13 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
   const idx = read("index.src.html"), t = read("js/timers.js");
   assert.ok(/js\/timers\.js/.test(idx) && idx.indexOf("js/timers.js") < idx.indexOf("js/firebase-init.js"), "minuteries chargées en premier");
   assert.ok(/ms <= 5000/.test(t) && /document\.hidden/.test(t), "pause des répétitions rapides en arrière-plan");
-  assert.ok(/document\.body\.dataset\.page === "chat" \|\| curKey \|\| searchBar/.test(read("js/chat/chat-plus.js")) && /requestAnimationFrame/.test(read("js/chat/chat-plus.js")), "salon : un seul passage par image, seulement dans le salon");
+  assert.ok(/un seul dessin par image/.test(read("js/chat/tk-room.js")) && /requestAnimationFrame\(flush\)/.test(read("js/chat/tk-room.js")), "chat : un seul passage par image");
   assert.ok(/\(catalog\|compare\)/.test(read("js/catalogue/catalog-ui.js")) && /\^clubs\?\$/.test(read("js/social/clubs-plus.js")), "interrogations limitées à leur page");
   assert.ok(/watching/.test(read("js/game/seasonal.js")), "un seul écouteur des saisons");
   const c = read("js/common.js");
   assert.ok(/MA\.confirm = function/.test(c) && /role", "alertdialog"/.test(c) && /e\.key === "Escape"/.test(c), "confirmation accessible (Échap, focus)");
   const fs = require("fs"), path = require("path"); let native = [];
-  ["app", "game/cards", "chat/chat", "social/clubs", "social/clubs-plus", "social/community", "game/contest", "garage-extra", "garage-tools", "game/market", "news", "pro", "social/social"].forEach((f) => {
+  ["app", "game/cards", "chat/tk-main", "chat/tk-room", "social/clubs", "social/clubs-plus", "social/community", "game/contest", "garage-extra", "garage-tools", "game/market", "news", "pro", "social/social"].forEach((f) => {
     fs.readFileSync(path.join(__dirname, "../js", f + ".js"), "utf8").split("\n").forEach((l, i) => { if (/(^|[^.\w])confirm\(/.test(l.replace(/MA\.confirm\(/g, ""))) native.push(f + ":" + (i + 1)); });
   });
   assert.deepStrictEqual(native, [], "plus aucune fenêtre native confirm() côté pilote : " + native.join(", "));

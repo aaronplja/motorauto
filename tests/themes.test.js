@@ -5,7 +5,7 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
 // un seul thème, en clair et en sombre : couleurs lisibles dans les deux
 const css = require("fs").readFileSync(require("path").join(__dirname, "../css/themes/themes-studio.css"), "utf8");
 const names = Array.from(css.matchAll(/data-theme="([a-z-]+)"/g)).map((m) => m[1]);
-ok(JSON.stringify(names) === JSON.stringify(["studio-creme", "studio-nuit"]), "deux apparences seulement (" + names.join(", ") + ")");
+ok(JSON.stringify(names) === JSON.stringify(["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre"]), "quatre apparences (" + names.join(", ") + ")");
 names.forEach((n) => {
   const b = css.slice(css.indexOf('data-theme="' + n + '"')), v = (k) => T.hex2rgb(new RegExp("--" + k + ": (#[0-9a-f]{6})").exec(b)[1]);
   ["bg-core", "bg-surface", "bg-elevated"].forEach((g) => { [["color-ink", 7], ["color-secondary", 7], ["color-muted", 4.5], ["accent", 4.5], ["ok", 4.5], ["err", 4.5]].forEach(([k, min]) => { const r = T.contrast(v(k), v(g)); ok(r >= min, n + " : " + k + " sur " + g + " = " + r.toFixed(2)); }); });

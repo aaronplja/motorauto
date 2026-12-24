@@ -1195,6 +1195,8 @@
       list.innerHTML = `<div class="empty-note error">Impossible de charger le registre.</div>`;
     }
   }
+  // bannière d'un membre : elle apparaît une fois chargée ; adresse morte = fond de base
+  ["load", "error"].forEach((t) => document.addEventListener(t, (e) => { const x = e.target; if (!x || x.tagName !== "IMG" || !x.parentNode || !x.parentNode.classList || !x.parentNode.classList.contains("mb-ban")) return; if (t === "load") x.classList.add("on"); else x.remove(); }, true));
   function renderPilotsList() {
     const list = $("pilots-registry-list");
     const q = normalize(($("pilots-search") && $("pilots-search").value) || "");
@@ -1207,15 +1209,16 @@
         const canGrade = isSuper && currentUser && p.id !== currentUser.uid;
         return `
           <div class="telemetry-row clickable" data-action="open-profile" data-uid="${esc(p.id)}" role="button" tabindex="0">
+            <span class="mb-ban" aria-hidden="true">${safeUrl(p.carPhoto) ? `<img src="${esc(safeUrl(p.carPhoto))}" alt="" loading="lazy" decoding="async">` : ""}</span>
             <div class="pilot-row-left">
               ${avatarImg(p.avatar, "pilot-row-avatar")}
               <div class="pilot-row-text">
                 <div class="pilot-row-name">${esc(p.username || "Pilote")}${MA.admins.tag(p.id)}</div>
-                <div class="lap-meta">${p.currentCar ? "Projet : " + esc(p.currentCar) : "Aucun projet"}</div>
+                <div class="lap-meta">${p.currentCar && p.currentCar !== "Non renseignée" && p.currentCar !== "Projet Principal" ? esc(p.currentCar) : "Voiture non renseignée"}</div>
               </div>
             </div>
             <div class="pilot-row-right">
-              <span class="see-profile">Voir profil ➔</span>
+              <span class="see-profile">Voir</span>
               ${canGrade ? `<button type="button" class="grade-btn ${MA.admins.has(p.id) ? "on" : ""}" data-action="toggle-admin" data-uid="${esc(p.id)}" data-name="${esc(p.username || "Pilote")}">${MA.admins.has(p.id) ? "Retirer admin" : "Nommer admin"}</button>` : ""}
               ${isAdmin && currentUser && p.id !== currentUser.uid && !MA.admins.has(p.id) ? `<button type="button" class="mute-btn" data-mod="mute" data-uid="${esc(p.id)}" data-name="${esc(p.username || "Pilote")}">Sourdine</button>` : ""}
               ${canDelete ? `<button type="button" class="telemetry-trash-btn" data-action="delete-user" data-uid="${esc(p.id)}" title="Supprimer ce profil (admin)" aria-label="Supprimer ce profil">🗑️</button>` : ""}
@@ -2783,7 +2786,7 @@
     let ticking = false, maxScroll = 0, lastP = -1, lastScrolled = null;
     // la hauteur du document est mise en cache (la lire à chaque image forçait un recalcul de mise en page,
     // très coûteux sur les pages longues) : on ne la relit que si la page change de taille.
-    const measure = () => { maxScroll = document.documentElement.scrollHeight - window.innerHeight; };
+    const measure = () => { if (document.documentElement.classList.contains("chat-conv")) return; maxScroll = document.documentElement.scrollHeight - window.innerHeight; };
     const onScroll = () => {
       if (ticking) return;
       ticking = true;

@@ -18,5 +18,25 @@
   "color-muted": "rgb(163, 174, 174)",
   "accent": "rgb(63, 169, 189)",
   "on-accent": "rgb(4, 34, 42)"
+ },
+ "neutre-clair": {
+  "bg-core": "rgb(246, 246, 247)",
+  "bg-surface": "rgb(255, 255, 255)",
+  "bg-elevated": "rgb(236, 236, 238)",
+  "color-ink": "rgb(18, 18, 20)",
+  "color-secondary": "rgb(58, 58, 62)",
+  "color-muted": "rgb(91, 91, 97)",
+  "accent": "rgb(24, 24, 27)",
+  "on-accent": "rgb(255, 255, 255)"
+ },
+ "neutre-sombre": {
+  "bg-core": "rgb(11, 11, 12)",
+  "bg-surface": "rgb(22, 22, 24)",
+  "bg-elevated": "rgb(34, 34, 37)",
+  "color-ink": "rgb(245, 245, 246)",
+  "color-secondary": "rgb(211, 211, 215)",
+  "color-muted": "rgb(165, 165, 172)",
+  "accent": "rgb(237, 237, 240)",
+  "on-accent": "rgb(18, 18, 20)"
  }
 }

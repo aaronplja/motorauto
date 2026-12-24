@@ -48,6 +48,7 @@
 
   // 4) les onglets défilants montrent toujours l'onglet actif
   function centerActiveTabs() {
+    if (document.documentElement.classList.contains("on-chat")) return;
     document.querySelectorAll(".page-tabs, .categories-scroll, .phases-strip").forEach((bar) => {
       const a = bar.querySelector(".active, [aria-selected='true']");
       if (a && bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: Math.max(0, a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2), behavior: "auto" });

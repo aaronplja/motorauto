@@ -65,7 +65,6 @@ html .app-header .header-actions .icon-btn svg { width: calc(var(--hb) * .44); h
 /* repli en descendant : chaque pastille remonte seule (un parent animé avec du flou donnait un rectangle blanc sur iOS) */
 html .app-header .brand-link, html .app-header .desktop-navigation, html .app-header .header-actions > * { transition: transform .38s cubic-bezier(.22,.9,.3,1), opacity .28s ease; }
 html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigation, html .app-header.hide-up .header-actions > * { transform: translateY(calc(-100% - 26px)); opacity: 0; pointer-events: none; }
-html.on-chat .app-header.hide-up .brand-link, html.on-chat .app-header.hide-up .desktop-navigation, html.on-chat .app-header.hide-up .header-actions > * { transform: none; opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { html .app-header .brand-link, html .app-header .desktop-navigation, html .app-header .header-actions > * { transition: none; } }
 
 /* ---------- 2. boutons : secondaires en verre, principaux en verre teinté ---------- */
@@ -123,9 +122,6 @@ h1:where(:not(.app-header *, [class*="dock"] *)), h2:where(:not(.app-header *, [
 .hero-stats dd:where(:not(.app-header *, [class*="dock"] *)), .sheet-kpis b:where(:not(.app-header *, [class*="dock"] *)), .sheet-stat b:where(:not(.app-header *, [class*="dock"] *)), [class*="big-stat"] b:where(:not(.app-header *, [class*="dock"] *)) { letter-spacing: .008em; }
 .page-title:where(:not(.app-header *, [class*="dock"] *)) { font-size: clamp(1.8rem, 4.6vw, 2.9rem); }
 
-/* ---------- chat intégré : la zone sous les pastilles a exactement le fond du chat (plus de bandeau d'une autre teinte) ---------- */
-html.on-chat, html.on-chat body { background: var(--bg-core) !important; }
-html.on-chat .chat-embed { top: var(--hdr-h, 66px); }
 
 /* ---------- navigation compacte (1000–1279 px) : le même dock que sur mobile — icône au-dessus du libellé, pilule active — mais en haut ---------- */
 @media (min-width: 1000px) and (max-width: 1279px) {

@@ -5,8 +5,8 @@
 (function () {
   "use strict";
   const TOKEN = /(^|[\s(\[>.,;:!?])@([A-Za-z0-9À-ÿ][A-Za-z0-9À-ÿ._-]{1,23})/g;
-  const SELECTORS = ".bubble .txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
-  const onChat = /chat\.html/i.test(location.pathname);
+  const SELECTORS = ".tk-txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
+  const onChat = false;
   function processText(node) {
     const text = node.nodeValue; TOKEN.lastIndex = 0;
     let m, last = 0, frag = null;

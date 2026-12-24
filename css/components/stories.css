@@ -16,7 +16,7 @@ html:not(.ma-garage) #page-home > .home-stories { padding-top: 1.4rem; }
 .hs-b.seen small { color: var(--color-secondary); font-weight: 500; }
 .hs-art, .hs-cam, .hs-fire { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
 .hs-art .hub-art { position: static; width: 78%; height: auto; max-width: none; max-height: none; transform: none; }
-.hs-cam { background: radial-gradient(circle at 50% 30%, #2a93a8, #0b6477 60%, #084150); }
+.hs-cam { background: radial-gradient(circle at 50% 30%, var(--pt-1, #2a93a8), var(--pt-2, #0b6477) 60%, var(--pt-2, #084150)); }
 .st-camera { width: 62%; overflow: visible; }
 .st-camera .c1 { fill: #f8f4ea; } .st-camera .c2 { fill: #e8743b; } .st-camera .c3 { fill: #0a3a46; } .st-camera .c4 { fill: #49b6c9; } .st-camera .c5 { fill: #ffc247; } .st-camera .c6 { fill: #d9d1bf; }
 .hs-fire { background: radial-gradient(circle at 50% 75%, #ffe3b8, #ffb36b 55%, #f0763a); }
@@ -45,14 +45,14 @@ html.sty-on, html.sty-on body { overflow: hidden; }
 .sty-slide { display: flex; flex-direction: column; background: linear-gradient(165deg, #0f7f96, #0b4a59 45%, #06191f); animation: stySl .28s ease-out; }
 .st-fire { background: linear-gradient(165deg, #f58a3c, #c43d1c 48%, #35100c); }
 .st-fire.st-ice { background: linear-gradient(165deg, #6fb9dc, #22658c 50%, #0a1f30); }
-.st-contest { background: linear-gradient(165deg, #17607a, #123449 50%, #0a1420); }
+.st-contest { background: linear-gradient(165deg, var(--pt-3, #17607a), var(--pt-4, #123449) 50%, var(--pt-5, #0a1420)); }
 .sty-bars { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + .6rem); left: .7rem; right: .7rem; display: flex; gap: 4px; pointer-events: none; } .sty-bars.many { gap: 2px; }
 .sty-bars i { flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .34); }
 .sty-bars u { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
 .sty-bars .done u { transform: none; } .sty-bars .now u { animation: styBar 6s linear both; }
 .sty-stop .sty-bars .now u { animation-play-state: paused; }
 .sty-top { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 1.15rem); left: .8rem; right: .5rem; display: flex; align-items: center; gap: .6rem; pointer-events: none; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
-.sty-th { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; overflow: hidden; border-radius: 50%; background: #f6f3ec; color: #0b6477; } .sty-th .hs-fire b { display: none; }
+.sty-th { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; overflow: hidden; border-radius: 50%; background: #f6f3ec; color: var(--pt-2, #0b6477); } .sty-th .hs-fire b { display: none; }
 .sty-ti { flex: 1; min-width: 0; display: grid; } .sty-ti b { font-size: .92rem; line-height: 1.2; } .sty-ti small { overflow: hidden; font-size: .78rem; opacity: .88; white-space: nowrap; text-overflow: ellipsis; }
 .sty-b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); } .sty-b svg { width: 24px; height: 24px; } .sty-b[hidden] { display: none; }
 .sty-card:focus { outline: none; }

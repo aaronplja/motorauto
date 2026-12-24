@@ -28,7 +28,7 @@
 }
 
 /* ---------- le même thème, en mode sombre (couleurs : themes-studio.css) ---------- */
-:root[data-theme="studio-nuit"] {
+:root[data-theme="studio-nuit"], :root[data-theme="neutre-sombre"] {
   --glow: color-mix(in srgb, var(--accent) 26%, transparent); --glow-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --st-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -20px rgba(0, 0, 0, .7);
   --st-shadow-up: 0 2px 4px rgba(0, 0, 0, .3), 0 26px 50px -24px rgba(0, 0, 0, .8);
@@ -322,10 +322,6 @@ html:not(.ma-garage) #home-feed-sec{display:none}
 @media(prefers-reduced-motion:reduce){:where(#vehicles-grid,#home-feed,#home-top-cars,#home-events,#home-community):empty,.sk-line{animation:none}}
 /* salon : détails */
 .side-search svg{pointer-events:none}
-.composer input,.composer textarea{border:0!important;box-shadow:none!important;background:transparent!important;outline:none}
-.composer{border-radius:var(--r-pill)}
-.bubble{border-radius:20px}
-.msg.me .bubble,.msg.mine .bubble{background:var(--accent);color:var(--on-accent,#fff)}
 .side-search input{padding-left:2.7rem!important;border-radius:999px}
 
 /* ===== Typographie à trois voix, cartes, mouvements (tous thèmes) ===== */

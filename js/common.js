@@ -13,8 +13,9 @@
   MA.store = store;
 
   // ------------------------------------------------------------------ thème
+  MA.THEMES = ["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre"];   // pétrole clair / sombre, neutre (noir et blanc) clair / sombre
   MA.applyTheme = function (theme) {
-    theme = theme === "studio-nuit" ? "studio-nuit" : "studio-creme";   // un seul thème : clair ou sombre
+    theme = MA.THEMES.indexOf(theme) >= 0 ? theme : "studio-creme";
     document.documentElement.setAttribute("data-theme", theme);
     document.querySelectorAll("[data-set-theme]").forEach((t) => { const on = t.dataset.setTheme === theme; t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on)); });
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -275,6 +276,7 @@
     return {
       start, stop, markRead, watch,
       setActive(key) { activeKey = key; if (key) markRead(key); },
+      lastRead: (k) => lastRead[k] || 0,
       has: (k) => keys.has(k),
       count: () => keys.size,
       channels: () => channels.slice(),

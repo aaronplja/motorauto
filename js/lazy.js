@@ -10,7 +10,7 @@
   if (!LZ) return;
   const jobs = {};
   const SKEL = '<div class="skel-wrap lazy-skel" aria-hidden="true"><span class="skel skel-line w60"></span><span class="skel skel-block"></span><span class="skel skel-line w80"></span><span class="skel skel-block"></span></div>';
-  let ctx = null;
+  let ctx = null, ran = null;   // ran : modules déjà lancés (chacun une seule fois, même si deux groupes se chargent en même temps)
   const hostOf = { admin: () => document.querySelector("#admin-panel-modal .stage-shell"), quiz: () => document.getElementById("quizgame-root") };
 
   function skel(name, on) {
@@ -26,14 +26,14 @@
     if (jobs[name]) return jobs[name];
     skel(name, true);
     jobs[name] = new Promise((resolve) => {
-      const mods = (window.MAModules = window.MAModules || []), before = mods.length;
+      const mods = (window.MAModules = window.MAModules || []); if (!ran) ran = new Set(mods);   // ceux du démarrage sont déjà lancés
       const s = document.createElement("script"); s.src = LZ[name]; s.async = true;
       s.onload = () => {
         skel(name, false);
         const c = ctx || (window.MAApp && window.MAApp.ctx && window.MAApp.ctx());
-        mods.slice(before).forEach((fn) => { try { fn(c); } catch (e) { console.error("Module différé :", e); } });
+        mods.filter((fn) => !ran.has(fn)).forEach((fn) => { ran.add(fn); try { fn(c); } catch (e) { console.error("Module différé :", e); } });
         const r = window.Router && window.Router.current && window.Router.current();
-        if (r && ((name === "admin" && (r.name === "admin" || r.name === "pilot")) || (name === "quiz" && r.name === "quizgame"))) window.Router.refresh();
+        if (r && ((name === "admin" && (r.name === "admin" || r.name === "pilot")) || (name === "quiz" && r.name === "quizgame") || (name === "chat" && r.name === "chat"))) window.Router.refresh();
         resolve();
       };
       s.onerror = () => { skel(name, false); delete jobs[name]; resolve(); };

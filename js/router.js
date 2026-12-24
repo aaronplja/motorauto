@@ -70,7 +70,10 @@
   // anciennes adresses fusionnées dans l'Atelier / l'onglet Échanges : on garde la section voulue pour l'afficher à l'arrivée
   const HINTS = { "/marche": "market", "/souhaits": "wish", "/fusion": "fuse" };
   const handlers = {};
-  let current = null, previous = null, internalMoves = 0, started = false;
+  let current = null, previous = null, started = false;
+  // place de chaque page dans l'historique (gardée par le navigateur, même après un rechargement) : 0 = arrivée sur le site
+  let pos = 0;
+  const stamp = () => { const s = history.state; if (s && typeof s.maPos === "number") { pos = s.maPos; return; } pos = started && current ? pos + 1 : 0; try { history.replaceState(Object.assign({}, s, { maPos: pos }), ""); } catch (_) { /* ignoré */ } };
   let backNav = false; const scrollAt = {};
   /** saut instantané : le CSS du site anime le défilement (scroll-behavior: smooth), ce qui montrait la page « déjà défilée » qui remonte */
   function jumpTo(y) { const el = document.documentElement, prev = el.style.scrollBehavior; el.style.scrollBehavior = "auto"; window.scrollTo(0, y); el.style.scrollBehavior = prev; }
@@ -175,7 +178,7 @@
     car: back("Fiche voiture", "/catalogue/vehicules"), brand: back("Marque", "/catalogue/vehicules"), engine: back("Moteur", "/catalogue/moteurs"),
     fusion: back("Fusion", CARTES), cardmarket: back("Marché de cartes", "/jouer/echanges"), wishfeed: back("Souhaits", "/jouer/echanges"), campaign: back("Histoire", "/jouer"), duel: back("Duel", MINI), plusmoins: back("Plus ou moins", MINI), quizgame: back(null, MINI), achievements: back("Succès", DEFIS),
     clubs: back("Clubs", "/communaute"), club: back(null, "/clubs"), market: back("Annonces", "/communaute"), commcar: back("Voiture de pilote", "/communaute/voitures"), circuit: back(null, "/classement/circuits"),
-    garage: back("Suivi de ma voiture", "/pilotes"), pro: back("MOTORAUTO PRO", "/"), contact: back("Contact", "/"), news: back("Nouveautés", "/"), about: back("À propos", "/"), legal: back(null, "/"), notfound: back("Page introuvable", "/")
+    garage: back("Suivi de ma voiture", "/pilotes"), pro: back("MOTORAUTO PRO", "/"), contact: back("Contact", "/"), news: back("Nouveautés", "/reglages"), about: back("À propos", "/"), legal: back(null, "/"), notfound: back("Page introuvable", "/")
   };
   const TAB_HEADS = {
     play: { apercu: back("Jeux"), cartes: back("Cartes", "/jouer"), plus: back("Plus", CARTES), boutique: back("Boutique", CARTES), albums: back("Albums", PLUS), raretes: back("Raretés", PLUS), vitrine: back("Ma vitrine", PLUS), collection: back("Collection", CARTES), echanges: back("Échanges", CARTES),
@@ -215,6 +218,7 @@
 
   let gate = null;   // js/onboarding.js : pages réservées aux comptes → #/bienvenue
   async function dispatch() {
+    stamp();
     const route = parse(location.hash);
     if (gate) { const to = gate(route); if (to) { api.go(to, { replace: true }); return; } }
     const pageChanged = !current || current.name !== route.name || ((route.name === "car" || route.name === "commcar") && current.params.id !== route.params.id) ||
@@ -232,7 +236,7 @@
       const redirect = await h.guard(route.params);
       if (redirect) { api.go(redirect, { replace: true }); return; }
     }
-    if (route.redirected) history.replaceState(null, "", "#" + route.path);
+    if (route.redirected) history.replaceState(history.state, "", "#" + route.path);
     showPage(route.name);
     // démontage des pages lourdes quittées (DEL-104) : le contenu est reconstruit à la prochaine entrée ; jamais si la nouvelle route réutilise le même bloc
     if (previous && previous.name !== route.name && PAGE_ID[previous.name] !== PAGE_ID[route.name]) {
@@ -243,7 +247,8 @@
     setActiveNav(route.name, route.params.tab);
     document.title = titleOf(route, pageEl);
     // défilement : nouvelle adresse = haut de page tout de suite (pas d'animation depuis l'ancienne position) ; retour = retour exactement où on était
-    if (pageChanged || !previous || previous.path !== route.path) {
+    if (route.name === "chat" && previous && previous.name === "chat") { /* la conversation glisse par-dessus la liste : js/chat/tk-main.js garde la position */ }
+    else if (pageChanged || !previous || previous.path !== route.path) {
       const y = wasBack ? scrollAt[route.path] : 0;
       jumpTo(y || 0);
       if (wasBack && y) { let n = 0; const back = () => { jumpTo(y); if (Math.abs(window.scrollY - y) > 40 && n++ < 20) setTimeout(back, 100); }; requestAnimationFrame(back); }   // contenu dessiné après coup : on réessaie jusqu'à 2 s (UX-105)
@@ -279,13 +284,12 @@
         if (opts && opts.force) dispatch();
         return;
       }
-      internalMoves++;
-      if (opts && opts.replace) history.replaceState(null, "", hash), dispatch();
+      if (opts && opts.replace) history.replaceState(history.state, "", hash), dispatch();
       else location.hash = hash;
     },
-    /** retour : historique du navigateur si on vient du site, sinon repli */
+    /** retour : toujours la page d'avant ; arrivée directe par un lien (rien avant dans le site) = page de repli */
     back(fallback) {
-      if (internalMoves > 0) { internalMoves--; history.back(); }
+      if (pos > 0) { markBack(); history.back(); }
       else api.go(fallback || "/", { replace: true });
     },
     refresh() { if (started) dispatch(); },
@@ -293,8 +297,11 @@
       started = true;
       try { history.scrollRestoration = "manual"; } catch (_) { /* navigateur ancien : on garde le comportement par défaut */ }   // c'est le routeur qui restaure le défilement
       window.addEventListener("popstate", markBack);
-      // les liens « ← retour » de l'interface valent le bouton retour du navigateur : on revient là où on était
-      document.addEventListener("click", (e) => { const a = e.target && e.target.closest ? e.target.closest("a.back-link, a.play-back, a.ssn-back, a[data-back]") : null; if (a && /^#\//.test(a.getAttribute("href") || "")) markBack(); }, true);
+      // les flèches « retour » de l'interface valent le bouton retour du navigateur : on revient à la page d'avant, là où on était
+      document.addEventListener("click", (e) => {
+        const a = e.target && e.target.closest ? e.target.closest("a[data-back]") : null; if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || !/^#\//.test(a.getAttribute("href") || "")) return;
+        e.preventDefault(); api.back(a.getAttribute("href").slice(1));
+      }, true);
       window.addEventListener("hashchange", dispatch);
       dispatch();
     }

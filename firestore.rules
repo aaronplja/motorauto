@@ -1287,21 +1287,29 @@ service cloud.firestore {
     }
     // --- Statistiques de fréquentation anonymes : un document par jour, +1 par page vue (compteurs seulement)
     match /site_stats/{day} {
+      // …In = personnes connectées, …Out = non connectées : 0 ou +1 à chaque fois
+      function statStep(k) { return request.resource.data.get(k, 0) - resource.data.get(k, 0) in [0, 1]; }
       allow read: if isAdmin();
       allow create: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['views', 'visitors', 'pages', 'cars', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['views', 'visitors', 'pages', 'cars', 'updatedAt', 'vIn', 'vOut', 'uIn', 'uOut', 'pIn', 'pOut'])
         && request.resource.data.views == 1
         && request.resource.data.get('visitors', 0) in [0, 1]
         && request.resource.data.get('pages', {}).keys().size() <= 1
-        && request.resource.data.get('cars', {}).keys().size() <= 1;
+        && request.resource.data.get('cars', {}).keys().size() <= 1
+        && request.resource.data.get('vIn', 0) + request.resource.data.get('vOut', 0) in [0, 1]
+        && request.resource.data.get('uIn', 0) + request.resource.data.get('uOut', 0) in [0, 1]
+        && request.resource.data.get('pIn', {}).keys().size() <= 1 && request.resource.data.get('pOut', {}).keys().size() <= 1;
       allow update: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['views', 'visitors', 'pages', 'cars', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['views', 'visitors', 'pages', 'cars', 'updatedAt', 'vIn', 'vOut', 'uIn', 'uOut', 'pIn', 'pOut'])
         && request.resource.data.views == resource.data.views + 1
         && request.resource.data.get('visitors', 0) - resource.data.get('visitors', 0) in [0, 1]
         && request.resource.data.get('pages', {}).diff(resource.data.get('pages', {})).affectedKeys().size() <= 1
         && request.resource.data.get('cars', {}).diff(resource.data.get('cars', {})).affectedKeys().size() <= 1
         && request.resource.data.get('pages', {}).keys().size() <= 60
-        && request.resource.data.get('cars', {}).keys().size() <= 400;
+        && request.resource.data.get('cars', {}).keys().size() <= 400
+        && statStep('vIn') && statStep('vOut') && statStep('uIn') && statStep('uOut')
+        && request.resource.data.get('pIn', {}).diff(resource.data.get('pIn', {})).affectedKeys().size() <= 1 && request.resource.data.get('pIn', {}).keys().size() <= 60
+        && request.resource.data.get('pOut', {}).diff(resource.data.get('pOut', {})).affectedKeys().size() <= 1 && request.resource.data.get('pOut', {}).keys().size() <= 60;
       allow delete: if isAdmin();
     }
 

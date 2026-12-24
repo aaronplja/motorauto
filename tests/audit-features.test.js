@@ -28,9 +28,9 @@ ok("page À propos / Plan du site + redirections (ADD-110)", () => {
 });
 
 // ---------- Lot 4 : organisation
-ok("Chat : une seule implémentation, le site ne charge pas chat.js (DEL-106)", () => {
+ok("Chat : une seule implémentation, dans la page du site (DEL-106)", () => {
   const h = read("index.src.html");
-  assert(!/js\/chat\/chat\.js/.test(h) && /js\/chat\/chat-embed\.js/.test(h) && /js\/chat\/chat\.js/.test(read("chat.html")));
+  assert(/js\/chat\/tk-main\.js/.test(h) && !/<script defer/.test(read("chat.html")) && !fs.existsSync(path.join(__dirname, "../js/chat/chat.js")));
   assert(!/chat\.html/.test(read("sitemap.xml")));
 });
 ok("pages en fragments : chaque include existe et index.src.html reste court (ORG-101)", () => {
