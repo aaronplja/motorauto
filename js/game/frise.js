@@ -37,18 +37,21 @@
       const x = Math.round((y - y0) * ppy + 20); let lane = 0; while (lane < laneEnd.length && laneEnd[lane] + 4 > x) lane++;
       if (lane === laneEnd.length) laneEnd.push(0); laneEnd[lane] = x + W_CHIP;
       const cat = C.esc(String(c.category || "").toLowerCase().replace(/[^a-z]/g, "")), href = `#/voiture/${encodeURIComponent(c.id)}`, ttl = C.esc(c.brand + " " + c.model + " (" + (c.years || y) + ")");
-      if (compact) { parts.push(`<a class="fr-chip fr-mini cat-${cat}" style="left:${x}px;top:${lane * LANE}px" href="${href}" title="${ttl}" aria-label="${ttl}"></a>`); continue; }
+      if (compact) { parts.push([x, `<a class="fr-chip fr-mini cat-${cat}" style="left:${x}px;top:${lane * LANE}px" href="${href}" title="${ttl}" aria-label="${ttl}"></a>`]); continue; }
       const img = showImg && C.safeUrl(c.image || "") ? `<img src="${C.esc(C.safeUrl(c.image))}" alt="" loading="lazy" decoding="async" data-fallback="car">` : `<i class="fr-dot"></i>`;
       const model = String(c.model || "").replace(/\s*\(.*$/, "");
-      parts.push(`<a class="fr-chip cat-${cat}" style="left:${x}px;top:${lane * LANE}px;width:${W_CHIP}px" href="${href}" title="${ttl}">${img}<span><b>${C.esc(model)}</b><small>${C.esc(st.brand ? "" : c.brand + " · ")}${y}</small></span></a>`);
+      parts.push([x, `<a class="fr-chip cat-${cat}" style="left:${x}px;top:${lane * LANE}px;width:${W_CHIP}px" href="${href}" title="${ttl}">${img}<span><b>${C.esc(model)}</b><small>${C.esc(st.brand ? "" : c.brand + " · ")}${y}</small></span></a>`]);
     }
     const H = Math.max(1, laneEnd.length) * LANE + 8, step = ppy >= 30 ? 1 : ppy >= 14 ? 5 : 10;
     let ticks = ""; for (let y = y0; y <= y1; y += step) ticks += `<span class="fr-tick${y % 10 === 0 ? " big" : ""}" style="left:${(y - y0) * ppy + 20}px">${y % 10 === 0 || step === 1 ? y : ""}</span>`;
     const old = document.getElementById("fr-scroll"), left = keepLeft && old ? old.scrollLeft : 0;
     host.innerHTML = `<p class="lap-meta fr-count">${items.length} ${T(items.length > 1 ? "voitures" : "voiture")} · ${items[0].y} → ${items[items.length - 1].y}</p>
-      <div class="fr-scroll" id="fr-scroll" tabindex="0" role="region" aria-label="${T("Frise chronologique")}"><div class="fr-ruler" style="width:${W}px">${ticks}</div><div class="fr-lanes" style="width:${W}px;height:${H}px">${parts.join("")}</div></div>
+      <div class="fr-scroll" id="fr-scroll" tabindex="0" role="region" aria-label="${T("Frise chronologique")}"><div class="fr-ruler" style="width:${W}px">${ticks}</div><div class="fr-lanes" style="width:${W}px;height:${H}px"></div></div>
       <p class="lap-meta">${T("Fais défiler horizontalement. Les vignettes sont classées par année de sortie.")}</p>`;
-    if (keepLeft) { const s = document.getElementById("fr-scroll"); if (s) s.scrollLeft = left; }
+    // seules les voitures proches de la partie visible existent dans la page (plus de mille vignettes sinon)
+    const sc = document.getElementById("fr-scroll"), lanes = sc.querySelector(".fr-lanes"); let from = 1, to = 0, raf = 0; if (keepLeft) sc.scrollLeft = left;
+    const show = () => { raf = 0; const a = sc.scrollLeft, z = a + (sc.clientWidth || innerWidth); if (a >= from + 150 && z <= to - 150 || (from <= 0 && z <= to - 150) || (to >= W && a >= from + 150)) return; from = a - 700; to = z + 700; lanes.innerHTML = parts.filter((p) => p[0] > from - W_CHIP && p[0] < to).map((p) => p[1]).join(""); };
+    show(); sc.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(show); }, { passive: true });
   }
   let timer = 0;
   const later = (keepLeft) => { clearTimeout(timer); timer = setTimeout(() => body(keepLeft), 140); };

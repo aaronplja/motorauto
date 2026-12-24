@@ -29,7 +29,8 @@
   // ---------- barre de lecture
   let bar = null;
   const longPage = () => /^#\/(voiture|pilote|actualites|news)\b/.test(location.hash);
-  function onScroll(e) {
+  let sr = 0, st0 = null; const onScroll = (e) => { if (!bar && !longPage()) return; st0 = e.target; if (!sr) sr = requestAnimationFrame(() => { sr = 0; read({ target: st0 }); }); };
+  function read(e) {
     if (!longPage()) { if (bar) bar.classList.remove("on"); return; }
     const t = e.target === document || e.target === document.documentElement || e.target === document.body ? document.scrollingElement : e.target;
     if (!t || !(t.scrollHeight > t.clientHeight + 40) || t.clientHeight < innerHeight * 0.5) return;

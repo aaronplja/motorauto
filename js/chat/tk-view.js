@@ -19,11 +19,12 @@
   const sec = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   K.sec = sec;
 
-  function attach(m) {
+  function attach(m, peer) {
     if (m.battleId) return `<button type="button" class="tk-card" data-tk="battle" data-id="${esc(m.battleId)}"><span><small>${T("Bataille de cartes")}</small><b>${T("Répondre à l'invitation")}</b></span></button>`;
     if (m.tradeId) return trade(m);
     if (m.share && /^[0-9]{13}_[a-z0-9]{8}$/.test(String(m.share.id || ""))) {   // post ou story partagés
-      const s = m.share, st = s.k === "story", im = url(s.i), who = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" data-gone>` : ""}<span><small>${T(st ? "Story" : "Post")}</small><b data-no-i18n>${esc(s.n || "Pilote")}</b>${s.x ? `<em data-no-i18n>${esc(s.x)}</em>` : ""}</span>`;
+      const s = m.share, st = s.k === "story", re = st && !!m.text && !!peer && s.n === (m.uid === K.me() ? peer : K.myName()),   // réponse depuis la story elle-même
+         im = url(s.i), who = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" data-gone>` : ""}<span><small>${T(!st ? "Post" : re ? (m.uid === K.me() ? "Réponse à sa story" : "Réponse à ta story") : "Story")}</small><b data-no-i18n>${esc(s.n || "Pilote")}</b>${s.x ? `<em data-no-i18n>${esc(s.x)}</em>` : ""}</span>`;
       return st ? `<button type="button" class="tk-card share" data-ps-open="${esc(s.id)}">${who}</button>` : `<a class="tk-card share" href="#/post/${esc(s.id)}">${who}</a>`;
     }
     if (!m.carId) return "";
@@ -48,7 +49,7 @@
     return `<article class="tk-m ${mine ? "me" : "them"}${o.first ? " first" : ""}${o.last ? " last" : ""}${group && !mine ? " g" : ""}" data-id="${esc(m.id)}">
       ${group && !mine ? (o.last ? `<img class="tk-av" src="${esc(K.avatar(m.uid, m.avatar))}" alt="" loading="lazy" decoding="async" data-fallback="avatar" data-uid="${esc(m.uid)}" data-tk="pilot">` : "<i></i>") : ""}
       <div class="tk-c">${group && !mine && o.first ? `<header><button type="button" class="msg-author" data-no-i18n data-tk="pilot" data-uid="${esc(m.uid)}">${esc(m.pilot || "Pilote")}</button>${MA.admins.tag(m.uid)}${window.MATitles ? window.MATitles.slot(m.uid) : ""}</header>` : ""}
-        <div class="tk-b${img ? " pic" : ""}${img && !txt && !m.replyTo ? " bare" : ""}${big ? " big" : ""}">${m.replyTo ? quote(m.replyTo) : ""}${img ? photo(img, "", 1) : ""}${attach(m)}${voice(m)}${txt ? `<p class="tk-txt" data-no-i18n>${linkify(txt)}&#8203;</p>` : ""}${meta}</div>
+        <div class="tk-b${img ? " pic" : ""}${img && !txt && !m.replyTo ? " bare" : ""}${big ? " big" : ""}">${m.replyTo ? quote(m.replyTo) : ""}${img ? photo(img, "", 1) : ""}${attach(m, group ? "" : o.peer)}${voice(m)}${txt ? `<p class="tk-txt" data-no-i18n>${linkify(txt)}&#8203;</p>` : ""}${meta}</div>
         ${rx.length ? `<div class="tk-rx">${rx.map(([e, u]) => `<button type="button" class="${u.includes(K.me()) ? "on" : ""}" data-tk="react" data-emo="${esc(e)}" aria-label="${esc(e)} ${u.length}">${esc(e)}<span>${u.length}</span></button>`).join("")}</div>` : ""}</div>
       <button type="button" class="tk-dots" data-tk="menu" aria-label="${T("Actions sur le message")}">${K.ic.more}</button></article>`;
   };

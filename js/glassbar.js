@@ -19,7 +19,7 @@
     const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute("content", "#" + m[1]);
   }
   tone();
-  new MutationObserver(() => requestAnimationFrame(tone)).observe(de, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  new MutationObserver(() => requestAnimationFrame(tone)).observe(de, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---- dock
   const bar = document.getElementById("mobile-touch-bar");
@@ -29,7 +29,7 @@
   const activeIndex = () => { const i = items().findIndex((x) => x.classList.contains("active")); return i < 0 ? 0 : i; };
   function place(i, stretch) {
     bubble.style.setProperty("--i", String(i));
-    if (stretch && i !== lastIdx) { bubble.classList.remove("go"); void bubble.offsetWidth; bubble.classList.add("go"); }
+    if (stretch && i !== lastIdx && lastIdx >= 0 && bubble.firstChild.animate && de.dataset.anim !== "reduced" && !matchMedia("(prefers-reduced-motion: reduce)").matches) bubble.firstChild.animate([{ transform: "scale(1, 1)" }, { transform: "scale(1.22, .9)", offset: .35 }, { transform: "scale(1, 1)" }], { duration: 500, easing: "cubic-bezier(.22, .9, .3, 1)" });   // sans forcer de mise en page
     lastIdx = i;
   }
   const sync = () => place(activeIndex(), true);
@@ -79,7 +79,7 @@
   }
 
   // ---- barre du haut : se cache en descendant, revient en remontant
-  const head = document.querySelector(".app-header");
+  const head = document.querySelector(".app-header"), notif = document.querySelector(".notif-panel");
   let headHidden = false;
   function setHead(hide) {
     if (!head || hide === headHidden) return; headHidden = hide;
@@ -91,7 +91,7 @@
   document.addEventListener("ma:route", showHead);
   if (head) {
     head.addEventListener("focusin", () => setHead(false));
-    const setH = () => de.style.setProperty("--hdr-h", head.offsetHeight + "px");
+    let hh = 0; const setH = () => { const h = head.offsetHeight; if (h && h !== hh) { hh = h; de.style.setProperty("--hdr-h", h + "px"); } };   // écrite seulement si elle change
     setH(); if (window.ResizeObserver) { try { new ResizeObserver(setH).observe(head, { box: "border-box" }); } catch (_) { new ResizeObserver(setH).observe(head); } }
     window.addEventListener("resize", setH); window.addEventListener("orientationchange", () => setTimeout(setH, 300)); window.addEventListener("pageshow", setH); setTimeout(setH, 600);
   }
@@ -106,7 +106,7 @@
       if (y < 60 && (headHidden || compact)) { setCompact(false); setHead(false); }   // en haut de page la barre est toujours là, même pendant la « pause » d'un changement de page
       if (!dy || Date.now() < hold) return;
       const d = dy > 0 ? 1 : -1; if (d !== dir) { dir = d; acc = 0; } acc += dy;
-      const menuOpen = !!document.querySelector(".modal-layer.active, .notif-panel:not([hidden])");
+      const menuOpen = document.body.classList.contains("modal-open") || !!(notif && !notif.hidden);
       if (y < 60) { setCompact(false); setHead(false); }
       else if (dir > 0) { if (acc > 40 && y > 110) setCompact(true); if (acc > 48 && y > 140 && !menuOpen) setHead(true); }
       else { if (acc < -16) setCompact(false); if (acc < -10) setHead(false); }

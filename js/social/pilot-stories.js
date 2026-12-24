@@ -11,7 +11,7 @@
   "use strict";
   const SEEN = "ma_pstories", STO = /^https:\/\/firebasestorage\.googleapis\.com\//;
   let C = null, all = [], at = 0, busy = null, off = 0, cleaned = "";
-  const views = new Map();
+  const views = new Map(), react = new Map(), EMO = ["❤️", "🔥", "😍", "😂", "👏", "😮"];
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), esc = (s) => C.esc(String(s == null ? "" : s));
   const med = (u) => (STO.test(String(u || "")) ? C.safeUrl(u) : "") || "", me = () => (C.user ? C.user.uid : "");
   const ms = (t) => (t && t.toMillis ? t.toMillis() : t instanceof Date ? t.getTime() : typeof t === "number" ? t : 0);
@@ -67,12 +67,34 @@
     const w = num(f.w, 1, 1e4, 1080) / 10.8, place = `width:${w.toFixed(3)}%;left:${(num(f.x, -4000, 5000, 540) / 10.8).toFixed(3)}%;top:${(num(f.y, -6000, 8000, 960) / 19.2).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${num(f.r, -720, 720, 0).toFixed(2)}deg) scale(${num(f.s, .05, 20, 1).toFixed(4)})`;
     const inner = s.kind === "vid" ? `<video src="${esc(u)}" style="${place}"${med(s.p) ? ` poster="${esc(med(s.p))}"` : ""} ${f.m ? " data-mute" : ""} playsinline preload="auto" aria-label="${alt}"></video>${med(s.o) ? `<img class="sp-full" src="${esc(med(s.o))}" alt="">` : ""}` : `<img class="sp-full" src="${esc(u)}" alt="${alt}" draggable="false">`;
     const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><span class="sp-gap"></span><!--s--><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
-      : `<a class="st-btn" href="#/chat/dm/${encodeURIComponent(s.uid)}">${T("Répondre")}</a><a class="st-btn ghost" href="#/pilote/${encodeURIComponent(s.uid)}">${T("Profil")}</a><span class="sp-gap"></span><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button>`;
+      : `<div data-noicons data-no-icons class="sp-emo${react.has(s.id) ? " done" : ""}" role="group" aria-label="${T("Réagir à la story")}">${EMO.map((e) => `<button type="button" data-ps-emo="${e}" data-id="${esc(s.id)}" aria-label="${T("Réagir avec")} ${e}"${react.get(s.id) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>
+        <form class="sp-say" data-ps-say="${esc(s.id)}"><input type="text" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="${T("Répondre à")} ${esc(s.name || T("Pilote"))}" aria-label="${T("Répondre à la story")}"><button type="submit" class="sp-ic sp-go" aria-label="${T("Envoyer")}">${plane}</button><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button></form>`;
     const send = s.aud === "fol" && !own ? "" : `<button type="button" class="sp-ic" data-ps-share="${esc(s.id)}" aria-label="${T("Partager cette story")}">${plane}</button>`;
     return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: span(now() - s.t) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : ""),
-      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low">${low.replace("<!--s-->", send)}</div>` };
+      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
   }
-  const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"), first: (() => { const S = seen()[g.uid] || 0, s = g.l.find((x) => x.t > S) || g.l[0]; return med(s.kind === "vid" ? s.p : s.u); })(),
+  /** réponse ou réaction : un message privé à l'auteur, avec la story en vignette (affichée par js/chat/tk-view.js) */
+  async function answer(id, text) {
+    const s = all.find((x) => x.id === id); if (!s || !text) return false;
+    if (C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return false; }
+    try {
+      if (window.MALazy) await window.MALazy.load("chat"); const K = window.MATalkKit; if (!K || !K.C) throw new Error("chat");
+      await K.room({ type: "private", id: s.uid }).send({ text, share: { k: "story", id: s.id, n: String(s.name || "").slice(0, 40), x: String(s.alt || "").replace(/\s+/g, " ").slice(0, 120), i: String(med(s.kind === "vid" ? s.p : s.u)).slice(0, 800) } }); return true;
+    } catch (_) { C.toast(T("Message non envoyé."), "err"); return false; }
+  }
+  const over = (cls, txt) => { const c = document.querySelector(".sty-card"); if (!c) return; const i = document.createElement("span"); i.className = cls; i.dataset.noicons = i.dataset.noIcons = ""; i.textContent = txt; if (cls === "sp-ok") i.setAttribute("role", "status"); c.appendChild(i); setTimeout(() => i.remove(), 1700); };
+  async function emoji(b) {
+    const id = b.dataset.id, e = b.dataset.psEmo; if (react.has(id)) return;
+    const paint = () => document.querySelectorAll(".sp-emo button").forEach((x) => { if (x.dataset.id === id) { x.classList.toggle("on", react.get(id) === x.dataset.psEmo); x.parentElement.classList.toggle("done", react.has(id)); } });
+    react.set(id, e); paint(); over("sp-fly", e);
+    if (!(await answer(id, e))) { react.delete(id); paint(); }
+  }
+  async function reply(f) {
+    const inp = f.querySelector("input"), go = f.querySelector(".sp-go"), text = inp.value.trim(); if (!text || go.disabled) return;
+    go.disabled = true; const ok = await answer(f.dataset.psSay, text); go.disabled = false;
+    if (ok) { inp.value = ""; inp.blur(); over("sp-ok", T("Réponse envoyée")); }
+  }
+  const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, href: g.own ? "" : "#/pilote/" + encodeURIComponent(g.uid), title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"), first: (() => { const S = seen()[g.uid] || 0, s = g.l.find((x) => x.t > S) || g.l[0]; return med(s.kind === "vid" ? s.p : s.u); })(),
     start: () => { const S = seen()[g.uid] || 0, i = g.l.findIndex((s) => s.t > S); return i < 0 ? 0 : i; }, slides: async () => { const t = now(); return g.l.filter((s) => s.end > t && all.includes(s)).map(slide); } }));
 
   // ------------------------------------------------------------------ suppression et ménage
@@ -102,7 +124,7 @@
     window.MAPosts.sheet(T("Vu par"), l.length ? `<ul class="sp-views">${l.map((v) => `<li><a href="#/pilote/${encodeURIComponent(v.uid)}" data-po-close>${C.avatarImg(v.avatar, "po-av")}<b>${esc(v.name || T("Pilote"))}</b><small>${ms(v.at) ? esc(span(now() - ms(v.at))) : ""}</small></a></li>`).join("")}</ul>` : `<p class="sp-none">${T("Personne n'a encore vu cette story.")}</p>`);
   }
   async function openOne(id) {
-    try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
+    try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, href: "#/pilote/" + encodeURIComponent(s.uid), title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
   }
   function share(id) { const s = all.find((x) => x.id === id); window.MAStories.close(); if (s) window.MAShareSheet.open({ kind: "story", id: s.id, name: s.name, text: s.alt, img: s.aud === "fol" ? "" : med(s.kind === "vid" ? s.p : s.u) }); }
 
@@ -128,11 +150,12 @@
     C = ctx;
     // lien partagé #/story/… : l'accueil s'affiche, puis la story par-dessus
     ctx.Router.register("story", { guard: (p) => { setTimeout(() => Promise.resolve(C.authReady).catch(() => null).then(() => openOne(p.id)), 500); return "/"; } });
-    document.addEventListener("ma:auth", () => { all = []; at = 0; views.clear(); });
+    document.addEventListener("ma:auth", () => { all = []; at = 0; views.clear(); react.clear(); });
+    document.addEventListener("submit", (e) => { const f = e.target.closest && e.target.closest("[data-ps-say]"); if (f) { e.preventDefault(); reply(f); } });
     document.addEventListener("ma:blocks", fire);
     document.addEventListener("click", (e) => {
       const t = e.target, on = (a) => t.closest && t.closest("[" + a + "]"); let b;
-      if (on("data-add-new")) choose(); else if (on("data-story-new")) create();
+      if (on("data-add-new")) choose(); else if (on("data-story-new")) create(); else if ((b = on("data-ps-emo"))) emoji(b);
       else if ((b = on("data-ps-del"))) remove(b.dataset.psDel); else if ((b = on("data-ps-views"))) showViews(b.dataset.psViews); else if ((b = on("data-ps-open"))) openOne(b.dataset.psOpen); else if ((b = on("data-ps-share"))) share(b.dataset.psShare);
       else if ((b = on("data-ps-flag"))) { const s = all.find((x) => x.id === b.dataset.psFlag); window.MAStories.close(); if (s) window.MAPosts.report({ path: "stories/" + s.id, id: s.id, uid: s.uid, name: s.name, text: s.alt || (s.kind === "vid" ? "Story vidéo" : "Story photo"), what: "story" }); }
     });

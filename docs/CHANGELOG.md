@@ -17,11 +17,17 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Textes et images à placer au doigt, taille du texte réglable.
 - Pour 12 h, 24 h ou 2 jours, puis elles sont effacées pour de bon.
 - Pour tous les pilotes ou seulement tes abonnés.
+- Réponds à une story par un message ou réagis avec un emoji : l'auteur le reçoit en privé.
+- Les bulles défilent d'un bord à l'autre de l'écran.
 
 ## Chat et partage
 - Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
 - Partage un post ou une story en privé, dans un canal, par lien ou dans une autre appli.
 - Bouton « Envoyer un message » sur le profil des pilotes.
+
+## Rapidité
+- Site allégé partout, surtout sur téléphone : ouverture des pages, défilement, cartes et animations.
+- L'icône installée se met à jour correctement.
 
 ## Style
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.

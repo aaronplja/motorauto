@@ -9,12 +9,15 @@
   const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   let gyro = false, asked = false;
+  // cartes rares réellement à l'écran : elles seules reçoivent l'inclinaison (posée sur <html>, elle faisait recalculer tout le site 60 fois par seconde)
+  const near = new Set(), io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) near.add(e.target); else near.delete(e.target); })) : null;
 
   function decorate(scope) {
     (scope.querySelectorAll ? scope.querySelectorAll(SEL) : []).forEach((c) => {
       if (c.querySelector(":scope > .tcg-holo")) return;
       const h = document.createElement("i"); h.className = "tcg-holo"; h.setAttribute("aria-hidden", "true"); c.appendChild(h);
     });
+    if (asked && io && scope.querySelectorAll) scope.querySelectorAll(SEL).forEach((c) => io.observe(c));
     if (scope.matches && scope.matches(SEL) && !scope.querySelector(":scope > .tcg-holo")) { const h = document.createElement("i"); h.className = "tcg-holo"; h.setAttribute("aria-hidden", "true"); scope.appendChild(h); }
   }
   let queued = false;
@@ -35,16 +38,20 @@
   document.addEventListener("pointerleave", () => {}, { passive: true });
 
   // gyroscope : inclinaison du téléphone (iOS demande l'autorisation après un toucher)
+  let tx = 50, ty = 50, tiltRaf = 0;
   function onTilt(e) {
     if (e.gamma == null || e.beta == null) return;
     gyro = true;
     const x = Math.max(0, Math.min(100, 50 + (e.gamma / 45) * 50)), y = Math.max(0, Math.min(100, 50 + ((e.beta - 45) / 45) * 50));
-    root.style.setProperty("--tilt-x", x.toFixed(1) + "%"); root.style.setProperty("--tilt-y", y.toFixed(1) + "%");
-    root.classList.add("has-tilt");
+    if (tiltRaf || document.hidden || !near.size || (Math.abs(x - tx) < .8 && Math.abs(y - ty) < .8)) return; tx = x; ty = y;
+    tiltRaf = requestAnimationFrame(() => {
+      tiltRaf = 0; let n = 0;
+      near.forEach((c) => { if (!c.isConnected) { near.delete(c); io.unobserve(c); return; } if (n++ > 12) return; c.style.setProperty("--hx", tx.toFixed(1) + "%"); c.style.setProperty("--hy", ty.toFixed(1) + "%"); });
+    });
   }
   function startTilt() {
     if (asked || reduce() || !("DeviceOrientationEvent" in window)) return;
-    asked = true;
+    asked = true; if (!io) return; document.querySelectorAll(SEL).forEach((c) => io.observe(c));
     const D = window.DeviceOrientationEvent;
     if (typeof D.requestPermission === "function") D.requestPermission().then((r) => { if (r === "granted") window.addEventListener("deviceorientation", onTilt); }).catch(() => {});
     else window.addEventListener("deviceorientation", onTilt);

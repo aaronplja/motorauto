@@ -5,7 +5,8 @@
    Pour les cartes sans double indice (circuits, éditions spéciales, livrées, « ma voiture »),
    la bande prend les couleurs de la rareté.
    ========================================================================== */
-html .tcg { --ic: var(--rc); --ip: var(--rc2); --band: 22cqw; --pho: 75cqw; --fz: #13201a; background: var(--fz); }
+/* --band et --pho en % (de la carte, format 5:7) et non en cqw : même dessin, mais la mise en page des grilles est dix fois plus rapide */
+html .tcg { --ic: var(--rc); --ip: var(--rc2); --band: 22%; --pho: 53.5714%; --fz: #13201a; background: var(--fz); }
 html #tcg-grid .tcg { background: var(--fz); }
 /* anneau dégradé qui suit la silhouette */
 html .tcg::before { content: ""; position: absolute; inset: 0; z-index: 8; padding: 0; border-radius: 0; pointer-events: none; -webkit-mask: none; mask: none;
@@ -41,15 +42,16 @@ html .tcg .tcg-body::before { content: ""; position: absolute; left: 0; right: 0
 html .tcg .tcg-brand { font-size: max(5px, 3.5cqw); font-weight: 800; letter-spacing: .16em; color: rgba(255, 255, 255, .55); }
 html .tcg .tcg-name { margin-top: .6cqw; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: max(7px, 7.2cqw); line-height: 1.04; letter-spacing: 0; text-shadow: none; -webkit-line-clamp: 2; }
 /* trois jauges */
-html .tcg .tcg-stats { display: grid; grid-template-columns: 1fr; gap: 2.5cqw; margin-top: 2.4cqw; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
-html .tcg .tcg-stats span { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: .8cqw; row-gap: 1.1cqw; padding: 0; min-width: 0; }
+html .tcg .tcg-stats { display: flex; flex-direction: column; gap: 2.5cqw; margin-top: 2.4cqw; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
+/* lignes en flex : des grilles imbriquées multipliaient les calculs de mise en page */
+html .tcg .tcg-stats span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.1cqw .8cqw; padding: 0; min-width: 0; } html .tcg .tcg-stats:not(.tcg-cstats) span > em { flex: 1 1 0; min-width: 0; } html .tcg .tcg-stats:not(.tcg-cstats) span > i { flex: 0 0 100%; }
 html .tcg .tcg-stats em { font-style: normal; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html .tcg .tcg-stats b { font-size: max(6px, 4.7cqw); font-weight: 800; color: #fff; line-height: 1.1; text-align: right; overflow: visible; }
 html .tcg .tcg-stats u { text-decoration: none; font-size: max(4px, 3.2cqw); color: rgba(255, 255, 255, .55); }
 html .tcg .tcg-stats i { position: relative; grid-column: 1 / -1; left: auto; bottom: auto; height: 2.3cqw; min-height: 1px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
 html .tcg .tcg-stats i::after { background: linear-gradient(90deg, var(--ic), var(--ip)); }
 /* circuits : trois valeurs en ligne */
-html .tcg .tcg-cstats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
+html .tcg .tcg-cstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
 html .tcg .tcg-cstats span { display: grid; grid-template-columns: 1fr; text-align: left; }
 html .tcg .tcg-cstats b { text-align: left; font-size: max(6px, 4.4cqw); overflow: hidden; text-overflow: ellipsis; }
 html .tcg .tcg-note { font-size: max(5px, 3.6cqw); }
@@ -60,7 +62,7 @@ html .tcg .tcg-pips i.on { background: #fff; }
 /* pastilles qui flottent sur la photo (à droite de la bande) */
 html .tcg .tcg-no, html .tcg-mythic.tcg-dual .tcg-no { top: 2.4cqw; left: calc(var(--band) + 2.4cqw); right: auto; }
 html .tcg .tcg-pics { left: calc(var(--band) + 2.4cqw); top: 11cqw; }
-html .tcg .tcg-new-pill { left: calc(var(--band) + 2.4cqw); bottom: calc(140cqw - var(--pho) + 2.4cqw); }
+html .tcg .tcg-new-pill { left: calc(var(--band) + 2.4cqw); bottom: calc(100% - var(--pho) + 2.4cqw); }
 html .tcg-dual .tcg-dup { top: 11cqw; }
 html .tcg-dual .tcg-wish { top: 21cqw; }
 /* petites cartes : les libellés des jauges disparaissent, seules les valeurs restent */

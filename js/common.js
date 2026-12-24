@@ -601,24 +601,18 @@
   function fixHubGrids() {
     hubQueued = false;
     document.querySelectorAll(".hub-grid").forEach((g) => {
-      let col = 0, prev = null;
+      let col = 0, prev = null; const wide = new Set();
       [...g.children].forEach((t) => {
-        t.classList.remove("hub-wide");
-        if (t.classList.contains("hub-feature") || t.classList.contains("hub-full")) { if (col === 1 && prev) prev.classList.add("hub-wide"); col = 0; prev = null; return; }
+        if (t.classList.contains("hub-feature") || t.classList.contains("hub-full")) { if (col === 1 && prev) wide.add(prev); col = 0; prev = null; return; }
         col ^= 1; prev = t;
         if (col === 0) prev = null;
       });
-      if (col === 1 && prev) prev.classList.add("hub-wide");
+      if (col === 1 && prev) wide.add(prev);
+      [...g.children].forEach((t) => { if (t.classList.contains("hub-wide") !== wide.has(t)) t.classList.toggle("hub-wide"); });   // on n'écrit que ce qui change
     });
   }
   new MutationObserver(() => { if (!hubQueued) { hubQueued = true; requestAnimationFrame(fixHubGrids); } })
     .observe(document.documentElement, { childList: true, subtree: true });
   fixHubGrids();
 
-  // ----------------------------------------------------- hauteur d'écran mobile
-  // 100dvh couvre la plupart des cas ; cette variable sert de repli pour les anciens navigateurs.
-  function setVh() { document.documentElement.style.setProperty("--vh", window.innerHeight * 0.01 + "px"); }
-  setVh();
-  window.addEventListener("resize", setVh, { passive: true });
-  window.addEventListener("orientationchange", setVh, { passive: true });
 })();

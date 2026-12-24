@@ -124,7 +124,10 @@ const files = { "index.html": html, "css/bundle.min.css": cssOut };
   const hs = Array.from(new Set([].concat(...pages.map(inline)).map((b) => "'sha256-" + crypto.createHash("sha256").update(b, "utf8").digest("base64") + "'"))).sort();
   const vj = fs.readFileSync(path.join(root, "vercel.json"), "utf8");
   const vjNew = vj.replace(/script-src 'self'(?: 'sha256-[^']+'| 'unsafe-inline')*/, "script-src 'self' " + hs.join(" "));
-  if (vjNew !== vj) files["vercel.json"] = vjNew;
+  // photos du site : gardées un jour par le téléphone, puis revérifiées en arrière-plan ; fichiers à la demande (?v=…) : gardés un an
+  const vo = JSON.parse(vjNew), put = (source, value) => { if (!vo.headers.some((h) => h.source === source)) vo.headers.splice(2, 0, { source, headers: [{ key: "Cache-Control", value }] }); };
+  put("/img/(.*)", "public, max-age=86400, stale-while-revalidate=2592000"); put("/js/lazy-(.*)\\.min\\.js", "public, max-age=31536000, immutable");
+  const vjOut = JSON.stringify(vo, null, 2) + (/\n$/.test(vj) ? "\n" : ""); if (vjOut !== vj) files["vercel.json"] = vjOut;
 }
 // ADD-208 : flux RSS des Nouveautés, généré depuis js/news-seed.js (20 dernières entrées, en français)
 {

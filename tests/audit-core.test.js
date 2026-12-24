@@ -20,7 +20,7 @@ ok("puces de la carte : texte foncé sur fond translucide", () => assert(/\.mm-b
 ok("paliers argent/or lisibles en clair et en sombre", () => { const c = read("css/components/plus.css"); assert(/\.ac-t\.silver b \{ color: #55657a; \}/.test(c) && /data-tone="dark"\] \.ac-t\.gold b/.test(c)); });
 
 // 3. bouton « ? » : place réservée en haut à droite de l'en-tête
-ok("bouton ? : marge réservée dans l'en-tête de page", () => assert(/\.page-head:has\(> \.guide-help\) > :not\(\.page-head-actions\):not\(\.guide-help\) \{ padding-right: 50px; \}/.test(read("css/components/guides.css"))));
+ok("bouton ? : marge réservée dans l'en-tête de page", () => assert(/\.page-head\.has-help > [^{]*\{[^}]*padding-right: 50px/.test(read("css/components/guides.css"))));
 
 // 4. défis : une réponse serveur vide ne fait plus planter la route
 ok("défis : réponse sans « items » → message d'erreur, pas d'exception", () => assert(/Array\.isArray\(weekly\.items\)\) throw new Error/.test(read("js/game/play.js"))));

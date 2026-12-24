@@ -64,7 +64,7 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 
 /* ===== Mobile : zones tactiles ≥ 44 px (barre du haut et barre de navigation inchangées) ===== */
 @media (pointer: coarse), (max-width: 720px) {
-  :is(.bs-chip, .chip, .filter-pill, .seg-btn, .tr-tab, .cg-recycle, .social-count, .secondary-destructive-btn, .link-more, .gh-chal-link, .ui-more-btn, .cta-btn, .custom-select, .qz-tabs button, .page-btn):not(.app-header *, [class*="dock"] *) { min-height: var(--ui-tap); }
+  :is(.bs-chip, .chip, .filter-pill, .seg-btn, .tr-tab, .cg-recycle, .social-count, .secondary-destructive-btn, .link-more, .gh-chal-link, .ui-more-btn, .cta-btn, .custom-select, .qz-tabs button, .page-btn):not(.app-header *, .dock *) { min-height: var(--ui-tap); }
   .guide-help { min-width: var(--ui-tap); min-height: var(--ui-tap); }
 }
 

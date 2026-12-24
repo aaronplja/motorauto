@@ -53,13 +53,13 @@
 
   // ------------------------------------------------------------------ fil
   function rows(r) {
-    const out = [], group = r.c.type !== "private", l = r.list().filter((m) => !K.blocked(m.uid)); let day = "", bar = !r.since;
+    const out = [], group = r.c.type !== "private", peer = group ? "" : K.name(r.c), l = r.list().filter((m) => !K.blocked(m.uid)); let day = "", bar = !r.since;
     const near = (a, b) => a && b && a.uid === b.uid && Math.abs(K.at(a) - K.at(b)) < 300000 && new Date(K.at(a)).toDateString() === new Date(K.at(b)).toDateString();
     if (r.more) out.push(["older", `<div class="tk-older"><span class="ma-load" aria-hidden="true"></span></div>`]);
     l.forEach((m, i) => {
       const t = K.at(m), d = new Date(t).toDateString(); if (d !== day) { day = d; out.push(["d" + d, `<div class="tk-day"><span>${esc(K.day(t))}</span></div>`]); }
       let cut = false; if (!bar && t > r.since && m.uid !== K.me()) { bar = true; cut = true; out.push(["new", `<div class="tk-new"><span>${T("Nouveaux messages")}</span></div>`]); }
-      out.push([m.id, K.msgHtml(m, { first: cut || !near(l[i - 1], m), last: !near(m, l[i + 1]) }, group)]);
+      out.push([m.id, K.msgHtml(m, { first: cut || !near(l[i - 1], m), last: !near(m, l[i + 1]), peer }, group)]);
     });
     r.uploads.forEach((u) => out.push([u.id, K.upHtml(u)]));
     const s = l.length ? receipt(r, l[l.length - 1]) : ""; if (s) out.push(["seen", `<div class="tk-seen" role="status">${s}</div>`]);

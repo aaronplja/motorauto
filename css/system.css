@@ -105,12 +105,12 @@ button.is-busy::after { content: ""; display: inline-block; width: .95em; height
 html.ma-garage #page-home.page-on { display: flex; }
 
 /* UX-201 : le titre de la page Contact est un h1 (même aspect qu'avant) ; le h1 de l'accueil n'est affiché que si le hero est masqué (mode garage) */
-[data-page="contact"] h1:where(:not(.app-header *, [class*="dock"] *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.02; margin: .6rem 0 .8rem; }
+[data-page="contact"] h1:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.02; margin: .6rem 0 .8rem; }
 html:not(.ma-garage) #home-sr-h1 { display: none; }
 h1:focus, h1:focus-visible { outline: none; }
 
 /* UI-202 : plus aucun texte courant sous 12 px (les micro-libellés d'unité restent à 11 px) */
-small:where(:not(.app-header *, [class*="dock"] *)) { font-size: max(12px, .8em); }
+small:where(:not(.app-header *, .dock *)) { font-size: max(12px, .8em); }
 .spec-u { font-size: max(11px, .75rem); }
 .lap-meta { font-size: max(12px, .8rem); }
 

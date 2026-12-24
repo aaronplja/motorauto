@@ -84,7 +84,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#pub-banner-btn")) openBanner(); });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    setInterval(async () => { const i = $("settings-car-photo"); if (document.hidden || !i || !i.offsetParent || !C.user) return; await load(); paint(); }, 1200);
+    setInterval(async () => { if (document.body.dataset.page !== "settings") return; const i = $("settings-car-photo"); if (document.hidden || !i || !i.offsetParent || !C.user) return; await load(); paint(); }, 1200);
     document.addEventListener("ma:cars-changed", () => { loadedFor = ""; });
   });
 })();

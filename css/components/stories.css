@@ -1,7 +1,7 @@
 /* Stories de l'accueil : rangée de bulles + lecteur plein écran (js/home-stories.js, js/stories.js) */
 .home-stories { display: flex; gap: .95rem; min-height: 6.9rem; padding-block: .2rem .4rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .home-stories::-webkit-scrollbar { display: none; }
-html.ma-garage #page-home.page-on > .home-stories { order: 0; width: min(var(--st-w, 1360px), 100% - 2rem); margin-inline: auto; padding-inline: 0; }
+html.ma-garage #page-home.page-on > .home-stories { --hs-pad: max(1rem, (100% - var(--st-w, 1360px)) / 2); order: 0; box-sizing: border-box; width: 100%; max-width: none; margin-inline: 0; padding-inline: var(--hs-pad) !important; scroll-padding-inline: var(--hs-pad); }   /* la rangée va d'un bord à l'autre de l'écran, alignée au repos sur le reste de la page */
 html:not(.ma-garage) #page-home > .home-stories { padding-top: 1.4rem; }
 .hs-b { flex: none; display: grid; justify-items: center; align-content: start; gap: .4rem; width: 5.6rem; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; }
 /* forme de base : ronde. L'anneau et le contenu sont deux couches superposées */

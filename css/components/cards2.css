@@ -60,7 +60,8 @@
 .tcg.locked::before { background: linear-gradient(150deg, #64748b, #1e293b); }
 .tcg.locked .tcg-rar { background: #334155; }
 .tcg.locked .tcg-body { opacity: .85; }
-.tcg-ghost { filter: blur(8px) grayscale(.7) brightness(.7); transform: scale(1.18); }
+/* photo floutée d'une carte verrouillée : floutée en tout petit puis agrandie (même rendu, 25 fois moins de pixels à calculer) */
+.tcg .tcg-art img.tcg-ghost { width: 20%; height: 20%; margin: auto; filter: blur(1.6px) grayscale(.7) brightness(.7); transform: scale(5.9); }
 
 /* tailles */
 .tcg-mini { width: 96px; flex: none; }
@@ -69,6 +70,7 @@
 
 /* grille : rendu différé hors écran, aucune animation permanente */
 .tcg-grid { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 1rem .8rem; }
+.tcg-grid > .tcg { align-self: start; }   /* étirées par la grille, les cartes étaient mises en page plusieurs fois */
 .tcg-grid .tcg, .tcg-sentinel { content-visibility: auto; contain-intrinsic-size: auto 200px; }
 .tcg-grid.compact { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; }
 .tcg-grid.compact .tcg-stats, .tcg-grid.compact .tcg-note, .tcg-grid.compact .tcg-brand { display: none; }
@@ -248,7 +250,6 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
     radial-gradient(circle at var(--px) var(--py), rgba(255,255,255,.75), transparent 34%),
     linear-gradient(115deg, #ff5f6d 0%, #ffc371 18%, #7bffb2 36%, #5ac8fa 54%, #a78bfa 72%, #ff5f6d 90%);
   background-size: 100% 100%, 240% 240%; background-position: 0 0, var(--px) var(--py); transition: opacity .3s; }
-.has-tilt .tcg .tcg-holo { --px: var(--tilt-x, 50%); --py: var(--tilt-y, 30%); }
 .tcg-legendary .tcg-holo { opacity: .28; } .tcg-special .tcg-holo { opacity: .3; filter: saturate(.7); } .tcg-mythic .tcg-holo { opacity: .46; }
 .tcg:hover .tcg-holo, .tcg-big .tcg-holo { opacity: .62; }
 .tcg.locked .tcg-holo { display: none; }

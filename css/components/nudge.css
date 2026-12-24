@@ -6,10 +6,10 @@
 .nudge p { margin: 0; color: var(--color-secondary); font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
 .nudge-act { grid-column: 1 / -1; display: flex; gap: .6rem; margin-top: .75rem; } .nudge-act .cta-btn { flex: 1; min-width: 0; min-height: 46px; padding-inline: .6rem; }
 .nudge-x { position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted); font-size: 1.4rem; line-height: 1; cursor: pointer; } .nudge-x:focus-visible { outline: 2px solid var(--accent); }
-body:has(#push-ask) #ma-verify-bar { display: none; }
-body:has(.pe-layer, .modal-layer.active, .tcg-overlay, .sty) .nudge, html.on-chat .nudge { display: none; }
+body.ask-push #ma-verify-bar { display: none; }
+body.ov-open .nudge, html.on-chat .nudge { display: none; }
 @media (min-width: 1000px) { .nudge { left: 24px; right: auto; bottom: 24px; width: 440px; margin: 0; } }
-@media (max-width: 999px) { body:has(.nudge:not([hidden])) .fab-pack { display: none; } }
+@media (max-width: 999px) { body.nudge-on .fab-pack { display: none; } }
 @keyframes nudgeIn { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
 /* Réglages : même style, dans la page */

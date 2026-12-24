@@ -2698,5 +2698,12 @@
   "Qui peut la voir ?": "Who can see it?",
   "Cette story n'existe plus, ou elle est réservée aux abonnés.": "This story no longer exists, or it is for followers only.",
   "Tu n'as pas encore d'abonné : choisis « Tous ».": "You have no followers yet: choose “Everyone”.",
-  "Envoyer un message": "Send a message"
+  "Envoyer un message": "Send a message",
+  "Réagir à la story": "React to the story",
+  "Réagir avec": "React with",
+  "Répondre à": "Reply to",
+  "Répondre à la story": "Reply to the story",
+  "Réponse envoyée": "Reply sent",
+  "Réponse à ta story": "Reply to your story",
+  "Réponse à sa story": "Reply to their story"
 }]);

@@ -33,8 +33,10 @@
       } else pos = wrap.scrollLeft;
       wrapLoop();
     }
-    requestAnimationFrame(frame);
+    raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;   // hors de l'écran : plus rien ne tourne
   }
+  let raf = 0; const run = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  document.addEventListener("visibilitychange", run);
 
   // souris : glisser-déposer
   wrap.addEventListener("pointerdown", (e) => {
@@ -66,6 +68,6 @@
     if (e.key === "ArrowRight") { wrap.scrollLeft += 160; lastUser = now(); }
     if (e.key === "ArrowLeft") { wrap.scrollLeft -= 160; lastUser = now(); }
   });
-  if ("IntersectionObserver" in window) new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0 }).observe(wrap);
-  requestAnimationFrame(frame);
+  if ("IntersectionObserver" in window) new IntersectionObserver((en) => { visible = en[en.length - 1].isIntersecting; run(); }, { threshold: 0 }).observe(wrap);
+  run();
 })();

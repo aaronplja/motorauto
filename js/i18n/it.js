@@ -2698,5 +2698,12 @@
   "Qui peut la voir ?": "Chi può vederla?",
   "Cette story n'existe plus, ou elle est réservée aux abonnés.": "Questa storia non esiste più o è riservata ai follower.",
   "Tu n'as pas encore d'abonné : choisis « Tous ».": "Non hai ancora follower: scegli «Tutti».",
-  "Envoyer un message": "Invia un messaggio"
+  "Envoyer un message": "Invia un messaggio",
+  "Réagir à la story": "Reagisci alla storia",
+  "Réagir avec": "Reagisci con",
+  "Répondre à": "Rispondi a",
+  "Répondre à la story": "Rispondi alla storia",
+  "Réponse envoyée": "Risposta inviata",
+  "Réponse à ta story": "Risposta alla tua storia",
+  "Réponse à sa story": "Risposta alla sua storia"
 }]);

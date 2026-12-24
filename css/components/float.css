@@ -83,8 +83,8 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 
 /* boutons principaux : accent translucide, même liseré et reflet */
 .cta-btn.fill-btn, .btn-primary, .btn.primary, button.fill-btn, a.fill-btn {
-  background: color-mix(in srgb, var(--accent) 86%, transparent) !important; color: var(--on-accent) !important; border: 1px solid color-mix(in srgb, #fff 30%, transparent) !important;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.38), inset 0 0 16px rgba(255,255,255,.08), 0 12px 26px -12px var(--accent) !important; -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); }
+  background: color-mix(in srgb, var(--accent) 88%, var(--bg-surface)) !important; color: var(--on-accent) !important; border: 1px solid color-mix(in srgb, #fff 30%, transparent) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.38), inset 0 0 16px rgba(255,255,255,.08), 0 12px 26px -12px var(--accent) !important; }
 .cta-btn.fill-btn:disabled, .btn-primary:disabled { opacity: .5; box-shadow: none !important; }
 
 /* ---------- 3. onglets et barres de sélection : une pilule de verre, l'onglet actif est une pilule qui épouse la barre ---------- */
@@ -94,7 +94,8 @@ html .page-tabs .page-tab, html .page-tabs.fit .page-tab { border-radius: 999px 
 html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active, html .mkt-tabs .page-tab.active { background: var(--fl-pill) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; color: var(--accent); }
 html[data-tone="dark"] .page-tabs .page-tab.active, html[data-tone="dark"] .page-tabs.fit .page-tab.active { box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; }
 html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
-:has(> .seg-btn):not(.seg-btn) { padding: 4px; border-radius: 999px; background: var(--fl-bg); border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); gap: 2px; align-items: stretch; }
+/* jamais « :has(> .seg-btn) » sans classe devant : chaque bloc ajouté ferait recalculer les styles de tout le site */
+:is(.seg-switch, .dv-lv):not(.seg-btn) { padding: 4px; border-radius: 999px; background: var(--fl-bg); border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); gap: 2px; align-items: stretch; }
 .seg-btn { border-color: transparent !important; box-shadow: none; background: none !important; border-radius: 999px !important; }
 .seg-btn.active { background: var(--fl-pill) !important; border-color: var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); color: var(--accent) !important; }
 
@@ -114,13 +115,13 @@ input[type="search"]:focus, select:focus, .combo-input:focus { border-color: var
 
 /* ---------- 5. serif (Instrument Serif) : moins étiré vers le haut ---------- */
 /* la police est étroite et haute : on enlève le crénage serré, on aère l'interligne et on réduit un peu les très grands corps */
-h1:where(:not(.app-header *, [class*="dock"] *)), h2:where(:not(.app-header *, [class*="dock"] *)), h3:where(:not(.app-header *, [class*="dock"] *)),
-.page-title:where(:not(.app-header *, [class*="dock"] *)), .section-title:where(:not(.app-header *, [class*="dock"] *)), .dialog-title:where(:not(.app-header *, [class*="dock"] *)),
-.cta-copy h2:where(:not(.app-header *, [class*="dock"] *)), .bento-tile b:where(:not(.app-header *, [class*="dock"] *)) { letter-spacing: .004em; line-height: 1.1; word-spacing: .03em; }
-.hero-heroic-title:where(:not(.app-header *, [class*="dock"] *)) { letter-spacing: .002em; line-height: 1.06; font-size: clamp(2.5rem, 6.4vw, 4.9rem); }
-.sheet-big-title:where(:not(.app-header *, [class*="dock"] *)) { letter-spacing: .004em; line-height: 1.04; }
-.hero-stats dd:where(:not(.app-header *, [class*="dock"] *)), .sheet-kpis b:where(:not(.app-header *, [class*="dock"] *)), .sheet-stat b:where(:not(.app-header *, [class*="dock"] *)), [class*="big-stat"] b:where(:not(.app-header *, [class*="dock"] *)) { letter-spacing: .008em; }
-.page-title:where(:not(.app-header *, [class*="dock"] *)) { font-size: clamp(1.8rem, 4.6vw, 2.9rem); }
+h1:where(:not(.app-header *, .dock *)), h2:where(:not(.app-header *, .dock *)), h3:where(:not(.app-header *, .dock *)),
+.page-title:where(:not(.app-header *, .dock *)), .section-title:where(:not(.app-header *, .dock *)), .dialog-title:where(:not(.app-header *, .dock *)),
+.cta-copy h2:where(:not(.app-header *, .dock *)), .bento-tile b:where(:not(.app-header *, .dock *)) { letter-spacing: .004em; line-height: 1.1; word-spacing: .03em; }
+.hero-heroic-title:where(:not(.app-header *, .dock *)) { letter-spacing: .002em; line-height: 1.06; font-size: clamp(2.5rem, 6.4vw, 4.9rem); }
+.sheet-big-title:where(:not(.app-header *, .dock *)) { letter-spacing: .004em; line-height: 1.04; }
+.hero-stats dd:where(:not(.app-header *, .dock *)), .sheet-kpis b:where(:not(.app-header *, .dock *)), .sheet-stat b:where(:not(.app-header *, .dock *)), [class*="big-stat"] b:where(:not(.app-header *, .dock *)) { letter-spacing: .008em; }
+.page-title:where(:not(.app-header *, .dock *)) { font-size: clamp(1.8rem, 4.6vw, 2.9rem); }
 
 
 /* ---------- navigation compacte (1000–1279 px) : le même dock que sur mobile — icône au-dessus du libellé, pilule active — mais en haut ---------- */
@@ -192,3 +193,6 @@ html .brand-link { font-size: calc(var(--hb) * .4); }
 html .brand-link .brand-mark { fill: var(--accent); transition: transform .8s var(--ease-spring, cubic-bezier(.34,1.45,.56,1)); }
 html .brand-link:hover .brand-mark { transform: rotate(240deg); }
 @media (prefers-reduced-motion: reduce) { html .brand-link:hover .brand-mark { transform: none; } }
+
+/* téléphone et tablette : un seul flou à l'écran (la barre du bas). Chaque autre bouton « en verre » obligeait à refloutter le fond à chaque image du défilement. */
+@media (max-width: 999px) { html:root { --fl-blur: none; --fl-bg: color-mix(in srgb, var(--bg-surface) 90%, transparent); } }

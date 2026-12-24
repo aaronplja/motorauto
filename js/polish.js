@@ -5,23 +5,26 @@
   if (!body) return;
 
   // 1) le verrouillage du défilement ne peut pas « fuir » : il n'existe que si une fenêtre est réellement ouverte
+  const live = (c) => document.getElementsByClassName(c), MODALS = live("modal-layer"), TCG = live("tcg-overlay"), LIGHT = live("lightbox"), PE = live("pe-layer"), STY = live("sty"), NUDGE = live("nudge"), TRAY = live("compare-tray");
+  const some = (l, f) => { for (let i = 0; i < l.length; i++) if (f(l[i])) return true; return false; }, set = (c, on) => { if (body.classList.contains(c) !== on) body.classList.toggle(c, on); };
   function syncLocks() {
-    const modal = !!document.querySelector(".modal-layer.active");
-    const tcg = !!document.querySelector(".tcg-overlay.on, .tcg-overlay[data-kind]");
-    const light = !!document.querySelector(".lightbox");
-    body.classList.toggle("modal-open", modal);
-    if (!tcg) body.classList.remove("tcg-open");
-    if (!modal && !tcg && !light) { body.style.overflow = ""; body.style.position = body.style.position === "fixed" ? "" : body.style.position; }
+    const modal = some(MODALS, (m) => m.classList.contains("active")), tcg = TCG.length > 0, light = LIGHT.length > 0;
+    set("modal-open", modal); if (!tcg) set("tcg-open", false);
+    // remplace des règles « body:has(…) » : elles faisaient recalculer les styles de toute la page au moindre ajout
+    set("ov-open", modal || tcg || PE.length > 0 || STY.length > 0); set("ask-push", !!document.getElementById("push-ask")); set("nudge-on", some(NUDGE, (n) => !n.hidden)); set("tray-on", some(TRAY, (n) => !n.hidden));
+    if (!modal && !tcg && !light) { if (body.style.overflow) body.style.overflow = ""; if (body.style.position === "fixed") body.style.position = ""; }
   }
   let pending = false;
-  new MutationObserver(() => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; syncLocks(); addOverlayClose(); }); })
-    .observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  const later = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; for (let i = 0; i < NUDGE.length; i++) if (!NUDGE[i].__w) { NUDGE[i].__w = 1; watch.observe(NUDGE[i], { attributes: true, attributeFilter: ["class", "hidden"] }); } syncLocks(); addOverlayClose(); }); };
+  new MutationObserver(later).observe(body, { subtree: true, childList: true });
+  // ouverture / fermeture : on n'écoute que les fenêtres concernées, pas chaque changement de classe du site
+  const watch = new MutationObserver(later); [MODALS, NUDGE, TRAY].forEach((l) => Array.from(l).forEach((n) => watch.observe(n, { attributes: true, attributeFilter: ["class", "hidden"] })));
   window.addEventListener("hashchange", () => { closeStrayOverlays(); setTimeout(syncLocks, 50); });
   window.addEventListener("pageshow", syncLocks);
 
   // 2) les surcouches plein écran (cartes, packs) ont toujours une croix de fermeture et se ferment au retour arrière
   function addOverlayClose() {
-    document.querySelectorAll(".tcg-overlay").forEach((o) => {
+    Array.from(TCG).forEach((o) => {
       if (o.querySelector(".ov-x")) return;
       const b = document.createElement("button");
       b.type = "button"; b.className = "ov-x"; b.setAttribute("aria-label", "Fermer"); b.innerHTML = "&times;";
@@ -36,7 +39,7 @@
   // 3) les champs de saisie restent visibles quand le clavier mobile s'ouvre
   document.addEventListener("focusin", (e) => {
     const t = e.target;
-    if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest(".chat-composer, #chat-form")) return;
+    if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest(".chat-composer, #chat-form, .sty")) return;
     if (!window.matchMedia("(max-width: 900px)").matches) return;
     // seulement si le clavier le recouvre : un champ déjà visible ne fait plus bouger la page
     setTimeout(() => {
@@ -67,17 +70,17 @@
 /* Comportement d'application : barre du bas collée au bas de l'écran visible, pas de menu contextuel au toucher long */
 (function () {
   "use strict";
-  const vv = window.visualViewport;
+  const vv = window.visualViewport, bar = document.getElementById("mobile-touch-bar"); let last = "0px";
   const sync = () => {
     if (!vv) return;
     // écart entre le bas de la zone visible et le bas de la fenêtre de mise en page (zoom, clavier, rebond) : on y recale la barre fixe
     const shift = Math.round(vv.height + vv.offsetTop - window.innerHeight);
-    document.documentElement.style.setProperty("--vv-shift", (Math.abs(shift) > 1 && !document.body.classList.contains("kb-open") ? shift : 0) + "px");
+    const v = (Math.abs(shift) > 1 && !document.body.classList.contains("kb-open") ? shift : 0) + "px"; if (v === last) return; last = v;
+    if (bar) bar.style.setProperty("--vv-shift", v);   // sur la barre seule : posée sur <html>, elle faisait recalculer toute la page à chaque image
   };
-  if (vv) { vv.addEventListener("resize", sync); vv.addEventListener("scroll", sync); }
+  if (vv) { let vr = 0; const soon = () => { if (!vr) vr = requestAnimationFrame(() => { vr = 0; sync(); }); }; vv.addEventListener("resize", soon); vv.addEventListener("scroll", soon); }
   window.addEventListener("orientationchange", () => setTimeout(sync, 250));
   window.addEventListener("pageshow", sync);
-  document.addEventListener("scroll", () => { if (vv && Math.abs(vv.height + vv.offsetTop - window.innerHeight) > 1) sync(); }, { passive: true });
   sync();
   // pas de menu « ouvrir dans un nouvel onglet / copier l'image » au toucher long, sauf dans les champs de saisie et les textes autorisés
   const editable = (t) => !!(t && t.closest && t.closest("input, textarea, select, [contenteditable], .selectable, .msg-text, .b-text, .bubble"));

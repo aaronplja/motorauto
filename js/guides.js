@@ -145,7 +145,7 @@
     if (!host.classList.contains("page-head") && getComputedStyle(host).position === "static") host.style.position = "relative";
     const b = document.createElement("button"); b.type = "button"; b.className = "guide-help"; b.setAttribute("aria-label", "Afficher l'aide de cette page"); b.title = "Aide"; b.textContent = "?";
     b.addEventListener("click", () => open(keyOf((window.Router && window.Router.current()) || route) || key, true));
-    host.appendChild(b);
+    host.appendChild(b); host.classList.add("has-help");
   }
   function settingsReset(route) {
     if (route.name !== "settings") return;

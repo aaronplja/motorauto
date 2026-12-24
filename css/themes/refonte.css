@@ -482,7 +482,6 @@ body:not([data-admin-todo="0"])[data-admin-todo] .page-tab[data-tab="tableau"]::
 .play-back { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .1rem .55rem; font-weight: 700; font-size: .88rem; color: var(--accent); text-decoration: none; }
 .play-back:hover { text-decoration: underline; }
 /* le bouton flottant « Éditeur » (admin) passe sous la feuille du compte quand elle est ouverte */
-body:has(.me-layer.on) .ed-fab { display: none; }
 /* recherche rapide : la croix native de Safari doublait notre bouton « × » */
 .spot-field input::-webkit-search-cancel-button, .spot-field input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 /* retour « ‹ Jouer » : un bouton à sa taille, pas une barre pleine largeur */

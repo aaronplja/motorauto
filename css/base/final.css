@@ -65,5 +65,5 @@ body[data-comm-tab="evenements"] #events-map-wrap{display:none!important}
 
 /* petits téléphones (≤ 380 px) : le texte d'accueil ne déborde plus */
 .hero-copy{min-width:0;max-width:100%}
-@media (max-width:380px){.hero-heroic-title:where(:not(.app-header *,[class*="dock"] *)){font-size:clamp(2rem,10.2vw,2.6rem)!important}.hero-heroic-title .ht-line{white-space:normal}}
+@media (max-width:380px){.hero-heroic-title:where(:not(.app-header *,.dock *)){font-size:clamp(2rem,10.2vw,2.6rem)!important}.hero-heroic-title .ht-line{white-space:normal}}
 .ssn-back{min-height:36px;display:inline-flex;align-items:center;padding:0 4px}
