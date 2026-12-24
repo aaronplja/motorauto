@@ -18,6 +18,8 @@
     theme = MA.THEMES.indexOf(theme) >= 0 ? theme : "studio-creme";
     document.documentElement.setAttribute("data-theme", theme);
     document.querySelectorAll("[data-set-theme]").forEach((t) => { const on = t.dataset.setTheme === theme; t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on)); });
+    // application installée sur Android : la bande du bas prend la couleur écrite dans le manifeste, il y en a donc un par thème (créés par scripts/build.js)
+    const mf = document.querySelector('link[rel="manifest"]'), url = "manifest" + (theme === "studio-creme" ? "" : "-" + theme) + ".webmanifest?v=petrole2"; if (mf && mf.getAttribute("href") !== url) mf.setAttribute("href", url);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) requestAnimationFrame(() => { meta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg-core").trim() || "#09090b"; });
   };

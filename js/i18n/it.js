@@ -2705,5 +2705,9 @@
   "Répondre à la story": "Rispondi alla storia",
   "Réponse envoyée": "Risposta inviata",
   "Réponse à ta story": "Risposta alla tua storia",
-  "Réponse à sa story": "Risposta alla sua storia"
+  "Réponse à sa story": "Risposta alla sua storia",
+  "Gel": "Congela",
+  "Points": "Punti",
+  "Tu gagnes": "Hai vinto",
+  "1 tour gratuit par jour": "1 giro gratis al giorno"
 }]);

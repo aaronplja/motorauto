@@ -2705,5 +2705,9 @@
   "Répondre à la story": "Auf die Story antworten",
   "Réponse envoyée": "Antwort gesendet",
   "Réponse à ta story": "Antwort auf deine Story",
-  "Réponse à sa story": "Antwort auf die Story"
+  "Réponse à sa story": "Antwort auf die Story",
+  "Gel": "Frost",
+  "Points": "Punkte",
+  "Tu gagnes": "Du gewinnst",
+  "1 tour gratuit par jour": "1 Gratis-Dreh pro Tag"
 }]);

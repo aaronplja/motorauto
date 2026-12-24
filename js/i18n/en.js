@@ -2705,5 +2705,9 @@
   "Répondre à la story": "Reply to the story",
   "Réponse envoyée": "Reply sent",
   "Réponse à ta story": "Reply to your story",
-  "Réponse à sa story": "Reply to their story"
+  "Réponse à sa story": "Reply to their story",
+  "Gel": "Freeze",
+  "Points": "Points",
+  "Tu gagnes": "You win",
+  "1 tour gratuit par jour": "1 free spin per day"
 }]);

@@ -159,6 +159,11 @@ if (process.argv.includes("--check")) {
   if (bad.length) { console.error("Pas à jour : " + bad.join(", ") + "\n→ lance : node scripts/build.js"); process.exit(1); }
   console.log("OK : index.html et les bundles sont à jour."); process.exit(0);
 }
+// un manifeste par thème : sur Android, la bande sous le site installé et l'écran de lancement prennent sa couleur (js/common.js choisit le bon)
+{
+  const base = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8")), tk = fs.readFileSync(path.join(root, "css/themes/themes-studio.css"), "utf8");
+  ["studio-nuit", "neutre-clair", "neutre-sombre"].forEach((t) => { const c = (tk.slice(tk.indexOf('[data-theme="' + t + '"]')).match(/--bg-core:\s*(#[0-9a-f]{6})/i) || [])[1]; if (!c) throw new Error("couleur de fond introuvable : " + t); files["manifest-" + t + ".webmanifest"] = JSON.stringify(Object.assign({}, base, { background_color: c, theme_color: c }), null, 2) + "\n"; });
+}
 Object.keys(files).forEach((f) => { const p = path.join(root, f); if (files[f] === null) { fs.rmSync(p, { force: true }); return; } fs.writeFileSync(p, files[f]); });
 const kb = (n) => Math.round(n / 1024) + " Ko";
 console.log(`CSS : ${cssFiles.length} fichiers → 1 (${kb(cssOut.length)})`);

@@ -3,7 +3,7 @@
  * MOTORAUTO — fabrique « motorauto.apk » (icône MOTORAUTO, nom propre) en une commande.
  *   node scripts/make-apk.js            APK de test installable tout de suite (debug)
  *   node scripts/make-apk.js release    APK signé si keystore.properties existe, + bundle .aab pour le Play Store
- * Étapes : site -> www, cap sync, icônes (assets/), correctif du projet Android (nom du fichier + nom affiché), Gradle, copie dans apk/.
+ * Étapes : site -> www, cap sync, icônes (assets/), correctif du projet Android (nom du fichier, nom affiché, barre de navigation transparente), Gradle, copie dans apk/.
  */
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -37,6 +37,13 @@ if (fs.existsSync(strings)) {
   let s = fs.readFileSync(strings, "utf8");
   s = s.replace(/(<string name="app_name">)[^<]*(<\/string>)/, "$1MOTORAUTO$2").replace(/(<string name="title_activity_main">)[^<]*(<\/string>)/, "$1MOTORAUTO$2");
   fs.writeFileSync(strings, s);
+}
+
+// 3) barre de navigation Android vraiment transparente : le site passe dessous, avec les gestes comme avec les trois boutons
+const styles = path.join(android, "app", "src", "main", "res", "values", "styles.xml");
+if (fs.existsSync(styles)) {
+  const s = fs.readFileSync(styles, "utf8"), add = ["navigationBarColor\">@android:color/transparent", "enforceNavigationBarContrast\">false"].filter((x) => s.indexOf(x.split("\"")[0]) < 0).map((x) => `        <item name="android:${x}</item>\n`).join("");
+  if (add) { fs.writeFileSync(styles, s.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>\s*?\n)/, "$1" + add)); console.log("styles.xml : barre de navigation transparente"); }
 }
 
 const gw = process.platform === "win32" ? "gradlew.bat" : "./gradlew";

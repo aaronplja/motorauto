@@ -38,25 +38,34 @@ html .cg-free .cg-gift.cg-daycard { padding: 1rem 1.2rem; background: color-mix(
 html .cg-daycard .cg-gback { box-shadow: 0 8px 16px -12px var(--accent); }
 html .cg-daycard .cg-gk { letter-spacing: .12em; font-size: .72rem; }
 
-/* ---------- roue du jour : couleurs du site, rayons fins, moyeu central ---------- */
-html .wh-box { gap: 1rem; padding: 1.4rem 1.2rem 1.2rem; border-radius: 28px; max-width: 380px; }
-html .wh-box h2 { margin: 0; font-size: 1.35rem; }
-html .wh-wrap { width: min(280px, 72vw); margin: .6rem 0 .2rem; }
-html .wh-wrap::after { content: ""; position: absolute; left: 50%; top: 50%; z-index: 2; width: 46px; height: 46px; translate: -50% -50%; border-radius: 50%; background: var(--bg-surface); border: 5px solid var(--accent); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .35); }
-html .wh-wheel { border: 0; box-shadow: 0 0 0 6px var(--accent), 0 0 0 9px var(--bg-surface), 0 22px 40px -18px rgba(0, 0, 0, .5);
-  background: conic-gradient(#cfe3d2 0 36deg, #f0d58c 0 72deg, #cfe3d2 0 108deg, #d8cdea 0 144deg, #cfe3d2 0 180deg, #c5e6ee 0 216deg, #cfe3d2 0 252deg, #f0d58c 0 288deg, #d8cdea 0 324deg, #f0b9a8 0 360deg); }
-html .wh-wheel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(20, 50, 30, .22) 0 .8deg, transparent .8deg 36deg); pointer-events: none; }
-html .wh-wheel span { font-size: 1.6rem; color: #1b2a20; translate: -50% -50%; transform: rotate(var(--a)) translateY(-98px) rotate(calc(var(--a) * -1)); }
-html .wh-pin { top: -18px; color: var(--accent); font-size: 1.7rem; }
-html .wh-res { margin: 0; min-height: 1.4em; font-size: 1rem; text-align: center; }
-html .wh-box .tcg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
-html .wh-box .cta-btn { min-width: 128px; min-height: 46px; justify-content: center; }
-html .wh-box .btn-ghost { background: var(--bg-elevated); border: 1px solid var(--stroke-line); box-shadow: none; color: var(--color-ink); }
-html .wh-box .fill-btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 10px 22px -12px var(--accent); }
-html .wh-box .fill-btn:disabled { opacity: .55; }
+/* ---------- roue du jour : mêmes traits et mêmes couleurs que les illustrations du site (dessin : js/game/hub-art.js) ---------- */
+html .wh-box { position: relative; display: grid; justify-items: center; gap: 1.1rem; width: 100%; max-width: 400px; margin: auto; padding: 1.5rem 1.2rem 1.3rem; border: 1px solid var(--stroke-line); border-radius: 30px; background: var(--bg-surface); color: var(--color-ink); box-shadow: var(--st-shadow, 0 24px 50px -30px rgba(0, 0, 0, .5)); }
+html .tcg-overlay[data-kind="wheel"] { display: grid !important; place-items: center !important; align-content: center !important; }
+html .wh-box h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+html .wh-wrap { position: relative; width: min(330px, 80vw); }
+.wh-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wh-rim { fill: color-mix(in srgb, var(--accent) 82%, #000); } .wh-bed { fill: var(--bg-surface); }
+.wh-bolts circle { fill: color-mix(in srgb, var(--on-accent, #fff) 78%, var(--accent)); }
+.wh-turn { transform-box: view-box; transform-origin: 0 0; will-change: transform; }
+.wh-p { stroke: var(--bg-surface); stroke-width: 2.6; stroke-linejoin: round; transition: opacity .35s; }
+.wh-s { color: var(--accent-ink, var(--accent)); transition: opacity .35s; } .wh-s .wh-p { fill: color-mix(in srgb, var(--accent) 17%, var(--bg-surface)); }
+.wh-s.a { color: var(--on-accent, #fff); } .wh-s.a .wh-p { fill: var(--accent); }
+.wh-s.top { color: #fff; } .wh-s.top .wh-p { fill: #c8412f; }
+.wh-i { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wh-s text { fill: currentColor; font: 700 9.6px/1 var(--font-sans, system-ui, sans-serif); }
+.wh-hub { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--accent) 82%, #000); stroke-width: 5; } .wh-rotor { fill: var(--accent); }
+.wh-pin { fill: #d94a3d; stroke: var(--bg-surface); stroke-width: 3; } .wh-eye { fill: var(--bg-surface); } .wh-needle { transform-box: view-box; transform-origin: 0 -152px; }
+.wh-box.won .wh-s:not(.win) { opacity: .32; }
+html .wh-res { display: grid; place-items: center; min-height: 4.4rem; margin: 0; width: 100%; text-align: center; } .wh-res p { margin: 0; color: var(--color-secondary); }
+.wh-won { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.3rem .7rem .7rem; border-radius: 99px; background: color-mix(in srgb, var(--accent) 13%, var(--bg-surface)); text-align: left; animation: whWon .5s cubic-bezier(.34, 1.45, .56, 1) both; }
+.wh-won i { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); } .wh-won svg { width: 27px; height: 27px; }
+.wh-won span { display: grid; gap: .1rem; } .wh-won small { color: var(--color-secondary); font-size: .85rem; } .wh-won b { font-size: 1.15rem; line-height: 1.2; }
+@keyframes whWon { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+html .wh-box > .cta-btn { width: 100%; max-width: 320px; min-height: 52px; justify-content: center; } html .wh-box > .cta-btn:disabled { opacity: .55; }
+@media (max-height: 640px) { html .wh-wrap { width: min(250px, 80vw); } }
+html[data-anim="reduced"] .wh-won { animation: none; }
 /* le bloc de la roue dans la boutique */
 html .cg-wheelblk .wh-row { gap: .9rem; }
-html .cg-wheelblk .wh-mini { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 1.6rem; }
 
 /* ---------- défis : menus repliables ---------- */
 details.acc.chal-acc { display: block; margin: 0 0 .8rem; border-radius: 20px; }

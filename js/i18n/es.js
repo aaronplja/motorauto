@@ -2705,5 +2705,9 @@
   "Répondre à la story": "Responder a la historia",
   "Réponse envoyée": "Respuesta enviada",
   "Réponse à ta story": "Respuesta a tu historia",
-  "Réponse à sa story": "Respuesta a su historia"
+  "Réponse à sa story": "Respuesta a su historia",
+  "Gel": "Congelador",
+  "Points": "Puntos",
+  "Tu gagnes": "Ganas",
+  "1 tour gratuit par jour": "1 tirada gratis al día"
 }]);

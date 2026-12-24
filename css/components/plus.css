@@ -487,7 +487,7 @@ html .cg-free .cg-gift.cg-gift-art.ready { background: var(--bg-elevated); }
 .cg-gift-art.off > .hub-art { opacity: .45; filter: grayscale(.5); }
 /* Boutique : roue du jour */
 .cg-wheelblk { position: relative; overflow: hidden; min-height: 9.5rem; }
-.cg-wheelblk > .hub-art.hub-art-wheel { top: auto; bottom: 0; right: 0; transform: none; height: auto; width: 46%; max-width: none; }
+.cg-wheelblk > .hub-art.hub-art-wheel { top: auto; bottom: 0; right: 0; transform: none; height: auto; width: min(46%, 236px); max-width: none; }
 .cg-wheelblk .cg-bh, .cg-wheelblk .wh-row { position: relative; z-index: 1; max-width: 54%; }
 html .cg-wheelblk .wh-row { flex-direction: column; align-items: flex-start; gap: .6rem; }
 

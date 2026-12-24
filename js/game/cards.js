@@ -307,7 +307,7 @@
   }
   // ------------------------------------------------------------------ roue quotidienne et calendrier de l'Avent
   const WHEEL_SEG = ["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"];
-  const WHEEL_ICON = { dust: "💎", pack: "🎁", freeze: "❄️", pts: "⭐", card: "🃏" };
+  const WHEEL_NAME = { dust: "Cristaux", pack: "Pack", freeze: "Gel", pts: "Points", card: "Carte" };
   function wheelHtml() {
     if (!doc || !C.user) return "";
     const ready = doc.wheelDay !== day();
@@ -316,23 +316,37 @@
   }
   function wheelOpen() {
     if (busy || !C.requireLogin()) return;
-    const o = mountOverlay("wheel", "Roue du jour", `<div class="wh-box"><h2>🎡 Roue du jour</h2><div class="wh-wrap"><i class="wh-pin" aria-hidden="true">▼</i><div class="wh-wheel" id="wh-wheel">${WHEEL_SEG.map((k, i) => `<span style="--a:${i * 36 + 18}deg">${WHEEL_ICON[k]}</span>`).join("")}</div></div><p class="wh-res" id="wh-res" aria-live="polite">Lance la roue !</p><div class="tcg-actions"><button type="button" class="cta-btn fill-btn" id="wh-go">Tourner</button><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div>`);
+    const A = window.MAEmoji.hubArt, names = {}; Object.keys(WHEEL_NAME).forEach((k) => { names[k] = C.esc(window.MAI18n ? window.MAI18n.t(WHEEL_NAME[k]) : WHEEL_NAME[k]); });
+    const o = mountOverlay("wheel", "Roue du jour", `<div class="wh-box"><h2>Roue du jour</h2><div class="wh-wrap"><svg class="wh-svg" id="wh-wheel" viewBox="-152 -170 304 322" aria-hidden="true">${A.wheel(WHEEL_SEG, names)}<g class="wh-needle">${A.PIN}</g></svg></div>
+      <div class="wh-res" id="wh-res" aria-live="polite"><p>1 tour gratuit par jour</p></div><button type="button" class="cta-btn fill-btn" id="wh-go">Tourner la roue</button></div>`);
+    const turnEl = o.querySelector(".wh-turn"), pin = o.querySelector(".wh-needle"), go = o.querySelector("#wh-go");
+    /** la roue ralentit jusqu'à l'angle voulu ; la pointe bute sur chaque part */
+    const spin = (to, ms, done) => {
+      let t0 = 0, last = 0; const step = 360 / WHEEL_SEG.length;
+      const frame = (t) => {
+        if (!o.isConnected) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms), a = to * (1 - Math.pow(1 - k, 3.4));
+        turnEl.style.transform = "rotate(" + a.toFixed(2) + "deg)";
+        const n = Math.floor(a / step); if (n !== last) { last = n; if (pin.animate) pin.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-9deg)", offset: .3 }, { transform: "rotate(0deg)" }], { duration: 170, easing: "ease-out" }); }
+        if (k < 1) requestAnimationFrame(frame); else done();
+      };
+      requestAnimationFrame(frame);
+    };
     o.addEventListener("click", async (e) => {
       if (e.target === o || e.target.closest("[data-close]")) return closeOverlay();
-      if (!e.target.closest("#wh-go") || busy) return;
-      busy = true; const go = o.querySelector("#wh-go"); go.disabled = true;
+      if (!e.target.closest("#wh-go") || busy || go.dataset.done) return;
+      busy = true; go.disabled = true;
       try {
         const r = await API("spinWheel"), pr = r.prize, idx = []; WHEEL_SEG.forEach((k, i) => { if (k === pr.k) idx.push(i); });
-        const seg = idx[Math.floor(Math.random() * idx.length)] || 0, turn = 360 * 5 + (360 - (seg * 36 + 18));
-        const w = o.querySelector("#wh-wheel"); w.style.setProperty("--to", turn + "deg"); void w.offsetWidth; w.classList.add("spin"); buzz(15);
+        const seg = idx[Math.floor(Math.random() * idx.length)] || 0, to = 360 * 6 - (seg * 36 + 18) + (Math.random() * 22 - 11);   // s'arrête dans la part, jamais sur un trait
         applyDoc(r.doc);
-        setTimeout(() => {
-          const res = o.querySelector("#wh-res"); if (!res) return;
-          res.innerHTML = `<b>${WHEEL_ICON[pr.k]} Tu gagnes ${C.esc(pr.text)} !</b>`; buzz([30, 40, 60]);
-          if (pr.k === "card" && pr.cardId && cardObj(pr.cardId)) { go.textContent = "Voir la carte"; go.disabled = false; go.onclick = () => { closeOverlay(); setTimeout(() => showDetail(pr.cardId), 200); }; }
-          else go.hidden = true;
+        const still = document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        spin(to, still ? 1 : 4200, () => {
+          o.querySelector(".wh-box").classList.add("won"); o.querySelectorAll(".wh-s").forEach((x) => x.classList.toggle("win", x.dataset.i === String(seg)));
+          o.querySelector("#wh-res").innerHTML = `<div class="wh-won"><i>${A.lot(pr.k)}</i><span><small>Tu gagnes</small><b>${C.esc(pr.text)}</b></span></div>`;
+          go.dataset.done = "1"; go.disabled = false; const card = pr.k === "card" && pr.cardId && cardObj(pr.cardId);
+          go.textContent = card ? "Voir la carte" : "Super !"; go.onclick = () => { closeOverlay(); if (card) setTimeout(() => showDetail(pr.cardId), 200); };
           render();
-        }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 3600);
+        });
       } catch (er) { C.toast(er.message, "err"); go.disabled = false; }
       finally { busy = false; }
     });

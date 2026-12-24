@@ -21,6 +21,14 @@
   tone();
   new MutationObserver(() => requestAnimationFrame(tone)).observe(de, { attributes: true, attributeFilter: ["data-theme"] });
 
+  // ---- Android, site installé : Chrome peint lui-même la bande du bas et n'y laisse pas passer la page. Le bas de l'écran fond vers cette couleur : plus de coupure nette.
+  // Si Chrome laisse un jour la page passer dessous (marge basse > 0), rien n'est ajouté : la bande est alors vraiment transparente.
+  function strip() {
+    const on = /Android/i.test(navigator.userAgent) && !de.dataset.nativePlatform && matchMedia("(display-mode: standalone)").matches && !(parseFloat(getComputedStyle(de).getPropertyValue("--safe-bottom")) > 0);
+    de.classList.toggle("nav-strip", on);
+  }
+  strip(); window.addEventListener("load", () => setTimeout(strip, 600)); window.addEventListener("orientationchange", () => setTimeout(strip, 400));
+
   // ---- dock
   const bar = document.getElementById("mobile-touch-bar");
   let dock = null, bubble = null, drag = null, swallow = false, lastIdx = -1;

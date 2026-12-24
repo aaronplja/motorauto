@@ -28,6 +28,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 ## Rapidité
 - Site allégé partout, surtout sur téléphone : ouverture des pages, défilement, cartes et animations.
 - L'icône installée se met à jour correctement.
+- Android : le bas de l'écran prend la couleur de ton thème.
 
 ## Style
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
@@ -46,6 +47,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.
+- Roue du jour redessinée aux couleurs du site.
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
 - Les mini-jeux s'appellent maintenant Entraînement.
 - Invitations et recherche de bataille dans une fenêtre au centre.

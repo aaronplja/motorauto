@@ -9,6 +9,7 @@
   #mobile-touch-bar { all: unset !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 600 !important;
     display: flex !important; justify-content: center !important; box-sizing: border-box !important; padding: 0 14px max(6px, calc(var(--safe-bottom, 0px) - 12px)) !important;
     pointer-events: none !important; contain: layout style; }
+  html.nav-strip #mobile-touch-bar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 58px; background: linear-gradient(180deg, transparent, var(--bg-core) 92%); pointer-events: none; }
   #mobile-touch-bar .dock { pointer-events: auto; position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     width: min(100%, 420px); height: 64px; padding: 5px; border-radius: 32px; touch-action: pan-y; -webkit-user-select: none; user-select: none;
     transform-origin: 50% 100%; transform: translate3d(0, 0, 0) scale(1); will-change: transform;

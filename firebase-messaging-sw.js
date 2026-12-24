@@ -27,7 +27,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 // ---- Mode hors-ligne (ADD-103) : coquille de l'app + pages déjà vues, mises en cache à la volée.
-const CACHE = "ma-offline-aa2f8b75a9";
+const CACHE = "ma-offline-406945351c";
 const FILES = "ma-fichiers-1";                                     // photos et polices : gardées d'une mise à jour à l'autre
 const SHELL = ["/", "/index.html", "/css/bundle.min.css", "/manifest.webmanifest"];
 self.addEventListener("install", (e) => {
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // fiche d'installation et icônes : TOUJOURS le réseau (une ancienne icône ne peut plus revenir du cache)
-  if (/manifest\.webmanifest$|^\/assets\/icon/.test(path)) { e.respondWith(fetch(req, { cache: "no-cache" }).then((r) => keep(CACHE, req, r)).catch(() => caches.match(req))); return; }
+  if (/manifest[\w-]*\.webmanifest$|^\/assets\/icon/.test(path)) { e.respondWith(fetch(req, { cache: "no-cache" }).then((r) => keep(CACHE, req, r)).catch(() => caches.match(req))); return; }
   const fixed = url.searchParams.has("v") || path.startsWith("/fonts/");   // nom unique par version : jamais périmé, donc jamais redemandé
   const photo = /\.(jpe?g|png|webp|avif|gif|svg|woff2?)$/i.test(path), name = photo ? FILES : CACHE;
   e.respondWith(caches.open(name).then((c) => c.match(req).then((hit) => {
