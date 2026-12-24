@@ -99,10 +99,10 @@
     if (c.type !== "private") return; const ids = [K.me(), c.id].sort();
     K.C.db.collection("private_chats").doc(ids.join("_")).set({ uids: ids, lastUid, lastName: String(lastName).slice(0, 40), lastText: String(last || "").replace(/\s+/g, " ").slice(0, 120), lastAt: stamp() }, { merge: true }).catch(() => {});
   }
-  K.snippet = (m) => (m.text && m.share && m.share.k === "story" ? "⭕ " + m.text : m.text || (m.share ? (m.share.k === "story" ? "⭕ Story de " : "🖼️ Post de ") + (m.share.n || "Pilote") : m.mediaUrl ? "📷 Photo" : m.audioUrl ? "🎤 Message vocal" : m.tradeId ? "🃏 Proposition d'échange" : m.battleId ? "⚔️ Bataille de cartes" : m.carName ? (m.cardRarity ? "🃏 " : "🚗 ") + m.carName : ""));
+  K.snippet = (m) => (m.text && m.share && m.share.k === "story" ? "⭕ " + m.text : m.text || (m.share ? (m.share.k === "pack" ? "🎴 " + (m.share.x || "Pack") : (m.share.k === "story" ? "⭕ Story de " : "🖼️ Post de ") + (m.share.n || "Pilote")) : m.mediaUrl ? "📷 Photo" : m.audioUrl ? "🎤 Message vocal" : m.tradeId ? "🃏 Proposition d'échange" : m.battleId ? "⚔️ Bataille de cartes" : m.carName ? (m.cardRarity ? "🃏 " : "🚗 ") + m.carName : ""));
 
   // ------------------------------------------------------------------ conversation
-  function Room(c) { this.c = c; this.key = K.key(c); this.msgs = new Map(); this.uploads = []; this.group = new Map(); this.seenAt = 0; this.ready = false; this.more = false; this.busy = false; this.err = ""; this.since = 0; this.stops = []; this.stopT = 0; }
+  function Room(c) { this.c = c; this.key = K.key(c); this.msgs = new Map(); this.uploads = []; this.group = new Map(); this.seenAt = 0; this.ready = false; this.more = false; this.busy = false; this.err = ""; this.since = 0; this.stops = []; this.stopT = 0; this.typers = new Map(); }
   Room.prototype.list = function () { return Array.from(this.msgs.values()).sort((a, b) => K.at(a) - K.at(b) || (a.id < b.id ? -1 : 1)); };
   Room.prototype.put = function (d) { this.msgs.set(d.id, Object.assign({}, d.data({ serverTimestamps: "estimate" }), { id: d.id, wait: !!(d.metadata && d.metadata.hasPendingWrites) })); };
   Room.prototype.start = function () {
@@ -119,10 +119,10 @@
       else snap.docChanges({ includeMetadataChanges: true }).forEach((ch) => { if (ch.type !== "removed") this.put(ch.doc); else { const m = this.msgs.get(ch.doc.id); if (m && !(floor && K.at(m) <= floor)) this.msgs.delete(ch.doc.id); } });
       this.ready = true; this.err = ""; K.emit("room", this);
     }, (e) => { console.error("Chat :", e); this.err = e.code === "permission-denied" ? "Tu n'as pas accès à ces messages." : "Vérifie ta connexion, puis réessaie."; this.stop(); K.emit("room", this); }));
-    if (c.type === "private") this.stops.push(seenCol(c).doc(c.id).onSnapshot((d) => { this.seenAt = d.exists ? K.ms(d.data().at) : 0; K.emit("seen", this); }, () => {}));
-    else this.stops.push(seenCol(c).limit(200).onSnapshot((s) => { const g = new Map(); s.forEach((d) => { const v = d.data(), at = K.ms(v.at); if (at) g.set(d.id, { at, name: v.name || "Pilote" }); }); this.group = g; K.emit("seen", this); }, () => {}));
+    if (c.type === "private") this.stops.push(seenCol(c).doc(c.id).onSnapshot((d) => { this.seenAt = d.exists ? K.ms(d.data().at) : 0; this.writing(c.id, d.exists && d.data(), ""); K.emit("seen", this); }, () => {}));
+    else this.stops.push(seenCol(c).limit(200).onSnapshot((s) => { const g = new Map(); s.forEach((d) => { const v = d.data(), at = K.ms(v.at); if (at) g.set(d.id, { at, name: v.name || "Pilote" }); this.writing(d.id, v, v.name || "Pilote"); }); this.group = g; K.emit("seen", this); }, () => {}));
   };
-  Room.prototype.stop = function () { this.stops.forEach((f) => f()); this.stops = []; this.ready = false; };
+  Room.prototype.stop = function () { this.typers.forEach((x) => clearTimeout(x.t)); this.typers.clear(); this.stops.forEach((f) => f()); this.stops = []; this.ready = false; };
   /** quittée : on continue d'écouter 2 minutes (retour instantané), puis on libère la connexion mais on garde les messages */
   Room.prototype.rest = function () { clearTimeout(this.stopT); this.stopT = setTimeout(() => this.stop(), 120000); };
   Room.prototype.older = async function () {
@@ -132,11 +132,27 @@
     catch (_) { /* on réessaiera au prochain défilement */ }
     this.busy = false; K.emit("room", this); return true;
   };
+  // ------------------------------------------------------------------ « en train d'écrire »
+  // Porté par le document « vu » (w: true) : aucune écoute de plus. Rien n'est envoyé si le pilote masque sa présence.
+  const FRESH = 9000, BEAT = 4000; let typT = 0, typRoom = null, typOff = 0;
+  Room.prototype.writing = function (uid, v, name) {
+    if (uid === K.me()) return; const old = this.typers.get(uid); if (old) clearTimeout(old.t); this.typers.delete(uid);
+    if (!v || v.w !== true || K.blocked(uid) || Math.abs(Date.now() - (K.ms(v.at) || Date.now())) > 20000) return;
+    this.typers.set(uid, { name, t: setTimeout(() => { this.typers.delete(uid); K.emit("seen", this); }, FRESH) });
+  };
+  const mark = (r, w) => seenCol(r.c).doc(K.me()).set(Object.assign({ at: stamp() }, r.c.type === "private" ? {} : { name: K.myName() }, w ? { w: true } : {})).catch(() => {});
+  /** à chaque frappe (on = true) : au plus une écriture toutes les 4 s ; arrêt après l'envoi, un champ vidé ou 6 s sans frappe */
+  Room.prototype.typing = function (on) {
+    clearTimeout(typOff); if (on && window.MAPresence && window.MAPresence.isHidden()) return;
+    if (!on) { if (typRoom === this) { typRoom = null; typT = 0; mark(this, false); } return; }
+    if (typRoom && typRoom !== this) typRoom.typing(false);
+    typOff = setTimeout(() => this.typing(false), 6000); if (typRoom === this && Date.now() - typT < BEAT) return; typRoom = this; typT = Date.now(); mark(this, true);
+  };
   let seenT = 0, seenKey = "";
   /** « vu » : au plus une écriture toutes les 4 s, seulement si la page est regardée */
   Room.prototype.markSeen = function () {
     if (document.hidden || (seenKey === this.key && Date.now() - seenT < 4000)) return; seenT = Date.now(); seenKey = this.key;
-    seenCol(this.c).doc(K.me()).set(this.c.type === "private" ? { at: stamp() } : { at: stamp(), name: K.myName() }).catch(() => {});
+    seenCol(this.c).doc(K.me()).set(Object.assign({ at: stamp() }, this.c.type === "private" ? {} : { name: K.myName() }, typRoom === this ? { w: true } : {})).catch(() => {});
   };
   K.room = (c) => { const k = K.key(c); let r = K.rooms.get(k); if (!r) { r = new Room(c); K.rooms.set(k, r); } else r.c = c; return r; };
 

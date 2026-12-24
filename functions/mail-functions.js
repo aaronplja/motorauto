@@ -1,7 +1,7 @@
 "use strict";
 /**
  * MOTORAUTO — e-mails automatiques (Cloud Functions 2nd gen), activés par MAIL_ENABLED=true dans functions/.env.
- *   1. Connexion       : e-mail de bienvenue (1re connexion) ou de bon retour (après 12 h d'absence).
+ *   1. Connexion       : e-mail de bienvenue (1re connexion). Bon retour (après 12 h d'absence) : désactivé, sauf si le pilote coche la case dans ses réglages.
  *   2. Notifications   : un e-mail à chaque notification du site, plafonné à 6 par heure et par pilote.
  * Le pilote peut tout couper depuis Mon garage → Paramètres (champ emailNotifs du profil).
  */
@@ -50,8 +50,8 @@ async function recipient(uid) {
   if (!authUser || !authUser.email) return null;
   const p = profile.exists ? profile.data() : {};
   const pd = prefs && prefs.exists ? prefs.data() : {};
-  // préférences par type (ADD-206) : interrupteur général « emailNotifs », puis « emailLogin » (bon retour) et « emailEvent » (inscription à un événement)
-  return { email: authUser.email, name: p.username || authUser.displayName || "", optOut: (prefs && prefs.exists ? pd.emailNotifs : p.emailNotifs) === false, noLogin: pd.emailLogin === false, noEvent: pd.emailEvent === false };
+  // préférences par type (ADD-206) : interrupteur général « emailNotifs », puis « emailBack » (bon retour, désactivé par défaut : le pilote doit cocher la case) et « emailEvent » (inscription à un événement)
+  return { email: authUser.email, name: p.username || authUser.displayName || "", optOut: (prefs && prefs.exists ? pd.emailNotifs : p.emailNotifs) === false, back: pd.emailBack === true, noEvent: pd.emailEvent === false };
 }
 
 // ---- 1. connexion : bienvenue / bon retour --------------------------------------------------
@@ -67,7 +67,7 @@ exports.onLoginMail = onDocumentWritten(
     if (!first && now - (st.lastLoginMailAt || 0) < BACK_AFTER_MS) return;
     const who = await recipient(uid);
     if (!who) return;
-    if (!first && (who.optOut || who.noLogin)) return; // le premier message de bienvenue est toujours envoyé
+    if (!first && (who.optOut || !who.back)) return; // bon retour : seulement si le pilote l'a demandé ; le premier message de bienvenue est toujours envoyé
     const siteUrl = SITE_URL.value();
     // on marque AVANT d'envoyer : un doublon d'événement ne renvoie pas le message
     await stateRef.set({ welcomedAt: st.welcomedAt || now, lastLoginMailAt: now }, { merge: true });

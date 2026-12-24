@@ -14,7 +14,9 @@
     <description>Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.
 
 ## Accueil
-- Un fil pour partager photos (jusqu'à 10), vidéos, pensées, cartes, packs, chronos et fiches voiture, avec j'aime, commentaires, enregistrement et partage.
+- Un fil pour partager photos (jusqu'à 10), vidéos, pensées, cartes, packs, chronos et fiches voiture, avec j'aime, commentaires, enregistrement et partage, et le nombre de chacun sous chaque post.
+- Fil par 10 posts avec un bouton « Plus », en longueur ou en grille.
+- Commentaires : réponses, j'aime et mentions avec @. Les mentions marchent aussi dans les posts.
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
 - Les photos apparaissent en fondu, une fois prêtes.
@@ -29,7 +31,9 @@
 
 ## Chat et partage
 - Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
-- Partage un post ou une story en privé, dans un canal, par lien ou dans une autre appli.
+- Partage un post, une story ou le résultat d'un pack en privé ou dans un canal.
+- Trois points s'affichent quand un pilote est en train d'écrire.
+- Un nouveau message s'annonce en haut de l'écran, sur tout le site.
 - Bouton « Envoyer un message » sur le profil des pilotes.
 
 ## Rapidité
@@ -64,6 +68,7 @@
 ## Compte
 - Connexion et inscription en plein écran : nom de pilote, photo ou avatar, voiture, clair ou sombre.
 - Le catalogue reste ouvert à tous, sans compte.
+- L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
 
 ## Retirés
 - Pass de saison, sorties, mentorat et éditeur de mise en page.</description>

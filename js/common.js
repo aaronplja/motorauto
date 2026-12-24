@@ -296,6 +296,7 @@
     let panel = null, anchor = null, badge = null;
     const api = { activeLink: null };
 
+    const likeOf = (n) => (/#\/post\/[^/]+\/c/.test(n.link || "") ? "aime ton commentaire" : /#\/post\//.test(n.link || "") ? "aime ton post" : "aime ta voiture");
     const typeLabel = (n) => {
       const who = n.from || "Un pilote";
       if (n.type === "reply") return `${who} t'a répondu`;
@@ -303,7 +304,7 @@
       if (n.type === "dm") return `Message de ${who}`;
       if (n.type === "follow") return `${who} s'est abonné à toi`;
       if (n.type === "role") return "Grade d'administrateur";
-      if (n.type === "like") return `${who} aime ${/#\/post\//.test(n.link || "") ? "ton post" : "ta voiture"}`;
+      if (n.type === "like") return `${who} ${likeOf(n)}`;
       if (n.type === "comment") return `${who} a commenté`;
       if (n.type === "event") return `${who} participe à ta sortie`;
       if (n.type === "maint") return "Rappel d'entretien";
@@ -337,6 +338,7 @@
       listeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
     }
 
+    const when = (x) => (x && x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0);
     function start(u, firestore) {
       stop();
       user = u; db = firestore;
@@ -345,14 +347,15 @@
       const allowed = (n) => !window.MAPush || window.MAPush.allows(n.type);
       unsub = db.collection("users").doc(u.uid).collection("notifications").orderBy("createdAt", "desc").limit(30).onSnapshot((snap) => {
         const fresh = [];
-        if (loaded) snap.docChanges().forEach((ch) => { if (ch.type === "added") fresh.push(Object.assign({ id: ch.doc.id }, ch.doc.data({ serverTimestamps: "estimate" }))); });
+        // un nouveau message privé réécrit la même ligne (« modified ») : il doit prévenir aussi
+        if (loaded) snap.docChanges().forEach((ch) => { const x = ch.doc.data({ serverTimestamps: "estimate" }), old = items.find((y) => y.id === ch.doc.id); if (ch.type === "added" || (ch.type === "modified" && !x.read && (!old || when(old) !== when(x)))) fresh.push(Object.assign({ id: ch.doc.id }, ch.doc.data({ serverTimestamps: "estimate" }))); });
         items = snap.docs.map((d) => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" }))).filter(allowed);
         loaded = true;
         // déjà en train de lire la conversation concernée : inutile de notifier
         items.filter((n) => !n.read && api.activeLink && n.link === api.activeLink).forEach((n) => markRead(n.id));
         emit();
         fresh.filter((n) => allowed(n) && !n.read && !(api.activeLink && n.link === api.activeLink)).slice(0, 3)
-          .forEach((n) => MA.toast(`${typeLabel(n)}${n.text ? " : " + n.text : ""}`, "ok"));
+          .forEach((n) => { if (window.MANotifBanner) window.MANotifBanner.show(n, typeLabel(n), () => go(n)); else MA.toast(`${typeLabel(n)}${n.text ? " : " + n.text : ""}`, "ok"); });
       }, (err) => console.warn("Notifications indisponibles :", err.message));
     }
     function stop() {
@@ -444,7 +447,7 @@
     const VERB = { reply: "t'a répondu", mention: "t'a mentionné", dm: "a envoyé", follow: "s'est abonné à toi", like: "aime ta voiture", comment: "a commenté", event: "participe à ta sortie" };
     function headline(n) {
       const who = MA.esc(n.from || "Un pilote");
-      if (VERB[n.type]) return `<b>${who}</b> ${n.type === "like" && /#\/post\//.test(n.link || "") ? "aime ton post" : VERB[n.type]}${n.type === "dm" && n.text ? " :" : ""}`;
+      if (VERB[n.type]) return `<b>${who}</b> ${n.type === "like" ? likeOf(n) : VERB[n.type]}${n.type === "dm" && n.text ? " :" : ""}`;
       return `<b>${MA.esc(typeLabel(n))}</b>`;
     }
     const hueOf = (str) => { let h = 0; for (const c of String(str || "?")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -476,7 +479,7 @@
     function groupHead(n) {
       const f = (n._froms || []).filter(Boolean);
       if (!n._ids || n._ids.length < 2 || !VERB[n.type]) return null;
-      const verb = { like: /#\/post\//.test(n.link || "") ? "aiment ton post" : "aiment ta voiture", follow: "se sont abonnés à toi", event: "participent à ta sortie" }[n.type];
+      const verb = { like: likeOf(n).replace("aime", "aiment"), follow: "se sont abonnés à toi", event: "participent à ta sortie" }[n.type];
       const names = f.slice(0, 2).map((x) => "<b>" + MA.esc(x) + "</b>"), rest = n._ids.length - names.length;
       return names.join(", ") + (rest > 0 ? " et " + rest + " autre" + (rest > 1 ? "s" : "") : "") + " " + verb;
     }

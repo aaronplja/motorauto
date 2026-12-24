@@ -5,7 +5,7 @@
  * likes, commentaires, voitures, événements, annonces, chronos, photos stockées… puis le compte de connexion lui-même.
  * Les fonctions prennent leurs dépendances en paramètres pour rester testables (tests/delete.test.js).
  */
-const BY_UID = ["likes", "votes", "comments", "feed", "events", "rsvps", "reactions", "community_cars", "club_members", "club_posts", "posts", "post_likes", "post_comments",
+const BY_UID = ["likes", "votes", "comments", "feed", "events", "rsvps", "reactions", "community_cars", "club_members", "club_posts", "posts", "post_likes", "post_comments", "comment_likes", "post_shares",
   "listings", "contest_entries", "contest_votes", "suggestions", "contact_messages", "global_chat", "push_tokens", "pilot_locations"];
 const BY_OTHER = [["global_laps", "pilotUid"], ["reports", "reporterUid"], ["listing_reports", "reporterUid"], ["trades", "fromUid"], ["trades", "toUid"], ["referrals", "referrerUid"]];
 const BY_ID = ["collections", "collections_public", "bt_daily", "streaks", "wishlists", "weekly", "referrals", "mail_state", "login_events", "mutes", "notif_prefs", "global_seen", "presence", "guides", "pro_subs", "pro_grants"];

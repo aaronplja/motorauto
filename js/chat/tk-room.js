@@ -63,6 +63,7 @@
     });
     r.uploads.forEach((u) => out.push([u.id, K.upHtml(u)]));
     const s = l.length ? receipt(r, l[l.length - 1]) : ""; if (s) out.push(["seen", `<div class="tk-seen" role="status">${s}</div>`]);
+    if (r.typers.size) out.push(["typing", K.typeHtml(Array.from(r.typers.values()).map((x) => x.name), group)]);
     return out;
   }
   function receipt(r, last) {

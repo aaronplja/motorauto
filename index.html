@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=94e710eb8f","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=fb2bf9c508","chat":"js/lazy-chat.min.js?v=a52922b651"};</script>
-  <script defer src="js/bundle1.min.js?v=16b5251c53"></script>
+  <script>window.MA_LAZY={"admin":"js/lazy-admin.min.js?v=94e710eb8f","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=fb2bf9c508","chat":"js/lazy-chat.min.js?v=0ccc277fef"};</script>
+  <script defer src="js/bundle1.min.js?v=a11d366ebe"></script>
   <script defer src="js/bundle2.min.js?v=19d507f441"></script>
-  <script defer src="js/bundle3.min.js?v=b3fc3b259d"></script>
+  <script defer src="js/bundle3.min.js?v=91de40eaa0"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=ca578ba411">
+  <link rel="stylesheet" href="css/bundle.min.css?v=8adf7a00a2">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -119,7 +119,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page" id="page-home" data-page="home">
   <div class="stage-shell home-head"><header class="page-head hd hd-main"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title" id="home-hello"><span>Bonjour</span> <span data-no-i18n></span></p></header></div>
   <section class="stage-shell home-stories" id="home-stories" aria-label="À la une"></section>
-  <section class="stage-shell home-posts" id="home-posts" aria-label="Fil des pilotes" hidden><div class="posts-list" id="posts-feed" aria-live="off"></div><div class="posts-end" id="posts-end" hidden></div></section>
+  <section class="stage-shell home-posts" id="home-posts" aria-label="Fil des pilotes" hidden><div class="feed-bar" id="feed-bar" hidden><h2>Le fil</h2><div role="group" aria-label="Affichage du fil"><button type="button" data-fv="list" aria-pressed="true" aria-label="Afficher en longueur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13.500" width="16" height="7" rx="2"/></svg></button><button type="button" data-fv="grid" aria-pressed="false" aria-label="Afficher en grille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></svg></button></div></div><div class="posts-list" id="posts-feed" aria-live="off"></div><button type="button" class="cta-btn btn-ghost posts-end" id="posts-end" hidden>Plus</button></section>
   <h1 class="sr-only" id="home-sr-h1">MOTORAUTO — le fil des pilotes</h1>
 </div>
   <div class="page page-layer" id="page-cathub" data-page="cathub">

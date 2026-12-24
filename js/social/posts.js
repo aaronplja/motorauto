@@ -1,23 +1,27 @@
 /**
  * MOTORAUTO — posts des pilotes : fil de l'accueil, page d'un post (#/post/:id), posts d'un pilote (#/posts/:uid) et posts enregistrés.
- *   posts/{id}            { uid, name, avatar, type, text, media:[{u,w,h}], video:{u,w,h,p}, bg, data, nLikes, nCom, createdAt }
- *   post_likes/{id_uid}   { post, uid, createdAt }                 post_comments/{cid} { post, owner, uid, name, avatar, text, createdAt }
- *   users/{uid}/saved_posts/{id} { at }                            (privé)
+ *   posts/{id}            { uid, name, avatar, type, text, media:[{u,w,h}], video:{u,w,h,p}, bg, data, nLikes, nCom, nShares, nSaves, createdAt }
+ *   post_likes/{id_uid}   { post, uid, createdAt }                 post_comments/{cid} { post, owner, uid, name, avatar, text, parent?, nLikes?, createdAt }
+ *   comment_likes/{cid_uid} { c, post, uid, createdAt }        post_shares/{id_uid}    { post, uid, createdAt } (un partage compté par pilote)
+ *   users/{uid}/saved_posts/{id} { at, n: true si compté }         (privé)
  * type : photo · video · thought (pensée) · card · pack · lap (chrono) · car (fiche).
  * Les identifiants commencent par un temps inversé : trier par identifiant = du plus récent au plus ancien, sans index à créer.
  * L'écran de publication est dans js/social/post-composer.js.
  */
 (function () {
   "use strict";
-  const PAGE = 8, GRID = 30, STO = /^https:\/\/firebasestorage\.googleapis\.com\//;
+  const PAGE = 10, GRID = 30, VIEW = "ma_feed_view", STO = /^https:\/\/firebasestorage\.googleapis\.com\//;
   const REASONS = [["insulte", "Insultes / harcèlement"], ["spam", "Spam / publicité"], ["illegal", "Contenu choquant ou illégal"], ["perso", "Informations personnelles"], ["autre", "Autre"]];
   let C = null, layer = null;
-  const posts = new Map(), liked = new Map(), saved = new Set(); let savedFor = "";
+  const posts = new Map(), liked = new Map(), saved = new Map();   // saved : id → vrai si l'enregistrement est compté sur le post
+   let savedFor = "";
   const feed = { ids: [], last: null, end: false, busy: false, at: 0, err: false };
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const $ = (id) => document.getElementById(id);
   const esc = (s) => C.esc(String(s == null ? "" : s));
   const nf = (n) => Number(n || 0).toLocaleString("fr-FR");
+  /** nombre court : 950 · 1,2 k · 34 k */
+  const short = (n) => { n = Math.max(0, n | 0); return n < 1000 ? String(n) : (n < 10000 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)).toLocaleString("fr-FR") + " k"; };
   const med = (u) => (STO.test(String(u || "")) ? C.safeUrl(u) : "") || "";
   const tsMs = (t) => (t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : typeof t === "number" && t > 0 ? t : Date.now());
   const newId = () => String(9999999999999 - Date.now()).padStart(13, "0") + "_" + Array.from({ length: 8 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("");
@@ -72,12 +76,11 @@
     }
     return "";
   }
-  const likeTxt = (n) => nf(n) + " " + T("j'aime");
   function acts(p) {
-    const on = !!liked.get(p.id), sv = saved.has(p.id), n = Math.max(0, p.nLikes | 0), c = Math.max(0, p.nCom | 0);
-    return `<div class="po-acts"><button type="button" class="po-a like${on ? " on" : ""}" data-po-like aria-pressed="${on}" aria-label="${T("J'aime")}">${svg("heart")}</button><button type="button" class="po-a" data-po-com aria-label="${T("Commenter")}">${svg("com")}</button><button type="button" class="po-a" data-po-share aria-label="${T("Partager")}">${svg("share")}</button><button type="button" class="po-a save${sv ? " on" : ""}" data-po-save aria-pressed="${sv}" aria-label="${T("Enregistrer")}">${svg("save")}</button></div>
-      ${n ? `<p class="po-likes">${likeTxt(n)}</p>` : ""}${p.type !== "thought" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${esc(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
-      <button type="button" class="po-link" data-po-com>${c ? T(c > 1 ? "Voir les commentaires" : "Voir le commentaire") + " (" + nf(c) + ")" : T("Ajouter un commentaire")}</button>`;
+    const on = !!liked.get(p.id), sv = saved.has(p.id), c = Math.max(0, p.nCom | 0), btn = (cls, attr, k, name, n, press) => `<button type="button" class="po-a${cls}" ${attr}${press == null ? "" : ` aria-pressed="${press}"`} aria-label="${T(name)}${n ? " (" + nf(n) + ")" : ""}">${svg(k)}<span class="po-c" data-no-i18n>${n > 0 ? short(n) : ""}</span></button>`;
+    return `<div class="po-acts">${btn(" like" + (on ? " on" : ""), "data-po-like", "heart", "J'aime", p.nLikes | 0, on)}${btn("", "data-po-com", "com", "Commenter", c)}${btn("", "data-po-share", "share", "Partager", p.nShares | 0)}${btn(" save" + (sv ? " on" : ""), "data-po-save", "save", "Enregistrer", p.nSaves | 0, sv)}</div>
+      ${p.type !== "thought" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${esc(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
+      <button type="button" class="po-link" data-po-com>${c ? T(c > 1 ? "Voir les commentaires" : "Voir le commentaire") : T("Ajouter un commentaire")}</button>`;
   }
   function html(p) {
     const lb = label[p.type] || "", tag = C.MA && C.MA.admins && C.MA.admins.tag ? C.MA.admins.tag(p.uid) : "";
@@ -94,7 +97,7 @@
   async function mine(ids) {   // mes j'aime et mes enregistrements pour les posts affichés
     if (!C.user) { liked.clear(); return; }
     const u = C.user.uid;
-    if (savedFor !== u) { savedFor = u; saved.clear(); try { const s = await C.db.collection("users").doc(u).collection("saved_posts").limit(300).get(); s.docs.forEach((d) => saved.add(d.id)); } catch (_) { /* règles pas encore publiées */ } }
+    if (savedFor !== u) { savedFor = u; saved.clear(); try { const s = await C.db.collection("users").doc(u).collection("saved_posts").limit(300).get(); s.docs.forEach((d) => saved.set(d.id, d.data().n === true)); } catch (_) { /* règles pas encore publiées */ } }
     await Promise.all(ids.filter((id) => !liked.has(id)).map((id) => C.db.collection("post_likes").doc(id + "_" + u).get().then((s) => liked.set(id, !!s.exists)).catch(() => {})));
   }
   async function ready() { await Promise.all([Promise.resolve(C.catReady).catch(() => null), window.MACards && window.MACards.loadSpecials ? Promise.race([Promise.resolve(window.MACards.loadSpecials()).catch(() => null), new Promise((r) => setTimeout(r, 1500))]) : null]); }
@@ -112,20 +115,28 @@
       const [s] = await Promise.all([q.get(), ready()]), L = s.docs.map(keep);
       if (reset) { feed.ids = []; liked.clear(); }
       await mine(L.map((p) => p.id));
-      if (reset) box.innerHTML = "";
       feed.last = s.docs[s.docs.length - 1] || feed.last; feed.end = L.length < PAGE; feed.at = Date.now(); feed.err = false; feed.ids = feed.ids.concat(L.map((p) => p.id));
-      mount(box, L);
+      paintFeed(reset ? null : L);
       if (!feed.ids.length) box.innerHTML = `<div class="po-empty"><b>${T("Le fil est encore vide")}</b><p>${T("Publie le premier post : une photo, une vidéo, une carte, un chrono ou une simple pensée.")}</p><button type="button" class="cta-btn fill-btn" data-post-new>${T("Ajouter un post")}</button></div>`;
     } catch (e) {
       console.warn("Posts :", e && e.message); feed.err = true;
       if (!feed.ids.length) box.innerHTML = `<div class="po-empty"><p>${T("Le fil est momentanément indisponible.")}</p><button type="button" class="cta-btn btn-ghost" data-posts-retry>${T("Réessayer")}</button></div>`;
     }
-    feed.busy = false; const end = $("posts-end"); if (end) end.hidden = feed.end || feed.err || !feed.ids.length;
+    feed.busy = false; foot();
+  }
+  // deux vues : en longueur (un post sous l'autre) ou en grille ; le choix est gardé sur l'appareil
+  const view = () => { try { return localStorage.getItem(VIEW) === "grid" ? "grid" : "list"; } catch (_) { return "list"; } };
+  function foot() { const b = $("posts-end"); if (b) { b.hidden = feed.end || !feed.ids.length; b.disabled = feed.busy; } const bar = $("feed-bar"); if (bar) { bar.hidden = !feed.ids.length; const v = view(); bar.querySelectorAll("[data-fv]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.fv === v))); } }
+  /** add : seulement les nouveaux posts (vue en longueur) ; sinon tout le fil est redessiné */
+  function paintFeed(add) {
+    const box = $("posts-feed"); if (!box) return; const g = view() === "grid", all = feed.ids.map((id) => posts.get(id)).filter((p) => p && !hidden(p)); box.classList.toggle("posts-grid", g); box.classList.toggle("posts-list", !g);
+    if (g) { const n = feed.end ? all.length : Math.max(3, Math.floor(all.length / 3) * 3); box.innerHTML = all.slice(0, n).map(tile).join(""); return; }   // rangées toujours pleines : le reste arrive avec « Plus »
+    if (!add) box.innerHTML = ""; mount(box, add || all);
   }
   function enterHome() {
     const box = $("posts-feed"), sec = $("home-posts"); if (!box || !sec) return;
     sec.hidden = !C.user; if (!C.user) { box.innerHTML = ""; feed.ids = []; feed.at = 0; return; }
-    if (!feed.ids.length || Date.now() - feed.at > 120000 && window.scrollY < 300) more(true); else feed.ids.forEach(repaint);
+    if (!feed.ids.length || Date.now() - feed.at > 120000 && window.scrollY < 300) more(true); else { feed.ids.forEach(repaint); foot(); }
   }
 
   // ------------------------------------------------------------------ vidéos : lecture muette quand elles sont à l'écran
@@ -143,8 +154,11 @@
 
   // ------------------------------------------------------------------ actions
   function guard() { if (!C.user) { C.requireLogin(); return false; } if (C.MA && C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return false; } return true; }
-  const ping = (p, type, text, tag) => { if (!C.user || p.uid === C.user.uid || !C.MA || !C.MA.notif || !C.MA.notif.send) return; try { C.MA.notif.send(p.uid, { type, from: C.pilotName(), text, link: "index.html#/post/" + p.id }, "post_" + p.id + "_" + C.user.uid + "_" + tag); } catch (_) { /* facultatif */ } };
-  const busy = new Set();
+  const tell = (uid, p, type, text, tag, sub) => { if (!C.user || !uid || uid === C.user.uid || !C.MA || !C.MA.notif || !C.MA.notif.send) return; try { C.MA.notif.send(uid, { type, from: C.pilotName(), text, link: "index.html#/post/" + p.id + (sub ? "/c" : "") }, "post_" + p.id + "_" + C.user.uid + "_" + tag); } catch (_) { /* facultatif */ } };
+  const ping = (p, type, text, tag) => tell(p.uid, p, type, text, tag, type === "comment");
+  /** prévient les pilotes mentionnés avec @ (skip : ceux qui reçoivent déjà une autre notification) */
+  async function mentions(p, text, tag, sub, skip) { if (!window.MAAt || !/@/.test(text)) return; (await window.MAAt.resolve(text)).filter((u) => !(skip || []).includes(u)).forEach((u) => tell(u, p, "mention", text.slice(0, 80), "m" + tag, sub)); }
+  const busy = new Set(), sent = new Set();
   async function like(id, only) {
     const p = posts.get(id); if (!p || !guard() || busy.has(id)) return; const had = !!liked.get(id); if (had && only) return;
     busy.add(id); liked.set(id, !had); p.nLikes = Math.max(0, (p.nLikes | 0) + (had ? -1 : 1)); repaint(id);
@@ -157,10 +171,19 @@
     busy.delete(id);
   }
   async function save(id) {
-    if (!guard()) return; const had = saved.has(id), ref = C.db.collection("users").doc(C.user.uid).collection("saved_posts").doc(id);
-    if (had) saved.delete(id); else saved.add(id); repaint(id);
-    try { if (had) await ref.delete(); else await ref.set({ at: C.FieldValue.serverTimestamp() }); C.toast(T(had ? "Post retiré de tes enregistrements." : "Post enregistré : retrouve-le dans tes posts, sur ton profil."), "ok"); }
-    catch (_) { if (had) saved.add(id); else saved.delete(id); repaint(id); C.toast(T("Action refusée : réessaie dans un instant."), "err"); }
+    const p = posts.get(id); if (!guard() || busy.has("s" + id)) return; busy.add("s" + id); const had = saved.has(id), was = saved.get(id), d = had ? (was ? -1 : 0) : 1, step = (x) => { if (p) p.nSaves = Math.max(0, (p.nSaves | 0) + x); }, ref = C.db.collection("users").doc(C.user.uid).collection("saved_posts").doc(id);
+    if (had) saved.delete(id); else saved.set(id, true); step(d); repaint(id);
+    try {
+      const b = C.db.batch(); if (had) b.delete(ref); else b.set(ref, { at: C.FieldValue.serverTimestamp(), n: true });
+      if (d) b.update(C.db.collection("posts").doc(id), { nSaves: C.FieldValue.increment(d) }); await b.commit(); C.toast(T(had ? "Post retiré de tes enregistrements." : "Post enregistré : retrouve-le dans tes posts, sur ton profil."), "ok");
+    } catch (_) { if (had) saved.set(id, was); else saved.delete(id); step(-d); repaint(id); C.toast(T("Action refusée : réessaie dans un instant."), "err"); }
+    busy.delete("s" + id);
+  }
+  /** partage réellement fait (chat, lien, autre appli) : compté une fois par pilote */
+  async function shared(id) {
+    const p = posts.get(id); if (!C.user || !p) return; const ref = C.db.collection("post_shares").doc(id + "_" + C.user.uid);
+    try { if (sent.has(ref.id) || (await ref.get()).exists) return; } catch (_) { /* pas encore partagé */ } if (sent.has(ref.id)) return; sent.add(ref.id);
+    try { const b = C.db.batch(); b.set(ref, { post: id, uid: C.user.uid, createdAt: C.FieldValue.serverTimestamp() }); b.update(C.db.collection("posts").doc(id), { nShares: C.FieldValue.increment(1) }); await b.commit(); p.nShares = (p.nShares | 0) + 1; repaint(id); } catch (_) { /* déjà compté */ }
   }
   const linkOf = (id) => location.origin + "/#/post/" + id;
   function share(id) {
@@ -215,7 +238,7 @@
   }
   function edit(p) {
     const max = p.type === "thought" ? 400 : 2000;
-    const l = sheet(T("Modifier le texte"), `<form class="po-edit"><textarea maxlength="${max}" rows="5" data-focus aria-label="${T("Texte du post")}">${esc(p.text || "")}</textarea><button type="submit" class="cta-btn fill-btn w-100">${T("Enregistrer")}</button></form>`);
+    const l = sheet(T("Modifier le texte"), `<form class="po-edit"><textarea maxlength="${max}" rows="5" data-focus data-at data-mention-ok aria-label="${T("Texte du post")}">${esc(p.text || "")}</textarea><button type="submit" class="cta-btn fill-btn w-100">${T("Enregistrer")}</button></form>`);
     l.querySelector("form").addEventListener("submit", async (e) => {
       e.preventDefault(); const text = l.querySelector("textarea").value.trim().slice(0, max); if (p.type === "thought" && !text) return;
       try { await C.db.collection("posts").doc(p.id).update({ text, edited: true }); p.text = text; p.edited = true; closeSheet(); document.querySelectorAll(`.po[data-post="${p.id}"]`).forEach((el) => { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) el.replaceWith(t.firstElementChild); }); }
@@ -223,28 +246,45 @@
     });
   }
 
-  // ------------------------------------------------------------------ commentaires
-  const comHtml = (c, p) => `<li data-c="${esc(c.id)}"><a href="#/pilote/${encodeURIComponent(c.uid)}">${C.avatarImg(c.avatar, "po-av s")}</a><div><p><b>${esc(c.name || T("Pilote"))}</b> ${esc(c.text)}</p><small>${esc(ago(tsMs(c.createdAt)))}${c.uid === me() || p.uid === me() || C.isAdmin ? ` · <button type="button" data-c-del>${T("Supprimer")}</button>` : ""}${c.uid !== me() ? ` · <button type="button" data-c-rep>${T("Signaler")}</button>` : ""}</small></div></li>`;
+  // ------------------------------------------------------------------ commentaires : fils à un niveau (réponses sous le commentaire), j'aime, mentions
+  const comHtml = (c, p, on) => `<li data-c="${esc(c.id)}"><a href="#/pilote/${encodeURIComponent(c.uid)}">${C.avatarImg(c.avatar, "po-av s")}</a><div><p><b>${esc(c.name || T("Pilote"))}</b> <span class="po-cm">${esc(c.text)}</span></p><small>${esc(ago(tsMs(c.createdAt)))} · <button type="button" class="b" data-c-re>${T("Répondre")}</button>${c.uid === me() || p.uid === me() || C.isAdmin ? ` · <button type="button" data-c-del>${T("Supprimer")}</button>` : ""}${c.uid !== me() ? ` · <button type="button" data-c-rep>${T("Signaler")}</button>` : ""}</small></div><button type="button" class="po-cl${on ? " on" : ""}" data-c-like aria-pressed="${on}" aria-label="${T("J'aime")}">${svg("heart")}<span data-no-i18n>${c.nLikes > 0 ? short(c.nLikes) : ""}</span></button></li>`;
   async function comments(id) {
-    const p = posts.get(id); if (!p) return; let list = [];
-    const l = sheet(T("Commentaires"), `<ul class="po-coms" aria-live="polite"><li class="po-wait"><span class="po-spin"></span></li></ul>${C.user ? `<form class="po-cform">${C.avatarImg(C.profile && C.profile.avatar, "po-av s")}<input type="text" maxlength="500" autocomplete="off" placeholder="${T("Ajouter un commentaire…")}" aria-label="${T("Ton commentaire")}"><button type="submit" class="cta-btn fill-btn compact-btn">${T("Publier")}</button></form>` : `<div class="po-cform"><button type="button" class="cta-btn fill-btn w-100" data-c-login>${T("Se connecter pour commenter")}</button></div>`}`, "po-csheet");
-    const ul = l.querySelector("ul"), draw = () => { ul.innerHTML = list.length ? list.map((c) => comHtml(c, p)).join("") : `<li class="po-wait">${T("Aucun commentaire. Lance la discussion !")}</li>`; };
+    const p = posts.get(id); if (!p) return; let list = [], to = null; const mineC = new Set(), open = new Set(), wait = new Set();
+    const l = sheet(T("Commentaires"), `<ul class="po-coms" aria-live="polite"><li class="po-wait"><span class="po-spin"></span></li></ul>${C.user ? `<div class="po-re" hidden><span></span><button type="button" data-c-unre aria-label="${T("Annuler la réponse")}">×</button></div><form class="po-cform">${C.avatarImg(C.profile && C.profile.avatar, "po-av s")}<input type="text" maxlength="500" autocomplete="off" enterkeyhint="send" data-at data-mention-ok placeholder="${T("Ajouter un commentaire…")}" aria-label="${T("Ton commentaire")}"><button type="submit" class="cta-btn fill-btn compact-btn">${T("Publier")}</button></form>` : `<div class="po-cform"><button type="button" class="cta-btn fill-btn w-100" data-c-login>${T("Se connecter pour commenter")}</button></div>`}`, "po-csheet");
+    const ul = l.querySelector("ul"), f = l.querySelector("form"), bar = l.querySelector(".po-re"), inp = f && f.querySelector("input");
+    const draw = () => {
+      const ids = new Set(list.map((c) => c.id)), kids = new Map(), tops = []; list.forEach((c) => { if (c.parent && ids.has(c.parent)) { if (!kids.has(c.parent)) kids.set(c.parent, []); kids.get(c.parent).unshift(c); } else tops.push(c); });   // réponse dont le commentaire a été supprimé : remonte au premier niveau
+      const one = (c) => comHtml(c, p, mineC.has(c.id));
+      ul.innerHTML = tops.length ? tops.map((c) => { const k = kids.get(c.id) || [], cut = k.length > 3 && !open.has(c.id) ? k.slice(0, 2) : k; return one(c) + (k.length ? `<li class="po-kids"><ul>${cut.map(one).join("")}</ul>${cut.length < k.length ? `<button type="button" class="po-link" data-c-more="${esc(c.id)}">${T("Voir les autres réponses")} (${k.length - cut.length})</button>` : ""}</li>` : ""); }).join("") : `<li class="po-wait">${T("Aucun commentaire. Lance la discussion !")}</li>`;
+    };
+    const answer = (c) => { to = c; if (!bar) return; bar.hidden = !c; if (!c) return; bar.firstElementChild.textContent = T("Réponse à") + " " + (c.name || T("Pilote")); const at = "@" + C.MA.mentionToken(c.name || "") + " "; if (c.uid !== me() && !inp.value.startsWith(at)) inp.value = at + inp.value.replace(/^@\S+\s*/, ""); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); };
+    async function likeC(c) {
+      if (!guard() || wait.has(c.id)) return; wait.add(c.id); const had = mineC.has(c.id), set = (on) => { if (on) mineC.add(c.id); else mineC.delete(c.id); c.nLikes = Math.max(0, (c.nLikes | 0) + (on ? 1 : -1)); const b = ul.querySelector(`[data-c="${c.id}"] [data-c-like]`); if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.lastElementChild.textContent = c.nLikes > 0 ? short(c.nLikes) : ""; } };
+      set(!had);
+      try { const b = C.db.batch(), r = C.db.collection("comment_likes").doc(c.id + "_" + C.user.uid); if (had) b.delete(r); else b.set(r, { c: c.id, post: id, uid: C.user.uid, createdAt: C.FieldValue.serverTimestamp() }); b.update(C.db.collection("post_comments").doc(c.id), { nLikes: C.FieldValue.increment(had ? -1 : 1) }); await b.commit(); if (!had) tell(c.uid, p, "like", c.text.slice(0, 80), "cl" + c.id.slice(0, 13), true); }
+      catch (e) { set(had); C.toast(T("Action refusée : réessaie dans un instant."), "err"); console.warn("J'aime du commentaire :", e && e.message); }
+      wait.delete(c.id);
+    }
     l.addEventListener("click", (e) => {
-      if (e.target.closest('a[href^="#"]')) { closeSheet(); return; } if (e.target.closest("[data-c-login]")) { closeSheet(); C.requireLogin(); return; }
-      const li = e.target.closest("[data-c]"), c = li && list.find((x) => x.id === li.dataset.c); if (!c) return;
-      if (e.target.closest("[data-c-rep]")) report({ path: "post_comments/" + c.id, id: c.id, uid: c.uid, name: c.name, text: c.text });
-      else if (e.target.closest("[data-c-del]")) delComment(c.id, id).then(() => { list = list.filter((x) => x !== c); if (layer === l) draw(); }).catch((er) => C.toast(T("Suppression refusée : ") + (er && er.message), "err"));
+      const t = e.target; if (t.closest('a[href^="#"]')) { closeSheet(); return; } if (t.closest("[data-c-login]")) { closeSheet(); C.requireLogin(); return; } if (t.closest("[data-c-unre]")) { answer(null); return; }
+      const m = t.closest("[data-c-more]"); if (m) { open.add(m.dataset.cMore); draw(); return; }
+      const li = t.closest("[data-c]"), c = li && list.find((x) => x.id === li.dataset.c); if (!c) return;
+      if (t.closest("[data-c-like]")) likeC(c); else if (t.closest("[data-c-re]")) { if (C.user) answer(c); else { closeSheet(); C.requireLogin(); } }
+      else if (t.closest("[data-c-rep]")) report({ path: "post_comments/" + c.id, id: c.id, uid: c.uid, name: c.name, text: c.text });
+      else if (t.closest("[data-c-del]")) delComment(c.id, id).then(() => { list = list.filter((x) => x !== c); if (to === c) answer(null); if (layer === l) draw(); }).catch((er) => C.toast(T("Suppression refusée : ") + (er && er.message), "err"));
     });
-    const f = l.querySelector("form"); if (f) f.addEventListener("submit", async (e) => {
-      e.preventDefault(); const i = f.querySelector("input"), b = f.querySelector("button"), text = i.value.trim().slice(0, 500); if (!text || b.disabled || !guard()) return; b.disabled = true;
-      const cid = newId(), doc = { post: id, owner: p.uid, uid: C.user.uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), text, createdAt: C.FieldValue.serverTimestamp() };
+    if (f) f.addEventListener("submit", async (e) => {
+      e.preventDefault(); const b = f.querySelector("button"), text = inp.value.trim().slice(0, 500), re = to && list.includes(to) ? to : null; if (!text || b.disabled || !guard()) return; b.disabled = true;
+      const top = re ? (re.parent && list.some((x) => x.id === re.parent) ? re.parent : re.id) : "", cid = newId(), doc = Object.assign({ post: id, owner: p.uid, uid: C.user.uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), text, createdAt: C.FieldValue.serverTimestamp() }, top ? { parent: top } : {});
       try {
         const w = C.db.batch(); w.set(C.db.collection("post_comments").doc(cid), doc); w.update(C.db.collection("posts").doc(id), { nCom: C.FieldValue.increment(1), lastCom: cid }); w.set(C.db.collection("feed_rate").doc(C.user.uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();
-        i.value = ""; list.unshift(Object.assign({ id: cid }, doc, { createdAt: Date.now() })); p.nCom = (p.nCom | 0) + 1; if (layer === l) { draw(); ul.scrollTop = 0; } repaint(id); ping(p, "comment", text.slice(0, 80), "c" + cid.slice(0, 13));
+        inp.value = ""; answer(null); if (top) open.add(top); list.unshift(Object.assign({ id: cid }, doc, { createdAt: Date.now() })); p.nCom = (p.nCom | 0) + 1; if (layer === l) { draw(); if (!top) ul.scrollTop = 0; else { const n = ul.querySelector(`[data-c="${cid}"]`); if (n) n.scrollIntoView({ block: "nearest" }); } } repaint(id);
+        const tag = cid.slice(0, 13); if (re) tell(re.uid, p, "reply", text.slice(0, 80), "r" + tag, true); if (!re || re.uid !== p.uid) ping(p, "comment", text.slice(0, 80), "c" + tag); mentions(p, text, tag, true, [p.uid, re && re.uid]);
       } catch (er) { C.toast(er && er.code === "permission-denied" ? T("Doucement : attends quelques secondes avant de recommencer.") : T("Commentaire non envoyé."), "err"); }
       b.disabled = false;
     });
-    try { const s = await C.db.collection("post_comments").where("post", "==", id).limit(150).get(); list = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((c) => !hidden(c)).sort((a, b) => (a.id < b.id ? -1 : 1)); } catch (_) { /* liste vide */ }
+    const likes = C.user ? C.db.collection("comment_likes").where("post", "==", id).where("uid", "==", C.user.uid).limit(300).get().then((s) => s.docs.forEach((d) => mineC.add(d.data().c)), () => {}) : null;
+    try { const [s] = await Promise.all([C.db.collection("post_comments").where("post", "==", id).limit(300).get(), likes]); list = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((c) => !hidden(c)).sort((a, b) => (a.id < b.id ? -1 : 1)); } catch (_) { /* liste vide */ }
     if (layer === l) draw();
   }
   async function delComment(cid, pid) {
@@ -257,7 +297,7 @@
   // ------------------------------------------------------------------ page d'un post et posts d'un pilote
   async function enterPost(r) {
     const box = $("post-one"); if (!box) return; const id = r.id; box.innerHTML = skel;
-    try { const [s] = await Promise.all([C.db.collection("posts").doc(id).get(), ready()]); if (!C.Router.is("post")) return; if (!s.exists) { box.innerHTML = `<div class="empty-note">${T("Ce post n'existe plus.")}</div>`; return; } const p = keep(s); await Promise.resolve(C.authReady).catch(() => null); await mine([id]); box.innerHTML = ""; mount(box, [p]); if (!box.children.length) box.innerHTML = `<div class="empty-note">${T("Tu as bloqué ce pilote.")}</div>`; }
+    try { const [s] = await Promise.all([C.db.collection("posts").doc(id).get(), ready()]); if (!C.Router.is("post")) return; if (!s.exists) { box.innerHTML = `<div class="empty-note">${T("Ce post n'existe plus.")}</div>`; return; } const p = keep(s); await Promise.resolve(C.authReady).catch(() => null); await mine([id]); box.innerHTML = ""; mount(box, [p]); if (!box.children.length) box.innerHTML = `<div class="empty-note">${T("Tu as bloqué ce pilote.")}</div>`; else if (r.com) comments(id); }
     catch (_) { box.innerHTML = `<div class="empty-note">${T("Post indisponible pour le moment.")}</div>`; }
   }
   function tile(p) {
@@ -293,13 +333,13 @@
     h.textContent = T(own ? "Mes posts" : "Posts du pilote"); a.setAttribute("href", "#/pilote/" + encodeURIComponent(r.uid)); a.setAttribute("data-back", "#/pilote/" + encodeURIComponent(r.uid)); grid(true);
   }
   /** post tout juste publié : en tête du fil, sans recharger */
-  function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
+  function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); mentions(p, p.text || "", "post"); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); if (view() === "grid") paintFeed(); else { const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } foot(); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
 
   // apparition en fondu : l'image n'est montrée qu'une fois entièrement décodée (plus d'affichage par morceaux)
   const reveal = (e) => { const i = e.target; if (!i || i.tagName !== "IMG" || !("fade" in i.dataset) || i.classList.contains("in")) return; const ok = () => { i.classList.add("in"); const l = i.parentElement && i.parentElement.querySelector(":scope > .ld"); if (l) l.classList.add("off"); }; if (e.type === "load" && i.decode) i.decode().then(ok, ok); else ok(); };
   document.addEventListener("load", reveal, true); document.addEventListener("error", reveal, true);
 
-  window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, sheet, closeSheet, svg, report });
+  window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });
@@ -308,11 +348,11 @@
     document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
     document.addEventListener("ma:blocks", () => { document.querySelectorAll(".po[data-post]").forEach((el) => { const p = posts.get(el.dataset.post); if (p && hidden(p)) el.remove(); }); });
     document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
-    if (io) { const end = $("posts-end"); if (end) new IntersectionObserver((es) => { if (es[0].isIntersecting && R.is("home")) more(false); }, { rootMargin: "900px" }).observe(end); }
     let tapT = 0, tapEl = null;
     document.addEventListener("click", (e) => {
       const t = e.target; if (!t.closest) return;
-      if (t.closest("[data-posts-retry]")) { more(true); return; }
+      if (t.closest("[data-posts-retry]")) { more(true); return; } if (t.closest("#posts-end")) { $("posts-end").disabled = true; more(false); return; }
+      const fv = t.closest("[data-fv]"); if (fv) { if (fv.dataset.fv !== view()) { try { localStorage.setItem(VIEW, fv.dataset.fv); } catch (_) { /* gardé pour cette page seulement */ } document.querySelectorAll("#posts-feed video").forEach((v) => v.pause()); paintFeed(); foot(); } return; }
       const g = t.closest("[data-pg]"); if (g) { gr.mode = g.dataset.pg; enterPosts({ uid: gr.uid }); return; }
       if (t.closest("#posts-grid-more")) { grid(false); return; }
       const el = t.closest(".po[data-post]"); if (!el) return; const id = el.dataset.post;

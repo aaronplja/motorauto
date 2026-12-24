@@ -1,6 +1,6 @@
 /**
- * MOTORAUTO — partager un post ou une story : copier le lien, envoyer en privé ou dans un canal (plusieurs à la fois), ou passer par une autre application.
- *   MAShareSheet.open({ kind: "post" | "story", id, name, text, img })
+ * MOTORAUTO — partager un post, une story ou le résultat d'un pack : copier le lien, envoyer en privé ou dans un canal (plusieurs à la fois), ou passer par une autre application.
+ *   MAShareSheet.open({ kind: "post" | "story" | "pack", id, name, text, img, cards })   pack : dans le chat seulement, les cartes (identifiants) voyagent dans « i »
  * Dans le chat, le message porte share = { k, id, n, x, i } ; il s'affiche comme une carte à toucher (js/chat/tk-view.js).
  */
 (function () {
@@ -22,11 +22,11 @@
   const linkOf = (o) => location.origin + "/#/" + (o.kind === "story" ? "story/" : "post/") + encodeURIComponent(o.id);
 
   function open(o) {
-    const url = linkOf(o), say = T(o.kind === "story" ? "La story de" : "Le post de") + " " + (o.name || "MOTORAUTO") + " " + T("sur MOTORAUTO"), picks = new Map(); let K = null, q = "", busy = false;
+    const only = o.kind === "pack", url = only ? "" : linkOf(o), say = T(o.kind === "story" ? "La story de" : "Le post de") + " " + (o.name || "MOTORAUTO") + " " + T("sur MOTORAUTO"), picks = new Map(); let K = null, q = "", busy = false;
     const app = (k, l, c, ic, tag) => `<${tag || `button type="button"`} class="sh-a" data-sh-app="${k}"><i style="--c:${c}">${svg(ic)}</i><small>${l}</small></${tag ? "a" : "button"}>`;
-    const L = window.MAPosts.sheet(T("Partager"), `<div class="sh">
-      <div class="sh-apps">${app("copy", T("Copier le lien"), "var(--accent)", '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>')}${APPS.map((a) => app(a[0], a[1], a[2], a[3], `a target="_blank" rel="noopener noreferrer" href="${esc(a[4](url, say))}"`)).join("")}${navigator.share ? app("more", T("Autres applis"), "#6d7378", '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>') : ""}</div>
-      ${C.user ? `<h3>${T("Envoyer dans le chat")}</h3><input type="search" class="sh-q" placeholder="${T("Chercher un pilote ou un canal")}" aria-label="${T("Chercher un pilote ou un canal")}" autocomplete="off"><div class="sh-list" aria-live="polite"><span class="ma-load" aria-hidden="true"></span></div>` : ""}</div>
+    const L = window.MAPosts.sheet(T(only ? "Envoyer dans un chat" : "Partager"), `<div class="sh">
+      ${only ? "" : `<div class="sh-apps">${app("copy", T("Copier le lien"), "var(--accent)", '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>')}${APPS.map((a) => app(a[0], a[1], a[2], a[3], `a target="_blank" rel="noopener noreferrer" href="${esc(a[4](url, say))}"`)).join("")}${navigator.share ? app("more", T("Autres applis"), "#6d7378", '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>') : ""}</div>`}
+      ${C.user ? `${only ? "" : `<h3>${T("Envoyer dans le chat")}</h3>`}<input type="search" class="sh-q" placeholder="${T("Chercher un pilote ou un canal")}" aria-label="${T("Chercher un pilote ou un canal")}" autocomplete="off"><div class="sh-list" aria-live="polite"><span class="ma-load" aria-hidden="true"></span></div>` : ""}</div>
       ${C.user ? `<div class="sh-foot" hidden><input type="text" class="sh-note" maxlength="300" placeholder="${T("Ajouter un message…")}" aria-label="${T("Ajouter un message…")}" autocomplete="off"><button type="button" class="cta-btn fill-btn" data-sh-send>${T("Envoyer")}</button></div>` : ""}`, "sh-sheet");
     const $ = (s) => L.querySelector(s), key = (c) => c.type + ":" + c.id;
     function rows() {
@@ -43,18 +43,20 @@
       l.forEach((x) => { const b = Array.from(L.querySelectorAll("[data-sh-to]")).find((y) => y.dataset.shTo === x.k); if (b) b.__c = x.c; });
       $(".sh-foot").hidden = !picks.size; $("[data-sh-send]").textContent = T("Envoyer") + (picks.size > 1 ? " (" + picks.size + ")" : "");
     }
+    const counted = () => { if (o.kind === "post") window.MAPosts.shared(o.id); };
     async function send() {
       if (busy || !picks.size) return; if (C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return; }
       busy = true; const b = $("[data-sh-send]"); b.disabled = true; b.textContent = T("Envoi…");
-      const share = { k: o.kind, id: o.id, n: String(o.name || "").slice(0, 40), x: String(o.text || "").replace(/\s+/g, " ").slice(0, 120), i: String(o.img || "").slice(0, 800) }, text = $(".sh-note").value.trim().slice(0, 300);
-      const r = await Promise.all(Array.from(picks.entries()).map(([k, c]) => K.room(c).send({ text, share }).then(() => { picks.delete(k); return true; }, () => false))), bad = r.filter((x) => !x).length;
+      const share = { k: o.kind, id: o.id, n: String(o.name || "").slice(0, 40), x: String(o.text || "").replace(/\s+/g, " ").slice(0, 120), i: only ? o.cards.slice(0, 12).join(",").slice(0, 800) : String(o.img || "").slice(0, 800) }, text = $(".sh-note").value.trim().slice(0, 300);
+      const r = await Promise.all(Array.from(picks.entries()).map(([k, c]) => K.room(c).send({ text, share }).then(() => { picks.delete(k); return true; }, () => false))), bad = r.filter((x) => !x).length; if (bad < r.length) counted();
       busy = false; if (!bad) { if (L.isConnected) window.MAPosts.closeSheet(); C.toast(T(r.length > 1 ? "Envoyé dans tes conversations." : "Envoyé dans la conversation."), "ok"); return; }
       C.toast(T("Message non envoyé."), "err"); b.disabled = false; draw();
     }
     L.addEventListener("click", async (ev) => {
       const t = ev.target, a = t.closest("[data-sh-app]"), to = t.closest("[data-sh-to]");
-      if (a && a.dataset.shApp === "copy") { try { await navigator.clipboard.writeText(url); C.toast(T("Lien copié."), "ok"); window.MAPosts.closeSheet(); } catch (_) { C.toast(url, "ok"); } }
-      else if (a && a.dataset.shApp === "more") { try { await navigator.share({ title: say, text: say, url }); window.MAPosts.closeSheet(); } catch (_) { /* annulé */ } }
+      if (a && a.dataset.shApp === "copy") { try { await navigator.clipboard.writeText(url); counted(); C.toast(T("Lien copié."), "ok"); window.MAPosts.closeSheet(); } catch (_) { C.toast(url, "ok"); } }
+      else if (a && a.dataset.shApp === "more") { try { await navigator.share({ title: say, text: say, url }); counted(); window.MAPosts.closeSheet(); } catch (_) { /* annulé */ } }
+      else if (a) counted();
       else if (to) { const k = to.dataset.shTo; if (picks.has(k)) picks.delete(k); else if (picks.size < 10) picks.set(k, to.__c); else C.toast(T("10 conversations maximum à la fois."), "err"); draw(); }
       else if (t.closest("[data-sh-send]")) send();
     });

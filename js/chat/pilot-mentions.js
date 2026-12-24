@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const TOKEN = /(^|[\s(\[>.,;:!?])@([A-Za-z0-9À-ÿ][A-Za-z0-9À-ÿ._-]{1,23})/g;
-  const SELECTORS = ".tk-txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
+  const SELECTORS = ".tk-txt, .po-txt > span, .po-th > p, .po-cm, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
   const onChat = false;
   function processText(node) {
     const text = node.nodeValue; TOKEN.lastIndex = 0;
@@ -48,6 +48,7 @@
     const db = window.MAFB && window.MAFB.db; if (!db) return "";
     let uid = "";
     try { const s = await db.collection("users").where("username", "==", name).limit(1).get(); if (!s.empty) uid = s.docs[0].id; } catch (_) { /* hors ligne */ }
+    if (!uid && window.MAAt) uid = (await window.MAAt.resolve("@" + name))[0] || "";   // pseudo avec espaces ou autre casse
     if (uid) cache.set(k, uid);
     return uid;
   }

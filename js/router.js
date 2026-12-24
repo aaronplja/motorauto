@@ -23,7 +23,7 @@
     { name: "leaderboard", re: /^\/classement(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "chronos", "circuits", "voitures", "pilotes", "collection"] },
     { name: "circuit", re: /^\/circuit\/([^/]+)\/?$/, keys: ["key"] },
     { name: "pilot", re: /^\/pilote\/([^/]+)\/?$/, keys: ["uid"] },
-    { name: "post", re: /^\/post\/([^/]+)\/?$/, keys: ["id"] },
+    { name: "post", re: /^\/post\/([^/]+)(?:\/(c))?\/?$/, keys: ["id", "com"] },
     { name: "story", re: /^\/story\/([^/]+)\/?$/, keys: ["id"] },
     { name: "posts", re: /^\/posts\/([^/]+)\/?$/, keys: ["uid"] },
     { name: "garage", re: /^\/garage(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "voitures", "suivi"] },

@@ -76,6 +76,7 @@
     else if (!r) return; else if (a === "who") K.C.Router.go((r.c.type === "club" ? "/club/" : "/pilote/") + encodeURIComponent(r.c.id)); else if (a === "find") K.view.find(); else if (a === "down") K.view.toEnd(true); else if (a === "retry") { r.start(); K.view.draw(r); }
     else if (a === "pilot") K.C.Router.go("/pilote/" + encodeURIComponent(b.dataset.uid)); else if (a === "photo") lightbox(b.dataset.src); else if (a === "react") r.react(id, b.dataset.emo); else if (a === "menu") openMenu(id, b.closest(".tk-m")); else if (a === "voice") playVoice(b.parentNode); else if (a === "trade") tradeDo(b);
     else if (a === "battle") { if (window.MABattleLive) window.MABattleLive.watch(b.dataset.id); } else if (a === "goto") K.view.jump(b.dataset.id); else if (a === "unpin") K.view.pin(b.dataset.id, false);
+    else if (a === "pack") window.MAPosts.sheet(b.dataset.name || "Pack", `<div class="tk-packv po-cards">${b.dataset.cards.split(",").map((c) => `<div class="po-card">${window.MAPosts.cardEl(c)}</div>`).join("")}</div>`);
     else if (a === "quote") { const me = r.msgs.get(id), l = r.list().filter((m) => m.uid === b.dataset.uid && m.id !== id && K.at(m) <= K.at(me) && String(K.snippet(m)).startsWith(b.dataset.q)); if (l.length) K.view.jump(l[l.length - 1].id); else MA.toast(T("Ce message est plus ancien."), "err"); }
   }
 

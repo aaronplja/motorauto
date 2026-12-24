@@ -79,10 +79,11 @@ service cloud.firestore {
       match /private/{docId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
-          && request.resource.data.keys().hasOnly(['emailNotifs', 'emailLogin', 'emailEvent'])
+          && request.resource.data.keys().hasOnly(['emailNotifs', 'emailLogin', 'emailEvent', 'emailBack'])
           && request.resource.data.get('emailNotifs', true) is bool
           && request.resource.data.get('emailLogin', true) is bool
-          && request.resource.data.get('emailEvent', true) is bool;
+          && request.resource.data.get('emailEvent', true) is bool
+          && request.resource.data.get('emailBack', false) is bool;
       }
 
       // --- Garage (favoris + chronos perso) : visible seulement si le garage est public
@@ -161,8 +162,15 @@ service cloud.firestore {
 
       // --- Posts enregistrés : visibles du seul pilote
       match /saved_posts/{pid} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+        // « n » : enregistrement compté sur le post (compteur nSaves modifié dans le même lot) ; absent sur les anciens enregistrements
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.keys().hasOnly(['at', 'n']) && request.resource.data.at == request.time
+          && (!('n' in request.resource.data)
+            || (request.resource.data.n == true && resource == null
+              && getAfter(postDoc(pid)).data.nSaves == get(postDoc(pid)).data.get('nSaves', 0) + 1));
+        allow delete: if isOwner(uid)
+          && (resource.data.get('n', false) != true || !exists(postDoc(pid)) || !existsAfter(postDoc(pid))
+            || getAfter(postDoc(pid)).data.nSaves == get(postDoc(pid)).data.nSaves - 1);
       }
 
       // --- Notifications (réponses, mentions, messages privés, abonnements, décisions admin)
@@ -406,7 +414,7 @@ service cloud.firestore {
     match /global_seen/{uid} {
       allow read: if signedIn();
       allow write: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['at', 'name']) && request.resource.data.at == request.time;
+        && request.resource.data.keys().hasOnly(['at', 'name', 'w']) && request.resource.data.get('w', false) is bool && request.resource.data.at == request.time;   // w : en train d'écrire
     }
 
     // --- Canaux thématiques (création/suppression réservées à l'admin) ---
@@ -417,7 +425,7 @@ service cloud.firestore {
       match /seen/{uid} {
         allow read: if signedIn();
         allow write: if signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['at', 'name']) && request.resource.data.at == request.time;
+          && request.resource.data.keys().hasOnly(['at', 'name', 'w']) && request.resource.data.get('w', false) is bool && request.resource.data.at == request.time;   // w : en train d'écrire
       }
 
       match /messages/{msgId} {
@@ -543,7 +551,8 @@ service cloud.firestore {
     match /private_chats/{convId}/seen/{seenUid} {
       allow read: if isMember(convId);
       allow create, update: if isMember(convId) && request.auth.uid == seenUid
-        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.keys().hasOnly(['at', 'w'])
+        && request.resource.data.get('w', false) is bool
         && request.resource.data.at == request.time;
       allow delete: if false;
     }
@@ -615,6 +624,7 @@ service cloud.firestore {
     // --- Posts de l'accueil (photos, vidéo, pensée, carte, pack, chrono, fiche) -------------------------------
     // Lecture publique (un lien partagé s'ouvre sans compte). Création : à son nom, daté du serveur, 15 s entre deux posts,
     // compteurs à zéro ; une carte partagée doit être dans la collection du pilote et un chrono doit être le sien.
+    function savedDoc(pid) { return /databases/$(database)/documents/users/$(request.auth.uid)/saved_posts/$(pid); }
     function postDoc(pid) { return /databases/$(database)/documents/posts/$(pid); }
     function validPostKind(d) {
       return (d.type == 'photo' && d.media.size() >= 1 && d.media[0].u.matches('https://firebasestorage.googleapis.com/.*'))
@@ -667,7 +677,16 @@ service cloud.firestore {
                 && getAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom)).data.post == pid)
             || (request.resource.data.nCom == resource.data.nCom - 1
                 && get(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom)).data.post == pid
-                && !existsAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom))))));
+                && !existsAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom)))))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nSaves'])
+          && ((request.resource.data.nSaves == resource.data.get('nSaves', 0) + 1
+                && !exists(savedDoc(pid)) && getAfter(savedDoc(pid)).data.n == true)
+            || (request.resource.data.nSaves == resource.data.nSaves - 1
+                && get(savedDoc(pid)).data.get('n', false) == true && !existsAfter(savedDoc(pid)))))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nShares'])
+          && request.resource.data.nShares == resource.data.get('nShares', 0) + 1
+          && !exists(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     // --- Stories des pilotes : 12 h, 24 h ou 2 jours. aud = 'all' : tous les connectés ; 'fol' : seulement les abonnés listés dans « to ». À son nom, 10 s entre deux stories ;
@@ -730,11 +749,44 @@ service cloud.firestore {
         && (!exists(postDoc(resource.data.post)) || !existsAfter(postDoc(resource.data.post))
             || getAfter(postDoc(resource.data.post)).data.nLikes == get(postDoc(resource.data.post)).data.nLikes - 1);
     }
+    // --- J'aime d'un commentaire (id = commentaire_uid) et partages d'un post (un par pilote, id = post_uid)
+    function comDoc(cid) { return /databases/$(database)/documents/post_comments/$(cid); }
+    match /comment_likes/{lid} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && notMuted()
+        && request.resource.data.keys().hasOnly(['c', 'post', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.c is string
+        && lid == request.resource.data.c + '_' + request.auth.uid
+        && request.resource.data.post == get(comDoc(request.resource.data.c)).data.post
+        && request.resource.data.createdAt == request.time
+        && getAfter(comDoc(request.resource.data.c)).data.nLikes == get(comDoc(request.resource.data.c)).data.get('nLikes', 0) + 1;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && (!exists(comDoc(resource.data.c)) || !existsAfter(comDoc(resource.data.c))
+            || getAfter(comDoc(resource.data.c)).data.nLikes == get(comDoc(resource.data.c)).data.nLikes - 1);
+    }
+    match /post_shares/{sid} {
+      allow read: if signedIn() && sid.matches('.*_' + request.auth.uid);
+      allow create: if signedIn() && notMuted()
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.post is string
+        && sid == request.resource.data.post + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(postDoc(request.resource.data.post)).data.nShares == get(postDoc(request.resource.data.post)).data.get('nShares', 0) + 1;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
     match /post_comments/{cid} {
       allow read: if true;
       allow create: if signedIn() && notMuted() && rateOkS(5)
         && cid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'uid', 'name', 'avatar', 'text', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'uid', 'name', 'avatar', 'text', 'createdAt', 'parent'])
+        && (!('parent' in request.resource.data)
+          || (request.resource.data.parent is string && request.resource.data.parent.matches('^[0-9]{13}_[a-z0-9]{8}$')
+            && get(comDoc(request.resource.data.parent)).data.post == request.resource.data.post))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.get('avatar', '') is string && request.resource.data.get('avatar', '').size() <= 500
@@ -743,7 +795,14 @@ service cloud.firestore {
         && request.resource.data.post is string
         && request.resource.data.owner == get(postDoc(request.resource.data.post)).data.uid
         && getAfter(postDoc(request.resource.data.post)).data.lastCom == cid;
-      allow update: if false;
+      // seul le compteur de j'aime bouge, d'une unité, avec le j'aime correspondant dans le même lot
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nLikes'])
+        && ((request.resource.data.nLikes == resource.data.get('nLikes', 0) + 1
+              && !exists(/databases/$(database)/documents/comment_likes/$(cid + '_' + request.auth.uid))
+              && existsAfter(/databases/$(database)/documents/comment_likes/$(cid + '_' + request.auth.uid)))
+          || (request.resource.data.nLikes == resource.data.nLikes - 1
+              && exists(/databases/$(database)/documents/comment_likes/$(cid + '_' + request.auth.uid))
+              && !existsAfter(/databases/$(database)/documents/comment_likes/$(cid + '_' + request.auth.uid))));
       // l'auteur du commentaire, l'auteur du post ou un administrateur
       allow delete: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.owner == request.auth.uid));
     }
@@ -1249,7 +1308,7 @@ service cloud.firestore {
       match /seen/{uid} {
         allow read: if signedIn() && (isAdmin() || isClubMember(clubId));
         allow write: if signedIn() && request.auth.uid == uid && isClubMember(clubId)
-          && request.resource.data.keys().hasOnly(['at', 'name']) && request.resource.data.at == request.time;
+          && request.resource.data.keys().hasOnly(['at', 'name', 'w']) && request.resource.data.get('w', false) is bool && request.resource.data.at == request.time;   // w : en train d'écrire
       }
     }
     match /club_members/{mid} {
@@ -1524,7 +1583,7 @@ service cloud.firestore {
     // post ou story partagés dans le chat
     function validShare(s) {
       return s == null || (s is map && s.keys().hasOnly(['k', 'id', 'n', 'x', 'i']) && s.keys().hasAll(['k', 'id', 'n', 'x', 'i'])
-        && s.k in ['post', 'story'] && s.id is string && s.id.size() <= 40 && s.n is string && s.n.size() <= 40
+        && s.k in ['post', 'story', 'pack'] && s.id is string && s.id.size() <= 40 && s.n is string && s.n.size() <= 40
         && s.x is string && s.x.size() <= 120 && s.i is string && s.i.size() <= 800);
     }
     function validMessage() {

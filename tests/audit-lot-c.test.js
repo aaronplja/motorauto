@@ -5,7 +5,7 @@ ok("bandeau « Vérifie ton e-mail » avec renvoi du lien (ADD-205)", () => { co
 ok("e-mails par type : réglages, règles, fonctions (ADD-206)", () => {
   assert(/settings-email-login/.test(read("pages/settings.html")) && /settings-email-event/.test(read("pages/settings.html")));
   assert(/'emailLogin', 'emailEvent'/.test(read("firestore.rules")));
-  const f = read("functions/mail-functions.js"); assert(/noLogin/.test(f) && /noEvent/.test(f));
+  const f = read("functions/mail-functions.js"); assert(/emailBack === true/.test(f) && /noEvent/.test(f));
   assert(/delete o\.emailLogin/.test(read("js/app.js")), "ces préférences ne vont jamais dans le profil public");
 });
 ok("flux RSS des Nouveautés généré au build (ADD-208)", () => { assert(/application\/rss\+xml/.test(read("index.src.html")) && /<rss version="2\.0">/.test(read("feed.xml")) && /<item>/.test(read("feed.xml"))); });

@@ -2709,5 +2709,15 @@
   "Gel": "Frost",
   "Points": "Punkte",
   "Tu gagnes": "Du gewinnst",
-  "1 tour gratuit par jour": "1 Gratis-Dreh pro Tag"
+  "1 tour gratuit par jour": "1 Gratis-Dreh pro Tag",
+  "Voir les autres réponses": "Weitere Antworten ansehen",
+  "Le fil": "Der Feed",
+  "Affichage du fil": "Feed-Ansicht",
+  "Afficher en longueur": "Als Liste anzeigen",
+  "Afficher en grille": "Als Raster anzeigen",
+  "Envoyer dans un chat": "In einen Chat senden",
+  "Pack ouvert": "Pack geöffnet",
+  "carte": "Karte",
+  "écrit…": "schreibt…",
+  "écrivent…": "schreiben…"
 }]);

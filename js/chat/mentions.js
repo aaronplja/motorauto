@@ -13,7 +13,7 @@
   const href = (id) => (onChat ? "index.html" : "") + "#/voiture/" + encodeURIComponent(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TOKEN = /(^|[\s(\[>.,;:!?])#([a-z0-9][a-z0-9._-]{2,80})/gi;
-  const SELECTORS = ".tk-txt, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
+  const SELECTORS = ".tk-txt, .po-txt > span, .po-th > p, .po-cm, .cmt-body > div:last-child, #pub-profile-bio, .feed-text, .ev-desc, .event-desc, .cc-desc, .listing-desc, .thread-text";
 
   // ------------------------------------------------------------------ transformation du texte affiché
   function linkNode(rec) {

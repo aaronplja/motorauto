@@ -25,6 +25,7 @@ function inQuietHours(from, to, date) {
 }
 const ALWAYS = ["role", "mute"];          // modération : toujours envoyée
 
+const liked = (n) => (/#\/post\/[^/]+\/c/.test(n.link || "") ? " aime ton commentaire" : /#\/post\//.test(n.link || "") ? " aime ton post" : " aime ta voiture");
 function titleOf(n) {
   const who = n.from || "Un pilote";
   switch (n.type) {
@@ -32,7 +33,7 @@ function titleOf(n) {
     case "mention": return who + " t'a mentionné";
     case "dm": return "Message de " + who;
     case "follow": return who + " s'est abonné à toi";
-    case "like": return who + (/#\/post\//.test(n.link || "") ? " aime ton post" : " aime ta voiture");
+    case "like": return who + liked(n);
     case "comment": return who + " a commenté";
     case "event": return who + " participe à ta sortie";
     case "maint": return "Rappel d'entretien";
@@ -51,7 +52,7 @@ function bodyOf(n) {
     case "mention": return who + " t'a mentionné" + (t ? " : " + t : "");
     case "comment": return who + " a commenté" + (t ? " : " + t : "");
     case "follow": return who + " s'est abonné à toi";
-    case "like": return who + (/#\/post\//.test(n.link || "") ? " aime ton post" : " aime ta voiture");
+    case "like": return who + liked(n);
     case "event": return who + " participe à ta sortie";
     default: return t ? titleOf(n) + " : " + t : titleOf(n);
   }

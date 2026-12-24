@@ -36,7 +36,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
 /* 12. animations d'ouverture et de fermeture (la sortie des fenêtres retirées de la page est jouée par js/anim-out.js) */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel, .compare-tray, #ob-cta, .nudge) { transition: opacity .22s ease, translate .28s cubic-bezier(.22, 1, .36, 1), scale .28s cubic-bezier(.22, 1, .36, 1), display .28s allow-discrete; }
-  html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel)[hidden] { opacity: 0; translate: 0 -10px; scale: .97; pointer-events: none; }
+  html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel)[hidden] { animation: none; opacity: 0; translate: 0 -10px; scale: .97; pointer-events: none; }   /* animation: none : sinon l'animation d'ouverture repartait à la fermeture (le panneau réapparaissait un instant) */
   html:not([data-anim="reduced"]) :is(.compare-tray, #ob-cta, .nudge)[hidden] { opacity: 0; translate: 0 26px; pointer-events: none; }
   @starting-style { html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel):not([hidden]) { opacity: 0; translate: 0 -10px; scale: .97; } html:not([data-anim="reduced"]) :is(.compare-tray, #ob-cta):not([hidden]) { opacity: 0; translate: 0 26px; } }
   .ma-confirm { animation: maFadeIn .2s ease both; } .ma-confirm-box, .ac-sheet > .ac-card, .fz-overlay > *, .duel-sheet > * { animation: maPop .34s cubic-bezier(.2, .9, .25, 1.1) both; }

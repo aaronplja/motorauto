@@ -2709,5 +2709,15 @@
   "Gel": "Freeze",
   "Points": "Points",
   "Tu gagnes": "You win",
-  "1 tour gratuit par jour": "1 free spin per day"
+  "1 tour gratuit par jour": "1 free spin per day",
+  "Voir les autres réponses": "See the other replies",
+  "Le fil": "The feed",
+  "Affichage du fil": "Feed layout",
+  "Afficher en longueur": "Show as a list",
+  "Afficher en grille": "Show as a grid",
+  "Envoyer dans un chat": "Send in a chat",
+  "Pack ouvert": "Pack opened",
+  "carte": "card",
+  "écrit…": "is typing…",
+  "écrivent…": "are typing…"
 }]);

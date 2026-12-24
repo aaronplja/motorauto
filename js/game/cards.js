@@ -605,6 +605,10 @@
         if (again) o.querySelector("#tcg-end").insertAdjacentHTML("afterbegin", `<button type="button" class="cta-btn btn-ghost" id="tcg-again">Ouvrir un autre pack</button>`);
         const ag = o.querySelector("#tcg-again"); if (ag) ag.addEventListener("click", () => { closeOverlay(); setTimeout(() => openPack(again), 220); });
         if (window.MAComposer) { o.querySelector("#tcg-end").insertAdjacentHTML("afterbegin", `<button type="button" class="cta-btn btn-ghost" id="tcg-feed">Partager dans le fil</button>`); o.querySelector("#tcg-feed").addEventListener("click", () => { closeOverlay(); setTimeout(() => window.MAComposer.open({ type: "pack" }), 220); }); }
+        const tc = window.MAShareSheet && o.querySelector("#tcg-feed"); if (tc) {
+          tc.insertAdjacentHTML("afterend", `<button type="button" class="cta-btn btn-ghost" id="tcg-chat">Envoyer dans un chat</button>`);
+          o.querySelector("#tcg-chat").addEventListener("click", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à envoyer */ } closeOverlay(); if (p && p.cards) setTimeout(() => window.MAShareSheet.open({ kind: "pack", id: window.MAPosts.newId(), name: C.pilotName(), text: p.label || "Pack", cards: p.cards }), 220); });
+        }
         // grille à plusieurs colonnes dont la dernière ligne n'est pas pleine (3 cartes sur 2 colonnes sur mobile) : les boutons prennent la case libre, au lieu de flotter par-dessus le récapitulatif
         const grid = o.querySelector(".tcg-flips"), endBox = o.querySelector("#tcg-end"), cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0;
         if (grid && endBox && cols > 1 && results.length % cols !== 0) { endBox.classList.add("in-grid"); grid.appendChild(endBox); }

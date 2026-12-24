@@ -22,6 +22,10 @@
   function attach(m, peer) {
     if (m.battleId) return `<button type="button" class="tk-card" data-tk="battle" data-id="${esc(m.battleId)}"><span><small>${T("Bataille de cartes")}</small><b>${T("Répondre à l'invitation")}</b></span></button>`;
     if (m.tradeId) return trade(m);
+    if (m.share && m.share.k === "pack") {   // résultat d'un pack : les cartes en éventail, toutes les cartes au toucher (js/chat/tk-main.js)
+      const ids = String(m.share.i || "").split(",").filter(Boolean).slice(0, 12), P = window.MAPosts; if (!ids.length || !P) return "";
+      return `<button type="button" class="tk-pack" data-tk="pack" data-cards="${esc(ids.join(","))}" data-name="${esc(m.share.x || "Pack")}"><span class="tk-fan n${Math.min(3, ids.length)}">${ids.slice(0, 3).map((c) => `<i>${P.cardEl(c)}</i>`).join("")}</span><span><small>${T("Pack ouvert")}</small><b data-no-i18n>${esc(m.share.x || "Pack")}</b><em>${ids.length} ${T(ids.length > 1 ? "cartes" : "carte")}</em></span></button>`;
+    }
     if (m.share && /^[0-9]{13}_[a-z0-9]{8}$/.test(String(m.share.id || ""))) {   // post ou story partagés
       const s = m.share, st = s.k === "story", re = st && !!m.text && !!peer && s.n === (m.uid === K.me() ? peer : K.myName()),   // réponse depuis la story elle-même
          im = url(s.i), who = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" data-gone>` : ""}<span><small>${T(!st ? "Post" : re ? (m.uid === K.me() ? "Réponse à sa story" : "Réponse à ta story") : "Story")}</small><b data-no-i18n>${esc(s.n || "Pilote")}</b>${s.x ? `<em data-no-i18n>${esc(s.x)}</em>` : ""}</span>`;
@@ -53,6 +57,8 @@
         ${rx.length ? `<div class="tk-rx">${rx.map(([e, u]) => `<button type="button" class="${u.includes(K.me()) ? "on" : ""}" data-tk="react" data-emo="${esc(e)}" aria-label="${esc(e)} ${u.length}">${esc(e)}<span>${u.length}</span></button>`).join("")}</div>` : ""}</div>
       <button type="button" class="tk-dots" data-tk="menu" aria-label="${T("Actions sur le message")}">${K.ic.more}</button></article>`;
   };
+  /** « en train d'écrire » : trois points, avec le nom dans un salon */
+  K.typeHtml = (names, group) => `<div class="tk-type" role="status"><span class="tk-dots3" aria-hidden="true"><i></i><i></i><i></i></span>${group ? `<small><span data-no-i18n>${names.slice(0, 2).map(esc).join(", ")}</span> ${T(names.length > 1 ? "écrivent…" : "écrit…")}</small>` : `<span class="sr-only">${T("écrit…")}</span>`}</div>`;
   K.upHtml = (u) => `<article class="tk-m me first last up" data-up="${esc(u.id)}"><div class="tk-c"><div class="tk-b pic${u.text ? "" : " bare"}">${photo(u.url, "wait")}<span class="tk-prog" style="--p:${Math.round(u.p * 100)}"></span>${u.text ? `<p class="tk-txt" data-no-i18n>${linkify(u.text)}</p>` : ""}</div></div></article>`;
   K.skeleton = () => `<div class="tk-skel" aria-busy="true" aria-label="${T("Chargement des messages")}">${[62, 40, 70, 34, 54, 46].map((w, i) => `<i class="${i % 3 === 1 ? "r" : ""}" style="width:${w}%;height:${i % 2 ? 44 : 60}px"></i>`).join("")}</div>`;
 })();

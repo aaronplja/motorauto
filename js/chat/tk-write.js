@@ -22,7 +22,7 @@
     box.addEventListener("pointerdown", (e) => { if (e.target.closest("button") && document.activeElement === ta) e.preventDefault(); }); box.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
     box.addEventListener("click", click); $("form").addEventListener("submit", (e) => { e.preventDefault(); if (has()) send(); else record(); });
     $("input[type=file]").addEventListener("change", (e) => { add(Array.from(e.target.files || [])); e.target.value = ""; });
-    ta.addEventListener("input", () => { size(); mention(); }); ta.addEventListener("click", mention); ta.addEventListener("keydown", keys);
+    ta.addEventListener("input", () => { size(); mention(); if (room) room.typing(!!ta.value.trim()); }); ta.addEventListener("click", mention); ta.addEventListener("keydown", keys);
     ta.addEventListener("paste", (e) => { const l = Array.from((e.clipboardData && e.clipboardData.files) || []).filter((f) => /^image\//.test(f.type)); if (l.length) { e.preventDefault(); add(l); } });
   }
   const has = () => !!ta.value.trim() || files.length > 0;
@@ -31,7 +31,7 @@
   function hint(name, dm) { const t = narrow.matches ? T("Message…") : dm ? T("Message à") + " " + name : T("Écrire un message"); if (ta.placeholder !== t) ta.placeholder = t; }
   function lock(off) { box.classList.toggle("off", !!off); const m = MA.mute && MA.mute.active(), p = $(".tk-mute"); p.hidden = !m; if (m) p.textContent = MA.mute.message(); $("form").hidden = !!m; }
   function load(r) { room = r; ta.value = drafts.get(r.key); clearReply(); clearFiles(); emo(false); men = []; $(".tk-men").hidden = true; size(); lock(false); if (!coarse()) ta.focus({ preventScroll: true }); if (K.C.isAdmin && !canned) quick(); }
-  function save(r) { drafts.set(r.key, ta.value); stopRec(); room = null; }
+  function save(r) { r.typing(false); drafts.set(r.key, ta.value); stopRec(); room = null; }
   function setReply(id) { const m = room && room.msgs.get(id); if (!m) return; reply = { uid: m.uid, pilot: String(m.pilot || "Pilote").slice(0, 40), text: String(K.snippet(m)).slice(0, 80) }; $(".tk-re-bar b").textContent = reply.pilot; $(".tk-re-bar i").textContent = reply.text; $(".tk-re-bar").hidden = false; ta.focus({ preventScroll: true }); }
   function clearReply() { reply = null; $(".tk-re-bar").hidden = true; }
   // ---- photos
@@ -43,7 +43,7 @@
   // ---- envoi : la barre se vide tout de suite, le message s'affiche tout de suite ; en cas de refus, le texte revient
   function send() {
     const r = room, text = ta.value.trim().slice(0, 1000), rep = reply, l = files.map((x) => x.f); if (!r || (!text && !l.length)) return; if (MA.mute && MA.mute.active()) { MA.toast(MA.mute.message(), "err"); return; }
-    ta.value = ""; drafts.set(r.key, ""); clearReply(); clearFiles(); emo(false); $(".tk-men").hidden = true; men = []; size();
+    ta.value = ""; r.typing(false); drafts.set(r.key, ""); clearReply(); clearFiles(); emo(false); $(".tk-men").hidden = true; men = []; size();
     if (l.length) { (async () => { for (let i = 0; i < l.length; i++) await r.sendPhoto(l[i], i === 0 ? text : "", i === 0 ? rep : null); })(); K.view.toEnd(); return; }
     r.send({ text }, rep).catch((e) => { if (room === r && !ta.value) { ta.value = text; size(); } else drafts.set(r.key, text); MA.toast(T("Message non envoyé.") + (e.code === "permission-denied" ? " " + T("Action refusée par les règles de sécurité.") : ""), "err"); });
   }

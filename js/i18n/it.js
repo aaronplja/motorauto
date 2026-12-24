@@ -2709,5 +2709,15 @@
   "Gel": "Congela",
   "Points": "Punti",
   "Tu gagnes": "Hai vinto",
-  "1 tour gratuit par jour": "1 giro gratis al giorno"
+  "1 tour gratuit par jour": "1 giro gratis al giorno",
+  "Voir les autres réponses": "Vedi le altre risposte",
+  "Le fil": "Il feed",
+  "Affichage du fil": "Vista del feed",
+  "Afficher en longueur": "Mostra in elenco",
+  "Afficher en grille": "Mostra a griglia",
+  "Envoyer dans un chat": "Invia in una chat",
+  "Pack ouvert": "Pacchetto aperto",
+  "carte": "carta",
+  "écrit…": "sta scrivendo…",
+  "écrivent…": "stanno scrivendo…"
 }]);

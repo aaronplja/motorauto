@@ -2709,5 +2709,15 @@
   "Gel": "Congelador",
   "Points": "Puntos",
   "Tu gagnes": "Ganas",
-  "1 tour gratuit par jour": "1 tirada gratis al día"
+  "1 tour gratuit par jour": "1 tirada gratis al día",
+  "Voir les autres réponses": "Ver las demás respuestas",
+  "Le fil": "El muro",
+  "Affichage du fil": "Vista del muro",
+  "Afficher en longueur": "Ver en lista",
+  "Afficher en grille": "Ver en cuadrícula",
+  "Envoyer dans un chat": "Enviar en un chat",
+  "Pack ouvert": "Sobre abierto",
+  "carte": "carta",
+  "écrit…": "está escribiendo…",
+  "écrivent…": "están escribiendo…"
 }]);

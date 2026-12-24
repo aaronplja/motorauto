@@ -606,7 +606,7 @@
           carPhoto: d.carPhoto || "",
           mods: d.mods || "",
           emailNotifs: (pSnap && pSnap.exists ? pSnap.data().emailNotifs : d.emailNotifs) !== false,
-          emailLogin: !(pSnap && pSnap.exists) || pSnap.data().emailLogin !== false,
+          emailBack: !!(pSnap && pSnap.exists) && pSnap.data().emailBack === true,   // bon retour : désactivé par défaut
           emailEvent: !(pSnap && pSnap.exists) || pSnap.data().emailEvent !== false,
           instagram: d.instagram || "", snapchat: d.snapchat || "", tiktok: d.tiktok || "",
           usernameAt: d.usernameAt || null   // renvoyé tel quel à chaque enregistrement : sans lui, les règles Firestore refusent la mise à jour du profil
@@ -654,7 +654,7 @@
     $("settings-hide-following").checked = profile.hideFollowing === true;
     $("settings-hide-followers").checked = profile.hideFollowers === true;
     $("settings-email-notifs").checked = profile.emailNotifs !== false;
-    $("settings-email-login").checked = profile.emailLogin !== false; $("settings-email-event").checked = profile.emailEvent !== false;
+    $("settings-email-login").checked = profile.emailBack === true; $("settings-email-event").checked = profile.emailEvent !== false;
     $("settings-email-types").hidden = profile.emailNotifs === false;
     $("settings-car").value = profile.currentCar === "Projet Principal" || profile.currentCar === "Non renseignée" ? "" : profile.currentCar;
     $("settings-car-photo").value = profile.carPhoto;
@@ -677,7 +677,7 @@
   }
 
   // le document public ne porte plus les réglages privés
-  function publicProfile(p) { const o = Object.assign({}, p); delete o.emailNotifs; delete o.emailLogin; delete o.emailEvent; return o; }
+  function publicProfile(p) { const o = Object.assign({}, p); delete o.emailNotifs; delete o.emailLogin; delete o.emailBack; delete o.emailEvent; return o; }
 
   async function saveProfile() {
     const data = {
@@ -690,7 +690,7 @@
     if (profile.usernameAt) data.usernameAt = profile.usernameAt;
     await db.collection("users").doc(currentUser.uid).set(data);
     // préférence privée (TECH-105) : hors du profil public, lisible seulement par son propriétaire
-    await db.collection("users").doc(currentUser.uid).collection("private").doc("prefs").set({ emailNotifs: profile.emailNotifs !== false, emailLogin: profile.emailLogin !== false, emailEvent: profile.emailEvent !== false });
+    await db.collection("users").doc(currentUser.uid).collection("private").doc("prefs").set({ emailNotifs: profile.emailNotifs !== false, emailBack: profile.emailBack === true, emailEvent: profile.emailEvent !== false });
   }
 
   async function saveGarage() {
@@ -855,7 +855,7 @@
       profile.hideFollowing = $("settings-hide-following").checked;
       profile.hideFollowers = $("settings-hide-followers").checked;
       profile.emailNotifs = $("settings-email-notifs").checked;
-      profile.emailLogin = $("settings-email-login").checked; profile.emailEvent = $("settings-email-event").checked;
+      profile.emailBack = $("settings-email-login").checked; profile.emailEvent = $("settings-email-event").checked;
       for (const k of ["instagram", "snapchat", "tiktok"]) {
         const raw = $("settings-" + k) ? $("settings-" + k).value : "";
         const h = window.MANets.parse(k, raw);
