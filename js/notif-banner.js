@@ -17,8 +17,8 @@
   function hide(way) { clearTimeout(timer); if (!el) return; const e = el; el = null; cur = ""; e.classList.add(way || "bye"); setTimeout(() => e.remove(), 320); }
   function arm() { clearTimeout(timer); timer = setTimeout(hide, LIFE); }
   async function show(n, label, go) {
-    if (useless(n)) return; const src = await pic(n.fromUid); if (useless(n)) return; act = go;
-    const dm = n.type === "dm", inner = `${C.avatarImg(src, "nb-av")}<span class="nb-t"><b${dm ? " data-no-i18n" : ""}>${esc(dm ? n.from || "Pilote" : label)}</b>${n.text ? `<span data-no-i18n>${esc(n.text)}</span>` : ""}</span>${dm ? `<em>${T("Répondre")}</em>` : ""}`;
+    if (useless(n)) return; const sys = !n.fromUid || n.from === "MOTORAUTO", src = sys ? "" : await pic(n.fromUid); if (useless(n)) return; act = go;
+    const dm = n.type === "dm", inner = `${sys ? `<span class="nb-av sys">${window.MA.LOGO}</span>` : C.avatarImg(src, "nb-av")}<span class="nb-t"><b${dm ? " data-no-i18n" : ""}>${esc(dm ? n.from || "Pilote" : label)}</b>${n.text ? `<span data-no-i18n>${esc(n.text)}</span>` : ""}</span>${dm ? `<em>${T("Répondre")}</em>` : ""}`;
     if (el && cur === n.type + n.fromUid) { el.querySelector(".nb-b").innerHTML = inner; el.classList.remove("again"); void el.offsetWidth; el.classList.add("again"); arm(); return; }
     if (el) { el.remove(); el = null; }
     cur = n.type + n.fromUid; el = document.createElement("div"); el.className = "nb"; el.setAttribute("role", "status"); el.dataset.noIcons = ""; el.dataset.noicons = ""; const y = top(); if (y) el.style.top = y + "px"; else el.classList.add("edge");

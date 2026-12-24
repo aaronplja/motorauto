@@ -47,7 +47,8 @@ if (!cssFiles.length || !jsFiles.length) { console.error("Aucune feuille de styl
 // --- modules « à la demande » : chargés après le premier affichage (administration pour les administrateurs, quiz+ sur la page quiz)
 //     le fichier reste listé dans index.src.html (mode développement sans build) ; le build le sort des bundles principaux
 const LAZY = {
-  admin: ["js/admin/admin-dot.js", "js/admin/admin-extra.js", "js/admin/admin-game.js", "js/admin/admin-logos.js", "js/admin/admin-noimg.js", "js/admin/admin-rarity.js", "js/admin/admin-steps.js", "js/pro-admin.js"],
+  proed: ["js/pro-admin.js"],
+  admin: ["js/admin/admin-dot.js", "js/admin/admin-extra.js", "js/admin/admin-game.js", "js/admin/admin-logos.js", "js/admin/admin-noimg.js", "js/admin/admin-rarity.js", "js/admin/admin-steps.js"],
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
   story: ["js/social/story-maker.js"],
@@ -162,8 +163,8 @@ if (process.argv.includes("--check")) {
 }
 // un manifeste par thème : sur Android, la bande sous le site installé et l'écran de lancement prennent sa couleur (js/common.js choisit le bon)
 {
-  const base = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8")), tk = fs.readFileSync(path.join(root, "css/themes/themes-studio.css"), "utf8");
-  ["studio-nuit", "neutre-clair", "neutre-sombre"].forEach((t) => { const c = (tk.slice(tk.indexOf('[data-theme="' + t + '"]')).match(/--bg-core:\s*(#[0-9a-f]{6})/i) || [])[1]; if (!c) throw new Error("couleur de fond introuvable : " + t); files["manifest-" + t + ".webmanifest"] = JSON.stringify(Object.assign({}, base, { background_color: c, theme_color: c }), null, 2) + "\n"; });
+  const base = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8")), tk = ["themes-studio", "neon"].map((n) => fs.readFileSync(path.join(root, "css/themes/" + n + ".css"), "utf8")).join("\n");
+  ["studio-nuit", "neutre-clair", "neutre-sombre", "neon-noir", "neon-blanc"].forEach((t) => { const c = (tk.slice(tk.indexOf('[data-theme="' + t + '"]')).match(/--bg-core:\s*(#[0-9a-f]{6})/i) || [])[1]; if (!c) throw new Error("couleur de fond introuvable : " + t); files["manifest-" + t + ".webmanifest"] = JSON.stringify(Object.assign({}, base, { background_color: c, theme_color: c }), null, 2) + "\n"; });
 }
 Object.keys(files).forEach((f) => { const p = path.join(root, f); if (files[f] === null) { fs.rmSync(p, { force: true }); return; } fs.writeFileSync(p, files[f]); });
 const kb = (n) => Math.round(n / 1024) + " Ko";

@@ -3047,6 +3047,8 @@
         MA.toast("Ambiance « " + tile.querySelector(".tile-title").textContent + " » appliquée.", "ok");
       });
     });
+    // couleur et lumière des thèmes néon
+    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-set-neon], [data-set-halo]"); if (!b) return; const k = b.dataset.setNeon ? "neon" : "halo"; storageSet("ma_" + k, b.dataset.setNeon || b.dataset.setHalo); MA.applyTheme(document.documentElement.dataset.theme); });
 
     // authentification
     $("login-form").addEventListener("submit", async (e) => {

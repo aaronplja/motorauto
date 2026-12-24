@@ -9,13 +9,14 @@
   const count1 = (q) => q.get().then((s) => s.size).catch(() => 0);
   async function refresh() {
     if (!C || !C.isAdmin) { set(0); return; }
-    const [sg, rp, lr, ct] = await Promise.all([
+    const [pp, sg, rp, lr, ct] = await Promise.all([
+      count1(C.db.collection("pro_proposals").where("status", "==", "pending").limit(50)),
       count1(C.db.collection("suggestions").where("status", "==", "pending").limit(50)),
       count1(C.db.collection("reports").where("status", "==", "open").limit(50)),
       count1(C.db.collection("listing_reports").where("status", "==", "open").limit(50)),
       C.db.collection("contact_messages").where("type", "==", "vehicle").limit(50).get().then((s) => s.size).catch(() => 0)
     ]);
-    set(sg + rp + lr + ct);
+    document.body.dataset.proTodo = String(pp); set(pp + sg + rp + lr + ct);
   }
   function set(n) {
     count = n; document.body.dataset.adminTodo = String(n);

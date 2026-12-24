@@ -7,6 +7,7 @@
  *   pro_config/settings  { signups: bool, live: bool, priceEur: number, trialDays: number }   interrupteurs (administrateurs)
  *   pro_mods/{id}        une modification d'une voiture : { carId, cat, sub, title, description, gain, difficulty, cost, compat, risks, homolog,
  *                         engineKey?, status: draft|reviewed|published, author, reviewedBy?, order, updatedAt }   écriture : administrateurs seulement
+ *   pro_proposals/{id}   fiche proposée par un abonné : mêmes champs + { uid, name, status: pending|accepted|refused, note } ; jamais lue par les autres abonnés
  *   pro_subs/{uid}       { status: trialing|active|past_due|canceled|expired, accessUntil, trialEnd?, cancelAtPeriodEnd, trialUsed, mode }
  *                         écrit UNIQUEMENT par les Cloud Functions (webhook Stripe) ; lisible par son propriétaire et les administrateurs
  *   pro_grants/{uid}     { until, note, by, byName, count, history } accès OFFERT par un administrateur (renouvelable sans limite) ; écrit par les administrateurs
@@ -105,9 +106,14 @@
       <p class="mp-fine">${T("La base est en cours de constitution : de nouvelles modifications sont publiées après relecture. Les informations restent des conseils généraux et ne remplacent jamais l'avis d'un professionnel.")}</p>`;
   }
 
+  /** administrateur : combien de fiches proposées par les abonnés attendent une réponse */
+  let nProps = 0;
+  async function countProps() { if (!C.isAdmin) { nProps = 0; return; } try { nProps = (await C.db.collection("pro_proposals").where("status", "==", "pending").limit(200).get()).docs.length; } catch (_) { nProps = 0; } document.body.dataset.proTodo = String(nProps); paintProps(); }
+  function paintProps() { const b = $("mp-props"); if (!b) return; b.hidden = !nProps; b.innerHTML = nProps ? `<span><b>${nProps > 1 ? nProps + " fiches proposées" : "1 fiche proposée"}</b><small>par les abonnés PRO, à valider</small></span><button type="button" class="cta-btn fill-btn compact-btn" data-mp-props>Voir</button>` : ""; }
+  document.addEventListener("ma:pro-todo", (e) => { nProps = e.detail.count; paintProps(); });
   /** administrateur : l'éditeur de fiches s'ouvre ici, dans la page PRO (plus besoin de passer par l'administration) */
   async function openEditor(opts) {
-    try { if (window.MALazy) await window.MALazy.load("admin"); } catch (_) { /* ignoré */ }
+    try { if (window.MALazy) await window.MALazy.load("proed"); } catch (_) { /* ignoré */ }
     if (!(window.MAPro && window.MAPro.admin)) { C.toast("Éditeur indisponible : recharge la page.", "err"); return; }
     await window.MAPro.admin.open(opts);
   }
@@ -122,10 +128,10 @@
     const engCars = []; if (eng) { const seen = new Set(); eng.cars.forEach((x) => { if (!seen.has(x.car.id)) { seen.add(x.car.id); engCars.push(x.car); } }); if (!selCar && engCars[0]) selCar = engCars[0].id; }
     const car = selCar && C.carsById.get(selCar);
     const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="mp-eng-cars">${engCars.slice(0, 14).map((c) => `<button type="button" class="chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
-    root.innerHTML = (C.isAdmin && !car ? `<div class="mp-admin-bar"><button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="">Éditeur de fiches PRO</button></div>` : "") + engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
+    root.innerHTML = (C.isAdmin ? `<div class="mp-props" id="mp-props" data-no-i18n hidden></div>` : `<button type="button" class="mp-offer-btn" data-mp-propose><span><b>${T("Faire des fiches à proposer")}</b><small>${T("Écris une fiche, l'équipe la relit puis la publie à ton nom.")}</small></span><i aria-hidden="true">›</i></button>`) + (C.isAdmin && !car ? `<div class="mp-admin-bar"><button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="">Éditeur de fiches PRO</button></div>` : "") + engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
       <input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"><div id="mp-res" class="mp-res" role="listbox"></div></div>
       <div id="mp-mods"><div class="empty-note">${T("Chargement…")}</div></div>`;
-    if (car) showMods(car.id); else renderLibrary();
+    if (car) showMods(car.id); else renderLibrary(); paintProps();
   }
   // toutes les fiches déjà écrites, regroupées par voiture (un abonné ne reçoit que les fiches publiées)
   let allMods = null;
@@ -258,7 +264,7 @@
     pending = false; paintAll();
   }
   async function enter() {
-    await loadConfig(); await loadSub(true); paintAll(); waitActivation();
+    await loadConfig(); await loadSub(true); paintAll(); countProps(); waitActivation();
     try { sessionStorage.removeItem("ma_pro_engine"); } catch (_) { /* ignoré */ }
   }
 
@@ -273,6 +279,7 @@
     document.addEventListener("click", (e) => {
       const add = e.target.closest("[data-mp-add]");
       if (add && C.isAdmin) { openEditor({ carId: add.dataset.mpAdd }); return; }
+      if (e.target.closest("[data-mp-propose]") && access().ok) { openEditor({}); return; } if (e.target.closest("[data-mp-props]") && C.isAdmin) { openEditor({ view: "props" }); return; }
       const ed = e.target.closest("[data-mp-edit]");
       if (ed && C.isAdmin) { openEditor({ editId: ed.dataset.mpEdit }); return; }
       if (e.target.closest("[data-mp-editor-close]")) { if (window.MAPro.admin) window.MAPro.admin.close(); return; }

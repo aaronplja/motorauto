@@ -41,6 +41,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Style
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
+- Deux thèmes Néon, sur fond noir pur ou blanc : violet, bleu, vert ou rouge, avec une lumière douce, forte ou animée.
 - Barre du bas en 5 boutons, menu en haut à droite et version ordinateur refaite.
 - Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout.
 - Barre du bas plus stable et icône de l'application en bleu pétrole.
@@ -53,6 +54,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## PRO
 - Création des fiches simplifiée : une fiche par écran, texte collé, plusieurs voitures à la fois.
+- Les abonnés PRO peuvent proposer leurs fiches : l'équipe les relit, puis les publie à leur nom.
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.

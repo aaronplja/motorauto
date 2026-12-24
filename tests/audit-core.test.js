@@ -234,7 +234,7 @@ ok("écrans pleins au thème, cadres du profil visibles, fiches PRO listées", (
 });
 ok("PRO : éditeur simplifié — une fiche par écran, texte collé, plusieurs voitures, sans étape « relu »", () => {
   const a = read("js/pro-admin.js"), r = read("firestore.rules").match(/function validProMod\(\) \{[\s\S]*?hasOnly\(\[([^\]]+)\]/)[1];
-  const doc = a.match(/return \{ carId: car,[\s\S]*?\};/)[0];
+  const doc = a.match(/(?:return|const o =) \{ carId: car,[\s\S]*?\};/)[0];
   ["carId", "cat", "sub", "title", "description", "gain", "difficulty", "cost", "compat", "risks", "homolog", "engineKey", "status", "order", "author", "authorName", "reviewedBy", "reviewedByName"].forEach((k) => assert(new RegExp("\\b" + k + "\\b").test(doc) && r.includes("'" + k + "'"), k));
   assert(/function parsePaste/.test(a) && /data-pa-xadd/.test(a) && /batch\.commit/.test(a) && !/Marquer relu/.test(a));
 });

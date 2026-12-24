@@ -13,10 +13,13 @@
   MA.store = store;
 
   // ------------------------------------------------------------------ thème
-  MA.THEMES = ["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre"];   // pétrole clair / sombre, neutre (noir et blanc) clair / sombre
+  MA.THEMES = ["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre", "neon-noir", "neon-blanc"];   // pétrole clair / sombre, neutre (noir et blanc) clair / sombre, néon sur noir / sur blanc
+  MA.NEON = { neon: ["violet", "bleu", "vert", "rouge"], halo: ["fort", "doux", "vivant"] };   // réglages des thèmes néon (css/themes/neon.css) ; le premier de chaque liste est celui de départ
   MA.applyTheme = function (theme) {
     theme = MA.THEMES.indexOf(theme) >= 0 ? theme : "studio-creme";
-    document.documentElement.setAttribute("data-theme", theme);
+    const de = document.documentElement, neon = theme.indexOf("neon") === 0;
+    Object.keys(MA.NEON).forEach((k) => { const v = store.get("ma_" + k), x = MA.NEON[k].indexOf(v) >= 0 ? v : MA.NEON[k][0]; de.setAttribute("data-" + k, x); document.querySelectorAll("[data-set-" + k + "]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-set-" + k) === x))); });
+    de.setAttribute("data-theme", theme); document.querySelectorAll(".neon-set").forEach((x) => { x.hidden = !neon; });
     document.querySelectorAll("[data-set-theme]").forEach((t) => { const on = t.dataset.setTheme === theme; t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on)); });
     // application installée sur Android : la bande du bas prend la couleur écrite dans le manifeste, il y en a donc un par thème (créés par scripts/build.js)
     const mf = document.querySelector('link[rel="manifest"]'), url = "manifest" + (theme === "studio-creme" ? "" : "-" + theme) + ".webmanifest?v=petrole2"; if (mf && mf.getAttribute("href") !== url) mf.setAttribute("href", url);
@@ -310,6 +313,7 @@
       if (n.type === "maint") return "Rappel d'entretien";
       if (n.type === "mute") return "Modération";
       if (n.type === "game") return "Jeu MOTORAUTO";
+      if (n.type === "suggestion") return "MOTORAUTO";
       return n.from || "MOTORAUTO";
     };
     // pastille de la notification : émoji classique
@@ -452,11 +456,12 @@
     }
     const hueOf = (str) => { let h = 0; for (const c of String(str || "?")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
     function avatarOf(n) {
-      const sys = !n.fromUid || ["maint", "role", "mute", "game"].includes(n.type);
-      const ini = sys ? "M" : MA.esc(String(n.from || "?").trim().charAt(0).toUpperCase() || "?");
+      const sys = !n.fromUid || n.from === "MOTORAUTO" || ["maint", "role", "mute", "game", "suggestion"].includes(n.type);
+      const ini = sys ? MA.LOGO : MA.esc(String(n.from || "?").trim().charAt(0).toUpperCase() || "?");
       const src = sys || !window.MANotifBanner ? undefined : window.MANotifBanner.peek(n.fromUid), ok = src !== undefined;
       return `<span class="notif-av ${sys ? "sys" : ok ? "pic" : ""}" ${sys ? "" : `data-nu="${ok ? "" : MA.esc(n.fromUid)}" style="--h:${hueOf(n.from)}"`}>${ok ? photo(src) : ini}<i class="notif-badge-ico emo">${EMOJI[n.type] || "🔔"}</i></span>`;
     }
+    MA.LOGO = '<svg class="notif-logo" viewBox="-105 -92 210 210" aria-hidden="true" focusable="false"><use href="#ma-rotor-p"/></svg>';
     const photo = (src) => (window.MAApp && window.MAApp.ctx ? window.MAApp.ctx().avatarImg(src, "notif-pic") : "");
     /** photos de profil : lues une fois par pilote, posées sans redessiner la liste (l'initiale attend à leur place) */
     function pictures() {

@@ -1,7 +1,9 @@
 /**
- * MOTORAUTO PRO — onglet Administration › PRO (administrateurs uniquement, chargé à la demande).
+ * MOTORAUTO PRO — éditeur de fiches, chargé à la demande (groupe « proed ») : onglet Administration › PRO, et dans la page PRO.
+ * Un abonné PRO ouvre le même éditeur, réduit à l'écriture : ses fiches partent dans pro_proposals (en attente) et ne sont jamais publiées toutes seules.
  * Cinq sections, de la plus utilisée à la moins utilisée :
  *   Fiches          choisir une voiture → « Nouvelle fiche » (toucher la pièce, remplir, publier) ou « Coller plusieurs fiches » (texte → fiches)
+ *   Propositions    fiches envoyées par les abonnés : publier telles quelles, modifier puis publier, ou refuser avec un mot
  *   À publier       tous les brouillons (toutes voitures confondues), à publier en un clic
  *   Accès offerts   offrir, prolonger ou retirer l'accès PRO d'un pilote, autant de fois que voulu (collection pro_grants)
  *   Catégories      ajouter / renommer / supprimer / réordonner les catégories et sous-catégories, sans toucher au code
@@ -15,7 +17,10 @@
   let C = null, view = "fiches", all = [], carId = "", form = null, prev = new Set(), copyFor = "", catsDraft = null, busy = false;
   let users = null, grants = [], subs = [], pickUid = "", pickName = "", accessLoaded = false, accessErr = false;
   let paste = null;   // texte collé à transformer en fiches ({ txt }), null = fermé
+  let props = [], propsErr = false, refFor = "", allFor = "";   // propositions en attente (administrateurs) ; compte pour lequel « all » a été lu
+  const member = () => !C.isAdmin, modsCol = () => C.db.collection(member() ? "pro_proposals" : "pro_mods");
   const FKEY = "ma_pro_form_v1", CKEY = "ma_pro_chain", FOREVER = Date.UTC(2100, 0, 1);
+  const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const $ = (id) => document.getElementById(id);
   /** zone d'affichage : l'éditeur intégré à la page PRO quand il est ouvert depuis elle, sinon l'onglet Administration › PRO */
   const rootEl = () => { const e = $("pro-editor"); return e && e.dataset.on === "1" ? e : $("admin-pro"); };
@@ -50,10 +55,18 @@
 
   // ------------------------------------------------------------ données
   async function loadAll() {
+    allFor = (C.user ? C.user.uid : "") + member();
+    if (member()) { try { all = (await modsCol().where("uid", "==", C.user.uid).limit(300).get()).docs.map((d) => Object.assign({ id: d.id }, d.data())); } catch (_) { all = []; C.toast(T("Lecture impossible pour le moment."), "err"); } return; }
     try { all = (await C.db.collection("pro_mods").limit(2000).get()).docs.map((d) => Object.assign({ id: d.id }, d.data())); }
     catch (e) { all = []; C.toast("Lecture impossible : publie le fichier firestore.rules complet.", "err"); }
   }
-  async function refresh(id) { try { document.dispatchEvent(new CustomEvent("ma:pro-changed")); } catch (_) { /* ignoré */ } const s = await C.db.collection("pro_mods").doc(id).get(); const i = all.findIndex((x) => x.id === id); if (!s.exists) { if (i >= 0) all.splice(i, 1); return; } const m = Object.assign({ id }, s.data()); if (i >= 0) all[i] = m; else all.push(m); }
+  async function loadProps() {
+    if (member()) return; try { props = (await C.db.collection("pro_proposals").where("status", "==", "pending").limit(200).get()).docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => tsMs(a.updatedAt) - tsMs(b.updatedAt)); propsErr = false; } catch (_) { props = []; propsErr = true; }
+    todo();
+  }
+  /** le nombre de propositions, là où il est affiché (page PRO, ligne PRO du menu) */
+  const todo = () => { document.body.dataset.proTodo = String(props.length); document.dispatchEvent(new CustomEvent("ma:pro-todo", { detail: { count: props.length } })); };
+  async function refresh(id) { try { document.dispatchEvent(new CustomEvent("ma:pro-changed")); } catch (_) { /* ignoré */ } const s = await modsCol().doc(id).get(); const i = all.findIndex((x) => x.id === id); if (!s.exists) { if (i >= 0) all.splice(i, 1); return; } const m = Object.assign({ id }, s.data()); if (i >= 0) all[i] = m; else all.push(m); }
   const carMods = () => all.filter((m) => m.carId === carId);
   const nameOfCar = (id) => { const c = C.carsById.get(id); return c ? carName(c) : id; };
   async function loadAccess(force) {
@@ -73,10 +86,11 @@
   const nameOf = (uid) => { const u = (users || []).find((x) => x.uid === uid); if (u && u.name) return u.name; const g = grants.find((x) => x.uid === uid); return (g && g.userName) || "Pilote " + uid.slice(0, 5); };
 
   // ------------------------------------------------------------ rendu : barre des sections
-  const VIEWS = [["fiches", "Fiches"], ["review", "À publier"], ["access", "Accès offerts"], ["cats", "Catégories"], ["cfg", "Réglages"]];
+  const VIEWS = [["fiches", "Fiches"], ["props", "Propositions"], ["review", "À publier"], ["access", "Accès offerts"], ["cats", "Catégories"], ["cfg", "Réglages"]];
   function tabsHtml() {
+    if (member()) return "";
     const n = all.filter((m) => m.status !== "published").length;
-    return `<nav class="mpa-tabs" role="tablist" aria-label="Sections PRO">${VIEWS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${view === k}" class="mpa-tab${view === k ? " on" : ""}" data-pa-view="${k}">${l}${k === "review" && n ? ` <b class="mpa-n">${n}</b>` : ""}</button>`).join("")}</nav>`;
+    return `<nav class="mpa-tabs" role="tablist" aria-label="Sections PRO">${VIEWS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${view === k}" class="mpa-tab${view === k ? " on" : ""}" data-pa-view="${k}">${l}${k === "review" && n ? ` <b class="mpa-n">${n}</b>` : k === "props" && props.length ? ` <b class="mpa-n hot">${props.length}</b>` : ""}</button>`).join("")}</nav>`;
   }
 
   // ------------------------------------------------------------ section Fiches
@@ -93,16 +107,63 @@
     if (car && paste) return pasteHtml(car);
     return `<div class="input-stack"><label for="pa-q">Voiture</label><input id="pa-q" type="search" autocomplete="off" placeholder="Marque ou modèle…" value="${car ? esc(carName(car)) : ""}"><div id="pa-res" class="mp-res" role="listbox"></div></div>
       ${rc.length ? `<div class="mpa-chips">${rc.map((id) => `<button type="button" class="mpa-chip${id === carId ? " on" : ""}" data-pa-car="${esc(id)}">${esc(nameOfCar(id))}<em>${all.filter((m) => m.carId === id).length}</em></button>`).join("")}</div>` : ""}
-      ${car ? carBody() : `<div class="empty-note">Choisis une voiture pour écrire ses fiches.</div>`}`;
+      ${car ? carBody() : member() ? mineHtml() : `<div class="empty-note">Choisis une voiture pour écrire ses fiches.</div>`}`;
+  }
+  /** abonné : toutes ses propositions, les plus récentes d'abord */
+  function mineHtml() {
+    if (!all.length) return `<div class="empty-note">${T("Choisis une voiture, écris une fiche et envoie-la : l'équipe la relit avant de la publier.")}</div>`;
+    return `<section class="mpa-subgrp"><h4>${T("Mes propositions")} <small>${all.length}</small></h4>${all.slice().sort((a, b) => tsMs(b.updatedAt) - tsMs(a.updatedAt)).map((m) => itemHtml(m, true)).join("")}</section>`;
+  }
+  /** abonné : ce qui existe déjà pour cette voiture, pour ne pas proposer deux fois la même chose */
+  async function existing() {
+    const id = carId; try { const l = await window.MAPro.fetchMods(id), b = $("pa-exist"); if (b && carId === id && l.length) b.innerHTML = `<small>${T("Déjà publié pour cette voiture :")}</small> <span data-no-i18n>${esc(l.map((m) => m.title).slice(0, 30).join(", "))}</span>`; } catch (_) { /* facultatif */ }
   }
   function carBody() {
     const mods = carMods().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "fr")), wait = mods.filter((m) => m.status !== "published" && String(m.description || "").trim());
     const known = new Set(cats().map((c) => c.id)), groups = cats().map((c) => [c.label, mods.filter((m) => m.cat === c.id)]).concat([["Autres", mods.filter((m) => !known.has(m.cat))]]).filter((g) => g[1].length);
     return `<div class="mpa-new"><button type="button" class="cta-btn fill-btn" data-pa="new">Nouvelle fiche</button><button type="button" class="cta-btn btn-ghost" data-pa="paste">Coller plusieurs fiches</button></div>
-      ${wait.length > 1 ? `<button type="button" class="cta-btn btn-ghost" data-pa="pub-all">Publier les ${wait.length} brouillons de cette voiture</button>` : ""}
-      ${groups.map((g) => `<section class="mpa-subgrp"><h4>${esc(g[0])} <small>${g[1].length}</small></h4>${g[1].map((m) => itemHtml(m, false)).join("")}</section>`).join("") || `<div class="empty-note">Aucune fiche pour cette voiture. Touche « Nouvelle fiche » pour écrire la première.</div>`}`;
+      ${member() ? `<p class="mpa-hint" id="pa-exist"></p>` : ""}${!member() && wait.length > 1 ? `<button type="button" class="cta-btn btn-ghost" data-pa="pub-all">Publier les ${wait.length} brouillons de cette voiture</button>` : ""}
+      ${groups.map((g) => `<section class="mpa-subgrp"><h4>${esc(g[0])} <small>${g[1].length}</small></h4>${g[1].map((m) => itemHtml(m, false)).join("")}</section>`).join("") || (member() ? "" : `<div class="empty-note">Aucune fiche pour cette voiture. Touche « Nouvelle fiche » pour écrire la première.</div>`)}`;
   }
+  // ------------------------------------------------------------ propositions des abonnés
+  const PST = { pending: ["draft", "En attente"], accepted: ["published", "Acceptée"], refused: ["refused", "Refusée"] };
+  function mineItem(m, withCar) {
+    const c = catOf(m.cat), s = PST[m.status] || PST.pending, open = m.status !== "accepted";
+    return `<article class="mpa-item"><div class="mpa-ihead"><h4 data-no-i18n>${esc(m.title)}</h4><span class="mp-status mp-${s[0]}">${T(s[1])}</span></div><small data-no-i18n>${esc([withCar ? nameOfCar(m.carId) : "", c ? c.label : m.cat, subLabel(m)].filter(Boolean).join(" · "))}</small>
+      ${m.status === "refused" ? `<p class="mpa-why"><b>${T("Réponse de l'équipe :")}</b> <span data-no-i18n>${esc(m.note || "—")}</span></p>` : ""}
+      ${open ? `<div class="mpa-row"><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-open="${esc(m.id)}">${T(m.status === "refused" ? "Corriger et renvoyer" : "Modifier")}</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-rm="${esc(m.id)}">${T("Supprimer")}</button></div>` : ""}</article>`;
+  }
+  function propHtml(m) {
+    const c = catOf(m.cat), op = prev.has(m.id);
+    return `<article class="mpa-item"><div class="mpa-ihead"><h4>${esc(m.title)}</h4><small>${esc(fmt(m.updatedAt))}</small></div><small>${esc([nameOfCar(m.carId), c ? c.label : m.cat, subLabel(m)].filter(Boolean).join(" · "))}</small>
+      <small>Proposée par <a class="link-more" href="#/pilote/${encodeURIComponent(m.uid)}">${esc(m.name || "Pilote")}</a></small>
+      ${window.MAPro ? `<div class="mpa-prev"${op ? "" : " hidden"}>${window.MAPro.modHtml(Object.assign({}, m, { status: "published" }), subLabel(m)).replace(/<button[^>]*data-mp-edit[\s\S]*?<\/button>/, "").replace(/<span class="mp-status[\s\S]*?<\/span>/, "")}</div>` : ""}
+      <div class="mpa-row"><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-prev="${esc(m.id)}" aria-expanded="${op}">${op ? "Replier" : "Lire"}</button><button type="button" class="cta-btn fill-btn compact-btn" data-pa-ok="${esc(m.id)}">Publier</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-fix="${esc(m.id)}">Modifier</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-no="${esc(m.id)}" aria-expanded="${refFor === m.id}">Refuser</button></div>
+      ${refFor === m.id ? `<div class="mpa-copy"><label for="pa-why">Pourquoi ? (envoyé au pilote, facultatif)</label><textarea id="pa-why" rows="2" maxlength="300" placeholder="Ex. : il manque le coût et la compatibilité"></textarea><button type="button" class="cta-btn btn-ghost compact-btn" data-pa-nook="${esc(m.id)}">Confirmer le refus</button></div>` : ""}</article>`;
+  }
+  const propsHtml = () => (propsErr ? `<div class="empty-note">Lecture impossible : publie le fichier firestore.rules complet.</div>` : props.length ? `<div class="mpa-list">${props.map(propHtml).join("")}</div>` : `<div class="empty-note">Aucune proposition en attente.</div>`);
+  /** répond à une proposition ; les fiches créées partent dans le même lot : tout passe ou rien */
+  async function answer(m, status, docs, note) {
+    const batch = C.db.batch(), now = C.FieldValue.serverTimestamp(), made = [];
+    (docs || []).forEach((d) => { const ref = C.db.collection("pro_mods").doc(); batch.set(ref, Object.assign({}, d, { createdAt: now, updatedAt: now })); made.push(Object.assign({ id: ref.id }, d, { updatedAt: Date.now() })); });
+    batch.update(C.db.collection("pro_proposals").doc(m.id), { status, note: String(note || "").slice(0, 300), reviewedBy: C.user.uid, updatedAt: now }); await batch.commit();
+    all = all.concat(made); props = props.filter((x) => x.id !== m.id); refFor = ""; todo(); if (made.length) changed(); document.dispatchEvent(new CustomEvent("ma:admin-refresh"));
+    const live = made.some((d) => d.status === "published"), title = "« " + String(m.title).slice(0, 50) + " »";
+    try { C.MA.notif.send(m.uid, { type: "suggestion", from: "MOTORAUTO", text: status === "refused" ? "Fiche PRO " + title + " non retenue" + (note ? " : " + note : ".") : "Fiche PRO " + title + (live ? " publiée, merci !" : " retenue, bientôt en ligne."), link: "index.html#/pro" }, "pro_" + m.id); } catch (_) { /* facultatif */ }
+  }
+  async function propPublish(id) {
+    const m = props.find((x) => x.id === id); if (!m || busy) return; busy = true;
+    try { await answer(m, "accepted", [toDoc(m, m.carId, "published", { author: m.uid, authorName: String(m.name || "").slice(0, 60) })]); C.toast("Fiche publiée, le pilote est prévenu.", "ok"); } catch (e) { C.toast(refused(e), "err"); }
+    busy = false; render();
+  }
+  async function propRefuse(id) {
+    const m = props.find((x) => x.id === id), t = $("pa-why"); if (!m || busy) return; busy = true;
+    try { await answer(m, "refused", [], t ? t.value.trim() : ""); C.toast("Proposition refusée, le pilote est prévenu.", "ok"); } catch (e) { C.toast(refused(e), "err"); }
+    busy = false; render();
+  }
+  function propFix(id) { const m = props.find((x) => x.id === id); if (!m) return; view = "fiches"; carId = m.carId; paste = null; form = Object.assign(blank(), m, { id: "", status: "draft", prop: m }); const v = engines().get(m.engineKey); form.engineLabel = v ? v.label : ""; render(); toForm(); }
   function itemHtml(m, withCar) {
+    if (member()) return mineItem(m, withCar);
     const pub = m.status === "published", c = catOf(m.cat), sub = subLabel(m), where = withCar ? [nameOfCar(m.carId), c ? c.label : m.cat, sub] : [sub, m.authorName ? "par " + m.authorName : ""];
     return `<article class="mpa-item" id="pa-it-${esc(m.id)}"><div class="mpa-ihead"><h4>${esc(m.title)}</h4><span class="mp-status mp-${pub ? "published" : "draft"}">${pub ? "Publiée" : "Brouillon"}</span></div>
       <small>${esc(where.filter(Boolean).join(" · "))}</small>
@@ -131,7 +192,7 @@
     const re = reuse(f), extra = f.extra || [], fam = f.id ? [] : family().filter((c) => !extra.includes(c.id));
     let chain = false; try { chain = localStorage.getItem(CKEY) === "1"; } catch (_) { /* ignoré */ }
     return `<form class="mpa-form" id="pa-form" novalidate>
-      <div class="mpa-ihead"><h3>${f.id ? "Modifier la fiche" : "Nouvelle fiche"}</h3><button type="button" class="cta-btn btn-ghost compact-btn" data-pa="cancel">Retour</button></div>
+      <div class="mpa-ihead"><h3>${f.id ? "Modifier la fiche" : f.prop ? "Proposition de " + esc(f.prop.name || "Pilote") : "Nouvelle fiche"}</h3><button type="button" class="cta-btn btn-ghost compact-btn" data-pa="cancel">Retour</button></div>
       <p class="mpa-for">${esc(carName(car))}</p>
       ${f._restored ? `<p class="mpa-restored" role="status">Fiche commencée retrouvée. <button type="button" class="link-more" data-pa="fresh">Repartir de zéro</button></p>` : ""}
       <fieldset class="mpa-set"><legend>1. Quelle pièce ?</legend><div class="mpa-chips">${cats().map((c) => pick("data-pa-fcat", c.id, c.id === f.cat, c.label)).join("")}</div>
@@ -151,8 +212,8 @@
         ${fam.length ? `<div class="mpa-chips">${fam.map((c) => `<button type="button" class="mpa-chip" data-pa-xadd="${esc(c.id)}">${esc(carName(c))}</button>`).join("")}</div>` : ""}
         <input id="pa-xq" class="mpa-xq" type="search" autocomplete="off" placeholder="Ajouter une autre voiture…" aria-label="Ajouter une autre voiture"><div id="pa-xres" class="mp-res" role="listbox"></div></fieldset>`}
       <p class="mpa-hint" id="pa-miss"></p><p class="admin-note error" id="pa-msg" role="alert"></p>
-      <div class="mpa-new"><button type="submit" class="cta-btn fill-btn">${f.status === "published" ? "Enregistrer" : extra.length ? "Publier sur " + (extra.length + 1) + " voitures" : "Publier"}</button><button type="button" class="cta-btn btn-ghost" data-pa-submit="draft">${f.status === "published" ? "Repasser en brouillon" : "Garder en brouillon"}</button></div>
-      ${f.id ? `<button type="button" class="cta-btn btn-ghost mpa-del" data-pa="delete">Supprimer la fiche</button>` : `<label class="mpa-toggle"><input type="checkbox" id="pa-chain" ${chain ? "checked" : ""}> Enchaîner avec une autre fiche</label>`}</form>`;
+      ${member() ? `<div class="mpa-new"><button type="submit" class="cta-btn fill-btn">${T("Envoyer à l'équipe")}</button></div>` : `<div class="mpa-new"><button type="submit" class="cta-btn fill-btn">${f.status === "published" ? "Enregistrer" : extra.length ? "Publier sur " + (extra.length + 1) + " voitures" : "Publier"}</button><button type="button" class="cta-btn btn-ghost" data-pa-submit="draft">${f.status === "published" ? "Repasser en brouillon" : "Garder en brouillon"}</button></div>`}
+      ${f.id ? `<button type="button" class="cta-btn btn-ghost mpa-del" data-pa="delete">Supprimer la fiche</button>` : `<label class="mpa-toggle"><input type="checkbox" id="pa-chain" ${chain ? "checked" : ""}> Enchaîner avec une autre fiche</label>`}</form>`.replace(f.prop ? /<label class="mpa-toggle"><input type="checkbox" id="pa-chain"[\s\S]*?<\/label>/ : /^$/, "");
   }
 
   // ---- coller plusieurs fiches : un texte avec des lignes « Titre : », « Description : »… devient une fiche par titre
@@ -192,7 +253,7 @@
     const ok = l.every((x) => x.cat), full = l.every((x) => x.description);
     return `<h4>${plural(l.length, "fiche reconnue", "fiches reconnues")}</h4><ul class="mpa-ulist">${l.map((x) => { const c = catOf(x.cat); return `<li class="mpa-urow"><div><b>${esc(x.title)}</b><small>${c ? esc([c.label, subLabel(x)].filter(Boolean).join(" · ")) : "Catégorie à choisir"}${x.description ? "" : " · sans description"}</small></div></li>`; }).join("")}</ul>
       ${un ? `<div class="input-stack"><label for="pa-pcat">Catégorie non reconnue pour ${plural(un, "fiche", "fiches")} : les ranger dans</label><select id="pa-pcat"><option value="">Choisir…</option>${cats().map((c) => `<option value="${esc(c.id)}" ${paste.cat === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select></div>` : ""}
-      <div class="mpa-new"><button type="button" class="cta-btn fill-btn" data-pa="paste-draft" ${ok ? "" : "disabled"}>Créer en brouillon</button><button type="button" class="cta-btn btn-ghost" data-pa="paste-pub" ${ok && full ? "" : "disabled"}>Publier directement</button></div>${full ? "" : `<p class="mpa-hint">Pour publier directement, chaque fiche doit avoir une description.</p>`}`;
+      ${member() ? `<div class="mpa-new"><button type="button" class="cta-btn fill-btn" data-pa="paste-pub" ${ok && full ? "" : "disabled"}>${T("Envoyer à l'équipe")}</button></div>${full ? "" : `<p class="mpa-hint">${T("Chaque fiche doit avoir une description.")}</p>`}` : `<div class="mpa-new"><button type="button" class="cta-btn fill-btn" data-pa="paste-draft" ${ok ? "" : "disabled"}>Créer en brouillon</button><button type="button" class="cta-btn btn-ghost" data-pa="paste-pub" ${ok && full ? "" : "disabled"}>Publier directement</button></div>${full ? "" : `<p class="mpa-hint">Pour publier directement, chaque fiche doit avoir une description.</p>`}`}`;
   }
   function pasteHtml(car) {
     return `<section class="mpa-form"><div class="mpa-ihead"><h3>Coller plusieurs fiches</h3><button type="button" class="cta-btn btn-ghost compact-btn" data-pa="paste-close">Retour</button></div>
@@ -289,22 +350,22 @@
   }
 
   function render() {
-    const root = rootEl(); if (!root || !C.isAdmin) return;
-    root.setAttribute("data-no-i18n", "");   // l'espace admin reste en français : ni les rubriques ni les fiches saisies ne sont traduites
+    const root = rootEl(); if (!root || member() && root.id !== "pro-editor") return;
+    if (member()) root.removeAttribute("data-no-i18n"); else root.setAttribute("data-no-i18n", "");   // l'espace admin reste en français : ni les rubriques ni les fiches saisies ne sont traduites
     const open = Array.from(root.querySelectorAll("details[data-pa-sec][open]")).map((d) => d.dataset.paSec);
     let pane;
-    try { pane = view === "review" ? reviewHtml() : view === "access" ? accessHtml() : view === "cats" ? catsEditorHtml() : view === "cfg" ? settingsHtml() : fichesHtml(); }
+    try { pane = member() ? fichesHtml() : view === "props" ? propsHtml() : view === "review" ? reviewHtml() : view === "access" ? accessHtml() : view === "cats" ? catsEditorHtml() : view === "cfg" ? settingsHtml() : fichesHtml(); }
     catch (err) { console.error("PRO :", err); pane = `<div class="empty-note">Erreur d affichage de l éditeur : ${esc(err && err.message)}. Recharge la page.</div>`; }
-    root.innerHTML = `${root.id === "pro-editor" ? `<div class="mp-ed-head"><b>Éditeur de fiches PRO</b><button type="button" class="cta-btn btn-ghost compact-btn" data-mp-editor-close>Fermer l'éditeur</button></div>` : ""}<div class="mpa">${tabsHtml()}<div class="mpa-pane" role="tabpanel">${pane}</div></div>`;
+    root.innerHTML = `${root.id === "pro-editor" ? `<div class="mp-ed-head"><b>${member() ? T("Fiches à proposer") : "Éditeur de fiches PRO"}</b><button type="button" class="cta-btn btn-ghost compact-btn" data-mp-editor-close>Fermer l'éditeur</button></div>` : ""}<div class="mpa">${tabsHtml()}<div class="mpa-pane" role="tabpanel">${pane}</div></div>`;
     open.forEach((k) => { const d = root.querySelector(`details[data-pa-sec="${k}"]`); if (d) d.open = true; });
-    counts();
+    counts(); if (member() && $("pa-exist")) existing();
   }
   function counts() {
     const el = $("pa-miss"); if (!el || !form) return;
     const f = readForm(), miss = ["description"].concat(["gain", "difficulty", "cost", "risks", "homolog"]).filter((k) => !String(f[k] || "").trim()).map((k) => LABEL[k]);
     el.textContent = miss.length ? "Pas encore rempli : " + miss.join(", ") + "." : "Fiche complète.";
   }
-  function go(v) { view = v; form = null; paste = null; if (v === "access") { render(); loadAccess().then(render); return; } render(); }
+  function go(v) { view = v; form = null; paste = null; refFor = ""; if (v === "props") { render(); loadProps().then(() => { if (view === "props") render(); }); return; } if (v === "access") { render(); loadAccess().then(render); return; } render(); }
 
   // ------------------------------------------------------------ actions
   async function saveCfg(key, val) {
@@ -318,7 +379,7 @@
   }
   function blank() { return { id: "", cat: "", sub: "", title: "", description: "", gain: "", difficulty: "", cost: "", compat: "", risks: "", homolog: "", engineLabel: "", engineKey: "", status: "draft", order: 0, extra: [] }; }
   function readForm() { const f = form || {}; document.querySelectorAll("#pa-form [data-pa-f]").forEach((el) => { f[el.dataset.paF] = el.value; }); return f; }
-  const keepDraft = () => { if (form && !form.id) LS.set({ carId, f: Object.assign({}, form, { _restored: false }) }); };
+  const keepDraft = () => { if (form && !form.id && !form.prop) LS.set({ carId, f: Object.assign({}, form, { _restored: false }) }); };
   const toForm = () => { const f = $("pa-form") || document.querySelector("#pro-editor .mpa-form, #admin-pro .mpa-form"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start", behavior: "smooth" }); };
   function openNew(fresh) {
     paste = null; form = blank();
@@ -332,42 +393,46 @@
   }
   /** données d'une fiche neuve ou modifiée, prêtes pour Firestore (mêmes champs que validProMod dans firestore.rules) */
   function toDoc(f, car, status, old) {
-    const cl = (k, n) => String(f[k] || "").trim().slice(0, n), on = status === "published";
-    return { carId: car, cat: f.cat, sub: f.sub || "", title: cl("title", 120), description: cl("description", 4000), gain: cl("gain", 1000), difficulty: f.difficulty || "", cost: cl("cost", 200), compat: cl("compat", 1000), risks: cl("risks", 1500), homolog: cl("homolog", 1500), engineKey: f.sub === "swap-moteur" ? f.engineKey || "" : "", status, order: Math.max(0, Math.min(999, Math.round(Number(f.order) || 0))), author: (old && old.author) || C.user.uid, authorName: (old && old.authorName) || who().slice(0, 60), reviewedBy: on ? (old && old.reviewedBy) || C.user.uid : "", reviewedByName: on ? (old && old.reviewedByName) || who().slice(0, 60) : "" };
+    const cl = (k, n) => String(f[k] || "").trim().slice(0, n), on = status === "published" && !member();
+    const o = { carId: car, cat: f.cat, sub: f.sub || "", title: cl("title", 120), description: cl("description", 4000), gain: cl("gain", 1000), difficulty: f.difficulty || "", cost: cl("cost", 200), compat: cl("compat", 1000), risks: cl("risks", 1500), homolog: cl("homolog", 1500), engineKey: f.sub === "swap-moteur" ? f.engineKey || "" : "", status, order: Math.max(0, Math.min(999, Math.round(Number(f.order) || 0))), author: (old && old.author) || C.user.uid, authorName: (old && old.authorName) || who().slice(0, 60), reviewedBy: on ? (old && old.reviewedBy) || C.user.uid : "", reviewedByName: on ? (old && old.reviewedByName) || who().slice(0, 60) : "" };
+    if (member()) { ["order", "author", "authorName", "reviewedBy", "reviewedByName"].forEach((k) => delete o[k]); Object.assign(o, { uid: C.user.uid, name: C.pilotName().slice(0, 40), status: "pending", note: "" }); }
+    return o;
   }
   /** crée plusieurs fiches d'un coup : toutes ou aucune */
   async function createMods(docs) {
     const batch = C.db.batch(), made = [], now = C.FieldValue.serverTimestamp();
-    docs.forEach((d) => { const ref = C.db.collection("pro_mods").doc(); batch.set(ref, Object.assign({}, d, { createdAt: now, updatedAt: now })); made.push(Object.assign({ id: ref.id }, d, { updatedAt: Date.now() })); });
+    docs.forEach((d) => { const ref = modsCol().doc(); batch.set(ref, Object.assign({}, d, { createdAt: now, updatedAt: now })); made.push(Object.assign({ id: ref.id }, d, { updatedAt: Date.now() })); });
     await batch.commit();
-    all = all.concat(made); changed();
+    all = all.concat(made); if (!member()) changed();
   }
   const changed = () => { try { document.dispatchEvent(new CustomEvent("ma:pro-changed")); } catch (_) { /* ignoré */ } };
-  const refused = (e) => "Enregistrement refusé : " + (e && e.code === "permission-denied" ? "règles Firestore à publier (fichier complet)." : (e && e.message) || "erreur");
+  const refused = (e) => member() ? T("Envoi impossible : vérifie ton accès PRO puis réessaie.") : "Enregistrement refusé : " + (e && e.code === "permission-denied" ? "règles Firestore à publier (fichier complet)." : (e && e.message) || "erreur");
   async function saveMod(mode) {
     if (!form || !$("pa-form") || busy) return;   // formulaire déjà fermé (double validation)
     const f = readForm(), msg = $("pa-msg"), status = mode === "draft" ? "draft" : "published", old = f.id ? all.find((m) => m.id === f.id) : null;
     const stop = (t, id) => { msg.textContent = t; const el = id && $(id); if (el) el.focus(); else msg.scrollIntoView({ block: "center" }); };
     if (!f.cat) { stop("Choisis d'abord la pièce (étape 1)."); return; }
     if (!String(f.title || "").trim()) { stop("Il manque le titre.", "pa-title"); return; }
-    if (status === "published" && !String(f.description || "").trim()) { stop("Il faut une description pour publier. Tu peux aussi garder la fiche en brouillon.", "pa-description"); return; }
+    if (status === "published" && !String(f.description || "").trim()) { stop(member() ? T("Il manque la description.") : "Il faut une description pour publier. Tu peux aussi garder la fiche en brouillon.", "pa-description"); return; }
     if (f.sub === "swap-moteur") { f.engineKey = f.engineLabel ? engineKeyOf(String(f.engineLabel)) : ""; if (f.engineLabel && !f.engineKey) { stop("Ce moteur n'existe pas dans les fiches moteurs : choisis-le dans la liste proposée.", "pa-engine"); return; } }
     const chain = !f.id && !!($("pa-chain") && $("pa-chain").checked), targets = [carId].concat(f.id ? [] : f.extra || []);
     busy = true;
     try {
-      if (f.id) { await C.db.collection("pro_mods").doc(f.id).set(Object.assign(toDoc(f, carId, status, old), { updatedAt: C.FieldValue.serverTimestamp() }), { merge: true }); await refresh(f.id); }
+      if (f.prop) await answer(f.prop, "accepted", targets.map((id) => toDoc(f, id, status, { author: f.prop.uid, authorName: String(f.prop.name || "").slice(0, 60) })));
+      else if (f.id) { await modsCol().doc(f.id).set(Object.assign(toDoc(f, carId, status, old), { updatedAt: C.FieldValue.serverTimestamp() }), { merge: true }); await refresh(f.id); }
       else await createMods(targets.map((id) => toDoc(f, id, status, null)));
-      LS.del();
-      C.toast((status === "published" ? "Fiche publiée" : "Brouillon enregistré") + (targets.length > 1 ? " sur " + targets.length + " voitures." : "."), "ok");
+      if (!f.prop) LS.del();
+      C.toast(member() ? T("Proposition envoyée : l'équipe va la relire.") : (status === "published" ? "Fiche publiée" : "Brouillon enregistré") + (targets.length > 1 ? " sur " + targets.length + " voitures." : "."), "ok");
+      if (f.prop) view = "props";
       form = chain ? Object.assign(blank(), { cat: f.cat, extra: (f.extra || []).slice() }) : null;
     } catch (e) { msg.textContent = refused(e); busy = false; return; }
-    busy = false; render(); if (chain) toForm();
+    busy = false; render(); if (chain) toForm(); else { const r = rootEl(); if (r && r.scrollIntoView) r.scrollIntoView({ block: "start" }); }
   }
   async function savePaste(status) {
     const l = pasteList(); if (busy || !l.length || !l.every((x) => x.cat)) return;
     if (l.length > 100) { C.toast("100 fiches au maximum à la fois.", "err"); return; }
     busy = true;
-    try { await createMods(l.map((f) => toDoc(f, carId, status, null))); paste = null; C.toast(plural(l.length, status === "published" ? "fiche publiée." : "brouillon créé.", status === "published" ? "fiches publiées." : "brouillons créés."), "ok"); }
+    try { await createMods(l.map((f) => toDoc(f, carId, status, null))); paste = null; C.toast(member() ? T("Proposition envoyée : l'équipe va la relire.") : plural(l.length, status === "published" ? "fiche publiée." : "brouillon créé.", status === "published" ? "fiches publiées." : "brouillons créés."), "ok"); }
     catch (e) { C.toast(refused(e), "err"); }
     busy = false; render();
   }
@@ -394,7 +459,7 @@
   }
   async function delMod() {
     if (!form || !form.id || busy || !await ask("Supprimer définitivement cette fiche ?", { ok: "Supprimer", danger: true })) return;
-    try { await C.db.collection("pro_mods").doc(form.id).delete(); window.MAPro.modsCache.delete(carId); all = all.filter((m) => m.id !== form.id); changed(); form = null; LS.del(); C.toast("Supprimée.", "ok"); } catch (e) { C.toast("Suppression refusée.", "err"); }
+    try { await modsCol().doc(form.id).delete(); window.MAPro.modsCache.delete(carId); all = all.filter((m) => m.id !== form.id); changed(); form = null; LS.del(); C.toast("Supprimée.", "ok"); } catch (e) { C.toast("Suppression refusée.", "err"); }
     render();
   }
   async function copyMod(id, toCar) {
@@ -448,6 +513,9 @@
     if ((b = q("[data-pa-reuse]")) && form) { const m = all.find((x) => x.id === b.dataset.paReuse); if (m) { readForm(); ["sub", "title"].concat(FIELDS).forEach((k) => { form[k] = m[k] || ""; }); const v = engines().get(m.engineKey); form.engineLabel = v ? v.label : ""; keepDraft(); render(); C.toast("Fiche reprise : vérifie qu'elle convient à cette voiture.", "ok"); } return; }
     if ((b = q("[data-pa-xadd]")) && form) { readForm(); const id = b.dataset.paXadd; if (id !== carId && !form.extra.includes(id) && form.extra.length < 40) form.extra.push(id); keepDraft(); render(); return; }
     if ((b = q("[data-pa-xdel]")) && form) { readForm(); form.extra = form.extra.filter((x) => x !== b.dataset.paXdel); keepDraft(); render(); return; }
+    if ((b = q("[data-pa-ok]"))) { propPublish(b.dataset.paOk); return; } if ((b = q("[data-pa-fix]"))) { propFix(b.dataset.paFix); return; } if ((b = q("[data-pa-nook]"))) { propRefuse(b.dataset.paNook); return; }
+    if ((b = q("[data-pa-no]"))) { refFor = refFor === b.dataset.paNo ? "" : b.dataset.paNo; render(); const x = $("pa-why"); if (x) x.focus(); return; }
+    if ((b = q("[data-pa-rm]"))) { const id = b.dataset.paRm; ask(T("Supprimer cette proposition ?"), { ok: T("Supprimer"), danger: true }).then(async (y) => { if (!y) return; try { await modsCol().doc(id).delete(); all = all.filter((m) => m.id !== id); C.toast(T("Supprimée."), "ok"); } catch (_) { C.toast(T("Suppression refusée."), "err"); } render(); }); return; }
     if ((b = q("[data-pa-open]"))) { openEdit(b.dataset.paOpen); return; }
     if ((b = q("[data-pa-set]"))) { setStatus(b.dataset.paSet, b.dataset.st); return; }
     if ((b = q("[data-pa-prev]"))) { const id = b.dataset.paPrev; if (prev.has(id)) prev.delete(id); else prev.add(id); render(); return; }
@@ -468,7 +536,7 @@
       else if (k === "paste-pub") savePaste("published");
       else if (k === "pub-all") publishAll();
       else if (k === "tpl") { const ok = () => C.toast("Modèle copié.", "ok"), ko = () => { const x = $("pa-paste"); if (x && !x.value) { x.value = TEMPLATE; paste.txt = TEMPLATE; x.focus(); x.select(); } }; try { navigator.clipboard.writeText(TEMPLATE).then(ok, ko); } catch (_) { ko(); } }
-      else if (k === "cancel") { form = null; render(); }
+      else if (k === "cancel") { if (form && form.prop) view = "props"; form = null; render(); }
       else if (k === "delete") delMod();
       else if (k === "save-cats") saveCats();
       else if (k === "reset-cats") { if (confirm("Revenir à la liste de départ ? (Les modifications déjà saisies ne sont pas supprimées.)")) { catsDraft = JSON.parse(JSON.stringify(window.MA_PRO_DEFAULT_CATS)); render(); } }
@@ -499,14 +567,14 @@
 
   /** ouvre l'éditeur directement dans la page PRO : carId (facultatif), editId = fiche à modifier, sinon nouvelle fiche pour la voiture */
   async function openInPro(opts) {
-    if (!C || !C.isAdmin) return;
+    if (!C || !C.user || !(C.isAdmin || window.MAPro && window.MAPro.access().ok)) return;
     const ed = $("pro-editor"); if (!ed) return;
     opts = opts || {};
     try { if (C.catReady) await C.catReady; } catch (_) { /* ignoré */ }
     if (window.MAPro) await window.MAPro.reload().catch(() => {});
-    if (!all.length) await loadAll();
-    ed.dataset.on = "1"; ed.hidden = false;
-    view = "fiches"; copyFor = ""; paste = null;
+    if (!all.length || member() || allFor !== C.user.uid + member()) await loadAll(); await loadProps();
+    ed.dataset.on = "1"; ed.hidden = false; if (member()) carId = "";
+    view = opts.view === "props" ? "props" : "fiches"; copyFor = ""; refFor = ""; paste = null;
     if (opts.editId) { openEdit(opts.editId); return; }
     form = null; if (opts.carId) { carId = opts.carId; openNew(); return; }
     render();
@@ -517,7 +585,7 @@
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; { const pe = $("pro-editor"); if (pe) { pe.dataset.on = ""; } } if (window.MAPro) await window.MAPro.reload(); await loadAll(); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
+    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; { const pe = $("pro-editor"); if (pe) { pe.dataset.on = ""; } } if (window.MAPro) await window.MAPro.reload(); await Promise.all([loadAll(), loadProps()]); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
     const root = rootEl;
     document.addEventListener("click", (e) => { if (root() && root().contains(e.target)) onClick(e); });
     document.addEventListener("input", (e) => { if (root() && root().contains(e.target)) onInput(e); });

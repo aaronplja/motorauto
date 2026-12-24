@@ -43,7 +43,7 @@
       user ? row("#/garage/suivi", "car", "Suivi de ma voiture") : "",
       row("#/communaute", "people", "Communauté"),
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
-      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO</span>'),
+      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO' + (c.isAdmin && Number(document.body.dataset.proTodo) ? " · " + Number(document.body.dataset.proTodo) : "") + '</span>'),
       (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
       user ? "" : btnRow("theme", "sun", "Ambiance visuelle"),   // connecté : dans Réglages (la page Réglages demande un compte)
       row("#/reglages", "cog", "Réglages", "", 'data-me-link'),

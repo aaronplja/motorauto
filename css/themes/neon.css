@@ -1,0 +1,59 @@
+/* Thèmes « Néon » : fond noir pur (OLED) ou blanc, quatre couleurs au choix (html[data-neon]) et trois lumières (html[data-halo]).
+   --neon : la couleur vive (halos, contours, dégradés) · --neon-2 : sa nuance voisine · --neon-3 : sa nuance profonde.
+   --accent en est la version lisible (contraste vérifié par tests/themes.test.js). Les couleurs sont calculées ; l'effet est en bas du fichier. */
+:root[data-theme="neon-noir"], :root[data-theme="neon-noir"][data-neon="violet"] {
+  color-scheme: dark; --bg-core: #000000; --bg-surface: #110d18; --bg-elevated: #211a2d; --color-ink: #fcf8ff; --color-secondary: #d0c7e2; --color-muted: #a397b8;
+  --accent: #ae63ff; --accent-ink: #ae63ff; --on-accent: #140a1f; --neon: #a855ff; --neon-2: #ff4fd8; --neon-3: #5b1fd6; --neon-b1: #ae63ff; --neon-b2: #e057e7; --ok: #4ade80; --warn: #fbbf24; --err: #ff8080; --r-common: #a8b3c2; --r-rare: #7db1ff; --r-epic: #c79bff; --r-legendary: #ffc14d; --r-mythic: #ff8a5c; --gold: #e6b34a; --bronze-ink: #e0a06a; --ice-ink: #7cc8f0;
+}
+:root[data-theme="neon-blanc"], :root[data-theme="neon-blanc"][data-neon="violet"] {
+  color-scheme: light; --bg-core: #ffffff; --bg-surface: #ffffff; --bg-elevated: #f8f2ff; --color-ink: #120e20; --color-secondary: #3d3655; --color-muted: #5e5676;
+  --accent: #5b1fd6; --accent-ink: #5b1fd6; --on-accent: #ffffff; --neon: #a855ff; --neon-2: #ff4fd8; --neon-3: #5b1fd6; --neon-b1: #5b1fd6; --neon-b2: #a535d7; --ok: #0f6a31; --warn: #8e5706; --err: #b91c1c; --r-common: #556070; --r-rare: #1d56c4; --r-epic: #7a2fc8; --r-legendary: #945100; --r-mythic: #b3411a; --gold: #8a5300; --bronze-ink: #8c5420; --ice-ink: #0a689e;
+}
+:root[data-theme="neon-noir"][data-neon="bleu"] {
+  color-scheme: dark; --bg-core: #000000; --bg-surface: #0c1118; --bg-elevated: #17202d; --color-ink: #f7fbff; --color-secondary: #c2cfe2; --color-muted: #92a1b8;
+  --accent: #2f9bff; --accent-ink: #2f9bff; --on-accent: #06131f; --neon: #2f9bff; --neon-2: #1fe5ff; --neon-3: #1746d8; --neon-b1: #2f9bff; --neon-b2: #25c9ff; --ok: #4ade80; --warn: #fbbf24; --err: #ff8080; --r-common: #a8b3c2; --r-rare: #7db1ff; --r-epic: #c79bff; --r-legendary: #ffc14d; --r-mythic: #ff8a5c; --gold: #e6b34a; --bronze-ink: #e0a06a; --ice-ink: #7cc8f0;
+}
+:root[data-theme="neon-blanc"][data-neon="bleu"] {
+  color-scheme: light; --bg-core: #ffffff; --bg-surface: #ffffff; --bg-elevated: #eff8ff; --color-ink: #0d1120; --color-secondary: #353b55; --color-muted: #555b76;
+  --accent: #1746d8; --accent-ink: #1746d8; --on-accent: #ffffff; --neon: #2f9bff; --neon-2: #1fe5ff; --neon-3: #1746d8; --neon-b1: #1746d8; --neon-b2: #1674bf; --ok: #0f6a31; --warn: #8e5706; --err: #b91c1c; --r-common: #556070; --r-rare: #1d56c4; --r-epic: #7a2fc8; --r-legendary: #945100; --r-mythic: #b3411a; --gold: #8a5300; --bronze-ink: #8c5420; --ice-ink: #0a689e;
+}
+:root[data-theme="neon-noir"][data-neon="vert"] {
+  color-scheme: dark; --bg-core: #000000; --bg-surface: #0b1412; --bg-elevated: #152823; --color-ink: #f6fefa; --color-secondary: #bfd9d3; --color-muted: #8fada7;
+  --accent: #19f07f; --accent-ink: #19f07f; --on-accent: #031d0f; --neon: #19f07f; --neon-2: #b8ff2e; --neon-3: #079a58; --neon-b1: #19f07f; --neon-b2: #7cf94d; --ok: #4ade80; --warn: #fbbf24; --err: #ff8080; --r-common: #a8b3c2; --r-rare: #7db1ff; --r-epic: #c79bff; --r-legendary: #ffc14d; --r-mythic: #ff8a5c; --gold: #e6b34a; --bronze-ink: #e0a06a; --ice-ink: #7cc8f0;
+}
+:root[data-theme="neon-blanc"][data-neon="vert"] {
+  color-scheme: light; --bg-core: #ffffff; --bg-surface: #ffffff; --bg-elevated: #eefef5; --color-ink: #0c1716; --color-secondary: #334546; --color-muted: #546567;
+  --accent: #077945; --accent-ink: #077945; --on-accent: #ffffff; --neon: #19f07f; --neon-2: #b8ff2e; --neon-3: #079a58; --neon-b1: #077945; --neon-b2: #3a842e; --ok: #0f6a31; --warn: #8e5706; --err: #b91c1c; --r-common: #556070; --r-rare: #1d56c4; --r-epic: #7a2fc8; --r-legendary: #945100; --r-mythic: #b3411a; --gold: #8a5300; --bronze-ink: #8c5420; --ice-ink: #0a689e;
+}
+:root[data-theme="neon-noir"][data-neon="rouge"] {
+  color-scheme: dark; --bg-core: #000000; --bg-surface: #150c10; --bg-elevated: #29181f; --color-ink: #fff7f8; --color-secondary: #dbc3cd; --color-muted: #af94a0;
+  --accent: #ff3b52; --accent-ink: #ff3b52; --on-accent: #1f070a; --neon: #ff3b52; --neon-2: #ff8a1f; --neon-3: #b3122e; --neon-b1: #ff3b52; --neon-b2: #ff6c32; --ok: #4ade80; --warn: #fbbf24; --err: #ff8080; --r-common: #a8b3c2; --r-rare: #7db1ff; --r-epic: #c79bff; --r-legendary: #ffc14d; --r-mythic: #ff8a5c; --gold: #e6b34a; --bronze-ink: #e0a06a; --ice-ink: #7cc8f0;
+}
+:root[data-theme="neon-blanc"][data-neon="rouge"] {
+  color-scheme: light; --bg-core: #ffffff; --bg-surface: #ffffff; --bg-elevated: #fff0f2; --color-ink: #190c12; --color-secondary: #483440; --color-muted: #685562;
+  --accent: #b3122e; --accent-ink: #b3122e; --on-accent: #ffffff; --neon: #ff3b52; --neon-2: #ff8a1f; --neon-3: #b3122e; --neon-b1: #b3122e; --neon-b2: #cc4525; --ok: #0f6a31; --warn: #8e5706; --err: #b91c1c; --r-common: #556070; --r-rare: #1d56c4; --r-epic: #7a2fc8; --r-legendary: #945100; --r-mythic: #b3411a; --gold: #8a5300; --bronze-ink: #8c5420; --ice-ink: #0a689e;
+}
+/* communs aux quatre couleurs */
+:root[data-theme^="neon"] { --halo: 1; --ui-accent-fill: var(--accent); --ui-accent-text: var(--accent); --pt-1: var(--neon); --pt-2: var(--neon-3); --pt-3: var(--neon-3); --pt-4: color-mix(in srgb, var(--neon-3) 55%, #000); --pt-5: #050507; --glow: color-mix(in srgb, var(--neon) 34%, transparent); --glow-soft: color-mix(in srgb, var(--neon) 15%, transparent); }
+:root[data-theme="neon-noir"] { --stroke-line: color-mix(in srgb, var(--neon) 30%, transparent); --line: var(--stroke-line); --header-bg: rgba(0, 0, 0, .84); --shadow-pop: 0 0 0 1px color-mix(in srgb, var(--neon) 40%, transparent), 0 0 calc(60px * var(--halo)) -14px color-mix(in srgb, var(--neon) 60%, transparent);
+  --st-shadow: 0 0 calc(26px * var(--halo)) -9px color-mix(in srgb, var(--neon) 62%, transparent); --st-shadow-up: 0 0 calc(40px * var(--halo)) -8px color-mix(in srgb, var(--neon) 80%, transparent); --shadow-card: var(--st-shadow); }
+:root[data-theme="neon-blanc"] { --stroke-line: color-mix(in srgb, var(--neon) 42%, rgba(20, 20, 30, .16)); --line: var(--stroke-line); --header-bg: rgba(255, 255, 255, .88); --shadow-pop: 0 0 0 1px color-mix(in srgb, var(--neon) 40%, transparent), 0 14px calc(60px * var(--halo)) -16px color-mix(in srgb, var(--neon) 65%, transparent);
+  --st-shadow: 0 6px calc(28px * var(--halo)) -12px color-mix(in srgb, var(--neon) 70%, transparent); --st-shadow-up: 0 10px calc(42px * var(--halo)) -12px color-mix(in srgb, var(--neon) 85%, transparent); --shadow-card: var(--st-shadow); }
+:root[data-theme^="neon"][data-halo="doux"] { --halo: .45; } :root[data-theme^="neon"][data-halo="vivant"] { --halo: 1.15; }
+/* lumière de fond : une seule couche fixe, animée uniquement en position et en opacité (aucun recalcul de la page) */
+html[data-theme^="neon"] body::before { position: fixed; inset: -12%; height: auto; max-height: none; background: radial-gradient(46vmax 34vmax at 6% 4%, color-mix(in srgb, var(--neon) 30%, transparent), transparent 66%), radial-gradient(40vmax 34vmax at 100% 34%, color-mix(in srgb, var(--neon-2) 17%, transparent), transparent 64%), radial-gradient(48vmax 34vmax at 34% 104%, color-mix(in srgb, var(--neon-3) 34%, transparent), transparent 66%); }
+html[data-theme="neon-blanc"] body::before { opacity: .62; } html[data-theme^="neon"][data-halo="doux"] body::before { opacity: .42; }
+html[data-theme^="neon"][data-halo="vivant"]:not([data-anim="reduced"]) body::before { animation: neonDrift 9s ease-in-out infinite alternate; will-change: transform, opacity; }
+@keyframes neonDrift { from { transform: translate3d(-3%, -2%, 0) scale(1); opacity: .55; } to { transform: translate3d(4%, 3%, 0) scale(1.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html[data-theme^="neon"] body::before { animation: none !important; } }
+/* titres et boutons : tube allumé */
+html[data-theme^="neon"] :is(.hub-tile, .po, .mp-offer-btn, .notif-panel, .pe-sheet) { border: 1px solid var(--stroke-line) !important; box-shadow: var(--st-shadow) !important; } @media (hover: hover) { html[data-theme^="neon"] .hub-tile:hover { box-shadow: var(--st-shadow-up) !important; border-color: var(--neon) !important; } }
+html[data-theme="neon-noir"] :is(.page-title, .home-head h1, .feed-bar h2):not(.app-header *) { text-shadow: 0 0 calc(18px * var(--halo)) color-mix(in srgb, var(--neon) 75%, transparent); }
+html[data-theme^="neon"] :is(.cta-btn.fill-btn, .btn-primary, button.fill-btn, a.fill-btn) { background: linear-gradient(100deg, var(--neon-b1), var(--neon-b2)) !important; border-color: color-mix(in srgb, var(--neon-2) 55%, transparent) !important; box-shadow: 0 0 calc(22px * var(--halo)) -4px color-mix(in srgb, var(--neon) 80%, transparent) !important; }
+html[data-theme^="neon"] .hs-r { --conic: conic-gradient(from 210deg, var(--neon), var(--neon-2), var(--neon-3), var(--neon-2), var(--neon)); } html[data-theme^="neon"] .hs-b.pil .hs-r { --conic: conic-gradient(from 210deg, var(--color-ink), var(--neon-2), var(--color-ink), var(--neon), var(--color-ink)); }
+html[data-theme^="neon"] .po-bg1, html[data-theme^="neon"] .pc .pc-bgs button.po-bg1 { background: linear-gradient(150deg, var(--neon-3), color-mix(in srgb, var(--neon-3) 40%, #000)) !important; } html[data-theme^="neon"] .pv3-cover:not(.has-photo) { background: radial-gradient(120% 150% at 88% 0%, var(--neon), transparent 60%), linear-gradient(120deg, #08080b, var(--neon-3)); }
+/* réglage du thème */
+.neon-set { display: grid; gap: .9rem; margin: .9rem 0 1.2rem; padding: 1.1rem; border: 1px solid var(--stroke-line); border-radius: 22px; background: var(--bg-surface); } .neon-set[hidden] { display: none; } .neon-set p { margin: 0 0 .5rem; font-weight: 700; font-size: .95rem; }
+.neon-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; } html .neon-cols button { display: grid; justify-items: center; gap: .45rem; min-height: 86px; padding: .7rem .2rem; border: 1px solid var(--stroke-line); border-radius: 18px; background: var(--bg-core); color: var(--color-ink); font: 600 .86rem/1.1 var(--font-sans, system-ui, sans-serif); cursor: pointer; } .neon-cols i { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--c2), var(--c1) 45%, var(--c3)); box-shadow: 0 0 16px -2px var(--c1); } html .neon-cols button[aria-pressed="true"] { border: 2px solid var(--accent); }
+.neon-halo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } html .neon-halo button { min-height: 46px; padding: 0 .4rem; border: 1px solid var(--stroke-line); border-radius: 99px; background: var(--bg-core); color: var(--color-ink); font: 600 .9rem/1.1 var(--font-sans, system-ui, sans-serif); cursor: pointer; } html .neon-halo button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.neon-sw { background: conic-gradient(#a855ff, #2f9bff, #19f07f, #ff3b52, #a855ff); } .neon-sw::after { content: ""; display: block; width: 18px; height: 18px; margin: 6px; border-radius: 50%; background: var(--in); }

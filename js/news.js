@@ -103,7 +103,7 @@
     if (!n) { MA.notif.setExtra({ count: 0, html: "" }); return; }
     const seen = seenGet(), fresh = all().filter((x) => x.published !== false && String(x.date || "") > seen), top = pick(fresh[0]);
     const line = n === 1 ? T("Nouvelle mise à jour") : `${n} ${T("nouvelles mises à jour")}`;
-    MA.notif.setExtra({ count: n, html: `<a class="notif-news" href="#/nouveautes"><span class="notif-av sys">M<i class="notif-badge-ico">🆕</i></span><span class="notif-body"><small class="notif-app">MOTORAUTO</small><span class="notif-line"><b>${line}</b></span><span class="notif-text" data-no-i18n>${C.esc(top.title)}</span></span></a>` });
+    MA.notif.setExtra({ count: n, html: `<a class="notif-news" href="#/nouveautes"><span class="notif-av sys">${MA.LOGO}<i class="notif-badge-ico emo">🆕</i></span><span class="notif-body"><small class="notif-app">MOTORAUTO</small><span class="notif-line"><b>${line}</b></span><span class="notif-text" data-no-i18n>${C.esc(top.title)}</span></span></a>` });
   }
   window.MANews = { unread, paint: paintDot };
 

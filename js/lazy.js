@@ -46,7 +46,7 @@
     ctx = c;
     const check = () => {
       const r = window.Router && window.Router.current && window.Router.current();
-      if (c.isAdmin) { load("admin"); load("quiz"); }
+      if (c.isAdmin) { load("proed"); load("admin"); load("quiz"); }
       else if (r && r.name === "quizgame") load("quiz");
     };
     document.addEventListener("ma:auth", check);
