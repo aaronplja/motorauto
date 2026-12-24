@@ -2683,5 +2683,20 @@
   "Tourner": "Girar",
   "2 jours": "2 días",
   "La bulle « + » ajoute une story (12 h, 24 h ou 2 jours) ou un post": "La burbuja «+» añade una historia (12 h, 24 h o 2 días) o una publicación",
-  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "Las historias de MOTORAUTO van primero; las de los pilotos siguen tras la línea de puntos"
+  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "Las historias de MOTORAUTO van primero; las de los pilotos siguen tras la línea de puntos",
+  "La story de": "La historia de",
+  "Le post de": "La publicación de",
+  "sur MOTORAUTO": "en MOTORAUTO",
+  "Autres applis": "Otras apps",
+  "Chercher un pilote ou un canal": "Buscar un piloto o un canal",
+  "Ajouter un message…": "Añadir un mensaje…",
+  "Envoi…": "Enviando…",
+  "Envoyé dans tes conversations.": "Enviado a tus conversaciones.",
+  "Envoyé dans la conversation.": "Enviado a la conversación.",
+  "10 conversations maximum à la fois.": "10 conversaciones como máximo a la vez.",
+  "Partager cette story": "Compartir esta historia",
+  "Qui peut la voir ?": "¿Quién puede verla?",
+  "Cette story n'existe plus, ou elle est réservée aux abonnés.": "Esta historia ya no existe o es solo para seguidores.",
+  "Tu n'as pas encore d'abonné : choisis « Tous ».": "Aún no tienes seguidores: elige «Todos».",
+  "Envoyer un message": "Enviar un mensaje"
 }]);

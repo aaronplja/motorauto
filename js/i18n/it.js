@@ -2683,5 +2683,20 @@
   "Tourner": "Ruota",
   "2 jours": "2 giorni",
   "La bulle « + » ajoute une story (12 h, 24 h ou 2 jours) ou un post": "La bolla «+» aggiunge una storia (12 h, 24 h o 2 giorni) o un post",
-  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "Le storie MOTORAUTO sono davanti, quelle dei piloti seguono dopo i puntini"
+  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "Le storie MOTORAUTO sono davanti, quelle dei piloti seguono dopo i puntini",
+  "La story de": "La storia di",
+  "Le post de": "Il post di",
+  "sur MOTORAUTO": "su MOTORAUTO",
+  "Autres applis": "Altre app",
+  "Chercher un pilote ou un canal": "Cerca un pilota o un canale",
+  "Ajouter un message…": "Aggiungi un messaggio…",
+  "Envoi…": "Invio…",
+  "Envoyé dans tes conversations.": "Inviato nelle tue conversazioni.",
+  "Envoyé dans la conversation.": "Inviato nella conversazione.",
+  "10 conversations maximum à la fois.": "10 conversazioni al massimo per volta.",
+  "Partager cette story": "Condividi questa storia",
+  "Qui peut la voir ?": "Chi può vederla?",
+  "Cette story n'existe plus, ou elle est réservée aux abonnés.": "Questa storia non esiste più o è riservata ai follower.",
+  "Tu n'as pas encore d'abonné : choisis « Tous ».": "Non hai ancora follower: scegli «Tutti».",
+  "Envoyer un message": "Invia un messaggio"
 }]);

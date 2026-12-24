@@ -67,9 +67,6 @@
 .me-sheet { background: color-mix(in srgb, var(--bg-surface) 92%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.4) !important; backdrop-filter: blur(24px) saturate(1.4) !important; }
 .me-backdrop { background: rgba(8,10,16,.45); }
 
-/* pendant le défilement le flou est remplacé par un fond plus plein : même rendu, nettement moins de calcul */
-html[data-anim="smooth"] .app-header.is-scrolling, html[data-anim="smooth"] #mobile-touch-bar .dock.is-scrolling, html[data-anim="smooth"] .page-tabs.is-scrolling, html[data-anim="smooth"] .toolbar-cluster.is-scrolling
-{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important; }
 html[data-anim="smooth"] { --blur: 10px; }
 html[data-anim="reduced"] *, html[data-anim="reduced"] *::before, html[data-anim="reduced"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 html[data-anim="reduced"] .app-header, html[data-anim="reduced"] #mobile-touch-bar .dock, html[data-anim="reduced"] .modal-dialog, html[data-anim="reduced"] .notif-panel, html[data-anim="reduced"] .page-tabs, html[data-anim="reduced"] .toolbar-cluster, html[data-anim="reduced"] .me-sheet

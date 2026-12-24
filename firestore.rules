@@ -670,16 +670,19 @@ service cloud.firestore {
                 && !existsAfter(/databases/$(database)/documents/post_comments/$(request.resource.data.lastCom))))));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
-    // --- Stories des pilotes : 12 h, 24 h ou 2 jours. Lecture réservée aux connectés ; à son nom, 10 s entre deux stories ;
+    // --- Stories des pilotes : 12 h, 24 h ou 2 jours. aud = 'all' : tous les connectés ; 'fol' : seulement les abonnés listés dans « to ». À son nom, 10 s entre deux stories ;
     //     la date de fin doit correspondre à la durée choisie (10 min de tolérance). Une story ne se modifie pas.
     function storyDoc(sid) { return /databases/$(database)/documents/stories/$(sid); }
     function storyUrl(u) { return u is string && u.size() <= 800 && u.matches('https://firebasestorage.googleapis.com/.*'); }
     match /stories/{sid} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (resource.data.aud == 'all' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.to || isAdmin());
       allow create: if signedIn() && notMuted() && rateOkS(10)
         && sid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'createdAt', 'expiresAt'])
-        && request.resource.data.keys().hasAll(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'createdAt', 'expiresAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
+        && request.resource.data.to is list
+        && ((request.resource.data.aud == 'all' && request.resource.data.to.size() == 0)
+          || (request.resource.data.aud == 'fol' && request.resource.data.to.size() >= 1 && request.resource.data.to.size() <= 1500))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 500
@@ -706,7 +709,8 @@ service cloud.firestore {
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
           && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 500
           && request.resource.data.at == request.time
-          && get(storyDoc(sid)).data.uid != uid;
+          && get(storyDoc(sid)).data.uid != uid
+          && (get(storyDoc(sid)).data.aud == 'all' || uid in get(storyDoc(sid)).data.to);
         allow read: if isAdmin() || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);
         allow update: if false;
         allow delete: if isAdmin() || isOwner(uid) || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);
@@ -1517,11 +1521,18 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/clubs/$(clubId)).data.get('viceUid', '') == request.auth.uid);
     }
 
+    // post ou story partagés dans le chat
+    function validShare(s) {
+      return s == null || (s is map && s.keys().hasOnly(['k', 'id', 'n', 'x', 'i']) && s.keys().hasAll(['k', 'id', 'n', 'x', 'i'])
+        && s.k in ['post', 'story'] && s.id is string && s.id.size() <= 40 && s.n is string && s.n.size() <= 40
+        && s.x is string && s.x.size() <= 120 && s.i is string && s.i.size() <= 800);
+    }
     function validMessage() {
       return signedIn() && notMuted()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(
-             ['uid', 'pilot', 'avatar', 'text', 'mediaUrl', 'replyTo', 'reactions', 'timestamp', 'audioUrl', 'audioMs', 'carId', 'carName', 'carImage', 'cardRarity'])
+             ['uid', 'pilot', 'avatar', 'text', 'mediaUrl', 'replyTo', 'reactions', 'timestamp', 'audioUrl', 'audioMs', 'carId', 'carName', 'carImage', 'cardRarity', 'share'])
+        && validShare(request.resource.data.get('share', null))
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 1000
         && request.resource.data.get('audioUrl', '') is string && request.resource.data.get('audioUrl', '').size() <= 1000

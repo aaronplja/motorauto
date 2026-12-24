@@ -1,6 +1,7 @@
 /**
  * MOTORAUTO — stories des pilotes (12 h, 24 h ou 2 jours) : bulles de l'accueil, lecture, vues, suppression et ménage.
- *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, createdAt, expiresAt }
+ *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, aud, to, createdAt, expiresAt }
+ *     aud « all » : tous les pilotes connectés ; « fol » : seulement les abonnés du pilote au moment de la publication (leurs identifiants sont dans « to »)
  *   stories/{id}/views/{uid}  { uid, name, avatar, at }   lisible seulement par l'auteur de la story
  * Photo : une seule image 1080 × 1920 déjà composée. Vidéo : le fichier + son aperçu (p) + un calque transparent (o) pour les textes et images ; « fit » donne sa place.
  * Une story expirée n'est plus jamais affichée ; elle est effacée (fichiers compris) par la fonction cleanStories ou, à défaut, à la visite suivante de son auteur ou d'un admin.
@@ -19,6 +20,7 @@
   const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) || "{}") || {}; } catch (_) { return {}; } };
   const eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const bin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+  const plane = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/></svg>';
   const flag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.500 4L16 12H5"/></svg>';
   const span = (d) => { const m = Math.max(1, Math.round(d / 60000)); return m < 60 ? m + " min" : m < 2880 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + " j"; };
 
@@ -33,9 +35,11 @@
     if (!force && Date.now() - at < 60000) return;
     if (busy) return busy;
     const uid = me();
-    busy = C.db.collection("stories").where("expiresAt", ">", new Date(now())).orderBy("expiresAt").limit(300).get()
-      .then((s) => { if (me() !== uid) return; all = s.docs.map(keep); at = Date.now(); clean(); })
-      .catch((e) => { at = Date.now(); console.warn("Stories :", e && e.message); }).then(() => { busy = null; });
+    // trois lectures : publiques, réservées aux abonnés dont je fais partie, les miennes (chacune vérifiable par les règles, sans index à créer)
+    const col = C.db.collection("stories"), get = (q) => q.get().then((s) => s.docs, (e) => { console.warn("Stories :", e && e.message); return []; });
+    busy = Promise.all([get(col.where("aud", "==", "all").limit(300)), get(col.where("to", "array-contains", uid).limit(200)), get(col.where("uid", "==", uid).limit(60))])
+      .then((r) => { if (me() !== uid) return; const m = new Map(); r.forEach((l) => l.forEach((d) => m.set(d.id, keep(d)))); all = Array.from(m.values()); at = Date.now(); clean(); })
+      .catch(() => { at = Date.now(); }).then(() => { busy = null; });
     return busy;
   }
   /** stories encore valables, regroupées par pilote : la mienne, puis celles que je n'ai pas vues, puis les plus récentes */
@@ -62,12 +66,13 @@
     const own = s.uid === me(), f = s.fit || {}, c1 = colour(s.bg && s.bg[0], "#14303a"), c2 = colour(s.bg && s.bg[1], "#060d10"), u = med(s.u), alt = esc(s.alt || T("Story de") + " " + (s.name || T("Pilote")));
     const w = num(f.w, 1, 1e4, 1080) / 10.8, place = `width:${w.toFixed(3)}%;left:${(num(f.x, -4000, 5000, 540) / 10.8).toFixed(3)}%;top:${(num(f.y, -6000, 8000, 960) / 19.2).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${num(f.r, -720, 720, 0).toFixed(2)}deg) scale(${num(f.s, .05, 20, 1).toFixed(4)})`;
     const inner = s.kind === "vid" ? `<video src="${esc(u)}" style="${place}"${med(s.p) ? ` poster="${esc(med(s.p))}"` : ""} ${f.m ? " data-mute" : ""} playsinline preload="auto" aria-label="${alt}"></video>${med(s.o) ? `<img class="sp-full" src="${esc(med(s.o))}" alt="">` : ""}` : `<img class="sp-full" src="${esc(u)}" alt="${alt}" draggable="false">`;
-    const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
-      : `<a class="st-btn" href="#/chat/dm/${encodeURIComponent(s.uid)}">${T("Répondre")}</a><a class="st-btn ghost" href="#/pilote/${encodeURIComponent(s.uid)}">${T("Profil")}</a><span class="sp-gap"></span>${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button>`;
-    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: span(now() - s.t) + (own ? " · " + T("encore") + " " + span(s.end - now()) : ""),
-      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}</div><div class="sp-low">${low}</div>` };
+    const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><span class="sp-gap"></span><!--s--><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
+      : `<a class="st-btn" href="#/chat/dm/${encodeURIComponent(s.uid)}">${T("Répondre")}</a><a class="st-btn ghost" href="#/pilote/${encodeURIComponent(s.uid)}">${T("Profil")}</a><span class="sp-gap"></span><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button>`;
+    const send = s.aud === "fol" && !own ? "" : `<button type="button" class="sp-ic" data-ps-share="${esc(s.id)}" aria-label="${T("Partager cette story")}">${plane}</button>`;
+    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: span(now() - s.t) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : ""),
+      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low">${low.replace("<!--s-->", send)}</div>` };
   }
-  const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"),
+  const items = () => groups().map((g) => ({ id: "p:" + g.uid, pilot: true, own: g.own, seen: g.seen, title: g.own ? T("Ma story") : g.name, label: g.own ? T("Ma story") : g.name, sub: "", thumb: C.avatarImg(g.avatar, "hs-av"), first: (() => { const S = seen()[g.uid] || 0, s = g.l.find((x) => x.t > S) || g.l[0]; return med(s.kind === "vid" ? s.p : s.u); })(),
     start: () => { const S = seen()[g.uid] || 0, i = g.l.findIndex((s) => s.t > S); return i < 0 ? 0 : i; }, slides: async () => { const t = now(); return g.l.filter((s) => s.end > t && all.includes(s)).map(slide); } }));
 
   // ------------------------------------------------------------------ suppression et ménage
@@ -97,8 +102,9 @@
     window.MAPosts.sheet(T("Vu par"), l.length ? `<ul class="sp-views">${l.map((v) => `<li><a href="#/pilote/${encodeURIComponent(v.uid)}" data-po-close>${C.avatarImg(v.avatar, "po-av")}<b>${esc(v.name || T("Pilote"))}</b><small>${ms(v.at) ? esc(span(now() - ms(v.at))) : ""}</small></a></li>`).join("")}</ul>` : `<p class="sp-none">${T("Personne n'a encore vu cette story.")}</p>`);
   }
   async function openOne(id) {
-    try { const d = await C.db.collection("stories").doc(id).get(); if (!d.exists) { C.toast(T("Cette story n'existe plus."), "err"); return; } const s = keep(d); if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus."), "err"); }
+    try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + s.uid, title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
   }
+  function share(id) { const s = all.find((x) => x.id === id); window.MAStories.close(); if (s) window.MAShareSheet.open({ kind: "story", id: s.id, name: s.name, text: s.alt, img: s.aud === "fol" ? "" : med(s.kind === "vid" ? s.p : s.u) }); }
 
   // ------------------------------------------------------------------ bouton « + » : story ou post
   const IC = { story: '<circle cx="12" cy="12" r="8.500" stroke-dasharray="4.200 2.600"/><path d="M12 8.500v7M8.500 12h7"/>', post: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M7 16l3.500-3.500 2.500 2.500 2-2 2.500 3"/><circle cx="9" cy="8.800" r="1.300"/>' };
@@ -120,12 +126,14 @@
   window.MA.register("PilotStories", { load, items, published, clock, removeById });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
+    // lien partagé #/story/… : l'accueil s'affiche, puis la story par-dessus
+    ctx.Router.register("story", { guard: (p) => { setTimeout(() => Promise.resolve(C.authReady).catch(() => null).then(() => openOne(p.id)), 500); return "/"; } });
     document.addEventListener("ma:auth", () => { all = []; at = 0; views.clear(); });
     document.addEventListener("ma:blocks", fire);
     document.addEventListener("click", (e) => {
       const t = e.target, on = (a) => t.closest && t.closest("[" + a + "]"); let b;
       if (on("data-add-new")) choose(); else if (on("data-story-new")) create();
-      else if ((b = on("data-ps-del"))) remove(b.dataset.psDel); else if ((b = on("data-ps-views"))) showViews(b.dataset.psViews); else if ((b = on("data-ps-open"))) openOne(b.dataset.psOpen);
+      else if ((b = on("data-ps-del"))) remove(b.dataset.psDel); else if ((b = on("data-ps-views"))) showViews(b.dataset.psViews); else if ((b = on("data-ps-open"))) openOne(b.dataset.psOpen); else if ((b = on("data-ps-share"))) share(b.dataset.psShare);
       else if ((b = on("data-ps-flag"))) { const s = all.find((x) => x.id === b.dataset.psFlag); window.MAStories.close(); if (s) window.MAPosts.report({ path: "stories/" + s.id, id: s.id, uid: s.uid, name: s.name, text: s.alt || (s.kind === "vid" ? "Story vidéo" : "Story photo"), what: "story" }); }
     });
   });

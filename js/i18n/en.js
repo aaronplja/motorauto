@@ -2683,5 +2683,20 @@
   "Tourner": "Rotate",
   "2 jours": "2 days",
   "La bulle « + » ajoute une story (12 h, 24 h ou 2 jours) ou un post": "The “+” bubble adds a story (12 h, 24 h or 2 days) or a post",
-  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "MOTORAUTO stories come first, drivers' stories follow after the dotted line"
+  "Les stories MOTORAUTO sont devant, celles des pilotes suivent après les pointillés": "MOTORAUTO stories come first, drivers' stories follow after the dotted line",
+  "La story de": "Story by",
+  "Le post de": "Post by",
+  "sur MOTORAUTO": "on MOTORAUTO",
+  "Autres applis": "Other apps",
+  "Chercher un pilote ou un canal": "Search a driver or a channel",
+  "Ajouter un message…": "Add a message…",
+  "Envoi…": "Sending…",
+  "Envoyé dans tes conversations.": "Sent to your conversations.",
+  "Envoyé dans la conversation.": "Sent to the conversation.",
+  "10 conversations maximum à la fois.": "10 conversations at most at a time.",
+  "Partager cette story": "Share this story",
+  "Qui peut la voir ?": "Who can see it?",
+  "Cette story n'existe plus, ou elle est réservée aux abonnés.": "This story no longer exists, or it is for followers only.",
+  "Tu n'as pas encore d'abonné : choisis « Tous ».": "You have no followers yet: choose “Everyone”.",
+  "Envoyer un message": "Send a message"
 }]);

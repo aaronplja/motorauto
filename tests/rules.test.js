@@ -108,7 +108,7 @@ const check = async (label, p, expectOk) => { n++; try { await (expectOk ? asser
   await check("CONFIDENTIALITÉ : un visiteur ne lit pas la carte des pilotes", getDoc(doc(anon, "pilot_locations/alice")), false);
   await check("CONFIDENTIALITÉ : un pilote connecté la lit", getDoc(doc(alice, "pilot_locations/alice")), true);
   // Stories des pilotes
-  const sid = (n) => "82018926844" + String(n).padStart(2, "0") + "_kbrzw970", story = (uid, h, x) => Object.assign({ uid, name: "Alice", avatar: "", kind: "img", u: "https://firebasestorage.googleapis.com/v0/b/x/o/i.jpg", p: "", o: "", fit: {}, bg: ["#111111", "#222222"], dur: 6, alt: "", hours: h, createdAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + h * 36e5) }, x || {});
+  const sid = (n) => "82018926844" + String(n).padStart(2, "0") + "_kbrzw970", story = (uid, h, x) => Object.assign({ uid, name: "Alice", avatar: "", kind: "img", u: "https://firebasestorage.googleapis.com/v0/b/x/o/i.jpg", p: "", o: "", fit: {}, bg: ["#111111", "#222222"], dur: 6, alt: "", hours: h, aud: "all", to: [], createdAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + h * 36e5) }, x || {});
   const post = (d, uid, id, s) => { const b = writeBatch(d); b.set(doc(d, "stories/" + id), s); b.set(doc(d, "feed_rate/" + uid), { at: serverTimestamp() }); return b.commit(); };
   await check("STORY : une durée inventée est refusée", post(alice, "alice", sid(1), story("alice", 24, { hours: 72, expiresAt: Timestamp.fromMillis(Date.now() + 72 * 36e5) })), false);
   await check("STORY : une fin plus tardive que la durée choisie est refusée", post(alice, "alice", sid(2), story("alice", 12, { expiresAt: Timestamp.fromMillis(Date.now() + 48 * 36e5) })), false);
@@ -121,6 +121,14 @@ const check = async (label, p, expectOk) => { n++; try { await (expectOk ? asser
   await check("STORY : l'auteur la voit", getDocs(collection(alice, "stories/" + sid(4) + "/views")), true);
   await check("STORY : un autre pilote ne la supprime pas", deleteDoc(doc(bob, "stories/" + sid(4))), false);
   await check("STORY : l'auteur la supprime", deleteDoc(doc(alice, "stories/" + sid(4))), true);
+  await post(alice, "alice", sid(5), story("alice", 24, { aud: "fol", to: ["bob"] })).catch(() => {});
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "stories/" + sid(6)), Object.assign(story("alice", 24, { aud: "fol", to: ["bob"] }))));
+  const zoe = env.authenticatedContext("zoe").firestore();
+  await check("STORY : réservée aux abonnés, un abonné la lit", getDoc(doc(bob, "stories/" + sid(6))), true);
+  await check("STORY : réservée aux abonnés, un autre pilote non", getDoc(doc(zoe, "stories/" + sid(6))), false);
+  await check("STORY : liste publique", getDocs(query(collection(zoe, "stories"), where("aud", "==", "all"))), true);
+  await check("STORY : liste réservée dont je fais partie", getDocs(query(collection(bob, "stories"), where("to", "array-contains", "bob"))), true);
+  await check("STORY : toute la liste, refusé", getDocs(collection(zoe, "stories")), false);
   await env.cleanup();
   console.log(fails ? "\n" + fails + " ÉCHEC(S) sur " + n : "\nTOUT OK (" + n + " vérifications)");
   process.exit(fails ? 1 : 0);

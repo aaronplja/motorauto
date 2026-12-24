@@ -1,6 +1,6 @@
 /* Connexion et inscription en plein écran (#/bienvenue, js/onboarding.js) + invitation des visiteurs */
 body[data-page="welcome"] :is(.app-header, .mobile-touch-bar, .site-footer, .scroll-progress, .fab-pack, .compare-tray, .nudge, #guide-btn) { display: none !important; }
-body[data-page="welcome"] { padding: 0; } body[data-page="welcome"] #page-main { padding: 0; }
+body[data-page="welcome"] { padding: 0 !important; } body[data-page="welcome"] #page-main { padding: 0; }   /* la marge de la barre du bas faisait défiler la page de 80 px */
 .ob { position: relative; display: grid; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--bg-core); color: var(--color-ink); }
 .ob-art { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .ob-rotor { position: absolute; top: -13rem; right: -13rem; width: 34rem; height: 34rem; fill: var(--accent); animation: obTurn 60s linear infinite; transition: opacity .6s; } .ob:not([data-step="start"]) .ob-rotor { opacity: .13; }
 .ob-main { position: relative; display: flex; flex-direction: column; width: min(480px, 100%); min-width: 0; margin-inline: auto; padding: calc(var(--safe-top, 0px) + 1.1rem) 1.3rem calc(var(--safe-bottom, 0px) + 1.6rem); }
@@ -40,3 +40,4 @@ body[data-page="welcome"] { padding: 0; } body[data-page="welcome"] #page-main {
 }
 @keyframes obTurn { to { transform: rotate(1turn); } } @keyframes obIn { from { transform: translateX(46px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes obBack { from { transform: translateX(-46px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes obPulse { 50% { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .ob-rotor, .ob-spin, .ob-s { animation: none; } }
+#ma-live { top: 0; }   /* texte pour lecteurs d'écran : ne doit pas allonger la page */

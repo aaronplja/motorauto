@@ -23,7 +23,7 @@
 
   // ---- dock
   const bar = document.getElementById("mobile-touch-bar");
-  let dock = null, bubble = null, drag = null, swallow = false, lastIdx = -1, movingT = 0;
+  let dock = null, bubble = null, drag = null, swallow = false, lastIdx = -1;
   const items = () => (dock ? Array.from(dock.querySelectorAll(".touch-bar-item")) : []);
   const buzz = () => { try { if (window.MAHaptic) window.MAHaptic.tap(); } catch (_) { /* ignoré */ } };
   const activeIndex = () => { const i = items().findIndex((x) => x.classList.contains("active")); return i < 0 ? 0 : i; };
@@ -33,11 +33,10 @@
     lastIdx = i;
   }
   const sync = () => place(activeIndex(), true);
-  function pulse(ms) { if (!dock) return; dock.classList.add("moving"); clearTimeout(movingT); movingT = setTimeout(() => dock.classList.remove("moving"), ms || 520); }
 
   let compact = false, hold = 0;
   function setCompact(on) {
-    if (!dock || on === compact) return; compact = on; pulse(on ? 460 : 580);
+    if (!dock || on === compact) return; compact = on;
     dock.classList.toggle("compact", on);
   }
 
@@ -98,16 +97,8 @@
   }
 
   // ---- un seul écouteur de défilement, avec hystérésis (distance cumulée dans un sens) pour que rien ne tremble
-  let lastY = Math.max(0, window.scrollY), acc = 0, dir = 0, raf = 0, scTimer = 0, isScrolling = false;
-  // la classe « is-scrolling » est posée sur les 4 barres concernées et non sur <html> : poser une classe sur la racine
-  // faisait recalculer les styles de toute la page à chaque début/fin de défilement (mesuré : ~2× plus de saccades sur les longues listes).
-  const setScrolling = (on) => {
-    isScrolling = on;
-    document.querySelectorAll(".app-header, #mobile-touch-bar .dock, .page-tabs, .toolbar-cluster").forEach((el) => el.classList.toggle("is-scrolling", on));
-  };
+  let lastY = Math.max(0, window.scrollY), acc = 0, dir = 0, raf = 0;
   window.addEventListener("scroll", () => {
-    if (!isScrolling) setScrolling(true);
-    clearTimeout(scTimer); scTimer = setTimeout(() => setScrolling(false), 160);
     if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;

@@ -2,28 +2,48 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-23 — Le nouveau MOTORAUTO est là
+## 2026-12-24 — Le nouveau MOTORAUTO est là
 
-Le site change de visage : un seul style, un vrai fil d'accueil et une inscription en quelques étapes.
+Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.
 
 ## Accueil
 - Un fil pour partager photos (jusqu'à 10), vidéos, pensées, cartes, packs, chronos et fiches voiture, avec j'aime, commentaires, enregistrement et partage.
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
+- Les photos apparaissent en fondu, une fois prêtes.
+
+## Stories des pilotes
+- Photo, vidéo, grille de 2 à 6 photos ou texte, avec le bouton « + ».
+- Textes et images à placer au doigt, taille du texte réglable.
+- Pour 12 h, 24 h ou 2 jours, puis elles sont effacées pour de bon.
+- Pour tous les pilotes ou seulement tes abonnés.
+
+## Chat et partage
+- Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
+- Partage un post ou une story en privé, dans un canal, par lien ou dans une autre appli.
+- Bouton « Envoyer un message » sur le profil des pilotes.
 
 ## Style
-- Une seule ambiance bleu pétrole, en clair ou en sombre.
+- Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
 - Barre du bas en 5 boutons, menu en haut à droite et version ordinateur refaite.
 - Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout.
+- Barre du bas plus stable et icône de l'application en bleu pétrole.
 
 ## Profil
 - Bannière au choix, posts du pilote et posts enregistrés.
 - Cadres et titres, réglages et suivi de ma voiture rangés plus clairement.
+- Liste des membres avec la bannière de chacun.
+- Les boutons retour ramènent à la page d'avant.
+
+## PRO
+- Création des fiches simplifiée : une fiche par écran, texte collé, plusieurs voitures à la fois.
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
 - Les mini-jeux s'appellent maintenant Entraînement.
+- Invitations et recherche de bataille dans une fenêtre au centre.
+- Histoire : une épreuve ne se relance plus toute seule.
 
 ## Compte
 - Connexion et inscription en plein écran : nom de pilote, photo ou avatar, voiture, clair ou sombre.

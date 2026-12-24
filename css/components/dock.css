@@ -12,8 +12,9 @@
   #mobile-touch-bar .dock { pointer-events: auto; position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     width: min(100%, 420px); height: 64px; padding: 5px; border-radius: 32px; touch-action: pan-y; -webkit-user-select: none; user-select: none;
     transform-origin: 50% 100%; transform: translate3d(0, 0, 0) scale(1); will-change: transform;
-    transition: transform .55s var(--dock-spring), opacity .25s linear, background-color .3s linear;
-    background: color-mix(in srgb, var(--bg-surface) 46%, transparent);
+    transition: transform .55s var(--dock-spring), opacity .25s linear;
+    /* le verre ne change JAMAIS (ni en bougeant, ni à l'arrêt) : c'est ce changement qui faisait clignoter la barre */
+    background: color-mix(in srgb, var(--bg-surface) 78%, transparent); -webkit-backface-visibility: hidden; backface-visibility: hidden;
     -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
     border: 1px solid color-mix(in srgb, #fff 32%, transparent);
     box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 0 20px rgba(255,255,255,.08), 0 14px 32px -10px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.12); }
@@ -26,8 +27,6 @@
   #mobile-touch-bar .dock.compact .touch-bar-item span { opacity: 0; transform: translateY(-4px); transition-delay: 0s; }
   #mobile-touch-bar .dock.compact .touch-bar-item svg { transform: translate3d(0, 6px, 0) scale(1.12); }
   #mobile-touch-bar .dock.compact .touch-bar-item.active svg { transform: translate3d(0, 0, 0) scale(1.18); }
-  /* pendant le mouvement : on retire le flou (le plus coûteux) et on durcit le fond, puis on le rend */
-  #mobile-touch-bar .dock.moving { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--bg-surface) 72%, transparent); }
   /* clavier ouvert : le dock descend */
   body.kb-open #mobile-touch-bar .dock { transform: translate3d(0, 160%, 0) scale(.9); opacity: 0; pointer-events: none; }
 

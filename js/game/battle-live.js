@@ -265,7 +265,7 @@
 
   async function onClick(e) {
     const b = e.target.closest("[data-bl],[data-act]"), h = e.target.closest("[data-h]"), s = e.target.closest("[data-stat]"), u = e.target.closest("[data-to]"), em = e.target.closest("[data-em]");
-    if (e.target === ov) { leave(); return; }
+    if (e.target === ov) { if (!sr && !(bt && bt.status === "pending")) leave(); return; }   // un toucher à côté n'annule pas une recherche ou une invitation
     try {
       if (await deckClick(e)) return;
       if (u) { pickStart(u.dataset.to); return; }

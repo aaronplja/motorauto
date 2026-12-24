@@ -22,6 +22,10 @@
   function attach(m) {
     if (m.battleId) return `<button type="button" class="tk-card" data-tk="battle" data-id="${esc(m.battleId)}"><span><small>${T("Bataille de cartes")}</small><b>${T("Répondre à l'invitation")}</b></span></button>`;
     if (m.tradeId) return trade(m);
+    if (m.share && /^[0-9]{13}_[a-z0-9]{8}$/.test(String(m.share.id || ""))) {   // post ou story partagés
+      const s = m.share, st = s.k === "story", im = url(s.i), who = `${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" data-gone>` : ""}<span><small>${T(st ? "Story" : "Post")}</small><b data-no-i18n>${esc(s.n || "Pilote")}</b>${s.x ? `<em data-no-i18n>${esc(s.x)}</em>` : ""}</span>`;
+      return st ? `<button type="button" class="tk-card share" data-ps-open="${esc(s.id)}">${who}</button>` : `<a class="tk-card share" href="#/post/${esc(s.id)}">${who}</a>`;
+    }
     if (!m.carId) return "";
     const img = url(m.carImage), card = !!m.cardRarity;
     return `<a class="tk-card" href="${card ? "index.html?carte=" + encodeURIComponent(m.carId) + "#/jouer/collection" : "#/voiture/" + encodeURIComponent(m.carId)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" data-fallback="car">` : ""}<span><small>${card ? T("Carte") + " · " + esc(m.cardRarity) : T("Fiche véhicule")}</small><b data-no-i18n>${esc(m.carName || m.carId)}</b></span></a>`;

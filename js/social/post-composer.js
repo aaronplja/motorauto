@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — écran « Nouveau post » (bulle « Ajouter un post » de l'accueil) : photos, vidéo, pensée, carte, pack, chrono, fiche.
- * Les photos sont réduites (2048 px) dans le navigateur ; la vidéo part telle quelle avec une image d'aperçu.
+ * Les photos sont réduites (1600 px) dans le navigateur ; la vidéo part telle quelle avec une image d'aperçu.
  * Le post et le tampon anti-spam feed_rate/{uid} partent dans le même lot (voir firestore.rules, match /posts).
  */
 (function () {
@@ -87,7 +87,7 @@
     for (const f of list.slice(0, MAXP - my.photos.length)) {
       if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { C.toast(T("Choisis un fichier image."), "err"); continue; }
       if (f.size > 40 * 1024 * 1024) { C.toast(T("Image trop volumineuse (40 Mo maximum)."), "err"); continue; }
-      try { const blob = await C.MA.resizeImage(f, 2048, 0.86), src = URL.createObjectURL(blob), d = await imgSize(src); if (S !== my) { URL.revokeObjectURL(src); return; } my.photos.push({ blob, src, w: d.w, h: d.h }); draw(); }
+      try { const blob = await C.MA.resizeImage(f, 1600, 0.86), src = URL.createObjectURL(blob), d = await imgSize(src); if (S !== my) { URL.revokeObjectURL(src); return; } my.photos.push({ blob, src, w: d.w, h: d.h }); draw(); }
       catch (_) { C.toast(T("Cette image ne peut pas être lue par ton navigateur."), "err"); }
     }
   }

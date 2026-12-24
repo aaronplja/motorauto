@@ -1,6 +1,6 @@
 "use strict";
 /**
- * MOTORAUTO — ménage des stories expirées (12 h, 24 h ou 2 jours) : document, vues et fichiers. Lancé toutes les heures (voir index.js).
+ * MOTORAUTO — ménage des stories expirées (12 h, 24 h ou 2 jours) : document, vues et fichiers. Lancé toutes les 10 minutes (voir index.js).
  * Les dépendances arrivent en paramètres pour rester testable.
  */
 async function cleanStories({ db, bucket, now, log }) {

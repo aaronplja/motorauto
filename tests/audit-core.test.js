@@ -281,3 +281,13 @@ ok("stories des pilotes : durée au choix, après les pointillés, couleur à pa
   const mkDoc = (id, uid) => ({ id, data: () => ({ uid }), ref: id }), db = { collection: () => ({ where: (f, o, v) => { assert(f === "expiresAt" && o === "<" && v instanceof Date); return { limit: () => ({ get: async () => ({ docs: [mkDoc("8201892684490_kbrzw970", "u1"), mkDoc("bizarre", "u2")] }) }) }; } }), recursiveDelete: async (r) => gone.push(r) };
   cleanStories({ db, bucket: { deleteFiles: async (o) => files.push(o.prefix) } }).then((n) => { assert.strictEqual(n, 2); assert.deepStrictEqual(files, ["stories_media/u1/8201892684490_kbrzw970_"]); console.log("  ok - ménage des stories : fichiers et vues"); }).catch((e) => { console.error(e); process.exit(1); });
 }
+ok("partage, public des stories, fenêtres de bataille, barre du bas stable, connexion sans défilement", () => {
+  const sh = read("js/social/share-sheet.js"), fr = read("firestore.rules"), ps = read("js/social/pilot-stories.js"), mk = read("js/social/story-maker.js"), dk = read("css/components/dock.css");
+  assert(/register\("ShareSheet"/.test(sh) && !/register\("Share"/.test(sh) && /window\.MAShare = \{/.test(read("js/catalogue/share.js")), "ne remplace pas le partage des images");
+  assert(/function validShare\(s\)/.test(fr) && /'cardRarity', 'share'\]/.test(fr) && /share: \{|share, |text, share/.test(sh) && /data-ps-open/.test(read("js/chat/tk-view.js")), "carte dans le chat");
+  assert(/resource\.data\.aud == 'all' \|\| resource\.data\.uid == request\.auth\.uid \|\| request\.auth\.uid in resource\.data\.to/.test(fr) && /"to", "array-contains", uid/.test(ps) && /data-aud=/.test(mk) && /type="range"/.test(mk));
+  assert(/\.bat:not\(:has\(\.bgm, \.dk-grid, \.bts-sec\)\)/.test(read("css/components/battle.css")) && /id="pub-msg-btn"/.test(read("pages/pilot.html")));
+  assert(!/\.moving/.test(dk) && !/dock\.is-scrolling/.test(read("css/components/glass.css")) && !/is-scrolling|"moving"/.test(read("js/glassbar.js")), "le verre ne change jamais");
+  assert(/body\[data-page="welcome"\] \{ padding: 0 !important; \}/.test(read("css/components/onboarding.css")) && /b\.top >= a \+ 8/.test(read("js/polish.js")));
+  assert(/icon-petrole-512/.test(read("manifest.webmanifest")) && /img\[data-fade\]/.test(read("css/components/posts.css")) && /\*\/10 \* \* \* \*/.test(read("functions/index.js")));
+});

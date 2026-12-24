@@ -41,6 +41,9 @@
   const nameOf = (c) => { const b = String(c.brand || ""), m = String(c.model || ""); return [b && m.toLowerCase().startsWith(b.toLowerCase() + " ") ? "" : b, m].filter(Boolean).join(" ").replace(/\s*\(.*$/, ""); };
   /** format d'affichage : celui de l'image, borné pour qu'elle tienne à l'écran ; ce qui dépasse n'est jamais coupé (fond flouté) */
   const ratio = (m) => { const w = Number(m && m.w) || 4, h = Number(m && m.h) || 5; return Math.max(.66, Math.min(2.1, w / h)).toFixed(4); };
+  /** la photo remplit-elle exactement le cadre ? (sinon : fond flouté) */
+  const fills = (m, a) => { const w = Number(m && m.w), h = Number(m && m.h); return !!(w && h) && Math.abs(w / h / Number(ratio(a)) - 1) < .015; };
+  const LOAD = '<span class="ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span>';
   const cardOf = (id) => { try { return window.MACards ? window.MACards.cardObj(String(id)) : null; } catch (_) { return null; } };
   const cardEl = (id) => { const c = cardOf(id); if (!c) return `<div class="po-nocard">${T("Carte introuvable")}</div>`; try { return window.MACards.cardHtml(c, { owned: true, count: 0 }); } catch (_) { return `<div class="po-nocard">${esc(nameOf(c))}</div>`; } };
   const label = { card: "a partagé une carte", pack: "a ouvert un pack", lap: "a partagé un chrono", car: "a partagé une fiche", thought: "a partagé une pensée", video: "a partagé une vidéo", photo: "" };
@@ -48,7 +51,7 @@
     const d = p.data || {};
     if (p.type === "photo") {
       const L = (p.media || []).map((m) => [med(m && m.u), m]).filter((x) => x[0]); if (!L.length) return "";
-      return `<div class="po-media" style="aspect-ratio:${ratio(L[0][1])}"><div class="po-car" tabindex="${L.length > 1 ? 0 : -1}">${L.map((x, i) => `<div class="po-sl"><img class="po-blur" src="${esc(x[0])}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="po-img" src="${esc(x[0])}" alt="${T("Photo")} ${i + 1}" loading="${i ? "lazy" : "eager"}" decoding="async" draggable="false"></div>`).join("")}</div>
+      return `<div class="po-media" style="aspect-ratio:${ratio(L[0][1])}"><div class="po-car" tabindex="${L.length > 1 ? 0 : -1}">${L.map((x, i) => `<div class="po-sl">${LOAD}${fills(x[1], L[0][1]) ? "" : `<span class="po-blur"><img src="${esc(x[0])}" alt="" aria-hidden="true" loading="lazy" decoding="async" data-fade></span>`}<img class="po-img" src="${esc(x[0])}" alt="${T("Photo")} ${i + 1}" loading="lazy" decoding="async" draggable="false" data-fade></div>`).join("")}</div>
         ${L.length > 1 ? `<span class="po-n" aria-hidden="true">1/${L.length}</span><button type="button" class="po-arr l" data-po-go="-1" aria-label="${T("Photo précédente")}" hidden>‹</button><button type="button" class="po-arr r" data-po-go="1" aria-label="${T("Photo suivante")}">›</button><span class="po-dots" aria-hidden="true">${L.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span>` : ""}</div>`;
     }
     if (p.type === "video") {
@@ -160,10 +163,9 @@
     catch (_) { if (had) saved.add(id); else saved.delete(id); repaint(id); C.toast(T("Action refusée : réessaie dans un instant."), "err"); }
   }
   const linkOf = (id) => location.origin + "/#/post/" + id;
-  async function share(id) {
-    const p = posts.get(id); if (!p) return; const url = linkOf(id), title = (p.name || "MOTORAUTO") + " — MOTORAUTO";
-    try { if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title, text: String(p.text || "").slice(0, 120), url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(url); C.toast(T("Lien du post copié."), "ok"); } catch (_) { C.toast(url, "ok"); }
+  function share(id) {
+    const p = posts.get(id); if (!p) return; const car = p.type === "car" && p.data ? C.carsById.get(p.data.car) : null;
+    window.MAShareSheet.open({ kind: "post", id, name: p.name, text: p.text || T(label[p.type] || ""), img: p.type === "photo" ? med(p.media && p.media[0] && p.media[0].u) : p.type === "video" ? med(p.video && p.video.p) : car ? C.safeUrl(car.image) || "" : "" });
   }
   function drop(id) { posts.delete(id); feed.ids = feed.ids.filter((x) => x !== id); document.querySelectorAll(`[data-post="${id}"], [data-po-tile="${id}"]`).forEach((e) => e.remove()); }
   async function remove(id) {
@@ -260,7 +262,7 @@
   }
   function tile(p) {
     const m = p.type === "photo" ? med(p.media && p.media[0] && p.media[0].u) : p.type === "video" ? med(p.video && p.video.p) : "", d = p.data || {}; let inner;
-    if (m) inner = `<img src="${esc(m)}" alt="" loading="lazy" decoding="async">`; else if (p.type === "video") inner = `<span class="pst-ic">${svg("play")}</span>`;
+    if (m) inner = `${LOAD}<img src="${esc(m)}" alt="" loading="lazy" decoding="async" data-fade>`; else if (p.type === "video") inner = `<span class="pst-ic">${svg("play")}</span>`;
     else if (p.type === "thought") inner = `<span class="pst-th po-bg${Math.max(0, Math.min(6, Number(p.bg) | 0))}">${esc(String(p.text || "").slice(0, 90))}</span>`;
     else if (p.type === "lap") inner = `<span class="pst-lap"><b>${esc(d.chrono)}</b><small>${esc(d.track)}</small></span>`;
     else if (p.type === "car") { const c = C.carsById.get(d.car), im = c && C.safeUrl(c.image); inner = im ? `<img src="${esc(im)}" alt="" loading="lazy" data-fallback="car">` : `<span class="pst-lap"><small>${esc(c ? nameOf(c) : "")}</small></span>`; }
@@ -293,15 +295,19 @@
   /** post tout juste publié : en tête du fil, sans recharger */
   function published(p) { posts.set(p.id, p); liked.set(p.id, false); feed.ids.unshift(p.id); const box = $("posts-feed"); if (box) { box.querySelectorAll(".po-empty").forEach((e) => e.remove()); const t = document.createElement("div"); mount(t, [p]); if (t.firstElementChild) box.prepend(t.firstElementChild); } if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/"); }
 
+  // apparition en fondu : l'image n'est montrée qu'une fois entièrement décodée (plus d'affichage par morceaux)
+  const reveal = (e) => { const i = e.target; if (!i || i.tagName !== "IMG" || !("fade" in i.dataset) || i.classList.contains("in")) return; const ok = () => { i.classList.add("in"); const l = i.parentElement && i.parentElement.querySelector(":scope > .ld"); if (l) l.classList.add("off"); }; if (e.type === "load" && i.decode) i.decode().then(ok, ok); else ok(); };
+  document.addEventListener("load", reveal, true); document.addEventListener("error", reveal, true);
+
   window.MA.register("Posts", { published, newId, body, cardEl, nameOf, delComment, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });
     R.register("post", { enter: enterPost, leave: () => { const b = $("post-one"); if (b) b.innerHTML = ""; } });
     R.register("posts", { enter: enterPosts });
-    document.addEventListener("ma:auth", () => { feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
+    document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
     document.addEventListener("ma:blocks", () => { document.querySelectorAll(".po[data-post]").forEach((el) => { const p = posts.get(el.dataset.post); if (p && hidden(p)) el.remove(); }); });
-    document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
+    document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
     if (io) { const end = $("posts-end"); if (end) new IntersectionObserver((es) => { if (es[0].isIntersecting && R.is("home")) more(false); }, { rootMargin: "900px" }).observe(end); }
     let tapT = 0, tapEl = null;
     document.addEventListener("click", (e) => {

@@ -22,12 +22,13 @@
   // ------------------------------------------------------------------ ouverture, étapes, fermeture
   function open() {
     if (R) shut(); back = document.activeElement;
-    S = { step: "", bg: null, layers: [], pal: 0, auto: null, hours: 24, sel: null, busy: false, cells: [], grid: 0, n: 0 };
+    S = { step: "", bg: null, layers: [], pal: 0, auto: null, hours: 24, aud: savedAud(), sel: null, busy: false, cells: [], grid: 0, n: 0 };
     R = document.createElement("div"); R.className = "sm"; R.setAttribute("role", "dialog"); R.setAttribute("aria-modal", "true"); R.setAttribute("aria-label", T("Nouvelle story"));
     R.innerHTML = `<div class="sm-stage" tabindex="-1"></div><div class="sm-bar"></div><input type="file" data-smf="any" accept="image/*,video/*" hidden><input type="file" data-smf="layer" accept="image/*" hidden><input type="file" data-smf="cell" accept="image/*" multiple hidden><input type="file" data-smf="shot" accept="image/*" capture="environment" hidden><input type="file" data-smf="film" accept="video/*" capture="environment" hidden>`;
     document.body.appendChild(R); document.documentElement.classList.add("sty-on");
     R.addEventListener("click", click); R.addEventListener("change", picked); gestures(q(".sm-stage")); start(); q(".sm-stage").focus({ preventScroll: true });
   }
+  const savedAud = () => { try { return localStorage.getItem("ma_story_aud") === "fol" ? "fol" : "all"; } catch (_) { return "all"; } };
   function shut() {
     if (!R) return; stopCam(); if (S && S.bg) drop(S.bg); R.remove(); R = null; S = null; document.documentElement.classList.remove("sty-on");
     if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
@@ -149,7 +150,7 @@
       <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
     const art = q(".sm-art"), m = b && (b.kind === "vid" ? b.el : b.cv); if (m) { m.className = "sm-m"; m.removeAttribute("style"); art.appendChild(m); if (b.kind === "vid") { b.el.muted = !b.snd; b.el.currentTime = 0; b.el.play().catch(() => { b.el.muted = true; b.el.play().catch(() => {}); }); } }
     S.layers.forEach((l) => art.appendChild(l.cv)); paint();
-    q(".sm-bar").innerHTML = `<div class="sm-seg" role="group" aria-label="${T("Durée de la story")}">${LIFE.map((x) => `<button type="button" data-life="${x[0]}" aria-pressed="${x[0] === S.hours}">${T(x[1])}</button>`).join("")}</div><button type="button" class="sm-go" data-sm="send">${T("Publier")}</button>`;
+    q(".sm-bar").innerHTML = `<div class="sm-seg" role="group" aria-label="${T("Durée de la story")}">${LIFE.map((x) => `<button type="button" data-life="${x[0]}" aria-pressed="${x[0] === S.hours}">${T(x[1])}</button>`).join("")}</div><div class="sm-seg" role="group" aria-label="${T("Qui peut la voir ?")}">${[["all", "Tous"], ["fol", "Abonnés"]].map((x) => `<button type="button" data-aud="${x[0]}" aria-pressed="${x[0] === S.aud}">${T(x[1])}</button>`).join("")}</div><button type="button" class="sm-go" data-sm="send">${T("Publier")}</button>`;
     if (!b && !S.layers.length) typeText(null);
   }
   const css = (el, o) => { el.style.width = (o.w / W) * 100 + "%"; el.style.left = (o.x / W) * 100 + "%"; el.style.top = (o.y / H) * 100 + "%"; el.style.transform = `translate(-50%,-50%) rotate(${o.r}deg) scale(${o.s})`; };
@@ -169,9 +170,9 @@
   }
   /** texte dessiné une fois, en double définition ; un trait par ligne pour le fond arrondi */
   async function drawText(l) {
-    const f = FONTS[l.font], Z = 2, px = l.font === 1 ? 76 : 88, font = `${f[1]} ${px * Z}px ${f[2]}`, lh = px * 1.28; try { await document.fonts.load(font, l.text); } catch (_) { /* police de secours */ }
+    const f = FONTS[l.font], Z = 2, px = l.size || 88, font = `${f[1]} ${px * Z}px ${f[2]}`, lh = px * 1.28; try { await document.fonts.load(font, l.text); } catch (_) { /* police de secours */ }
     const m = canvas(1, 1).getContext("2d"); m.font = font; const max = 860 * Z, L = [];
-    l.text.split("\n").forEach((par) => { let cur = ""; par.split(/(\s+)/).forEach((w) => { if (m.measureText(cur + w).width <= max || !cur.trim()) cur += w; else { L.push(cur.trimEnd()); cur = w.trimStart(); } while (m.measureText(cur).width > max && Array.from(cur).length > 1) { const A = Array.from(cur); let n = A.length; while (n > 1 && m.measureText(A.slice(0, n).join("")).width > max) n--; L.push(A.slice(0, n).join("")); cur = A.slice(n).join(""); } }); L.push(cur.trimEnd()); });
+    l.text.split("\n").forEach((par) => { let cur = ""; (par.match(/\s+|[^\s-]*-+|[^\s-]+/g) || []).forEach((w) => { if (m.measureText(cur + w).width <= max || !cur.trim()) cur += w; else { L.push(cur.trimEnd()); cur = w.trimStart(); } while (m.measureText(cur).width > max && Array.from(cur).length > 1) { const A = Array.from(cur); let n = A.length; while (n > 1 && m.measureText(A.slice(0, n).join("")).width > max) n--; L.push(A.slice(0, n).join("")); cur = A.slice(n).join(""); } }); L.push(cur.trimEnd()); });
     const ws = L.map((t) => m.measureText(t).width / Z), px2 = l.box ? 34 : 16, w = Math.max(...ws, 20) + px2 * 2, h = L.length * lh + (l.box ? 36 : 20), c = l.cv || canvas(1, 1); c.width = Math.ceil(w * Z); c.height = Math.ceil(h * Z);
     const x = c.getContext("2d"); x.scale(Z, Z);
     if (l.box) { x.fillStyle = l.box === 1 ? l.color : "rgba(0,0,0,.55)"; x.beginPath(); round(x, 0, 0, w, h, 30); x.fill(); } else { x.shadowColor = l.color === "#111417" ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.45)"; x.shadowBlur = 14 * Z; x.shadowOffsetY = 2 * Z; }
@@ -180,19 +181,19 @@
   }
   const ink = (c) => { const n = parseInt(c.slice(1), 16), y = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; return y > 150 ? "#111417" : "#ffffff"; };
   function typeText(l) {
-    const d = l ? { font: l.font, color: l.color, box: l.box } : { font: 0, color: "#ffffff", box: 0 }, o = document.createElement("div"); o.className = "sm-type"; if (S.bg && S.bg.kind === "vid") S.bg.el.pause();
+    const d = l ? { font: l.font, color: l.color, box: l.box, size: l.size } : { font: 0, color: "#ffffff", box: 0, size: 88 }, o = document.createElement("div"); o.className = "sm-type"; if (S.bg && S.bg.kind === "vid") S.bg.el.pause();
     o.innerHTML = `<div class="sm-tt"><button type="button" class="sm-tx" data-ty="no">${T("Annuler")}</button><button type="button" class="sm-tx b" data-ty="ok">${T("OK")}</button></div><div class="sm-ta"><textarea maxlength="280" rows="1" placeholder="${T("Écris ici…")}" aria-label="${T("Texte de la story")}">${esc(l ? l.text : "")}</textarea></div>
-      <div class="sm-ty"><div class="sm-fonts">${FONTS.map((f, i) => `<button type="button" data-font="${i}" style="font:${f[1]} .95rem ${esc(f[2])}">${T(f[0])}</button>`).join("")}<button type="button" data-ty="box">${T("Fond")}</button></div><div class="sm-inks">${INK.map((c, i) => `<button type="button" data-ink="${c}" style="--c:${c}" aria-label="${T("Couleur")} ${i + 1}"></button>`).join("")}</div></div>`;
+      <div class="sm-ty"><label class="sm-size"><span aria-hidden="true">A</span><input type="range" min="36" max="220" step="2" value="${d.size}" aria-label="${T("Taille du texte")}"><b aria-hidden="true">A</b></label><div class="sm-fonts">${FONTS.map((f, i) => `<button type="button" data-font="${i}" style="font:${f[1]} .95rem ${esc(f[2])}">${T(f[0])}</button>`).join("")}<button type="button" data-ty="box">${T("Fond")}</button></div><div class="sm-inks">${INK.map((c, i) => `<button type="button" data-ink="${c}" style="--c:${c}" aria-label="${T("Couleur")} ${i + 1}"></button>`).join("")}</div></div>`;
     R.appendChild(o); const ta = o.querySelector("textarea");
     const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, o.querySelector(".sm-ta").clientHeight) + "px"; };
-    const look = () => { const f = FONTS[d.font]; ta.style.font = `${f[1]} ${d.font === 1 ? 26 : 30}px/1.28 ${f[2]}`; ta.style.color = d.box === 1 ? ink(d.color) : d.color; ta.style.background = d.box === 1 ? d.color : d.box ? "rgba(0,0,0,.55)" : "transparent"; o.querySelectorAll("[data-font]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.font === d.font))); o.querySelectorAll("[data-ink]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ink === d.color))); o.querySelector('[data-ty="box"]').setAttribute("aria-pressed", String(d.box > 0)); fit(); };
+    const look = () => { const f = FONTS[d.font]; const u = q(".sm-stage").clientWidth / W; ta.style.font = `${f[1]} ${(d.size * u).toFixed(1)}px/1.28 ${f[2]}`; ta.style.width = Math.round((860 + 34 * 2) * u) + "px"; ta.style.padding = `${(18 * u).toFixed(1)}px ${(34 * u).toFixed(1)}px`;   /* même taille et mêmes retours à la ligne que sur la story */ ta.style.color = d.box === 1 ? ink(d.color) : d.color; ta.style.background = d.box === 1 ? d.color : d.box ? "rgba(0,0,0,.55)" : "transparent"; o.querySelectorAll("[data-font]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.font === d.font))); o.querySelectorAll("[data-ink]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ink === d.color))); o.querySelector('[data-ty="box"]').setAttribute("aria-pressed", String(d.box > 0)); fit(); };
     const done = async (ok) => {
       if (!o.isConnected) return; const text = ta.value.replace(/\s+$/, "").replace(/^\n+/, ""); o.remove(); if (S.bg && S.bg.kind === "vid") S.bg.el.play().catch(() => {}); if (!ok) return;
       const my = S; if (!text.trim()) { if (l) remove(l); return; }
       if (l) { Object.assign(l, d, { text }); await drawText(l); l.cv.setAttribute("aria-label", text); if (S === my) paint(); } else { const n = await drawText(Object.assign({ kind: "text", text, x: W / 2, y: H / 2 - 60 + (S.layers.length % 5) * 60, s: 1, r: 0 }, d)); if (S === my && S.step === "edit") add(n); }
     };
-    ta.addEventListener("input", fit);
-    o.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) { if (e.target !== ta) done(true); return; } if (b.dataset.ty === "ok") done(true); else if (b.dataset.ty === "no") done(false); else { if (b.dataset.font) d.font = +b.dataset.font; else if (b.dataset.ink) d.color = b.dataset.ink; else d.box = (d.box + 1) % 3; look(); ta.focus({ preventScroll: true }); } });
+    ta.addEventListener("input", fit); o.querySelector(".sm-size input").addEventListener("input", (e) => { d.size = +e.target.value; look(); });
+    o.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) { if (e.target !== ta && !e.target.closest(".sm-size")) done(true); return; } if (b.dataset.ty === "ok") done(true); else if (b.dataset.ty === "no") done(false); else { if (b.dataset.font) d.font = +b.dataset.font; else if (b.dataset.ink) d.color = b.dataset.ink; else d.box = (d.box + 1) % 3; look(); ta.focus({ preventScroll: true }); } });
     o.done = done; look(); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length);
   }
   const remove = (l) => { l.cv.remove(); S.layers = S.layers.filter((x) => x !== l); if (S.sel === l) S.sel = null; q(".sm-sel").dataset.for = ""; paint(); };
@@ -238,6 +239,7 @@
     else if (b.dataset.lay) grid(+b.dataset.lay);
     else if (b.dataset.smMode) { if (b.dataset.smMode !== S.mode) cam(b.dataset.smMode); }
     else if (b.dataset.life) { S.hours = +b.dataset.life; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
+    else if (b.dataset.aud) { S.aud = b.dataset.aud; try { localStorage.setItem("ma_story_aud", S.aud); } catch (_) { /* ignoré */ } b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
     else if (b.dataset.do) act(b.dataset.do);
     else if (k === "close") leave(); else if (k === "back") start(); else if (k === "cam") cam("photo"); else if (k === "gal") q('[data-smf="any"]').click(); else if (k === "grid") grid(4); else if (k === "text") { S.pal = 0; S.auto = null; edit(); }
     else if (k === "flip") cam(S.mode, S.face === "user" ? "environment" : "user"); else if (k === "shot") shoot(); else if (k === "nshot") q('[data-smf="shot"]').click(); else if (k === "nfilm") q('[data-smf="film"]').click(); else if (k === "merge") merge();
@@ -256,12 +258,13 @@
   async function send() {
     if (!S.bg && !S.layers.length) { err("Ajoute d'abord un texte ou une image."); return; }
     const my = S, uid = C.user && C.user.uid, id = window.MAPosts.newId(), b = my.bg, vid = b && b.kind === "vid", done = []; if (!uid) return; if (!C.storage) { err("Publication impossible : vérifie ta connexion."); return; }
-    S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = q(".sm-seg"); btn.disabled = true; life.inert = true; q(".sm-stage").inert = true;
+    S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = Array.from(R.querySelectorAll(".sm-seg")); btn.disabled = true; life.forEach((x) => { x.inert = true; }); q(".sm-stage").inert = true;
     const show = (x) => { if (R && S === my) { btn.style.setProperty("--p", Math.round(x * 100) + "%"); btn.textContent = T("Envoi") + " " + Math.round(x * 100) + " %"; } }; show(0);
     const put = (name, blob, type, on) => new Promise((ok, ko) => { const ref = C.storage.ref(`stories_media/${uid}/${id}_${name}`), t = ref.put(blob, { contentType: type, cacheControl: "public,max-age=172800" }); done.push(ref); if (t.on) t.on("state_changed", (s) => on && on(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0)); t.then(() => ref.getDownloadURL()).then(ok, ko); });
     try {
       const now = window.MAPilotStories.clock(), alt = my.layers.filter((l) => l.kind === "text").map((l) => l.text).join(" · ").slice(0, 300);
-      const doc = { uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), kind: vid ? "vid" : "img", u: "", p: "", o: "", fit: {}, bg: cols(), dur: 6, alt, hours: my.hours };
+      const doc = { uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), kind: vid ? "vid" : "img", u: "", p: "", o: "", fit: {}, bg: cols(), dur: 6, alt, hours: my.hours, aud: my.aud, to: [] };
+      if (my.aud === "fol") { doc.to = (await C.db.collection("users").doc(uid).collection("followers").limit(1500).get()).docs.map((d) => d.id); if (!doc.to.length) throw Object.assign(new Error("aucun abonné"), { code: "no-fol" }); }
       if (vid) {
         const type = (b.file.type || "video/mp4").split(";")[0], tot = b.file.size;
         doc.fit = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), s: +b.s.toFixed(4), r: +b.r.toFixed(2) }; doc.dur = +clamp(b.dur, 1, 61).toFixed(1); if (!b.snd) doc.fit.m = 1;
@@ -273,8 +276,8 @@
       if (S === my) shut(); window.MAPilotStories.published(Object.assign({ id }, doc)); C.toast(T(my.hours === 48 ? "Story publiée pour 2 jours !" : my.hours === 12 ? "Story publiée pour 12 h !" : "Story publiée pour 24 h !"), "ok");
     } catch (e) {
       console.warn("Story :", e && e.message); done.forEach((r) => { try { const x = r.delete && r.delete(); if (x && x.catch) x.catch(() => {}); } catch (_) { /* rien */ } });
-      err(e && (e.code === "permission-denied" || e.code === "storage/unauthorized") ? "Publication refusée : attends quelques secondes puis réessaie." : "Publication impossible : vérifie ta connexion.");
-      if (S === my) { S.busy = false; btn.disabled = false; btn.style.removeProperty("--p"); btn.textContent = T("Publier"); life.inert = false; q(".sm-stage").inert = false; if (vid) b.el.play().catch(() => {}); }
+      err(e && e.code === "no-fol" ? "Tu n'as pas encore d'abonné : choisis « Tous »." : e && (e.code === "permission-denied" || e.code === "storage/unauthorized") ? "Publication refusée : attends quelques secondes puis réessaie." : "Publication impossible : vérifie ta connexion.");
+      if (S === my) { S.busy = false; btn.disabled = false; btn.style.removeProperty("--p"); btn.textContent = T("Publier"); life.forEach((x) => { x.inert = false; }); q(".sm-stage").inert = false; if (vid) b.el.play().catch(() => {}); }
     }
   }
   document.addEventListener("keydown", (e) => {

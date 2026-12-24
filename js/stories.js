@@ -56,14 +56,14 @@
       u.style.animation = "none"; if (k === pi) { void u.offsetWidth; u.style.animation = ""; u.style.animationDuration = (s.ms || 6000) + "ms"; }
     });
     media(s, b); sync(); if (s.on) s.on();
-    const nx = slides[pi + 1]; if (nx && nx.img) { const im = new Image(); im.src = nx.img; }
+    const nx = slides[pi + 1], nu = nx ? nx.img : list[si + 1] && list[si + 1].first; if (nu) { const im = new Image(); im.src = nu; if (im.decode) im.decode().catch(() => {}); }   // la suivante est prête avant qu'on y arrive
     document.dispatchEvent(new CustomEvent("ma:story", { detail: { story: list[si].id, slide: pi } }));
   }
   /** photo ou vidéo d'un pilote : la barre n'avance que lorsque l'image est là, ou que la vidéo joue vraiment */
   function media(s, b) {
     const v = b.querySelector("video"), im = s.wait && !v ? b.querySelector("img") : null; vid = v; wait = !!v || !!(im && !im.complete); q('[data-sty="sound"]').hidden = !v || "mute" in v.dataset;
     const set = (el, x) => () => { if (!root || !el.isConnected) return; wait = x; sync(); };
-    if (im) { im.addEventListener("load", set(im, false)); im.addEventListener("error", set(im, false)); }
+    if (im) { wait = true; const go = () => { im.classList.add("in"); set(im, false)(); }, ok = () => (im.decode ? im.decode().then(go, go) : go()); if (im.complete && im.naturalWidth) ok(); else { im.addEventListener("load", ok); im.addEventListener("error", go); } }
     if (v) { v.addEventListener("playing", set(v, false)); v.addEventListener("waiting", set(v, true)); v.addEventListener("error", set(v, false)); v.addEventListener("ended", () => { if (vid === v && !calm()) next(); }); }
   }
   function play(v) {
@@ -74,7 +74,7 @@
   const prev = () => (pi > 0 ? show(pi - 1) : si > 0 ? story(si - 1, -1) : show(0));
   function sync() {
     if (!root) return;
-    const stop = paused || held || document.hidden || calm() || wait; root.classList.toggle("sty-stop", stop);
+    const stop = paused || held || document.hidden || calm() || wait; root.classList.toggle("sty-stop", stop); root.classList.toggle("sty-load", wait);
     const p = q('[data-sty="pause"]'); p.hidden = calm(); p.innerHTML = paused ? PLAY : PAUSE; p.setAttribute("aria-label", paused ? T("Lecture") : T("Pause"));
     if (!vid) return; if (vid) p.hidden = false; const m = q('[data-sty="sound"]'); m.innerHTML = SND(sound); m.setAttribute("aria-label", T(sound ? "Couper le son" : "Activer le son"));
     if (vid.error || vid.ended) return; if (paused || held || document.hidden) vid.pause(); else if (vid.paused) play(vid);

@@ -24,6 +24,7 @@
     { name: "circuit", re: /^\/circuit\/([^/]+)\/?$/, keys: ["key"] },
     { name: "pilot", re: /^\/pilote\/([^/]+)\/?$/, keys: ["uid"] },
     { name: "post", re: /^\/post\/([^/]+)\/?$/, keys: ["id"] },
+    { name: "story", re: /^\/story\/([^/]+)\/?$/, keys: ["id"] },
     { name: "posts", re: /^\/posts\/([^/]+)\/?$/, keys: ["uid"] },
     { name: "garage", re: /^\/garage(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "voitures", "suivi"] },
     { name: "settings", re: /^\/reglages(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "profil", "ambiance", "notifications", "carte"] },
@@ -118,6 +119,7 @@
       case "pilot": return "/pilote/" + e(params.uid);
       case "welcome": return "/bienvenue";
       case "post": return "/post/" + e(params.id);
+      case "story": return "/story/" + e(params.id);
       case "posts": return "/posts/" + e(params.uid);
       case "play": return "/jouer" + (params.tab ? "/" + params.tab : "");
       case "garage": return "/garage" + (params.tab ? "/" + params.tab : "");

@@ -99,7 +99,7 @@
     if (c.type !== "private") return; const ids = [K.me(), c.id].sort();
     K.C.db.collection("private_chats").doc(ids.join("_")).set({ uids: ids, lastUid, lastName: String(lastName).slice(0, 40), lastText: String(last || "").replace(/\s+/g, " ").slice(0, 120), lastAt: stamp() }, { merge: true }).catch(() => {});
   }
-  K.snippet = (m) => (m.text || (m.mediaUrl ? "📷 Photo" : m.audioUrl ? "🎤 Message vocal" : m.tradeId ? "🃏 Proposition d'échange" : m.battleId ? "⚔️ Bataille de cartes" : m.carName ? (m.cardRarity ? "🃏 " : "🚗 ") + m.carName : ""));
+  K.snippet = (m) => (m.text || (m.share ? (m.share.k === "story" ? "⭕ Story de " : "🖼️ Post de ") + (m.share.n || "Pilote") : m.mediaUrl ? "📷 Photo" : m.audioUrl ? "🎤 Message vocal" : m.tradeId ? "🃏 Proposition d'échange" : m.battleId ? "⚔️ Bataille de cartes" : m.carName ? (m.cardRarity ? "🃏 " : "🚗 ") + m.carName : ""));
 
   // ------------------------------------------------------------------ conversation
   function Room(c) { this.c = c; this.key = K.key(c); this.msgs = new Map(); this.uploads = []; this.group = new Map(); this.seenAt = 0; this.ready = false; this.more = false; this.busy = false; this.err = ""; this.since = 0; this.stops = []; this.stopT = 0; }

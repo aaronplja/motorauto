@@ -46,6 +46,7 @@
  "social/profile-stats.js:label",
  "social/profile-stats.js:o.text != null ? o.text : nf(value)",
  "social/profile-stats.js:title",
+ "social/share-sheet.js:T(\"Ajouter un message…\")",
  "social/social.js:mentionHtml(c.text)",
  "social/stats.js:views.map((v, i) => { const o = Math.max(0, v - vi[i] - vo[i]), p = (n) => Math.round((n / max) * 100); return `<div title=\"${dl(days[i])",
  "social/story-maker.js:b(\"text\", \"text\", T(\"Texte\"), T(\"Sur un fond de couleur\"))"

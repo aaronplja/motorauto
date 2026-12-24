@@ -26,7 +26,7 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "ov-x"; b.setAttribute("aria-label", "Fermer"); b.innerHTML = "&times;";
       b.addEventListener("click", (e) => { e.stopPropagation(); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
-      o.appendChild(b);
+      ((o.classList.contains("bat") && o.querySelector(".tcg-stage")) || o).appendChild(b);   // bataille : dans la fenêtre
     });
   }
   function closeStrayOverlays() {
@@ -38,7 +38,10 @@
     const t = e.target;
     if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest(".chat-composer, #chat-form")) return;
     if (!window.matchMedia("(max-width: 900px)").matches) return;
-    setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { /* ignoré */ } }, 320);
+    // seulement si le clavier le recouvre : un champ déjà visible ne fait plus bouger la page
+    setTimeout(() => {
+      try { const v = window.visualViewport, a = v ? v.offsetTop : 0, z = a + (v ? v.height : innerHeight), b = t.getBoundingClientRect(); if (document.activeElement !== t || (b.top >= a + 8 && b.bottom <= z - 8)) return; t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { /* ignoré */ }
+    }, 320);
   });
 
   // 3b) clavier ouvert : la barre de navigation du bas s'efface pour ne rien recouvrir
