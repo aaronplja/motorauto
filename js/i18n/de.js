@@ -2556,4 +2556,11 @@
 "Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Die anderen Blasen öffnen sich wie Storys: Auto des Tages, deine Serie, Fotowettbewerb",
 "Touche deux fois une photo pour l'aimer": "Tippe doppelt auf ein Foto, um es zu liken",
 "La loupe en haut cherche partout : voitures, pilotes, cartes": "Die Lupe oben sucht überall: Autos, Fahrer, Karten",
+  "Toutes les fiches": "Alle Einträge",
+  "Fiches disponibles": "Verfügbare Einträge",
+  "fiche": "Eintrag",
+  "fiches": "Einträge",
+  "voiture": "Auto",
+  "non publiées": "unveröffentlicht",
+  "Aucune fiche publiée pour l'instant. La base se remplit au fil des semaines.": "Noch kein Eintrag veröffentlicht. Die Datenbank wächst Woche für Woche."
 }]);

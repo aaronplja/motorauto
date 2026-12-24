@@ -237,3 +237,9 @@ ok("ambiance : clair ou sombre, bulles rondes de base ou rotor, grand titre sur 
   assert(/ma_bulles/.test(h) && /=== "rotor" \? "rotor" : "rond"/.test(read("js/home-stories.js")) && /data-bulles="rotor"/.test(st));
   assert(/hd-main/.test(read("js/router.js")) && /\.hd-main \.page-title/.test(read("css/components/page-head.css")));
 });
+ok("écrans pleins au thème, cadres du profil visibles, fiches PRO listées", () => {
+  const c = read("css/components/harmony.css"), p = read("js/pro.js");
+  assert(/html \.tcg-overlay:not\(\.bat\)[^{]*\{[^}]*var\(--bg-core\)/.test(c) && !/\.sty\b[^{]*\{[^}]*--bg-core/.test(c));
+  ["duo", "tri", "swap", "dash", "dot"].forEach((x) => assert(new RegExp("#public-profile-modal \\.pv3 \\.pro-avatar\\.cosm-f[^{]*\\.cfx-" + x).test(c), x));
+  assert(/if \(!C\.isAdmin\) q = q\.where\("status", "==", "published"\);\s*const s = await q\.limit\(ALL_MAX\)/.test(p) && /data-mp-all/.test(p));
+});

@@ -17,7 +17,7 @@
 (function () {
   "use strict";
   let C = null, pending = false, sub = null, gift = null, subUid = "", cats = null, cfg = { signups: false, live: false, priceEur: 5, trialDays: 90 }, loaded = false, selCar = "", busy = false;
-  const modsCache = new Map();
+  const modsCache = new Map(), ALL_MAX = 1000;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const $ = (id) => document.getElementById(id);
   const ms = (t) => (t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : Number(t) || 0);
@@ -111,7 +111,7 @@
     if (!(window.MAPro && window.MAPro.admin)) { C.toast("Éditeur indisponible : recharge la page.", "err"); return; }
     await window.MAPro.admin.open(opts);
   }
-  document.addEventListener("ma:pro-changed", () => { modsCache.clear(); if (selCar && $("mp-mods")) showMods(selCar); });
+  document.addEventListener("ma:pro-changed", () => { modsCache.clear(); allMods = null; if (!$("mp-mods")) return; if (selCar) showMods(selCar); else renderLibrary(); });
 
   // ---------------------------------------------------------------- explorateur
   const norm = (s) => (C.normalize ? C.normalize(s) : String(s).toLowerCase());
@@ -124,13 +124,39 @@
     const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="mp-eng-cars">${engCars.slice(0, 14).map((c) => `<button type="button" class="chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
     root.innerHTML = (C.isAdmin && !car ? `<div class="mp-admin-bar"><button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="">Éditeur de fiches PRO</button></div>` : "") + engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
       <input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"><div id="mp-res" class="mp-res" role="listbox"></div></div>
-      <div id="mp-mods">${car ? `<div class="empty-note">${T("Chargement…")}</div>` : `<div class="empty-note">${T("Cherche une voiture pour voir ses modifications.")}</div>`}</div>`;
-    if (car) showMods(car.id);
+      <div id="mp-mods"><div class="empty-note">${T("Chargement…")}</div></div>`;
+    if (car) showMods(car.id); else renderLibrary();
+  }
+  // toutes les fiches déjà écrites, regroupées par voiture (un abonné ne reçoit que les fiches publiées)
+  let allMods = null;
+  async function fetchAll() {
+    const key = C.isAdmin ? "a" : "p";
+    if (allMods && allMods.key === key && Date.now() - allMods.at < 300000) return allMods.list;
+    let q = C.db.collection("pro_mods");
+    if (!C.isAdmin) q = q.where("status", "==", "published");
+    const s = await q.limit(ALL_MAX).get(), list = s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    allMods = { key, at: Date.now(), list };
+    return list;
+  }
+  async function renderLibrary() {
+    const box = $("mp-mods"); if (!box) return;
+    let list;
+    try { list = await fetchAll(); }
+    catch (_) { if (!selCar && $("mp-mods")) $("mp-mods").innerHTML = `<div class="empty-note error">${T("Lecture impossible pour le moment.")}</div>`; return; }
+    const el = $("mp-mods"); if (selCar || !el) return;   // une voiture a été choisie pendant la lecture
+    const by = new Map(); list.forEach((m) => { if (C.carsById.get(m.carId)) (by.get(m.carId) || by.set(m.carId, []).get(m.carId)).push(m); });
+    if (!by.size) { el.innerHTML = `<div class="empty-note">${T("Aucune fiche publiée pour l'instant. La base se remplit au fil des semaines.")}</div>`; return; }
+    const label = (id) => { const c = (cats || []).find((x) => x.id === id); return c ? c.label : id; };
+    const rows = Array.from(by, ([id, mods]) => ({ car: C.carsById.get(id), mods })).sort((a, b) => carName(a.car).localeCompare(carName(b.car), "fr"));
+    const n = rows.reduce((a, r) => a + r.mods.length, 0), word = (k) => (k > 1 ? T("fiches") : T("fiche"));
+    el.innerHTML = `<section class="mp-lib"><h3>${T("Fiches disponibles")}</h3><p>${n} ${word(n)} · ${rows.length} ${rows.length > 1 ? T("voitures") : T("voiture")}</p><div class="mp-lib-l">${rows.map((r) => {
+      const cs = Array.from(new Set(r.mods.map((m) => m.cat))).map(label).filter(Boolean), wait = C.isAdmin ? r.mods.filter((m) => m.status !== "published").length : 0;
+      return `<button type="button" class="mp-lc" data-mp-car="${C.esc(r.car.id)}"><b data-no-i18n>${C.esc(carName(r.car))}</b><em>${r.mods.length} ${word(r.mods.length)}</em><small data-no-i18n>${C.esc(cs.slice(0, 3).join(", "))}${cs.length > 3 ? " +" + (cs.length - 3) : ""}${wait ? ` · ${wait} ${T("non publiées")}` : ""}</small></button>`; }).join("")}</div></section>`;
   }
   function suggest(q) {
     const res = $("mp-res"); if (!res) return;
     const n = norm(q).trim();
-    if (n.length < 2) { res.innerHTML = ""; return; }
+    if (n.length < 2) { res.innerHTML = ""; if (!n && selCar) { selCar = ""; renderLibrary(); } return; }
     const words = n.split(/\s+/), out = [];
     for (const c of C.cars) { const h = norm(carName(c)); if (words.every((w) => h.includes(w))) { out.push(c); if (out.length >= 12) break; } }
     res.innerHTML = out.map((c) => `<button type="button" role="option" class="mp-opt" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}${c.years ? `<small>${C.esc(String(c.years))}</small>` : ""}</button>`).join("") || `<div class="lap-meta">${T("Aucune voiture trouvée.")}</div>`;
@@ -172,7 +198,7 @@
     const byCat = new Map(); list.forEach((m) => { const k = m.cat || ""; (byCat.get(k) || byCat.set(k, []).get(k)).push(m); });
     const known = new Set((cats || []).map((c) => c.id));
     const order = (cats || []).filter((c) => byCat.has(c.id)).concat(Array.from(byCat.keys()).filter((k) => !known.has(k)).map((k) => ({ id: k, label: k, subs: [] })));
-    box.innerHTML = `<header class="mp-car"><h3 data-no-i18n>${C.esc(carName(car))}</h3><a class="link-more" href="#/voiture/${encodeURIComponent(car.id)}">${T("Fiche de la voiture")}&nbsp;➔</a>${C.isAdmin ? `<button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="${C.esc(car.id)}">Ajouter une fiche</button>` : ""}</header>` +
+    box.innerHTML = `<button type="button" class="cta-btn btn-ghost compact-btn mp-allbtn" data-mp-all>${T("Toutes les fiches")}</button><header class="mp-car"><h3 data-no-i18n>${C.esc(carName(car))}</h3><a class="link-more" href="#/voiture/${encodeURIComponent(car.id)}">${T("Fiche de la voiture")}&nbsp;➔</a>${C.isAdmin ? `<button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="${C.esc(car.id)}">Ajouter une fiche</button>` : ""}</header>` +
       (order.length ? order.map((c) => {
         const mods = byCat.get(c.id).slice().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "fr"));
         const subLabel = (id) => { const s = (c.subs || []).find((x) => x.id === id); return s ? s.label : ""; };
@@ -241,7 +267,7 @@
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     ctx.Router.register("pro", { enter });
-    document.addEventListener("ma:auth", () => { subUid = ""; modsCache.clear(); if (/^#\/pro/.test(location.hash)) enter(); else loadSub(true).then(paintChip); });
+    document.addEventListener("ma:auth", () => { subUid = ""; modsCache.clear(); allMods = null; if (/^#\/pro/.test(location.hash)) enter(); else loadSub(true).then(paintChip); });
     document.addEventListener("ma:route", () => paintChip());
     setTimeout(() => { loadConfig().then(() => loadSub()).then(paintChip).catch(() => {}); }, 1500);
     document.addEventListener("click", (e) => {
@@ -252,6 +278,7 @@
       if (e.target.closest("[data-mp-editor-close]")) { if (window.MAPro.admin) window.MAPro.admin.close(); return; }
       const b = e.target.closest("[data-mp]");
       if (b) { if (b.dataset.mp === "login") C.requireLogin(); else act(b.dataset.mp); return; }
+      if (e.target.closest("[data-mp-all]")) { selCar = ""; const q = $("mp-q"); if (q) q.value = ""; renderExplorer(); return; }
       const o = e.target.closest("[data-mp-car]");
       if (o) { const res = $("mp-res"); if (res) res.innerHTML = ""; const car = C.carsById.get(o.dataset.mpCar); const q = $("mp-q"); if (q && car) q.value = carName(car); showMods(o.dataset.mpCar); }
     });

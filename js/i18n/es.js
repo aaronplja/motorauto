@@ -2556,4 +2556,11 @@
 "Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Las demás burbujas se abren como historias: coche del día, tu racha, concurso de fotos",
 "Touche deux fois une photo pour l'aimer": "Toca dos veces una foto para darle me gusta",
 "La loupe en haut cherche partout : voitures, pilotes, cartes": "La lupa de arriba busca en todo: coches, pilotos, cartas",
+  "Toutes les fiches": "Todas las fichas",
+  "Fiches disponibles": "Fichas disponibles",
+  "fiche": "ficha",
+  "fiches": "fichas",
+  "voiture": "coche",
+  "non publiées": "sin publicar",
+  "Aucune fiche publiée pour l'instant. La base se remplit au fil des semaines.": "Ninguna ficha publicada por ahora. La base se va completando semana a semana."
 }]);

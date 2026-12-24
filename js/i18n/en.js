@@ -2556,4 +2556,11 @@
 "Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "The other bubbles open like stories: car of the day, your streak, photo contest",
 "Touche deux fois une photo pour l'aimer": "Double-tap a photo to like it",
 "La loupe en haut cherche partout : voitures, pilotes, cartes": "The magnifier at the top searches everywhere: cars, drivers, cards",
+  "Toutes les fiches": "All sheets",
+  "Fiches disponibles": "Available sheets",
+  "fiche": "sheet",
+  "fiches": "sheets",
+  "voiture": "car",
+  "non publiées": "unpublished",
+  "Aucune fiche publiée pour l'instant. La base se remplit au fil des semaines.": "No sheet published yet. The database fills up week after week."
 }]);

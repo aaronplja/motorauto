@@ -2556,4 +2556,11 @@
 "Les autres bulles s'ouvrent comme des stories : voiture du jour, ta série, concours photo": "Le altre bolle si aprono come storie: auto del giorno, la tua serie, concorso fotografico",
 "Touche deux fois une photo pour l'aimer": "Tocca due volte una foto per mettere mi piace",
 "La loupe en haut cherche partout : voitures, pilotes, cartes": "La lente in alto cerca ovunque: auto, piloti, carte",
+  "Toutes les fiches": "Tutte le schede",
+  "Fiches disponibles": "Schede disponibili",
+  "fiche": "scheda",
+  "fiches": "schede",
+  "voiture": "auto",
+  "non publiées": "non pubblicate",
+  "Aucune fiche publiée pour l'instant. La base se remplit au fil des semaines.": "Nessuna scheda pubblicata per ora. L'archivio si riempie settimana dopo settimana."
 }]);
