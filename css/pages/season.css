@@ -36,9 +36,7 @@
 .ssn-quests li.done>i{background:#27c07a;color:#fff}.ssn-quests li.todo{opacity:.55}
 .ssn-quests li.final>i{background:linear-gradient(135deg,var(--gold,#ffb300),var(--accent,#ff4d2e));color:#111}
 .ssn-quests small{opacity:.7}
-.ssn-freeze{display:flex;gap:12px;align-items:center;padding:12px;border-radius: 12px;background:rgba(80,180,255,.08);flex-wrap:wrap}
-.ssn-freeze>div{flex:1;min-width:180px;display:grid;gap:3px}.ssn-freeze small{opacity:.7}
-.ssn-ice{font-size:1.6rem;color:#7fd0ff}
+
 .ssn-cos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .ssn-cos{display:grid;gap:4px;justify-items:center;align-content:start;padding:10px 6px;border-radius: 12px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);background:color-mix(in srgb,var(--color-ink) 4%,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer}
 .ssn-cos.on{border-color:var(--accent,#ff4d2e);background:rgba(255,77,46,.12)}
@@ -57,19 +55,14 @@
 .welcome-actions{display:grid;gap:8px;margin:14px 0 8px}
 @media (prefers-reduced-motion:reduce){.ssn-tier.can,.cosm-f{animation:none!important}}
 /* chance garantie et historique de packs */
-.cg-pity{display:grid;gap:10px}
+
 .pity{display:grid;gap:6px}
 .pity-t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .pity-t small{opacity:.7}
 .pity-bar{display:block;height:8px;border-radius: 999px;background:color-mix(in srgb,var(--color-ink) 12%,transparent);overflow:hidden}
 .pity-bar u{display:block;height:100%;border-radius: 999px;background:#3b9dff}
 .pity.epic .pity-bar u{background:#b86bff}
-.pity-stats{display:flex;gap:18px;flex-wrap:wrap}
-.pity-stats>div{display:grid}.pity-stats b{font-size:1.2rem}.pity-stats small{opacity:.7}
-.pity-log summary{cursor:pointer;opacity:.85}
-.pity-log ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.pity-log li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem}
-.pity-log .pl-d{opacity:.6;min-width:40px}.pity-log .pl-c{opacity:.8}
+
 /* vitrine : fonds et ordre */
 .cg-slots[data-bg],.cg-pshow[data-bg]{border-radius: 16px;padding:10px}
 [data-bg="carbon"]{background:repeating-linear-gradient(45deg,#15171a 0 4px,#1d2024 4px 8px)}

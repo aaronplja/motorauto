@@ -45,7 +45,7 @@
     ["[data-fx-k], [data-fx-view], [data-page], [data-gpage], .pagination-bar button", () => all(":is(#vehicles-grid, #tcg-grid, .x-grid)")],
     ["[data-x-tab]", () => all("#x-body")], ["[data-x-box]", () => all("#x-body .x-rows")],
     [".qz-tabs button", () => all("#quizgame-root > :not(.qz-tabs)")], ["[data-fz-tab]", () => all(".fz2-step")],
-    ["[data-rar-pick], [data-rar-back], [data-akind]", () => all("#cg-mine")]
+    ["[data-bq-kind]", () => all(".bq-grid")], ["[data-rar-pick], [data-rar-back], [data-akind]", () => all("#cg-mine")]
   ];
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null; if (!t) return;

@@ -38,10 +38,6 @@
   clip-path: polygon(evenodd, 0 0, 91% 0, 100% 5.5%, 100% 100%, 9% 100%, 0 94.5%, 0 0, 2.6% 1.9%, 90.4% 1.9%, 97.4% 7%, 97.4% 98.1%, 9.6% 98.1%, 2.6% 93%, 2.6% 1.9%); }
 
 /* ---- carte du jour : dos et animation à la forme des cartes ---- */
-.cg-daycard .cg-gcard { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--accent) 45%, transparent)); }
-.cg-gback { position: relative; border: 0; border-radius: 0; clip-path: var(--chamfer); box-shadow: none; }
-.cg-gback::before { content: ""; position: absolute; inset: 0; background: var(--accent); pointer-events: none;
-  clip-path: polygon(evenodd, 0 0, 91% 0, 100% 5.5%, 100% 100%, 9% 100%, 0 94.5%, 0 0, 3% 2.2%, 90% 2.2%, 97% 7%, 97% 97.8%, 10% 97.8%, 3% 92.5%, 3% 2.2%); opacity: .75; }
 
 /* ---- halo de rareté : un calque fixe derrière la carte, dont seule l'opacité change. Avant, c'était un filtre posé sur la carte elle-même :
    il se recalculait à chaque image avec les reflets animés, et la carte clignotait ---- */

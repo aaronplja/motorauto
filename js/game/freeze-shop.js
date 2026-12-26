@@ -1,7 +1,7 @@
 /**
  * MOTORAUTO — boutique : « Gel de série ». Un gel protège ta série de visites (il s'utilise tout seul le premier jour raté).
  * 1 gel offert chaque mois ; on peut aussi en acheter en cristaux (le prix et le stock maximum viennent du moteur de jeu).
- * Le serveur vérifie tout (stock, cristaux) ; ce fichier ne fait qu'afficher et appeler « buyFreeze ».
+ * Le serveur vérifie tout (stock, cristaux) ; ce fichier ne fait que lire l'état et appeler « buyFreeze ».
  */
 (function () {
   "use strict";
@@ -18,21 +18,13 @@
     catch (_) { freezes = 0; }
     loading = false; refresh();
   }
-  function html() {
+  /** état du gel, dessiné par la page Boutique (js/game/shop.js) */
+  function state() {
     if (freezes === null) loadFreezes();
-    const known = freezes !== null, d = doc(), n = freezes || 0, full = n >= G.FREEZE_MAX, lack = !!d && d.dust < G.FREEZE_COST && !full;
-    return `<section class="cg-block cg-freeze" id="shop-freeze" aria-label="${T("Gel de série")}">
-      <header class="cg-bh"><h3>❄️ ${T("Gel de série")}</h3><span class="cg-sub">${T("1 gel offert chaque mois")}</span></header>
-      <div class="ssn-freeze"><span class="ssn-ice" aria-hidden="true">❄</span><div><b>${known ? n : "…"} / ${G.FREEZE_MAX} ${T("en stock")}</b>
-        <small>${T("Un gel protège ta série de visites : il s'utilise tout seul le premier jour raté.")}</small></div>
-        <button type="button" class="cta-btn btn-ghost${lack ? " lack" : ""}" data-shop-freeze ${full || busy || !known ? "disabled" : ""}>${full ? T("Stock plein") : T("Acheter") + " · " + G.FREEZE_COST + " " + T("cristaux")}</button></div></section>`;
+    const d = doc(), n = freezes || 0, full = n >= G.FREEZE_MAX;
+    return { known: freezes !== null, n, max: G.FREEZE_MAX, cost: G.FREEZE_COST, full, busy, miss: d && !full ? Math.max(0, G.FREEZE_COST - d.dust) : 0 };
   }
-  /** met à jour le bloc déjà affiché (le bloc lui-même est écrit par la boutique, dans cards.js) */
-  function refresh() {
-    const cur = document.getElementById("shop-freeze"); if (!cur) return;
-    if (!C || !C.user) { cur.remove(); return; }
-    cur.outerHTML = html();
-  }
+  const refresh = () => { if (window.MACards && window.MACards.redraw) window.MACards.redraw(); };
   async function buy() {
     if (busy) return; busy = true; refresh();
     try {
@@ -43,7 +35,7 @@
     } catch (e) { C.toast(e.message, "err"); }
     busy = false; refresh();
   }
-  window.MA.register("Freeze", { html });
+  window.MA.register("Freeze", { state });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     document.addEventListener("ma:auth", () => { freezes = null; });

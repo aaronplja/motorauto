@@ -20,7 +20,7 @@ html .me-sheet .me-row { background: var(--bg-core); box-shadow: none; border-co
 html .tcg-overlay { background: radial-gradient(ellipse at 50% 20%, #12414e, #07171c 68%); } html .tcg-overlay.pk-themed { background: #07171c; }
 /* 8. boutique : gel, prix manquant */
 
-html .ssn-freeze { padding: 1rem; border-radius: 18px; background: var(--bg-core); border: 1px solid var(--stroke-line); } html .ssn-ice { color: var(--accent); } html .cta-btn.lack, html .cta-btn.lack:disabled { color: var(--color-muted) !important; border-color: var(--stroke-line) !important; background: var(--bg-elevated) !important; } html .tcg-overlay .cta-btn.lack { color: #d8e3e6 !important; background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .2) !important; }
+ html .cta-btn.lack, html .cta-btn.lack:disabled { color: var(--color-muted) !important; border-color: var(--stroke-line) !important; background: var(--bg-elevated) !important; } html .tcg-overlay .cta-btn.lack { color: #d8e3e6 !important; background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .2) !important; }
 html .ab-leg { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink, var(--accent)); } html .ab-leg.got { background: var(--accent); color: var(--on-accent, #fff); } html .cg-album.done .ab-foot { color: var(--accent-ink, var(--accent)); } html .cg-gauge.full i { background: var(--accent); }
 /* 9. profil, réglages */
 html .gh-alert { border-color: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface)); }

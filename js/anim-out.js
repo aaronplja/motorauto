@@ -5,14 +5,14 @@
  */
 (function () {
   "use strict";
-  const SEL = '[role="dialog"], [role="alertdialog"], .ac-sheet, .pe-layer, .sty, .fz-overlay, .duel-sheet, .nudge, .ma-confirm', OWN = ".guide-ov, .tcg-overlay, .me-layer, #spotlight, #report-sheet";
+  const SEL = '[role="dialog"], [role="alertdialog"], .ac-sheet, .pe-layer, .sty, .fz-overlay, .duel-sheet, .nudge, .ma-confirm, .dc-pop', OWN = ".guide-ov, .tcg-overlay, .me-layer, #spotlight, #report-sheet";
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!window.MutationObserver || !Element.prototype.animate) return;
   function leave(n) {
     const g = n.cloneNode(true); g.classList.add("ma-ghost"); g.inert = true; g.setAttribute("aria-hidden", "true"); g.removeAttribute("role"); g.removeAttribute("id");
     g.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); g.querySelectorAll("video, audio, iframe, script").forEach((e) => e.remove());
     document.body.appendChild(g);
-    const box = g.querySelector(".pe-sheet, .ac-card, .ma-confirm-box, .sty-card") || (g.matches(".nudge") ? g : null), ease = "cubic-bezier(.4, 0, 1, 1)";
+    const box = g.querySelector(".pe-sheet, .ac-card, .ma-confirm-box, .dc-win, .sty-card") || (g.matches(".nudge") ? g : null), ease = "cubic-bezier(.4, 0, 1, 1)";
     if (box && box !== g) box.animate([{ transform: "none" }, { transform: g.matches(".pe-layer") && innerWidth < 720 ? "translateY(100%)" : "translateY(14px) scale(.96)" }], { duration: 210, easing: ease, fill: "forwards" });
     const a = g.animate(g === box ? [{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 26px" }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 210, easing: ease, fill: "forwards" }), end = () => g.remove();
     a.onfinish = end; a.oncancel = end; setTimeout(end, 600);

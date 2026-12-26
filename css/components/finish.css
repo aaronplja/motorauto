@@ -27,7 +27,7 @@ html .pilots-rank .rank-row, html .top-list .rank-row, html .rank-row { min-heig
 
 /* cartes : compteur de cristaux, carte du jour, boutons de la collection */
 html .cg-top .cg-dust { border-color: transparent !important; background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface)) !important; box-shadow: none !important; } html .cg-dust small { color: var(--color-secondary); font-size: .8rem; }
-html .cg-free .cg-gift.cg-daycard { column-gap: 1.2rem !important; } html .cg-daycard .cg-gtx small:last-child { color: var(--color-secondary); font-size: .88rem; line-height: 1.4; }
+
 html section[aria-label="Collection"] > header.cg-bh :is(.cg-recycle, .ui-more-btn):not(.on, [aria-pressed="true"], [aria-expanded="true"]) { border: 1px solid var(--stroke-line) !important; background: var(--bg-surface) !important; color: var(--color-ink); }
 
 /* cadres et titres : une seule bordure, et le « ? » ne recouvre plus le nom */
@@ -55,6 +55,4 @@ html .tcg-hint:not(.tcg-overlay .tcg-hint, [role="dialog"] .tcg-hint) { color: v
 html .form-modal .sticky-save { padding-bottom: .9rem; } html .cg-albumgrid { gap: .8rem; } @media (min-width: 900px) { html .cg-albumgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } #page-fusion .play-sec-head { width: min(100%, 720px); margin-inline: auto; } }
 html #public-profile-modal .pv3-stats .pro-stat span { font-size: clamp(.75rem, 3.1vw, .85rem); }
 /* offres du jour : le pack et la carte à la même largeur sur téléphone, à leur taille sur ordinateur */
-.cg-offer-row > * { background: var(--bg-elevated); border-radius: 22px; } @media (max-width: 719px) { html .cg-offer-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; } html .cg-offer-row > .cg-pack { width: 100%; max-width: none; } html .cg-offer-row > .cg-pack > .pkw { width: min(190px, 100%); margin-inline: auto; } }
-@media (min-width: 720px) { html .cg-offer-row { grid-template-columns: 260px minmax(0, 460px); align-items: center; gap: 1.2rem; } html .cg-offer-row > :not(.cg-pack) { align-self: center; height: auto; } }
-html[data-tone="dark"] .danger-zone .panel-section-title { color: #ff8a92; }
+ html[data-tone="dark"] .danger-zone .panel-section-title { color: #ff8a92; }

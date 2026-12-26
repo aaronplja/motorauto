@@ -2,7 +2,7 @@
 :root{--gold:#ffcf5a}
 
 :root{--bronze-ink:#d79a5c;--ice-ink:#7fd0ff}
-.ssn-ice{color:var(--ice-ink)}
+
 /* quiz : réponses multiples */
 .qz-multi{margin:.1rem 0 .7rem;font-size:.85rem;font-weight:700;color:var(--accent)}
 .qz-opt{display:flex;align-items:center;gap:.7rem}
@@ -24,9 +24,9 @@
 @media (max-width:420px){.ssn-tab i{display:none}.ssn-tab{padding:0 .6rem;font-size:.8rem}}
 @media (max-width:480px){.ssn-tab{flex:1 1 0;min-width:0;padding:.3rem .4rem;font-size:.76rem;white-space:normal;line-height:1.1;text-align:center}}
 /* coûts : en rouge quand il manque des cristaux */
-.cg-price.lack,.cg-price.lack b{color:#ef4444!important}
+
 .cta-btn.lack,.cta-btn.lack:disabled{color:#ef4444!important;border-color:color-mix(in srgb,#ef4444 60%,transparent)!important;background:color-mix(in srgb,#ef4444 10%,var(--bg-surface))!important;opacity:1}
-.cg-pack.off .cg-price.lack{opacity:1}
+
 .pity.legendary .pity-bar u{background:#f5b301}
 
 /* lot 1 : verrou, historique, recyclage, suspense d'ouverture */
@@ -53,7 +53,7 @@
 
 /* roue du jour + Avent */
 .tcg-art{position:relative}
-.wh-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wh-row p{flex:1;min-width:160px;margin:0}
+
 .adv-c{aspect-ratio:1;border-radius: 12px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);display:grid;place-items:center;align-content:center;gap:2px;font:inherit;padding:2px;cursor:pointer;position:relative}
 .adv-c b{font-size:.8rem;opacity:.8}.adv-c span{font-size:1.2rem}.adv-c small{font-size:.75rem;opacity:.8;text-align:center;line-height:1.1}
 .adv-c.can{border-color:#2fa84f;box-shadow:0 0 0 2px color-mix(in srgb,#2fa84f 35%,transparent);animation:advPulse 1.6s ease-in-out infinite}
@@ -352,8 +352,7 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 @media (prefers-reduced-motion:reduce){.bl-toast{transition:none}}
 
 /* prix en cristaux : couleur normale du texte (noir, ou blanc sur fond sombre) quand on a assez, rouge sinon */
-.cg-price, .cg-price :is(s, b) { color: var(--color-ink); }
-.cg-price.lack, .cg-price.lack :is(s, b) { color: #ef4444 !important; }
+
 /* bandeau « Comparer » : le bouton ne se coupe plus en deux, et le bouton flottant « Pack du jour » se place au-dessus du bandeau au lieu de le recouvrir (mobile) */
 #compare-go{flex:none;white-space:nowrap}
 @media(max-width:899px){#compare-tray:not([hidden])~.fab-pack{bottom:calc(10.1rem + env(safe-area-inset-bottom))}}

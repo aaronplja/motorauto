@@ -260,7 +260,7 @@
   function showDustLog() {
     if (!doc) return;
     const log = (doc.dustLog || []).slice().reverse(), fmt = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const lo = mountOverlay("dustlog", "Historique des cristaux", `<div class="tcg-stage"><div class="dustlog"><h2>${window.MA.dustIcon(24)} Tes cristaux</h2><p class="dustlog-bal"><b>${doc.dust}</b> en réserve</p>
+    const lo = mountOverlay("dustlog", "Historique des cristaux", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="dustlog"><h2>${window.MA.dustIcon(24)} Tes cristaux</h2><p class="dustlog-bal"><b>${doc.dust}</b> en réserve</p>
       ${log.length ? `<ul>${log.map((l) => `<li class="${l.n > 0 ? "gain" : "spend"}"><span>${C.esc(l.w || "")}<small>${fmt(l.t)}</small></span><b>${l.n > 0 ? "+" : "−"}${Math.abs(l.n)} ${window.MA.dustIcon(14)}</b></li>`).join("")}</ul>` : `<p class="tcg-hint">Rien pour l'instant : les cristaux viennent des doublons et des défis.</p>`}
       <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
     lo.addEventListener("click", (e) => { if (e.target === lo || e.target.closest("[data-close]")) closeOverlay(); });
@@ -274,7 +274,7 @@
     const ipRange = (i) => i === 0 ? "moins de " + cuts[0] + " ch" : i === 9 ? cuts[8] + " ch et plus" : cuts[i - 1] + " à " + (cuts[i] - 1) + " ch";
     const chips = (lv, col, names, txt, cls) => lv.map((k, i) => `<div class="gd-row"><span class="gd-chip ${cls}${k === "Z" ? " ic-Z" : ""}" style="background:${col[k]}">${k}</span><span class="gd-t"><b>${names[i] || names[k]}</b><small>${txt(k, i)}</small></span></div>`).join("");
     const ECH = [["Série", "Les voitures du quotidien et les sportives accessibles."], ["Sport", "Des sportives et des modèles recherchés."], ["Élite", "Des voitures d'exception, déjà rares en pack."], ["Prestige", "Les grandes icônes. Très rares en pack."], ["Apex", "Le sommet : IC et IP au plus haut. Environ 1 pack sur 140."]];
-    const o = mountOverlay("guide", "Comprendre les cartes", `<div class="tcg-stage"><div class="gd">
+    const o = mountOverlay("guide", "Comprendre les cartes", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="gd">
       <h2>Comprendre les cartes</h2>
       <p class="tcg-hint">Chaque carte voiture porte deux indices, séparés par la diagonale : <b>IC en haut à gauche</b>, <b>IP en bas à droite</b>. Les couleurs de la carte sont celles de ces deux indices.</p>
       <section><h3>IC · Indice de Collection</h3><p>Le prestige de la voiture : sa réputation, son histoire, sa rareté dans le monde. De F (courante) à Z (mythique).</p>${chips(G.IC_LEVELS, IC_COL, IC_N, (k) => IC_T[k], "ic")}</section>
@@ -308,12 +308,6 @@
   // ------------------------------------------------------------------ roue quotidienne
   const WHEEL_SEG = ["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"];
   const WHEEL_NAME = { dust: "Cristaux", pack: "Pack", freeze: "Gel", pts: "Points", card: "Carte" };
-  function wheelHtml() {
-    if (!doc || !C.user) return "";
-    const ready = doc.wheelDay !== day();
-    return `<section class="cg-block cg-wheelblk" aria-label="Roue du jour">${window.MAEmoji && window.MAEmoji.hubArt ? window.MAEmoji.hubArt.roue() : ""}<header class="cg-bh"><h3>Roue du jour</h3><span class="cg-sub">1 tour gratuit par jour · ${ready ? "prêt !" : "reviens dans <b data-nextday>" + leftToday() + "</b>"}</span></header>
-      <div class="wh-row"><p class="tcg-hint">Cristaux, pack bonus, gel de série, points de saison… et parfois une carte Sport ou Élite.</p><button type="button" class="cta-btn fill-btn" data-wheel ${ready && !busy ? "" : "disabled"}>${ready ? "Tourner la roue" : "Déjà tournée"}</button></div></section>`;
-  }
   function wheelOpen() {
     if (busy || !C.requireLogin()) return;
     const A = window.MAEmoji.hubArt, names = {}; Object.keys(WHEEL_NAME).forEach((k) => { names[k] = C.esc(window.MAI18n ? window.MAI18n.t(WHEEL_NAME[k]) : WHEEL_NAME[k]); });
@@ -375,9 +369,9 @@
     const rows = Object.keys(doc.owned || {}).filter((id) => countOf(id) > 1 && !isLk(id) && !G.isSpecial(id) && cardObj(id)).map((id) => ({ id, car: cardObj(id), spare: countOf(id) - 1, unit: RAR[rarityOf(cardObj(id))].dust || 0 })).filter((r) => r.unit > 0)
       .sort((a, b) => b.unit - a.unit || a.car.brand.localeCompare(b.car.brand));
     const sel = {};
-    const o = mountOverlay("recycle", "Recycler des doublons", `<div class="rc-box"><h2>♻️ Recycler des doublons</h2><p class="tcg-hint">Tu gardes toujours 1 exemplaire. Les cartes verrouillées 🔒 n'apparaissent pas.</p>
+    const o = mountOverlay("recycle", "Recycler des doublons", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="rc-box"><h2>Recycler des doublons</h2><p class="tcg-hint">Tu gardes toujours 1 exemplaire. Les cartes verrouillées 🔒 n'apparaissent pas.</p>
       ${rows.length ? `<div class="rc-list">${rows.map((r) => `<div class="rc-row" data-id="${C.esc(r.id)}"><span class="rc-n"><b>${C.esc(r.car.brand + " " + String(r.car.model).replace(/\s*\(.*$/, ""))}</b><small class="${rarityOf(r.car)}">${RAR[rarityOf(r.car)].label} · +${r.unit} / doublon</small></span><span class="rc-q"><button type="button" data-d="-1" aria-label="Moins">−</button><output>0</output><button type="button" data-d="1" aria-label="Plus">+</button><small>/ ${r.spare}</small></span></div>`).join("")}</div>` : `<div class="empty-note">Aucun doublon à recycler pour l'instant.</div>`}
-      <div class="rc-foot"><button type="button" class="cta-btn btn-ghost" id="rc-all" ${rows.length ? "" : "disabled"}>Tout sélectionner</button><button type="button" class="cta-btn fill-btn" id="rc-go" disabled>Recycler</button><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div>`);
+      <div class="rc-foot"><button type="button" class="cta-btn btn-ghost" id="rc-all" ${rows.length ? "" : "disabled"}>Tout sélectionner</button><button type="button" class="cta-btn fill-btn" id="rc-go" disabled>Recycler</button><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
     const upd = () => {
       const tot = Object.keys(sel).reduce((a, id) => a + sel[id], 0), gain = rows.reduce((a, r) => a + (sel[r.id] || 0) * r.unit, 0), go = o.querySelector("#rc-go");
       go.disabled = !tot; go.innerHTML = tot ? `Recycler ${tot} doublon${tot > 1 ? "s" : ""} · +${gain} ${window.MA.dustIcon(14)}` : "Recycler";
@@ -807,27 +801,6 @@
   function allSets() { indexCars(); if (setsSig !== sig) { setsSig = sig; setsList = G.setsOf(C.cars); } return setsList; }
 
   // ----- Boutique
-  function missionsHtml() {
-    const m = doc.mis && doc.mis.day === day() ? doc.mis : { p: {}, done: [] };
-    const list = G.dailyMissions(day()).map((x) => Object.assign({}, x, { n: Math.min(x.goal, m.p[x.id] || 0), ok: (m.done || []).indexOf(x.id) >= 0 }));
-    const left = list.filter((x) => !x.ok).length;
-    return `${window.MAAcc.o("missions", "Missions du jour", (left ? left + " à faire" : "toutes terminées") + " · nouvelles à minuit", false, "cg-block cg-missions", "Missions du jour")}
-      <div class="cg-mlist">${list.map((x) => `<div class="cg-mission${x.ok ? " ok" : ""}"><span class="cg-mi" aria-hidden="true">${x.ok ? "✓" : x.n + "/" + x.goal}</span><span class="cg-mt"><b>${C.esc(x.label)}</b>${gauge(x.n, x.goal)}</span><span class="cg-mr">+${dust$(x.reward)}</span></div>`).join("")}</div>${window.MAAcc.c}`;
-  }
-  function packTileHtml(p, o) {
-    o = o || {};
-    const free = p.id === "prestige" && (doc.prestigeFree || 0) > 0 && o.cost == null;
-    const dust = doc.dust, cost = free ? 0 : o.cost != null ? o.cost : p.cost, ok = dust >= cost && !busy && p.total >= 2 && !o.used, miss = Math.max(0, cost - dust), full = p.total > 0 && p.have >= p.total;
-    const st = p.id === "world" ? `style="--p1:#f59e0b;--p2:#78350f;--p3:#fbbf24"` : `style="${packTheme(p.id).style}"`;
-    const art = p.id === "world" && !PA() ? `<i class="pkart-flag" data-f="world" aria-hidden="true"></i><span class="pkart-plate"><small>MOTORAUTO</small><b>Monde</b><em>3 cartes</em>
-</span>` : packInner(p.id, p.id === "circuit" ? "3 cartes" : p.id === "prestige" ? "Élite ou mieux" : "");
-    const lack = dust < cost, price = free ? `<b>Offert ×${doc.prestigeFree}</b>` : o.cost != null ? `<s>${p.cost}</s> <b>${cost}</b> ${window.MA.dustIcon(14)}` : `<b>${cost}</b> ${window.MA.dustIcon(14)}`;
-    return `<button type="button" class="cg-pack ${ok ? "ready" : "off"}${o.cost != null ? " promo" : ""}" data-pack="shop" data-shop="${p.id}"${o.offer ? ` data-offer="1"` : ""} ${ok ? "" : "disabled"} aria-label="${C.esc(p.id === "world" ? "Pack mondial" : "Pack " + p.label)} : ${cost} cristaux">
-      ${o.cost != null ? `<span class="cg-ribbon">-${G.OFFER_PCT} %</span>` : ""}<span class="cg-art" ${st}>${art}</span>
-      <span class="cg-pm"><b>${p.id === "world" ? "Pack mondial" : p.id === "circuit" ? "Pack Circuit" : C.esc(p.label)}</b><span class="cg-price${lack ? " lack" : ""}">${price}</span></span>
-      <span class="cg-have">${gauge(p.have, p.total, full ? "full" : "")}<small>${p.have} / ${p.total} cartes${full ? " · complet" : ""}</small></span>
-      ${o.used ? `<small class="cg-note">Offre déjà utilisée aujourd'hui</small>` : !ok && miss && !full ? `<small class="cg-note">il manque ${miss}</small>` : ""}</button>`;
-  }
   function packRows() {
     indexCars();
     const cars = C.cars;
@@ -854,18 +827,6 @@
     shownDay = t;
     if (doc) load(true).then(() => { if (isCardsRoute()) render(); }).catch(() => {});
   }
-  function offersHtml(rows) {
-    indexCars();
-    const of = doc.offerToday && doc.offerToday.day === day() ? doc.offerToday : G.dailyOffers(day(), C.cars, rarityMap), used = doc.offers && doc.offers.day === day() ? doc.offers : { pack: 0, card: 0 };
-    const row = rows.find((r) => r.id === of.pack), car = of.card ? cardObj(of.card) : null;
-    const packOffer = row ? packTileHtml(row, { cost: G.offerPackCost(row.id), offer: true, used: !!used.pack }) : "";
-    const owned = car && countOf(car.id) > 0, can = car && !owned && !used.card && doc.dust >= of.cardCost && !busy;
-    const cardOffer = car ? `<div class="cg-cardoffer${used.card || owned ? " off" : ""}"><span class="cg-ribbon">-30 %</span><div class="cg-co-card">${cardHtml(car, { owned: !!owned, count: 0, cls: "tcg-mini" })}</div>
-      <div class="cg-co-info"><b>Carte du jour</b><span>${C.esc(car.brand + " " + String(car.model).replace(/\s*\(.*$/, ""))}</span><span class="cg-price${doc.dust < of.cardCost && !owned ? " lack" : ""}"><s>${of.cardFull}</s> <b>${of.cardCost}</b> ${window.MA.dustIcon(14)}</span>
-      <button type="button" class="cta-btn fill-btn compact-btn" data-offer-card="${C.esc(car.id)}" ${can ? "" : "disabled"}>${owned ? "Tu l'as déjà" : used.card ? "Offre utilisée" : "Acheter"}</button></div></div>` : "";
-    return `<section class="cg-block cg-offers" aria-label="Offres du jour"><header class="cg-bh"><h3>Offres du jour</h3><span class="cg-sub">changent à minuit · <b data-nextday>${leftToday()}</b></span></header><div class="cg-offer-row">${packOffer}${cardOffer}</div></section>`;
-  }
-  /** compteurs de chance garantie + historique des ouvertures */
   /** barres de chance garantie, de Sport à Apex */
   function pityBarsHtml() {
     const op = doc.opened || 0, toRare = G.PITY.rare - (op % G.PITY.rare), toEpic = G.PITY.epic - (op % G.PITY.epic), toLeg = Math.max(1, G.PITY.legend - (doc.pity || 0)), toApex = Math.max(1, G.PITY.apex - (doc.pityApex || 0));
@@ -875,7 +836,7 @@
   /** page « Taux et garanties » (ouverte depuis le haut de la Boutique) */
   function ratesOpen() {
     if (!doc) return;
-    const o = mountOverlay("rates", "Taux de drop et chances garanties", `<div class="tcg-stage"><div class="gd rt">
+    const o = mountOverlay("rates", "Taux de drop et chances garanties", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="gd rt">
       <h2>Taux de drop</h2>
       <p class="tcg-hint">Chaque carte tire un IC et un IP séparément. Les cartes Héritage ne sortent jamais d'un pack.</p>
       ${dropRatesBody()}
@@ -884,15 +845,6 @@
       <section class="rt-pity">${pityBarsHtml()}</section>
       <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
     o.addEventListener("click", (e) => { if (e.target === o || e.target.closest("[data-close]")) closeOverlay(); });
-  }
-  function packStatsHtml() {
-    const op = doc.opened || 0, toRare = G.PITY.rare - (op % G.PITY.rare), toEpic = G.PITY.epic - (op % G.PITY.epic), toLeg = Math.max(1, G.PITY.legend - (doc.pity || 0)), all = Math.max(doc.packsAll || 0, op);
-    const best = String(doc.best || "").split("|"), bc = best[0] && cardObj(best[0]), br = best[1] && RAR[best[1]];
-    const log = (doc.log || []).slice(-8).reverse();
-    const kinds = { daily: "Pack du jour", bonus: "Pack bonus", shop: "Pack acheté" };
-    return `${window.MAAcc.o("pity", "Historique des packs", "packs ouverts et dernières pioches", false, "cg-block cg-pity", "Historique des packs")}
-      <div class="pity-stats"><div><b>${all}</b><small>packs ouverts</small></div>${bc && br ? `<div class="pity-best"><b class="${best[1]}">${br.label}</b><small>meilleure pioche : ${C.esc((bc.brand || "") + " " + (bc.model || ""))}</small></div>` : `<div><b>–</b><small>meilleure pioche</small></div>`}</div>
-      ${log.length ? `<details class="pity-log"><summary>Historique des derniers packs</summary><ul>${log.map((l) => { const c = cardObj(l.id), rr = RAR[l.r]; return `<li><span class="pl-d">${C.esc(String(l.t || "").slice(5).split("-").reverse().join("/"))}</span><span class="pl-k">${kinds[l.k] || "Pack"}</span><span class="pl-r tcg-rar-chip ${l.r}">${rr ? rr.label : l.r}</span><span class="pl-c">${c ? C.esc((c.brand || "") + " " + (c.model || "")) : ""}</span></li>`; }).join("")}</ul></details>` : ""}${window.MAAcc.c}`;
   }
   /** taux de drop réels d'un pack (mêmes calculs que le tirage), par IC et par IP */
   function dropRatesBody() {
@@ -903,15 +855,17 @@
     const rows = (a, col, cls) => a.map((x) => `<div class="dr-row"><span class="dr-chip ${cls}${x.k === "Z" ? " ic-Z" : ""}" style="background:${col[x.k] || "#888"}">${x.k}</span><i class="dr-bar"><b style="width:${Math.max(2, Math.round((x.p / max(a)) * 100))}%;background:${col[x.k] || "#888"}"></b></i><em>${pc(x.p)}</em></div>`).join("");
     return `<div class="dr-grid"><section><h4>IC · Collection</h4>${rows(t.ic, IC_COL, "ic")}</section><section><h4>IP · Performance</h4>${rows(t.ip, IP_COL, "ip")}</section></div>`;
   }
-  function shopHtml() {
-    const rows = packRows(), canDaily = doc.lastPack !== day();
-    const GA = (key, fb) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[key] ? A[key]() : `<span class="cg-gi">${fb}</span>`; };
-        return `<button type="button" class="cg-shopbtn cg-fusbtn cg-ratesbtn cg-artbtn" data-rates>${GA("taux", `<span class="cg-sb-ico">${ICN('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}</span>`)}<span class="cg-sb-t"><b>Taux et garanties</b><small>Chances de drop, packs garantis.</small></span></button>
-        <div class="cg-free">
-        <button type="button" class="cg-gift cg-gift-art ${canDaily ? "ready" : "off"}" data-pack="daily" ${canDaily && !busy ? "" : "disabled"} aria-label="Pack du jour">${GA("packJour", "🎁")}<b>${canDaily ? "Pack du jour" : "Reviens demain"}</b><small>${canDaily ? "3 cartes gratuites." : "Déjà ouvert."}</small></button>
-        <button type="button" class="cg-gift cg-gift-art bonus ${doc.bonus ? "ready" : "off"}" data-pack="bonus" ${doc.bonus && !busy ? "" : "disabled"} aria-label="Pack bonus">${GA("packBonus", "★")}<b>${doc.bonus} pack${doc.bonus > 1 ? "s" : ""} bonus</b><small>Gagnés en jouant.</small></button>
-      </div>${window.MAFreeze ? window.MAFreeze.html() : ""}${wheelHtml()}${packStatsHtml()}${offersHtml(rows)}${missionsHtml()}
-      ${window.MAAcc.o("packs", "Packs par pays", "3 voitures du pays, dont 1 Sport ou mieux · Circuit : 3 circuits · Prestige : Élite ou mieux · les doublons rapportent des cristaux", true, "cg-block", "Packs par pays")}<div class="cg-packgrid">${rows.map((r) => packTileHtml(r)).join("")}</div>${window.MAAcc.c}`;
+  /** tout ce que la page Boutique (js/game/shop.js) a besoin de savoir : elle dessine, ce fichier compte et achète */
+  function shopData() {
+    indexCars();
+    const t = day(), of = doc.offerToday && doc.offerToday.day === t ? doc.offerToday : G.dailyOffers(t, C.cars, rarityMap), used = doc.offers && doc.offers.day === t ? doc.offers : { pack: 0, card: 0 };
+    const m = doc.mis && doc.mis.day === t ? doc.mis : { p: {}, done: [] };
+    return {
+      C, doc, busy, notice, rows: packRows(), left: leftToday(), total: C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, dups: Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length,
+      daily: doc.lastPack !== t, wheel: doc.wheelDay !== t, offer: { pack: of.pack, packCost: of.pack ? G.offerPackCost(of.pack) : 0, packUsed: !!used.pack, card: of.card, cardCost: of.cardCost, cardFull: of.cardFull, cardUsed: !!used.card },
+      missions: G.dailyMissions(t).map((x) => Object.assign({}, x, { n: Math.min(x.goal, m.p[x.id] || 0), ok: (m.done || []).indexOf(x.id) >= 0 })),
+      gauge, cardHtml, cardObj, countOf, rarityOf, RAR, pityBars: pityBarsHtml, rates: ratesOpen, face: (id) => packInner(id, id === "prestige" ? "Élite ou mieux" : ""), faceStyle: (id) => packTheme(id).style
+    };
   }
 
   // ----- Mes cartes
@@ -1272,7 +1226,8 @@
     const shop = document.getElementById("cg-shop"), mine = document.getElementById("cg-mine"), hub = document.getElementById("cg-hub");
     shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub" && cview !== "more"; mine.hidden = cview === "shop" || cview === "more";
     const gridOn = cview === "all" || cview === "hub" || (cview === "raretes" && !!rarSel), blk = mine.querySelector('section[aria-label="Collection"]'); if (blk) blk.hidden = !gridOn;
-    if (cview === "shop") shop.innerHTML = (notice ? `<p class="tcg-alert" role="status">⚠ ${C.esc(notice)}</p>` : "") + shopHtml();
+    top.hidden = cview === "shop";   // la Boutique a son propre portefeuille
+    if (cview === "shop") window.MAShop.draw(shop, shopData());
     else {
       if (cview === "hub" || cview === "more") hub.innerHTML = hubHtml(cview === "more");
       const t = document.getElementById("cg-mine-top");
@@ -1339,7 +1294,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
@@ -1367,7 +1322,6 @@
     document.addEventListener("click", (e) => {
       if (e.target.closest("[data-dust-log]")) { showDustLog(); return; }
       if (e.target.closest("#cards-root [data-card-guide]")) { guideOpen(); return; }
-      if (e.target.closest("#cards-root [data-rates]")) { ratesOpen(); return; }
       if (e.target.closest("#cards-root [data-recycle]")) { recycleOpen(); return; }
       if (e.target.closest("#cards-root [data-wheel]")) { wheelOpen(); return; }
       const pk = e.target.closest("[data-pack]");

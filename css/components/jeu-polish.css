@@ -20,16 +20,8 @@ html #cards-search { width: 100%; min-height: 46px; padding: 0 1.1rem; border: 1
 html #cards-search:focus { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 1px; }
 
 /* ---------- tuiles de packs : trois tuiles régulières, icône dans une pastille ---------- */
-html .cg-free { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-html .cg-free .cg-gift { padding: 1rem .6rem; border-radius: 20px; border: 1px solid var(--stroke-line); background: var(--bg-surface); box-shadow: none; gap: .2rem; }
-html .cg-free .cg-gift.ready { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--bg-surface)); }
-html .cg-free .cg-gift.ready:hover { box-shadow: 0 12px 24px -16px var(--accent); }
-html .cg-free .cg-gift .cg-gi { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: .3rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 1.4rem; }
-html .cg-free .cg-gift .cg-gi > * { max-width: 26px; max-height: 26px; }
+
 /* carte du jour offerte */
-html .cg-free .cg-gift.cg-daycard { padding: 1rem 1.2rem; background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface)); }
-html .cg-daycard .cg-gback { box-shadow: 0 8px 16px -12px var(--accent); }
-html .cg-daycard .cg-gk { letter-spacing: .12em; font-size: .72rem; }
 
 /* ---------- roue du jour : mêmes traits et mêmes couleurs que les illustrations du site (dessin : js/game/hub-art.js) ---------- */
 html .wh-box { position: relative; display: grid; justify-items: center; gap: 1.1rem; width: 100%; max-width: 400px; margin: auto; padding: 1.5rem 1.2rem 1.3rem; border: 1px solid var(--stroke-line); border-radius: 30px; background: var(--bg-surface); color: var(--color-ink); box-shadow: var(--st-shadow, 0 24px 50px -30px rgba(0, 0, 0, .5)); }
@@ -58,7 +50,6 @@ html .wh-box > .cta-btn { width: 100%; max-width: 320px; min-height: 52px; justi
 @media (max-height: 640px) { html .wh-wrap { width: min(250px, 80vw); } }
 html[data-anim="reduced"] .wh-won { animation: none; }
 /* le bloc de la roue dans la boutique */
-html .cg-wheelblk .wh-row { gap: .9rem; }
 
 /* ---------- défis : menus repliables ---------- */
 details.acc.chal-acc { display: block; margin: 0 0 .8rem; border-radius: 20px; }
@@ -127,10 +118,7 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
 /* Cartes : les cinq tuiles sur une seule grille (3 colonnes, mêmes espacements) */
 .cg-hubbtns { margin: .9rem 0 1.2rem; }
 .cg-hubbtns .cg-shopbtn { grid-column: 1 / -1; }
-.cg-hubbtns .cg-fusbtn { min-height: 68px; color: var(--color-ink); background: var(--bg-surface); border: 1px solid var(--stroke-line); box-shadow: none; }
-.cg-hubbtns .cg-fusbtn .cg-sb-ico { background: var(--bg-soft, rgba(0, 0, 0, .06)); color: var(--accent-ink, var(--accent)); }
-.cg-hubbtns .cg-fusbtn .cg-sb-t b { font-size: 1.45rem; }
-.cg-hubbtns .cg-fusbtn:hover, .cg-hubbtns .cg-fusbtn:focus-visible { border-color: var(--accent); }
+
 .cg-hubbtns .cg-shopbtn { min-height: 64px; }
 .cg-hubbtns .cg-shopbtn .cg-sb-t b { font-size: 1.6rem; }
 .cg-shopbtn.has-pack::after { top: 50%; right: 52px; margin-top: -6px; width: 12px; height: 12px; background: #e5322d; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85); }

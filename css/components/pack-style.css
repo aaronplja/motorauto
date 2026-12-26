@@ -28,9 +28,7 @@
 .pkx.gold .pkx-brand, .pkx.gold .pkx-name, .pkx.gold .pkx-cnt { color: #f6e3a0; }
 
 /* tuile de la boutique : le pack remplace l'ancienne vignette */
-.cg-art:has(.pkw) { aspect-ratio: 5 / 7; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
-.cg-art:has(.pkw)::after { display: none; }
-.cg-pack.off .cg-art:has(.pkw) { filter: saturate(.55) brightness(.85); }
+
 /* pack à déchirer */
 .pk3-pack.pkx-btn { width: min(270px, 66vw); aspect-ratio: 5 / 7; background: none; border-radius: 0; box-shadow: none; overflow: visible; padding: 0; }
 .pk3-pack.pkx-btn::before, .pk3-pack.pkx-btn::after { display: none; }

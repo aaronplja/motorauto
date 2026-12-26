@@ -42,7 +42,7 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 /* remplissages d'accent : texte blanc/noir toujours lisible dessus */
 .fill-btn, .btn-primary { background: linear-gradient(135deg, var(--ui-accent-fill, var(--accent)), color-mix(in srgb, var(--ui-accent-fill, var(--accent)) 68%, #000)); }
 .notif-badge, .skip-link { background: var(--ui-accent-fill, var(--accent)); }
-.cg-ribbon { background: #dc2626; }
+
 .link-more, .panel-section-title.danger { color: var(--ui-accent-text, var(--accent)); }
 /* thèmes clairs : couleurs « signal » (difficulté, raretés) assombries avec l'encre du thème, teinte conservée */
 :root[data-theme="studio-creme"] {

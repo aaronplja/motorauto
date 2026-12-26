@@ -37,6 +37,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Chat et partage
 - Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
+- De vraies bulles de messages, avec leur queue du côté de celui qui écrit.
 - Partage un post, une story ou le résultat d'un pack en privé ou dans un canal.
 - Trois points s'affichent quand un pilote est en train d'écrire.
 - Un nouveau message s'annonce en haut de l'écran, sur tout le site.
@@ -72,6 +73,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - « Tout récupérer » en un geste dans les défis et les succès.
 - Succès : une icône par famille, la couleur indique le palier.
 - Les pastilles rouges des défis et des succès sont au bon endroit.
+- Boutique entièrement refaite : tes cristaux, ce qui est gratuit aujourd'hui, les offres, puis tous les packs à trier par thème ou par pays. Un pack s'ouvre d'abord dans une fenêtre, avec ce qu'il te restera.
 - Ouverture des packs plus fluide : les cartes Prestige et Apex ne clignotent plus.
 - Roue du jour redessinée aux couleurs du site.
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».

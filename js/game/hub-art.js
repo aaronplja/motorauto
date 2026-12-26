@@ -24,6 +24,7 @@
   const bust = (x, y, r, bg, fg) => { const w = r * .7, b = Math.sqrt(r * r - w * w), n = (v) => v.toFixed(1); return at(x, y, 0, 1, O(0, 0, r, `a-${bg} l`) + O(0, n(-r * .2), n(r * .3), `a-${fg}`) + P(`M${n(-w)} ${n(b)}C${n(-w)} ${n(r * .32)} ${n(-r * .35)} ${n(r * .26)} 0 ${n(r * .26)}S${n(w)} ${n(r * .32)} ${n(w)} ${n(b)}A${r} ${r} 0 0 1 ${n(-w)} ${n(b)}Z`, `a-${fg}`)); };
   const pill = (x, y, r, k, inner) => at(x, y, 0, 1, O(0, 0, r, `a-${k} lp`) + inner), ground = (y, a, b) => P(`M${a || 24} ${y}H${b || 144}`, "n l"), check = (x, y, c) => P(`M${x} ${y}l4 4 8 -9`, `n ${c || "l"}`);
   const art = {};
+  const FLAME = "M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z";
 
   // ------------------------------------------------------------------ jeux
   /** Histoire : le globe, plus grand que la tuile */
@@ -105,6 +106,14 @@
   const PIN = '<path class="wh-pin" d="M0 -124C-5 -134 -14 -142 -14 -152A14 14 0 0 1 14 -152C14 -142 5 -134 0 -124Z"/><circle class="wh-eye" cy="-152" r="4.600"/>';
   art.PIN = PIN;
   art.roue = () => `<svg class="hub-art hub-art-wheel wh-svg" viewBox="-152 -170 304 176" style="aspect-ratio:304/176" aria-hidden="true" focusable="false">${art.wheel(["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"])}<g>${PIN}</g></svg>`;
+  /** Carte du jour : une carte face cachée */
+  art.carteJour = () => svg(card(66, 62, -12, 1.22, "light") + card(96, 60, 6, 1.36, "main", P("M-17 -26H12L17 -21V26H-12L-17 21Z", "n lp") + O(0, 0, 13, "a-hot lp") + P("M-4.500 -3.500A4.500 4.500 0 1 1 1 1C0 1.500 0 2.400 0 3.500M0 7.500V7.700", "n lp")));
+  /** Gel de série : la flamme de la série gardée dans un glaçon */
+  art.gel = () => svg(R(42, 20, 84, 84, 18, "a-light l") + P("M54 34C54 30 57 32 62 32H78M114 70V84C114 90 111 92 106 92", "n lp lw") + at(84, 66, 0, .56, P(FLAME, "a-hot l")) + at(84, 76, 0, .28, P(FLAME, "a-paper")) + P("M20 34V54M11 39L29 49M29 39L11 49M146 74V90M139 78L153 86M153 78L139 86", "n l"));
+  /** Historique des packs : un pack et l'horloge */
+  art.historique = () => svg(pack(62, 62, -8, 1.24, "main") + O(108, 72, 28, "a-hot l") + O(108, 72, 20, "a-paper") + P("M108 60V72L116 78", "n l lw"));
+  /** Roue du jour en tuile : la même roue, entière et plus petite */
+  art.roueJour = () => svg(`<g class="wh-svg" transform="translate(84 64) scale(.35)">${art.wheel(["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"])}<g>${PIN}</g></g>`);
   art.taux = () => svg(R(36, 70, 24, 36, 5, "a-light l") + R(68, 48, 24, 58, 5, "a-mid l") + R(100, 24, 24, 82, 5, "a-main l") + ground(106, 24, 138) + pill(52, 34, 20, "hot", O(-6, -5, 3.4, "n lp") + O(6, 6, 3.4, "n lp") + P("M6 -9L-6 10", "n lp")));
   /** Fusion : des doublons donnent une carte plus rare */
   art.fusion = () => svg(card(30, 50, -10, .74, "light") + card(46, 74, 6, .74, "main") + P("M72 62H88M82 55L90 62L82 69", "n l lw") + card(122, 60, 0, 1.12, "hot", star(0, 0, 17, "a-paper l")));
@@ -120,7 +129,6 @@
 
   // ------------------------------------------------------------------ profil : cristaux, série, collection, défi du jour
   art.cristaux = () => svg(gem(48, 74, .85, "light") + gem(94, 54, 1.6, "hot"));
-  const FLAME = "M2 -56C14 -40 6 -30 14 -22C22 -30 24 -38 22 -46C38 -32 44 -14 44 6C44 30 26 48 0 48C-26 48 -44 30 -44 6C-44 -8 -38 -20 -30 -28C-28 -20 -24 -14 -18 -12C-24 -32 -14 -44 2 -56Z";
   art.serie = () => svg(at(84, 64, 0, .98, P(FLAME, "a-hot l")) + at(84, 82, 0, .52, P(FLAME, "a-paper l")));
   art.drapeau = () => { let q = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) q += R(50 + c * 17, 18 + r * 14, 17, 14, 0, (r + c) % 2 ? "a-paper" : "a-main"); return svg(`<g transform="skewY(6) translate(0 -6)">${q}${R(50, 18, 85, 56, 3, "n l")}</g>` + P("M50 14V110", "n l lw") + O(50, 13, 5, "a-hot l")); };
 
