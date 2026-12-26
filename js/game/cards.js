@@ -891,26 +891,38 @@
   const kindLabel = { country: "Pays", decade: "Décennies", brand: "Marques", category: "Familles", theme: "Thèmes" };
   const ICN = (d) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   /** écran Cartes : Boutique, Fusion et Échanges côte à côte, puis « Plus » ; page Plus (more) : Albums, Raretés, Ma vitrine, Comprendre les cartes */
+  /** page « Cartes » : la collection, les quatre rubriques, les plus belles cartes ; la collection complète suit (cg-mine) */
+  function cardsHtml(A) {
+    const tt = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), nf = (n) => Number(n || 0).toLocaleString("fr-FR"), total = C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, t = day();
+    const dups = Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length, gift = window.MADayCard ? window.MADayCard.state(doc) : null;
+    const wait = (doc.lastPack !== t ? 1 : 0) + (doc.wheelDay !== t ? 1 : 0) + (gift && !gift.done ? 1 : 0) + (Number(doc.bonus) || 0);
+    const tile = (cls, href, key, t2, sub, badge) => `<a class="hub-tile hub-art-tile ${cls} bq-tile" href="${href}">${A[key] ? A[key]() : ""}${badge ? `<span class="bq-tag">${badge}</span>` : ""}<span class="hub-txt"><b>${tt(t2)}</b><small>${sub}</small></span></a>`;
+    const best = Object.keys(doc.owned).filter((id) => isOwned(id) && cardObj(id)).sort((a, b) => ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b)))).slice(0, 8);
+    return `<div class="bq pj ca"><section class="bq-w pj-hero"><div class="bq-wt"><small>${tt("Ta collection")}</small><b>${nf(doc.count)}<i> / ${nf(total)}</i></b><span class="pj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doc.count}"><u style="width:${pct(doc.count, total)}%"></u></span><p>${pct(doc.count, total)} % ${tt("de toutes les cartes")}</p></div>${A.cartes ? A.cartes() : ""}
+        <div class="ca-w"><button type="button" data-dust-log aria-label="${nf(doc.dust)} ${tt("cristaux")}, ${tt("Historique")}"><b>${nf(doc.dust)}</b><small>${window.MA.dustIcon(14)} ${tt("cristaux")}</small></button><button type="button" data-recycle><b>${nf(dups)}</b><small>${tt(dups > 1 ? "doublons" : "doublon")}</small></button><span><b>${nf(doc.frags || 0)}</b><small>${tt((doc.frags || 0) > 1 ? "fragments" : "fragment")}</small></span></div></section>
+      <section class="bq-s"><div class="hub-grid ca-g">${tile("hub-full ca-shop", "#/jouer/boutique", "boutique", "Boutique", wait ? `${wait} ${tt(wait > 1 ? "cadeaux t'attendent" : "cadeau t'attend")}` : tt("Packs, offres et cadeaux."), wait ? tt("Gratuit") : "")}${tile("hub-art-s", "#/fusion", "fusion", "Fusion", tt("Fusionne tes doublons."))}${tile("hub-art-s", "#/jouer/echanges", "echanges", "Échanges", tt("Échange tes doublons."))}${tile("hub-full", "#/jouer/plus", "plus", "Plus", tt("Albums, raretés, vitrine, aide."))}</div></section>
+      ${best.length ? `<section class="bq-s"><header class="bq-h"><h2>${tt("Tes plus belles cartes")}</h2></header><div class="ca-b">${best.map((id) => `<button type="button" data-card="${C.esc(id)}" aria-label="${C.esc(cardObj(id).brand + " " + cardObj(id).model)}">${cardHtml(cardObj(id), { owned: true, count: 0, cls: "tcg-mini" })}</button>`).join("")}</div></section>` : ""}</div>`;
+  }
+  /** page « Plus » : la collection en un coup d'œil, les quatre rubriques, les albums presque finis et chaque rareté */
+  function moreHtml(sets, full, nRar, nShow, A) {
+    const tt = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
+    const tile = (tag, attrs, key, t, sub) => `<${tag} ${attrs} class="hub-tile hub-art-tile hub-art-s bq-tile">${A[key] ? A[key]() : ""}<span class="hub-txt"><b>${tt(t)}</b><small>${sub}</small></span></${tag}>`;
+    const near = sets.map((s) => ({ s, have: s.ids.filter((id) => countOf(id) > 0).length })).filter((x) => x.have && x.have < x.s.ids.length).sort((a, b) => b.have / b.s.ids.length - a.have / a.s.ids.length).slice(0, 4);
+    const ready = sets.filter((s) => s.ids.length && s.ids.every((id) => countOf(id) > 0) && !(claims && claims[s.id])).length;
+    const rar = ORDER.map((r) => { const l = C.cars.filter((c) => rarityOf(c) === r); return { r, all: l.length, have: l.filter((c) => countOf(c.id) > 0).length }; }).filter((x) => x.all);
+    return `<div class="bq pj"><section class="bq-w pj-hero"><div class="bq-wt"><small>${tt("Albums terminés")}</small><b>${full}<i> / ${sets.length}</i></b><span class="pj-bar"><u style="width:${pct(full, sets.length)}%"></u></span><p>${tt("Chaque album complet rapporte des cristaux.")}</p></div>${A.plus ? A.plus() : ""}</section>
+      ${ready ? `<a class="pj-claim" href="#/jouer/albums"><span><b>${ready} ${tt(ready > 1 ? "albums terminés" : "album terminé")}</b><small>${tt("Leurs récompenses t'attendent.")}</small></span><span class="cta-btn fill-btn">${tt("Récupérer")}</span></a>` : ""}
+      <section class="bq-s"><div class="hub-grid pj-4">${tile("a", 'href="#/jouer/albums"', "albums", "Albums", `${full} / ${sets.length} ${tt("terminés")}`)}${tile("a", 'href="#/jouer/raretes"', "raretes", "Raretés", `${nRar} ${tt("niveaux")}`)}${tile("a", 'href="#/jouer/vitrine"', "vitrine", "Ma vitrine", `${nShow} / 6 ${tt("cartes exposées")}`)}${tile("button", 'type="button" data-card-guide', "comprendre", "Comprendre", tt("IC, IP et échelons."))}</div></section>
+      ${near.length ? `<section class="bq-s"><header class="bq-h"><h2>${tt("Tes albums en cours")}</h2></header><div class="ch-l two">${near.map(({ s, have }) => `<button type="button" class="ch-r" data-album="${C.esc(s.id)}"><span class="su-m on" style="--p:${pct(have, s.ids.length)}%" aria-hidden="true"><i class="n">${pct(have, s.ids.length)}<small>%</small></i></span><span class="ch-t"><b>${C.esc(tt(s.name))}</b><small>${have} / ${s.ids.length} · ${tt("encore")} ${s.ids.length - have}</small><span class="bq-price">+${dust$(s.reward)}</span></span></button>`).join("")}</div></section>` : ""}
+      <section class="bq-s"><header class="bq-h"><h2>${tt("Par rareté")}</h2></header><div class="mo-r">${rar.map((x) => `<a href="#/jouer/raretes" class="mo-i" data-rar-pick="${x.r}"><span class="tcg-rar-chip ${x.r}">${tt(RAR[x.r].label)}</span><b>${x.have}<i> / ${x.all}</i></b>${gauge(x.have, x.all)}</a>`).join("")}</div></section></div>`;
+  }
   function hubHtml(more) {
     const sets = allSets(), full = sets.filter((s) => s.ids.length && s.ids.every((id) => countOf(id) > 0)).length;
     const nRar = ORDER.filter((r) => C.cars.some((c) => rarityOf(c) === r)).length;
     const nShow = ((showcase && showcase.ids) || []).filter((id) => isOwned(id) && cardObj(id)).length;
-    const packReady = !!doc && (doc.lastPack !== day() || doc.bonus > 0 || doc.wheelDay !== day());
     const A = (window.MAEmoji && window.MAEmoji.hubArt) || {};
-    const hb = (href, key, ico, t, sub) => `<a class="cg-hb cg-hb-art" href="${href}">${A[key] ? A[key]() : ICN(ico)}<b>${t}</b><small>${sub}</small></a>`;
-    const wide = (cls, attrs, key, ico, t, sub, tag) => `<${tag || "a"} ${tag === "button" ? 'type="button" ' : ""}class="cg-shopbtn cg-artbtn ${cls}" ${attrs}>${A[key] ? A[key]() : `<span class="cg-sb-ico">${ICN(ico)}</span>`}<span class="cg-sb-t"><b>${t}</b><small>${sub}</small></span></${tag || "a"}>`;
-    if (more) return `<div class="cg-hubbtns cg-more">
-      ${hb("#/jouer/albums", "albums", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M9 9v11"/>', "Albums", "Tes séries.")}
-      ${hb("#/jouer/raretes", "raretes", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>', "Raretés", "Tous les niveaux.")}
-      ${hb("#/jouer/vitrine", "vitrine", '<path d="M5 4h14v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9h14M9 21h6"/>', "Ma vitrine", "Expose tes cartes.")}
-      <button type="button" class="cg-hb cg-hb-art" data-card-guide>${A.comprendre ? A.comprendre() : ""}<b>Comprendre les cartes</b><small>IC, IP et échelons.</small></button>
-    </div>`;
-    return `<div class="cg-hubbtns cg-duo">
-      ${wide(packReady ? "has-pack" : "", 'href="#/jouer/boutique"', "boutique", '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', "Boutique", "Achète packs et cartes.")}
-      ${hb("#/fusion", "fusion", '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M7 10v2c0 2 5 2 5 6M17 10v2c0 2-5 2-5 6"/>', "Fusion", "Fusionne tes doublons.")}
-      ${hb("#/jouer/echanges", "echanges", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', "Échanges", "Échange tes doublons.")}
-      ${wide("cg-plusbtn", 'href="#/jouer/plus"', "plus", '<path d="M12 5v14M5 12h14"/>', "Plus", "Albums, raretés, vitrine, aide.")}
-    </div>`;
+    if (more) return moreHtml(sets, full, nRar, nShow, A);
+    return cardsHtml(A);
   }
   /** page Raretés : un bouton par rareté ; un clic affiche les cartes de cette rareté */
   function raretesHtml() {
@@ -962,7 +974,7 @@
     const cars = s.ids.map((i) => C.carsById.get(i)).filter(Boolean).sort((a, b) => numberOf(a) - numberOf(b));
     const have = cars.filter((c) => countOf(c.id) > 0).length, done = !!(claims && claims[s.id]), full = have === cars.length, leg = s.legend && cardObj(s.legend);
     const o = mountOverlay("album", "Album " + s.name, `<div class="tcg-stage cg-album-ov ab3">
-      <header class="ab3-bar"><button type="button" class="ab3-back" data-close aria-label="Retour">‹</button><div><small>${C.esc(kindLabel[s.kind] || "Album")}</small><h2>${C.esc(s.name)}</h2></div></header>
+      <header class="ab3-bar"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div><small>${C.esc(kindLabel[s.kind] || "Album")}</small><h2>${C.esc(s.name)}</h2></div></header>
       <div id="ab-head">${albumHead(cars, s, done, leg)}</div>
       <div class="ab3-grid" id="cg-album-grid">${albumPage(cars)}</div>
       ${leg ? `<section class="ab3-legend"><h3>★ Récompense : carte Héritage</h3><p>${countOf(leg.id) > 0 ? "Tu l'as déjà obtenue." : "Termine l'album pour l'obtenir."}</p><div class="cg-legend-slot">${cardHtml(leg, { owned: countOf(leg.id) > 0, count: 0, lv: lvOf(leg.id) })}</div></section>` : ""}
@@ -996,7 +1008,7 @@
     const owned = Object.keys(doc.owned).filter((id) => doc.owned[id] > 0 && cardObj(id)).map(cardObj).sort((a, b) => ORDER.indexOf(rarityOf(b)) - ORDER.indexOf(rarityOf(a)) || (b.stats.power || 0) - (a.stats.power || 0));
     const acts = (cls) => `<div class="vt-actions ${cls}"><button type="button" class="cta-btn fill-btn" data-sc-save>Enregistrer ma vitrine</button><button type="button" class="cta-btn btn-ghost" data-close>Annuler</button></div>`;
     const o = mountOverlay("showcase", "Choisir ma vitrine", `<div class="vt">
-      <header class="vt-top"><div><h2>Ma vitrine</h2><p id="sc-count" class="vt-sub"></p></div><button type="button" class="vt-x" data-close aria-label="Fermer">×</button></header>
+      <header class="vt-top"><div><h2>Ma vitrine</h2><p id="sc-count" class="vt-sub"></p></div><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
       <div class="vt-body">
         <aside class="vt-side"><div class="vt-prev" id="sc-prev"></div><h3 class="vt-h">Fond</h3><div class="vt-bgs" id="sc-bgs" role="group" aria-label="Fond de la vitrine"></div>${acts("d")}</aside>
         <section class="vt-main"><div class="vt-tools"><input type="search" id="sc-q" placeholder="Rechercher parmi tes cartes…" aria-label="Rechercher une carte" autocomplete="off"><div class="vt-chips" id="sc-rf" role="group" aria-label="Rareté"></div></div><div class="vt-grid" id="sc-grid"></div></section>
@@ -1226,7 +1238,7 @@
     const shop = document.getElementById("cg-shop"), mine = document.getElementById("cg-mine"), hub = document.getElementById("cg-hub");
     shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub" && cview !== "more"; mine.hidden = cview === "shop" || cview === "more";
     const gridOn = cview === "all" || cview === "hub" || (cview === "raretes" && !!rarSel), blk = mine.querySelector('section[aria-label="Collection"]'); if (blk) blk.hidden = !gridOn;
-    top.hidden = cview === "shop";   // la Boutique a son propre portefeuille
+    top.hidden = cview === "shop" || cview === "more" || cview === "hub";   // Boutique, Cartes et Plus ont leur propre en-tête
     if (cview === "shop") window.MAShop.draw(shop, shopData());
     else {
       if (cview === "hub" || cview === "more") hub.innerHTML = hubHtml(cview === "more");

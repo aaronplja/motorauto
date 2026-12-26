@@ -18,9 +18,9 @@
   html .hub-grid-main > .hub-tile.hub-full[href="#/campagne"] > .hub-art { inset: 0 auto 0 56%; width: auto; height: 100%; max-width: none; transform: none; }
 
   /* Cartes : trois tuiles puis deux rangées de deux */
-  html .cg-hubbtns { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
-  html .cg-hubbtns > .cg-hb { grid-column: span 2; }
-  html .cg-hubbtns > .cg-shopbtn { grid-column: span 3; min-height: 8rem; }
+  
+  
+  
 
   /* bulles de l'accueil plus grandes */
   .home-stories { gap: 1.5rem; min-height: 8.8rem; overflow: visible; }

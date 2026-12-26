@@ -94,7 +94,7 @@ html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active { backgro
 html[data-tone="dark"] .page-tabs .page-tab.active, html[data-tone="dark"] .page-tabs.fit .page-tab.active { box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; }
 html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
 /* jamais « :has(> .seg-btn) » sans classe devant : chaque bloc ajouté ferait recalculer les styles de tout le site */
-:is(.seg-switch, .dv-lv):not(.seg-btn) { padding: 4px; border-radius: 999px; background: var(--fl-bg); border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); gap: 2px; align-items: stretch; }
+:is(.seg-switch):not(.seg-btn) { padding: 4px; border-radius: 999px; background: var(--fl-bg); border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); gap: 2px; align-items: stretch; }
 .seg-btn { border-color: transparent !important; box-shadow: none; background: none !important; border-radius: 999px !important; }
 .seg-btn.active { background: var(--fl-pill) !important; border-color: var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); color: var(--accent) !important; }
 

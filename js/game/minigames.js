@@ -300,10 +300,12 @@
   function dvRender(root, tabs) {
     tabs = tabs || "";
     if (!dv.s && !dv.busy && !dv.err) dvLoad();
+    if (dv.s && dv.s.levels) dv.levels = dv.s.levels;   // la barre reste affichée pendant un changement de difficulté
+    const s = dv.s, lvs = dv.levels || [], cur = lvs.find((l) => l.k === dv.level),
+      lvBar = `<div class="dv-d" role="group" aria-label="${T("Difficulté")}">${lvs.map((l, i) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}${l.done ? " done" : ""}" aria-pressed="${l.k === dv.level}"><span class="dv-g" aria-hidden="true">${lvs.map((_, k) => `<i${k <= i ? ' class="f"' : ""}></i>`).join("")}</span><b>${C.esc(T(l.label))}</b><small>${l.done ? T("Terminée") : l.max + " " + T("essais")}</small></button>`).join("")}</div>${cur && s && !s.done && s.rewards && s.rewards.length ? `<p class="dv-dn">${T("Jusqu'à")} <b>${s.rewards[0]}</b> ${window.MA.dustIcon(14)} ${T("si tu trouves du premier coup.")}</p>` : ""}`;
+    if (lvs.length) tabs = tabs + lvBar;
     if (dv.err) { root.innerHTML = `${tabs}<div class="empty-note error">${C.esc(dv.err)}</div><button type="button" class="cta-btn btn-ghost" data-dv-retry>${T("Réessayer")}</button>`; return; }
     if (!dv.s) { root.innerHTML = `${tabs}<div class="empty-note" aria-busy="true">${T("Chargement…")}</div>`; return; }
-    const s = dv.s, lvBar = `<div class="seg-switch dv-lv" role="group" aria-label="${T("Difficulté")}">${(s.levels || []).map((l) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}" aria-pressed="${l.k === dv.level}">${C.esc(T(l.label))}${l.done ? " ✓" : ""}</button>`).join("")}</div>`;
-    tabs = tabs + lvBar;
     const ph = s.hints.find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
     const chip = (ok, l) => `<span class="dv-chip ${ok ? "ok" : "ko"}">${T(l)}</span>`;
     const tr = (t) => `<li class="dv-try${t.ok ? " ok" : ""}"><b>${C.esc(t.name)}</b>${t.ok ? "" : `<span class="dv-fb">${chip(t.brand, "Marque")}${chip(t.country, "Pays")}${chip(t.category, "Catégorie")}<span class="dv-chip ${t.year === 0 ? "ok" : "ko"}">${t.year === 0 ? T("même époque") : t.year > 0 ? "↑ " + T("plus récente") : "↓ " + T("plus ancienne")}</span><span class="dv-chip ${t.power === 0 ? "ok" : "ko"}">${t.power === 0 ? T("puissance proche") : t.power > 0 ? "↑ " + T("plus puissante") : "↓ " + T("moins puissante")}</span></span>`}</li>`;
@@ -384,92 +386,10 @@
     try { navigator.clipboard.writeText(txt).then(ok, () => { dv.msg = txt; qzRender(); }); } catch (_) { dv.msg = txt; qzRender(); }
   }
 
-  // ====================================================================== SUCCÈS
-  let ac = { filter: "all", tier: "all" };
-  const tierName = (t) => ({ "": T("Bronze"), silver: T("Argent"), gold: T("Or") }[t || ""]);
-  function acInfo(b, s, earned) {
-    const goal = typeof b.goal === "function" ? b.goal() : b.goal, cur = Math.min(goal, b.get(s) || 0);
-    return { on: earned.has(b.id), goal, cur, pct: goal ? Math.round((cur / goal) * 100) : 0 };
-  }
-  const acList = () => window.MAGame.BADGES.filter((b) => !window.MAGame.HIDDEN.test(b.id));
-  async function acRender() {
-    const root = rootOf("achievements"); if (!root) return;
-    if (!C.user) { root.innerHTML = loginNote(T("voir tes succès")); return; }
-    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), B = acList();
-    const toClaim = (b) => earned.has(b.id) && !rwDone(b.id), nClaim = B.filter(toClaim).length;
-    const list = B.filter((b) => (ac.filter === "all" || (ac.filter === "claim" ? toClaim(b) : (ac.filter === "on") === earned.has(b.id))) && (ac.tier === "all" || (b.tier || "bronze") === ac.tier));
-    const count = (t) => `${B.filter((b) => b.tier === t && earned.has(b.id)).length} / ${B.filter((b) => b.tier === t).length}`;
-    const chip = (grp, k, l, cur) => `<button type="button" class="chip${cur === k ? " active" : ""}" data-ac-${grp}="${k}" aria-pressed="${cur === k}">${l}</button>`;
-    // obtenus d'abord, puis les plus proches d'être débloqués
-    const sorted = list.map((b) => ({ b, i: acInfo(b, s, earned), c: toClaim(b) })).sort((x, y) => (y.c - x.c) || (y.i.on - x.i.on) || (y.i.pct - x.i.pct));
-    root.innerHTML = `${window.MAGame.levelHtml(s)}
-      <div class="ac-sum"><span><b>${s.badges.length}</b> / ${B.length} ${T("succès")}</span>${["", "silver", "gold"].map((t) => `<span class="ac-t ${t}">${tierName(t)} <b>${count(t)}</b></span>`).join("")}</div>
-      ${nClaim || acRun ? `<button type="button" class="cta-btn fill-btn claim-all" data-ac-all ${acRun ? "disabled" : ""}>${acRun ? T("Récupération…") + " " + acRun : T("Tout récupérer") + " (" + nClaim + ")"}</button>` : ""}
-      <div class="chip-row" role="group" aria-label="${T("Filtrer")}">${[["all", T("Tous")], ["claim", T("Récompense à récupérer") + (nClaim ? ` <b class="ac-n">${nClaim}</b>` : "")], ["on", T("Obtenus")], ["off", T("À débloquer")]].map(([k, l]) => chip("f", k, l, ac.filter)).join("")}</div>
-      <div class="chip-row" role="group" aria-label="${T("Palier")}">${[["all", T("Tous les paliers")], ["bronze", T("Bronze")], ["silver", T("Argent")], ["gold", T("Or")]].map(([k, l]) => chip("t", k, l, ac.tier)).join("")}</div>
-      <p class="ac-hint">${T("Touche un succès pour voir son détail.")}</p>
-      <div class="badge-grid" role="list">${sorted.map(({ b, i, c }) => `<button type="button" class="badge-tile ac-tile ${i.on ? "on " + b.tier : "off"}${c ? " ac-claim" : ""}" role="listitem" data-ac-open="${C.esc(b.id)}" aria-label="${C.esc(b.label)}"><i aria-hidden="true">${b.icon}</i><b>${C.esc(b.label)}</b><span class="ac-bar" aria-hidden="true"><u style="width:${i.pct}%"></u></span><small>${c ? T("Récompense à récupérer") : i.on ? T("Obtenu") : `${window.MAGame.nf(i.cur)} / ${window.MAGame.nf(i.goal)}`}</small></button>`).join("") || `<p class="ac-hint">${T("Aucun succès dans cette sélection.")}</p>`}</div>`;
-  }
-  const RW_RAR = { common: "Série", rare: "Sport", epic: "Élite", legendary: "Prestige" };
-  /** texte de la récompense d'un succès */
-  function rwText(b) {
-    const r = window.MAGame.badgeReward(b), p = [];
-    if (r.card) p.push(r.brand ? T("1 carte") + " " + r.brand + " (" + T(RW_RAR[r.card] || r.card) + ")" : T("1 carte") + " " + T(RW_RAR[r.card] || r.card));
-    if (r.dust) p.push(r.dust + " " + T("cristaux"));
-    if (r.packs) p.push(r.packs + " " + T(r.packs > 1 ? "packs bonus" : "pack bonus"));
-    return p.join(" + ");
-  }
-  const rwDone = (id) => { const d = window.MACards && window.MACards.mine && window.MACards.mine(); return !!(d && (d.bclaimed || []).indexOf(id) >= 0); };
-  function acSheet(id) {
-    const s = window.MAGame.statsOf(C.user.uid), earned = new Set(s.badges), b = window.MAGame.BADGES.find((x) => x.id === id); if (!b) return;
-    const i = acInfo(b, s, earned), nf = window.MAGame.nf;
-    document.querySelectorAll(".ac-sheet").forEach((n) => n.remove());
-    const ov = document.createElement("div"); ov.className = "ac-sheet"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", b.label);
-    ov.innerHTML = `<div class="ac-card ${i.on ? "on " + (b.tier || "") : "off"}"><button type="button" class="ac-x" data-ac-x aria-label="${T("Fermer")}">×</button>
-      <i class="ac-big" aria-hidden="true">${b.icon}</i><h3>${C.esc(b.label)}</h3>
-      <p class="ac-state ${i.on ? "ok" : ""}">${i.on ? T("Succès obtenu") : T("À débloquer")} · ${tierName(b.tier)}</p>
-      <p class="ac-d">${C.esc(b.desc)}</p>
-      <div class="ac-prog"><span class="ac-bar big"><u style="width:${i.pct}%"></u></span><small>${nf(i.cur)} / ${nf(i.goal)} · ${i.pct} %</small></div>
-      <p class="ac-rw"><b>${T("Récompense")}</b> : ${C.esc(rwText(b))}</p>
-      ${i.on && !rwDone(b.id) ? `<button type="button" class="cta-btn fill-btn" data-ac-claim="${C.esc(b.id)}">${T("Récupérer")}</button>` : i.on ? `<p class="ac-state ok">${T("Récompense récupérée")}</p>` : ""}
-      ${i.on ? "" : `<p class="ac-left">${T("Encore")} <b>${nf(Math.max(0, i.goal - i.cur))}</b> ${T("pour le débloquer.")}</p>`}</div>`;
-    document.body.appendChild(ov);
-    const close = () => { ov.remove(); document.removeEventListener("keydown", key); };
-    const key = (e) => { if (e.key === "Escape") close(); };
-    document.addEventListener("keydown", key);
-    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-ac-x]")) close(); });
-    const x = ov.querySelector("[data-ac-x]"); if (x) x.focus();
-  }
-  /** récupère d'un coup toutes les récompenses de succès, puis montre le total et les cartes gagnées */
-  let acRun = "";
-  async function acAll() {
-    if (acRun || !C.user) return; const uid = C.user.uid, earned = new Set(window.MAGame.statsOf(uid).badges), list = acList().filter((b) => earned.has(b.id) && !rwDone(b.id)); if (!list.length) return;
-    let dust = 0, packs = 0, ok = 0, err = ""; const cards = [], paint = () => { const b = document.querySelector("[data-ac-all]"); if (b) { b.disabled = true; b.textContent = T("Récupération…") + " " + acRun; } };
-    for (let i = 0; i < list.length; i++) {
-      acRun = (i + 1) + " / " + list.length; paint();
-      try { const r = await window.MAGameAPI.call("claimBadgeReward", { id: list[i].id }), w = r.reward || {}; if (!C.user || C.user.uid !== uid) break; window.MACards.applyDoc(r.doc); ok++; dust += w.dust || 0; packs += w.packs || 0; if (w.card) cards.push(w.card); }
-      catch (e) { err = (e && e.message) || "Erreur"; }
-    }
-    acRun = ""; document.dispatchEvent(new CustomEvent("ma:badgeclaim")); if (C.Router.is("achievements")) acRender(); if (err) C.toast(err, "err"); if (!ok) return;
-    const ov = document.createElement("div"); ov.className = "ac-sheet"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", T("Récompenses récupérées"));
-    ov.innerHTML = `<div class="ac-card on ac-total"><button type="button" class="ac-x" data-ac-x aria-label="${T("Fermer")}">×</button><h3>${T("Récompenses récupérées")}</h3><p class="ac-state ok">${ok} ${T("succès")}</p>
-      <div class="ac-gains">${dust ? `<span><b>+${window.MAGame.nf(dust)}</b>${T("cristaux")}</span>` : ""}${packs ? `<span><b>+${packs}</b>${T(packs > 1 ? "packs bonus" : "pack bonus")}</span>` : ""}${cards.length ? `<span><b>+${cards.length}</b>${T(cards.length > 1 ? "cartes" : "carte")}</span>` : ""}</div>
-      ${cards.length ? `<div class="ac-won">${cards.map((id) => { const c = window.MACards.cardObj(id); return c ? window.MACards.cardHtml(c, { owned: true, count: 0 }) : ""; }).join("")}</div>` : ""}<button type="button" class="cta-btn fill-btn" data-ac-x>${T("Super !")}</button></div>`;
-    document.body.appendChild(ov); const key = (e) => { if (e.key === "Escape") close(); }, close = () => { ov.remove(); document.removeEventListener("keydown", key); };
-    document.addEventListener("keydown", key); ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-ac-x]")) close(); }); ov.querySelector("[data-ac-x]").focus();
-  }
-  async function acEnter() {
-    const root = rootOf("achievements"); if (root && C.user) root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`;
-    if (C.user) { try { await window.MAGame.loadAll(true); } catch (_) { /* affichage partiel */ } }
-    if (C.user && window.MACards && window.MACards.load) { try { await window.MACards.load(); } catch (_) { /* on affichera sans la surbrillance */ } }
-    acRender();
-  }
-
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
     ctx.Router.register("plusmoins", { enter: () => pmEnter() });
     ctx.Router.register("quizgame", { enter: (p) => qzEnter(p) });
-    ctx.Router.register("achievements", { enter: () => acEnter(), leave: () => { const r = rootOf("achievements"); if (r) r.innerHTML = ""; } });
     document.addEventListener("click", (e) => {
       const t = e.target; let b;
       if ((b = t.closest("[data-pm-start]"))) { pmStart(); return; }
@@ -493,14 +413,6 @@
       if (t.closest("[data-qz-ok]")) { if (qz.picked >= 0 || !(qz.sel && qz.sel.length)) return; qz.answers[qz.i] = qz.sel.slice().sort((x, y) => x - y); qz.picked = 0; qzRender(); return; }
       if (t.closest("[data-qz-next]")) { if (qz.i + 1 >= qz.qs.length) { qzFinish(); } else { qz.i++; qz.picked = -1; qz.sel = []; qzRender(); } return; }
       if (t.closest("[data-qz-menu]")) { qz.state = "menu"; qz.err = ""; qzRender(); return; }
-      if ((b = t.closest("[data-ac-f]"))) { ac.filter = b.dataset.acF; acRender(); }
-      else if ((b = t.closest("[data-ac-t]"))) { ac.tier = b.dataset.acT; acRender(); }
-      else if (t.closest("[data-ac-all]")) acAll();
-      else if ((b = t.closest("[data-ac-open]"))) { if (C.user) acSheet(b.dataset.acOpen); }
-      else if ((b = t.closest("[data-ac-claim]"))) {
-        const id = b.dataset.acClaim; b.disabled = true;
-        window.MAGameAPI.call("claimBadgeReward", { id }).then((r) => { window.MACards.applyDoc(r.doc); document.querySelectorAll(".ac-sheet").forEach((n) => n.remove()); const bd = window.MAGame.BADGES.find((x) => x.id === id), rw = r.reward || {}; C.toast(T("Récompense récupérée : ") + rwText(bd), "ok"); window.MACards.showReward({ title: T("Récompense récupérée"), sub: bd ? bd.label : "", card: rw.card, dust: rw.dust, packs: rw.packs }); document.dispatchEvent(new CustomEvent("ma:badgeclaim")); acRender(); }).catch((e) => { b.disabled = false; C.toast(e.message, "err"); });
-      }
     });
     document.addEventListener("input", (e) => {
       const t = e.target; if (!t || !t.classList) return;
@@ -508,6 +420,6 @@
       else if (t.classList.contains("dv-model")) dvSugg(t.value);
     });
     document.addEventListener("submit", (e) => { const f = e.target; if (f && f.matches && f.matches("[data-dv-form]")) { e.preventDefault(); const m = f.querySelector("#dv-sugg .dv-opt"), br = f.querySelector("#dv-sugg-b .dv-opt"); if (m) dvGuess(m.dataset.dvPick); else if (br) dvSetBrand(br.dataset.dvBrand); } });
-    document.addEventListener("ma:auth", () => { dv = { s: null, busy: false, err: "", msg: "", pool: null, brand: "" }; pm.state = "idle"; pm.rows = null; qz.state = "menu"; qz.rows = null; const n = ctx.Router.current() && ctx.Router.current().name; if (n === "plusmoins") pmEnter(); else if (n === "quizgame") qzEnter(); else if (n === "achievements") acEnter(); });
+    document.addEventListener("ma:auth", () => { dv = { s: null, busy: false, err: "", msg: "", pool: null, brand: "", level: dv.level }; pm.state = "idle"; pm.rows = null; qz.state = "menu"; qz.rows = null; const n = ctx.Router.current() && ctx.Router.current().name; if (n === "plusmoins") pmEnter(); else if (n === "quizgame") qzEnter(); });
   });
 })();

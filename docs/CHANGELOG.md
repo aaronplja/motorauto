@@ -71,7 +71,12 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.
-- Succès : une icône par famille, la couleur indique le palier.
+- Succès entièrement refaits : ton niveau, les paliers bronze, argent, or et diamant, et les mêmes filtres que partout (état, palier, famille, recherche).
+- Défis personnels refaits : la semaine en un coup d'œil, le défi du jour, puis les défis de saison étape par étape.
+- Duel entièrement refait : choix des voitures dans une fenêtre, feu de départ, course animée et comparaison barre par barre.
+- Devine la voiture : nouvelle barre de difficulté, et ton choix n'est plus oublié à la connexion.
+- Page « Cartes » refaite : ta collection, tes cristaux et tes doublons en un coup d'œil, puis tes plus belles cartes. Page « Plus » refaite aussi : tes albums en cours et chaque rareté.
+- Boutique : la carte du jour obtenue s'affiche sur son bouton.
 - Les pastilles rouges des défis et des succès sont au bon endroit.
 - Boutique entièrement refaite : tes cristaux, ce qui est gratuit aujourd'hui, les offres, puis tous les packs à trier par thème ou par pays. Un pack s'ouvre d'abord dans une fenêtre, avec ce qu'il te restera.
 - Ouverture des packs plus fluide : les cartes Prestige et Apex ne clignotent plus.
@@ -91,7 +96,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
 
 ## Présentation
-- Toutes les fenêtres s'ouvrent au centre de l'écran, sur téléphone aussi.
+- Toutes les fenêtres s'ouvrent au centre de l'écran, sur téléphone aussi, et leur croix reste sous la barre du haut.
 - Comparateur refait : plus lisible, avec la meilleure valeur de chaque ligne mise en avant.
 - MOTORAUTO PRO passe en premier dans le menu.
 - Textes plus grands et mieux contrastés, pages mieux alignées sur ordinateur comme sur téléphone.

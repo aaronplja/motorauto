@@ -5,7 +5,7 @@
  */
 (function () {
   "use strict";
-  const SEL = '[role="dialog"], [role="alertdialog"], .ac-sheet, .pe-layer, .sty, .fz-overlay, .duel-sheet, .nudge, .ma-confirm, .dc-pop', OWN = ".guide-ov, .tcg-overlay, .me-layer, #spotlight, #report-sheet";
+  const SEL = '[role="dialog"], [role="alertdialog"], .ac-sheet, .pe-layer, .sty, .fz-overlay, .nudge, .ma-confirm, .dc-pop', OWN = ".guide-ov, .tcg-overlay, .me-layer, #spotlight, #report-sheet";
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!window.MutationObserver || !Element.prototype.animate) return;
   function leave(n) {

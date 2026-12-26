@@ -77,7 +77,7 @@ ok("!important : le nombre ne dépasse pas le plafond actuel (DEL-101)", () => {
 ok("démontage des pages lourdes quittées : frise et succès libèrent leur DOM (DEL-104)", () => {
   const r = read("js/router.js");
   assert(/h\.leave/.test(r) && /PAGE_ID\[previous\.name\] !== PAGE_ID\[route\.name\]/.test(r), "routeur : leave() jamais sur un bloc réutilisé");
-  assert(/leave: \(\) =>/.test(read("js/game/frise.js")) && /leave: \(\) =>/.test(read("js/game/minigames.js")));
+  assert(/leave: \(\) =>/.test(read("js/game/frise.js")) && /leave: \(\) =>/.test(read("js/game/achievements.js")));
 });
 
 ok("Vercel : aucun build en ligne (le site est déjà construit ; scripts/ n'y est pas déployé)", () => {

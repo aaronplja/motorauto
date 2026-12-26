@@ -17,7 +17,7 @@ ok("cartes : la marque n'est pas répétée dans le nom", () => assert(/model\.t
 
 // 2. lisibilité : puces de la carte et paliers de succès
 ok("puces de la carte : texte foncé sur fond translucide", () => assert(/\.mm-bar \.chip\.on \{[^}]*color: var\(--color-ink\)/.test(read("css/themes/refonte.css"))));
-ok("paliers argent/or lisibles en clair et en sombre", () => { const c = read("css/components/plus.css"); assert(/\.ac-t\.silver b \{ color: #55657a; \}/.test(c) && /data-tone="dark"\] \.ac-t\.gold b/.test(c)); });
+ok("paliers argent/or lisibles en clair et en sombre", () => { const c = read("css/components/pages-jeu.css"); ["silver", "gold", "diamond"].forEach((k) => assert(c.includes(":is(.su-m, .su-t)." + k + " { --tier:"), k)); });
 
 // 3. bouton « ? » : place réservée en haut à droite de l'en-tête
 ok("bouton ? : marge réservée dans l'en-tête de page", () => assert(/\.page-head\.has-help > [^{]*\{[^}]*padding-right: 50px/.test(read("css/components/guides.css"))));
@@ -169,7 +169,7 @@ ok("homogénéité et animations : feuille finale, sorties animées, nouveautés
 ok("accueil : salutation selon l'heure ; défis et succès : tout récupérer ; mini-jeux renommés Entraînement", () => {
   const h = read("js/home-stories.js"), p = read("js/game/play.js"), m = read("js/game/minigames.js"), r = read("js/router.js");
   assert(["Bonjour", "Bon après-midi", "Bonsoir", "Bonne nuit"].every((x) => h.includes('"' + x + '"')) && /id="home-hello"/.test(read("pages/home.html")) && /home: back\(null\)/.test(r));
-  assert(/data-chal-all/.test(p) && /claimAll\(\)/.test(p) && /data-ac-all/.test(m) && /acAll\(\)/.test(m) && /minijeux: back\("Entraînement"/.test(r));
+  assert(/data-chal-all/.test(p) && /claimAll\(\)/.test(p) && /data-ac-all/.test(read("js/game/achievements.js")) && /acAll\(\)/.test(read("js/game/achievements.js")) && /minijeux: back\("Entraînement"/.test(r));
 });
 ok("visiteurs : page de connexion plein écran, inscription en 6 étapes, catalogue et liens partagés ouverts", () => {
   const h = read("index.src.html"), o = read("js/onboarding.js"), a = read("js/app.js"), rt = read("js/router.js"), home = read("pages/home.html"), seo = read("scripts/build-seo.js");
@@ -186,7 +186,7 @@ ok("invitations e-mail et notifications : même carte au style du site", () => {
   assert(/className = "nudge"/.test(y) && /data-verify-done/.test(y) && /className = "nudge"/.test(p) && /data-push-yes/.test(p) && /\.nudge \{/.test(c) && /css\/components\/nudge\.css/.test(read("index.src.html")));
 });
 ok("cartes : Fusion et Échanges côte à côte, bouton Plus (Albums, Raretés, Ma vitrine, Comprendre les cartes)", () => {
-  const c = read("js/game/cards.js"), r = read("js/router.js"), more = c.slice(c.indexOf("cg-hubbtns cg-more"), c.indexOf("cg-hubbtns cg-duo")), duo = c.slice(c.indexOf("cg-hubbtns cg-duo"), c.indexOf("cg-hubbtns cg-duo") + 1500);
+  const c = read("js/game/cards.js"), r = read("js/router.js"), more = c.slice(c.indexOf("function moreHtml"), c.indexOf("function hubHtml")), duo = c.slice(c.indexOf("function cardsHtml"), c.indexOf("function moreHtml"));
   for (const k of ["#/jouer/albums", "#/jouer/raretes", "#/jouer/vitrine", "data-card-guide"]) assert(more.includes(k) && !duo.includes(k), k);
   assert(duo.indexOf("#/jouer/boutique") < duo.indexOf("#/fusion") && duo.indexOf("#/fusion") < duo.indexOf("#/jouer/echanges") && duo.indexOf("#/jouer/echanges") < duo.indexOf("#/jouer/plus"));
   assert(/plus: "more"/.test(c) && /plus: back\("Plus", CARTES\)/.test(r) && /albums: back\("Albums", PLUS\)/.test(r) && /data-tab="cartes plus albums/.test(read("pages/play.html")));

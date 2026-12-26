@@ -4,7 +4,7 @@
    ========================================================================== */
 
 /* ---- points rouges (récompenses à récupérer) : tuiles de Jouer, onglets et albums ---- */
-:is(.hub-tile, .page-tab, .cg-hb) { --dot-top: .7rem; --dot-side: .7rem; }
+:is(.hub-tile, .page-tab) { --dot-top: .7rem; --dot-side: .7rem; }
 /* chaque pastille au bon endroit : un succès allume « Succès », un défi allume « Défis personnels », et « Défis » s'allume pour les deux */
 html[data-badge-ready] .hub-tile[href="#/succes"],
 html[data-chal-ready] .hub-tile[href="#/jouer/defis"],
@@ -42,7 +42,7 @@ html[data-chal-ready] .page-tabs:not(.play-subtabs) a[href$="/jouer/communaute"]
 /* ---- animations douces partout ---- */
 @media (prefers-reduced-motion: no-preference) {
   :where(a, button, summary, input, select, textarea, [role="button"], [role="tab"], label) { transition: transform .28s cubic-bezier(.22, 1, .36, 1), background-color .28s ease, border-color .28s ease, box-shadow .28s ease, color .22s ease, opacity .28s ease, filter .28s ease; }
-  :where(.hub-tile, .hub-art-tile, .cg-hb, .cg-shopbtn, .cg-gift, .badge-tile, .dk-t, .bl-user, .bgm-pl, .bgm-row, .tcg, .flip, .chip, .page-tab) { transition: transform .32s cubic-bezier(.22, 1, .36, 1), background-color .3s ease, border-color .3s ease, box-shadow .3s ease, opacity .3s ease, filter .3s ease; }
+  :where(.hub-tile, .hub-art-tile, .cg-gift, .badge-tile, .dk-t, .bl-user, .bgm-pl, .bgm-row, .tcg, .flip, .chip, .page-tab) { transition: transform .32s cubic-bezier(.22, 1, .36, 1), background-color .3s ease, border-color .3s ease, box-shadow .3s ease, opacity .3s ease, filter .3s ease; }
   :where(.tcg-overlay, .ac-sheet, .modal-layer, .bl-toast) { transition: opacity .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
   .ac-sheet, .bl-toast { animation: maFadeIn .3s ease both; }
   .bgm-hand { scroll-behavior: smooth; }

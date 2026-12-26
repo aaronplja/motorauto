@@ -20,11 +20,11 @@
   function questHtml(sn) {
     const qs = G.questState(sn);
     const rk = sn.rk || 1, qlist = G.questList(rk);
-    return `${rk > 1 ? `<p class="ssn-rank">${T("Quêtes de saison")} ${G.romanOf(rk)} — ${T("objectifs et récompenses relevés")}</p>` : ""}<ol class="ssn-quests">${qlist.map((q, i) => {
+    return `<ol class="sq">${qlist.map((q, i) => {
       const done = i < sn.q, now = i === sn.q && !qs.done, prog = now ? qs.prog : done ? q.goal : 0, pct = Math.round(100 * prog / q.goal);
-      return `<li class="${done ? "done" : now ? "now" : "todo"}"><i>${done ? "✓" : i + 1}</i><div><b>${T(q.label)}</b><span class="ssn-bar"><u style="width:${pct}%"></u></span><small>${prog} / ${q.goal} · +${q.dust} ${T("cristaux")}</small></div>
+      return `<li class="${done ? "done" : now ? "now" : "todo"}"><i aria-hidden="true">${done ? "✓" : i + 1}</i><div class="sq-t"><b>${T(q.label)}</b>${now ? `<span class="pj-bar"><u style="width:${pct}%"></u></span>` : ""}<small>${done ? T("Terminé") : `${prog} / ${q.goal}`}</small></div><span class="bq-price">+${q.dust}${window.MA.dustIcon(15)}</span>
         ${now && qs.ready ? `<button type="button" class="cta-btn fill-btn" data-ssn-quest>${T("Récupérer")}</button>` : ""}</li>`;
-    }).join("")}<li class="final ${qs.done ? "done" : ""}"><i>★</i><div><b>${T("Récompense finale exclusive")}</b><small>${T("Cadre « Quête de saison », titre « Briseur de quêtes » et")}${rk > 1 ? " (" + G.romanOf(rk) + ")" : ""} ${G.SEASON_QUEST_FINAL.dust} ${T("cristaux")}</small></div></li></ol>`;
+    }).join("")}<li class="final ${qs.done ? "done" : ""}"><i aria-hidden="true">★</i><div class="sq-t"><b>${T("Récompense finale exclusive")}</b><small>${T("Cadre « Quête de saison » et titre « Briseur de quêtes »")}${rk > 1 ? " (" + G.romanOf(rk) + ")" : ""}</small></div><span class="bq-price">+${G.SEASON_QUEST_FINAL.dust}${window.MA.dustIcon(15)}</span></li></ol>`;
   }
   // ------------------------------------------------------------------ cadres et titres, rangés par catégorie avec les conditions
   const CATS = ["Niveau", "Série de connexion", "Jours sur le site", "Packs ouverts", "Cartes", "Campagne", "Défis", "Échanges", "Batailles", "Chrono et circuits", "Classement et clubs", "Saison", "Marques", "Autres succès"];
@@ -104,10 +104,8 @@
     if (!C || !C.user) { el.innerHTML = ""; return; }
     if (!(await ready())) return;
     const info = G.seasonInfo(), sn = seasonState();
-    el.innerHTML = `<section class="ssn ssn-quests-sec" aria-label="${T("Défis de saison")}">
-      <header class="ssn-head"><div><small>${T("Saison")} ${info.n}</small><h2>${T("Défis de saison")}</h2><p>${T("Des défis enchaînés pendant tout le mois, avec une récompense finale exclusive.")}</p></div>
-        <div class="ssn-left"><b>${info.daysLeft}</b><small>${T(info.daysLeft > 1 ? "jours restants" : "jour restant")}</small></div></header>
-      ${questHtml(sn)}</section>`;
+    el.innerHTML = `<section class="bq-s pj-ssn"><header class="bq-h"><h2>${T("Défis de saison")}${(sn.rk || 1) > 1 ? " " + G.romanOf(sn.rk) : ""}</h2><span class="bq-clock"><b>${info.daysLeft}</b> ${T(info.daysLeft > 1 ? "jours restants" : "jour restant")}</span></header>
+      <p class="pj-lead">${T("À faire dans l'ordre, tout au long du mois.")}</p>${questHtml(sn)}</section>`;
   }
   /** « Cadres et titres » : dans Jouer › Défis › Cadres et titres */
   async function drawCosm() {

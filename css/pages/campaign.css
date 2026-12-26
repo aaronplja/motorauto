@@ -90,7 +90,6 @@
 .cp-timer i { display: block; height: 100%; width: 100%; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .cp-timer i { transition: none !important; } }
 
-
 /* ===== Barre du haut : 3 boutons (recherche, notifications, menu) ; PRO, « ? », ambiance et réglages vivent dans le menu ===== */
 html .app-header .header-actions #pro-btn, html .app-header .header-actions #guide-btn, html .app-header .header-actions #theme-btn,
 html .app-header .header-actions #admin-gear-container, html .app-header .header-actions .admin-gear { display: none !important; }
@@ -120,14 +119,8 @@ html .app-header .header-actions #spot-btn { display: inline-grid; place-items: 
 html .cp-minis > .hub-tile.hub-art-tile { min-height: 7.6rem; }
 
 /* Succès : récompenses à récupérer en surbrillance */
-.ac-tile.ac-claim { position: relative; filter: none; opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated)); box-shadow: 0 0 0 2px var(--accent), 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent); animation: acGlow 2.2s ease-in-out infinite; }
-.ac-tile.ac-claim small { color: var(--accent); font-weight: 800; }
-.ac-tile.ac-claim::after { content: ""; position: absolute; top: .6rem; right: .6rem; width: 11px; height: 11px; border-radius: 50%; background: #e5322d; }
-.chip .ac-n { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: .3rem; padding: 0 .3rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .75rem; }
-@keyframes acGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 8px 20px -12px color-mix(in srgb, var(--accent) 60%, transparent); } 50% { box-shadow: 0 0 0 3px var(--accent), 0 12px 30px -8px color-mix(in srgb, var(--accent) 85%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .ac-tile.ac-claim { animation: none; } }
 
-.chip.active .ac-n{background:var(--on-accent,#fff);color:var(--accent)}
+@keyframes acGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 8px 20px -12px color-mix(in srgb, var(--accent) 60%, transparent); } 50% { box-shadow: 0 0 0 3px var(--accent), 0 12px 30px -8px color-mix(in srgb, var(--accent) 85%, transparent); } }
 
 /* ---- Cadres et titres : catégories, "?" de condition */
 .cos-cats{display:grid;gap:.6rem;margin-top:.8rem}

@@ -43,78 +43,73 @@
     return { car, t0: S.t100 || 0, T: S.t400 || 0, kg: sp.kg + 0, est: sp.est, hp: sp.hp, S };
   }
 
-  // ------------------------------------------------------------------ recherche de voiture
-  function openSheet(slot) {
-    closeSheet();
-    const wrap = document.createElement("div"); wrap.className = "duel-sheet"; wrap.id = "duel-sheet";
-    wrap.innerHTML = `<div class="duel-sheet-box" role="dialog" aria-label="Choisir une voiture"><div class="duel-sheet-head"><input type="search" id="duel-q" placeholder="Rechercher une marque, un modèle, un pilote…" autocomplete="off" aria-label="Rechercher une voiture"><button type="button" class="icon-btn" data-sheet-close aria-label="Fermer">✕</button></div><div class="duel-sheet-list" id="duel-list"></div></div>`;
-    document.body.appendChild(wrap);
-    const input = wrap.querySelector("#duel-q"), list = wrap.querySelector("#duel-list");
-    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    const all = () => [...comm, ...C.cars];
+  // ------------------------------------------------------------------ choix d'une voiture : fenêtre au centre
+  let where = "all";
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function pickCar(slot) {
+    const o = window.MAShop.pop(T("Choisir une voiture"), `<h2>${T(slot === "a" ? "Voiture 1" : "Voiture 2")}</h2><label class="du-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.500 20.500 16 16"/></svg><input type="search" id="duel-q" placeholder="${T("Marque, modèle, pilote…")}" autocomplete="off" aria-label="${T("Rechercher une voiture")}"></label>
+      <div class="du-ch" role="group" aria-label="${T("Origine")}">${[["all", "Toutes"], ["cat", "Catalogue"], ["com", "Communauté"]].map(([k, l]) => `<button type="button" class="fx-chip" data-du-from="${k}">${T(l)}</button>`).join("")}</div><div class="du-list" id="duel-list"></div>`, "wide du-pop");
+    const input = o.querySelector("#duel-q"), list = o.querySelector("#duel-list");
     const paint = () => {
-      const q = norm(input.value).split(/\s+/).filter(Boolean);
-      const res = all().filter((c) => !q.length || q.every((w) => norm(c.brand + " " + c.model + " " + c.years + " " + c.category).includes(w))).slice(0, 60);
-      list.innerHTML = res.length ? res.map((c) => `<button type="button" class="duel-opt" data-pick="${C.esc(c.id)}"><img src="${C.esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car"><span><b>${C.esc(label(c))}</b><small>${C.esc(c.years || "")} · ${c.stats.power || "?"} ch${c.community ? " · communauté" : ""}</small></span></button>`).join("") : `<p class="empty-note">Aucune voiture trouvée.</p>`;
+      const q = norm(input.value).split(/\s+/).filter(Boolean), src = where === "cat" ? C.cars : where === "com" ? comm : [...comm, ...C.cars];
+      const res = src.filter((c) => q.every((w) => norm(c.brand + " " + c.model + " " + c.years + " " + c.category).includes(w))).slice(0, 60);
+      o.querySelectorAll("[data-du-from]").forEach((b) => { const on = b.dataset.duFrom === where; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      list.innerHTML = res.length ? res.map((c) => `<button type="button" class="du-opt${c.id === st[slot] ? " on" : ""}" data-pick="${C.esc(c.id)}">${photo(c)}<span><b data-no-i18n>${C.esc(label(c))}</b><small>${C.esc(c.years || "")} · ${c.stats.power || "?"} ch</small></span></button>`).join("") : `<p class="bq-ab">${T("Aucune voiture trouvée.")}</p>`;
+      list.scrollTop = 0;
     };
     input.addEventListener("input", paint); paint();
-    wrap.addEventListener("click", (e) => {
-      if (e.target === wrap || e.target.closest("[data-sheet-close]")) { closeSheet(); return; }
+    o.addEventListener("click", (e) => {
+      const f = e.target.closest("[data-du-from]"); if (f) { where = f.dataset.duFrom; paint(); return; }
       const p = e.target.closest("[data-pick]"); if (!p) return;
-      st[slot] = p.dataset.pick; closeSheet(); go();
+      st[slot] = p.dataset.pick; o.close(); go();
     });
-    setTimeout(() => input.focus(), 50);
+    if (window.matchMedia && window.matchMedia("(hover: hover)").matches) input.focus();   // au téléphone, le clavier ne cache pas la liste
   }
-  function closeSheet() { const s = document.getElementById("duel-sheet"); if (s) s.remove(); }
   function go() { C.Router.go({ name: "duel", params: { a: st.a, b: st.b } }); }
 
-  // ------------------------------------------------------------------ page duel
-  function slot(car, which, S) {
-    const sp = specOf(car);
-    return `<button type="button" class="duel-slot" data-slot="${which}" aria-label="Changer la voiture ${which === "a" ? "A" : "B"}"><span class="duel-slot-tag">${which === "a" ? "A" : "B"}</span><img src="${C.esc(C.safeUrl(car.image) || "")}" alt="" data-fallback="car" draggable="false"><b>${C.esc(label(car))}</b><small>${nf(sp.hp)} ch · ${nf(sp.kg)} kg${sp.est ? " ≈" : ""} · ${({ F: "traction", R: "propulsion", A: "4×4", M: "moteur central" })[sp.drive] || ""}</small><em>Changer</em></button>`;
-  }
-  const chips = (key, items, cur) => items.map(([v, l]) => `<button type="button" class="seg-btn ${cur === v ? "active" : ""}" data-opt="${key}" data-val="${v}">${l}</button>`).join("");
-  function lane(car, idx) {
-    return `<div class="duel-lane" data-lane="${idx}"><div class="duel-car" id="dc${idx}"><img src="${C.esc(C.safeUrl(car.image) || "")}" alt="" data-fallback="car" draggable="false"><span class="duel-flag">${C.esc(label(car))}</span></div><span class="duel-line" aria-hidden="true"></span></div>`;
-  }
+  // ------------------------------------------------------------------ page : les deux voitures, les réglages, la piste, le verdict, la comparaison
+  const $ = (id) => document.getElementById(id), T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
+  const photo = (c) => `<img src="${C.esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car" draggable="false">`;
+  const GROUPS = [["mode", "Épreuve", [["100", "0-100", "km/h"], ["200", "0-200", "km/h"], ["400", "400 m", "départ arrêté"], ["1000", "1000 m", "départ arrêté"]]], ["surface", "Sol", [["dry", "Sec"], ["wet", "Mouillé"], ["dirt", "Terre"], ["snow", "Neige"]]], ["driver", "Pilote", [["amateur", "Amateur"], ["normal", "Normal"], ["pro", "Pro"]]]];
+  const DRIVE = { F: "Traction", R: "Propulsion", A: "4×4", M: "Moteur central" };
   const tm = (S) => S[MODES[st.mode][1]];
-  async function render() {
-    const root = document.getElementById("duel-root"); if (!root) return;
-    cancelAnimationFrame(raf);
-    const ca = findCar(st.a) || C.cars[0], cb = findCar(st.b) || C.cars[1];
-    st.a = ca.id; st.b = cb.id;
-    const opt = { surface: st.surface, driver: st.driver };
-    SA = E().simulate(specOf(ca), opt); SB = E().simulate(specOf(cb), opt);
-    root.innerHTML = `<div class="duel-pickers">${slot(ca, "a")}<span class="duel-vs">VS</span>${slot(cb, "b")}</div>
-      <div class="duel-tools"><button type="button" class="btn-ghost compact-btn" id="duel-swap">⇄ Inverser</button><button type="button" class="btn-ghost compact-btn" id="duel-rand">🎲 Au hasard</button></div>
-      <div class="duel-opts"><div class="seg-switch" role="group" aria-label="Épreuve">${chips("mode", Object.entries(MODES).map(([k, v]) => [k, v[0]]), st.mode)}</div>
-        <div class="seg-switch" role="group" aria-label="Sol">${chips("surface", [["dry", "Asphalte sec"], ["wet", "Asphalte mouillé"], ["dirt", "Terre"], ["snow", "Neige"]], st.surface)}</div>
-        <div class="seg-switch" role="group" aria-label="Pilote">${chips("driver", [["amateur", "Amateur"], ["normal", "Normal"], ["pro", "Pro"]], st.driver)}</div></div>
-      <div class="duel-track" id="duel-track" data-surface="${st.surface}" aria-label="Piste de course">${lane(ca, 0)}${lane(cb, 1)}</div>
-      <div class="duel-hud"><div id="dh0"><b>0</b><small>km/h</small><span class="duel-gear" id="dg0">N</span><i class="duel-rpm"><u id="dr0"></u></i></div><div class="duel-clock" id="duel-clock">0,00 s</div><div id="dh1"><b>0</b><small>km/h</small><span class="duel-gear" id="dg1">N</span><i class="duel-rpm"><u id="dr1"></u></i></div></div>
-      <div class="duel-actions"><button type="button" class="cta-btn fill-btn" id="duel-go">🏁 Lancer la course</button><button type="button" class="cta-btn btn-ghost" id="duel-share" hidden>Partager le résultat</button></div>
-      <div id="duel-result" class="duel-result" aria-live="polite"></div>
-      <div id="duel-detail"></div>`;
-    place(0);
-    detail();
+  const side = (i) => { const c = window.MAEmoji && window.MAEmoji.car; return c ? `<svg class="du-car" id="dc${i}" viewBox="50 122 575 218" aria-hidden="true"><g transform="translate(675 0) scale(-1 1)"><path class="bo" d="${c.body}"/><path class="gl" d="${c.win}"/>${c.wheels.map((w) => `<circle class="ty" cx="${w[0]}" cy="${w[1]}" r="${c.wr}"/><circle class="ri" cx="${w[0]}" cy="${w[1]}" r="${c.hr}"/>`).join("")}</g></svg>` : `<i class="du-car" id="dc${i}"></i>`; };
+  const slot = (car, k) => { const sp = specOf(car); return `<button type="button" class="du-slot ${k}" data-slot="${k}" aria-label="${T("Changer")} : ${C.esc(label(car))}"><span class="du-ph">${photo(car)}</span><span class="du-n"><small data-no-i18n>${C.esc(car.brand || "")}</small><b data-no-i18n>${C.esc(shortModel(car))}</b><em>${nf(sp.hp)} ch · ${nf(sp.kg)} kg</em><u>${T("Changer")}</u></span></button>`; };
+  const lane = (car, i) => `<div class="du-lane ${i ? "b" : "a"}"><div class="du-lh"><b data-no-i18n>${C.esc(label(car))}</b><span id="dg${i}" class="du-gear">N</span><strong><span id="dv${i}">0</span><small>km/h</small></strong></div><div class="du-road">${side(i)}<i class="du-line" aria-hidden="true"></i></div><span class="du-rpm" aria-hidden="true"><u id="dr${i}"></u></span></div>`;
+  const cars = () => [findCar(st.a), findCar(st.b)];
+  function render() {
+    const root = $("duel-root"); if (!root) return; stop();
+    const ca = findCar(st.a) || C.cars[0], cb = findCar(st.b) || C.cars[1]; st.a = ca.id; st.b = cb.id;
+    root.innerHTML = `<div class="bq pj du"><section class="du-vs">${slot(ca, "a")}<span class="du-x" aria-hidden="true">VS</span>${slot(cb, "b")}
+        <div class="du-tools"><button type="button" class="fx-chip" id="duel-swap">${T("Inverser")}</button><button type="button" class="fx-chip" id="duel-rand">${T("Au hasard")}</button></div></section>
+      <section class="bq-s du-set">${GROUPS.map(([k, t, l]) => `<div class="du-g"><h2>${T(t)}</h2><div class="du-${k === "mode" ? "m" : "ch"}" role="group" aria-label="${T(t)}">${l.map((o) => `<button type="button" class="${k === "mode" ? "" : "fx-chip"}" data-opt="${k}" data-val="${o[0]}"><b>${T(o[1])}</b>${o[2] ? `<small>${T(o[2])}</small>` : ""}</button>`).join("")}</div></div>`).join("")}</section>
+      <section class="du-race" id="du-race"><header><span class="du-lights" id="du-lights" aria-hidden="true"><i></i><i></i><i></i></span><b id="duel-clock">0,00 s</b></header>${lane(ca, 0)}${lane(cb, 1)}<button type="button" class="cta-btn fill-btn" id="duel-go"></button></section>
+      <div id="duel-result" aria-live="polite" hidden></div><div id="duel-detail" class="bq"></div></div>`;
+    paint();
   }
+  /** réglages, calcul, piste remise au départ et tableau : sans toucher aux photos */
+  function paint() {
+    stop(); const [ca, cb] = cars(), opt = { surface: st.surface, driver: st.driver };
+    SA = E().simulate(specOf(ca), opt); SB = E().simulate(specOf(cb), opt); last = null;
+    document.querySelectorAll("#duel-root [data-opt]").forEach((b) => { const on = st[b.dataset.opt] === b.dataset.val; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("du-race").dataset.surface = st.surface; $("duel-result").hidden = true; $("duel-go").textContent = T("Lancer la course"); place(0); detail();
+  }
+
+  // ------------------------------------------------------------------ comparaison
   const fmt = (v, d, u) => (v == null || !isFinite(v) ? "—" : nf(v, d) + (u ? " " + u : ""));
-  function drow(l, x, y, better) { const bx = better === 0 ? " class=\"win\"" : "", by = better === 1 ? " class=\"win\"" : ""; return `<div class="duel-row"><span${bx}>${x}</span><b>${l}</b><span${by}>${y}</span></div>`; }
-  function cmp(x, y, low) { if (x == null || y == null) return x == null && y == null ? -1 : x == null ? 1 : 0; if (Math.abs(x - y) < 1e-6) return -1; return (x < y) === !!low ? 0 : 1; }
+  /** une mesure : deux barres qui partent du centre ; la meilleure valeur est en gras */
+  function row(l, x, y, d, u, low) {
+    const ok = (v) => v != null && isFinite(v) && v > 0, best = !ok(x) || !ok(y) ? (ok(x) ? 0 : ok(y) ? 1 : -1) : fmt(x, d) === fmt(y, d) ? -1 : (x < y) === !!low ? 0 : 1, top = Math.max(ok(x) ? x : 0, ok(y) ? y : 0) || 1, w = (v) => (ok(v) ? Math.max(4, (v / top) * 100) : 0);
+    return `<div class="du-r"><span class="${best === 0 ? "win" : ""}">${fmt(x, d, u)}</span><b>${T(l)}</b><span class="${best === 1 ? "win" : ""}">${fmt(y, d, u)}</span><i class="a" aria-hidden="true"><u style="width:${w(x)}%"></u></i><i class="b" aria-hidden="true"><u style="width:${w(y)}%"></u></i></div>`;
+  }
+  const text = (l, x, y) => `<div class="du-r t"><span>${x}</span><b>${T(l)}</b><span>${y}</span></div>`;
   function detail() {
-    const box = document.getElementById("duel-detail"); if (!box) return;
-    const ca = findCar(st.a), cb = findCar(st.b), pa = specOf(ca), pb = specOf(cb);
-    const R = (l, k, d, u, low) => drow(l, fmt(SA[k], d, u), fmt(SB[k], d, u), cmp(SA[k], SB[k], low));
-    const kindTxt = (S) => `${S.gears} rapports · ${S.shiftKind}`;
-    box.innerHTML = `<div class="duel-table">
-      ${drow("Puissance", nf(pa.hp) + " ch", nf(pb.hp) + " ch", cmp(pa.hp, pb.hp, false))}
-      ${drow("Poids" + (pa.est || pb.est ? " (≈)" : ""), nf(pa.kg) + " kg", nf(pb.kg) + " kg", cmp(pa.kg, pb.kg, true))}
-      ${drow("Poids / puissance", nf(pa.kg / pa.hp, 1) + " kg/ch", nf(pb.kg / pb.hp, 1) + " kg/ch", cmp(pa.kg / pa.hp, pb.kg / pb.hp, true))}
-      ${drow("Boîte (estimée)", kindTxt(SA), kindTxt(SB), -1)}
-      ${R("0 → 100 km/h", "t100", 2, "s", true)}${R("0 → 200 km/h", "t200", 1, "s", true)}${R("400 m D.A.", "t400", 2, "s", true)}${R("Vitesse à la fin des 400 m", "v400", 0, "km/h", false)}${R("1000 m D.A.", "t1000", 1, "s", true)}${R("Vitesse maxi", "vmax", 0, "km/h", false)}
-    </div>
-    <div class="duel-why"><h3>Pourquoi ce résultat ?</h3><ul>${why(ca, cb).map((t) => `<li>${t}</li>`).join("")}</ul></div>
-    <p class="lap-meta">Simulation : puissance sur la plage de régime, passages de rapports (${st.driver === "amateur" ? "pilote amateur : passages plus lents" : st.driver === "pro" ? "pilote pro : passages rapides" : "pilote normal"}), adhérence selon la transmission et le sol, traînée calée sur la vitesse maxi publiée et départ calé sur le 0-100 publié. Les poids et le nombre de rapports sont des estimations : ce n'est pas un chrono officiel.</p>`;
+    const [ca, cb] = cars(), pa = specOf(ca), pb = specOf(cb), R = (l, k, d, u, low) => row(l, SA[k], SB[k], d, u, low), est = pa.est || pb.est ? " (≈)" : "";
+    $("duel-detail").innerHTML = `<section class="bq-s"><header class="bq-h"><h2>${T("Comparaison")}</h2></header><div class="du-cmp"><div class="du-top"><b class="a" data-no-i18n>${C.esc(shortModel(ca))}</b><b class="b" data-no-i18n>${C.esc(shortModel(cb))}</b></div>
+        ${row("Puissance", pa.hp, pb.hp, 0, "ch", false)}${row(T("Poids") + est, pa.kg, pb.kg, 0, "kg", true)}${row("Poids / puissance", pa.kg / pa.hp, pb.kg / pb.hp, 1, "kg/ch", true)}${R("0 → 100 km/h", "t100", 2, "s", true)}${R("0 → 200 km/h", "t200", 1, "s", true)}${R("400 m D.A.", "t400", 2, "s", true)}${R("Vitesse aux 400 m", "v400", 0, "km/h", false)}${R("1000 m D.A.", "t1000", 1, "s", true)}${R("Vitesse maxi", "vmax", 0, "km/h", false)}
+        ${text("Transmission", T(DRIVE[pa.drive] || "—"), T(DRIVE[pb.drive] || "—"))}${text("Boîte (estimée)", `${SA.gears} ${T("rapports")} · ${SA.shiftKind}`, `${SB.gears} ${T("rapports")} · ${SB.shiftKind}`)}</div></section>
+      <section class="bq-s"><header class="bq-h"><h2>${T("Pourquoi ce résultat ?")}</h2></header><ul class="du-why">${why(ca, cb).map((t) => `<li>${t}</li>`).join("")}</ul>
+        <p class="pj-lead">${T("Simulation à partir du 0-100 et de la vitesse maxi publiés. Les poids et le nombre de rapports sont des estimations : ce n'est pas un chrono officiel.")}</p></section>`;
   }
   function why(ca, cb) {
     const out = [], nm = [label(ca), label(cb)], S = [SA, SB], sp = [specOf(ca), specOf(cb)];
@@ -147,59 +142,43 @@
     return out;
   }
 
-  // ------------------------------------------------------------------ animation
-  function frameFor(S, t) { return E().at(S, t); }
-  function endDist(S) { const T = tm(S); return T == null ? null : E().at(S, T).x; }
+  // ------------------------------------------------------------------ course
+  let timer = 0, last = null;
+  const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || document.documentElement.dataset.anim === "reduced";
+  function stop() { cancelAnimationFrame(raf); clearTimeout(timer); const r = $("du-race"), b = $("duel-go"); if (r) r.classList.remove("run"); if (b) b.disabled = false; lights(0); }
+  /** 0 : éteints ; 1 à 3 : rouges ; 4 : vert */
+  function lights(n) { const l = $("du-lights"); if (l) { l.dataset.n = n; Array.from(l.children).forEach((x, i) => { x.className = n === 4 ? "go" : i < n ? "on" : ""; }); } }
   function place(t) {
-    const dA = endDist(SA), dB = endDist(SB), D = st.mode === "100" || st.mode === "200" ? Math.max(dA || 0, dB || 0) || 1 : (st.mode === "400" ? 400 : 1000);
+    const end = (S) => { const T_ = tm(S); return T_ == null ? 0 : E().at(S, T_).x; };
+    const D = st.mode === "400" || st.mode === "1000" ? Number(st.mode) : Math.max(end(SA), end(SB)) || 1;
     [SA, SB].forEach((S, i) => {
-      const el = document.getElementById("dc" + i); if (!el) return;
-      const T = tm(S), tt = T == null ? t : Math.min(t, T), f = frameFor(S, tt);
-      // la voiture continue de rouler jusqu'à la ligne d'arrivée commune (en 0→100 / 0→200 km/h chacune atteint la vitesse à une distance différente)
-      const fp = frameFor(S, t);
-      el.style.setProperty("--pos", Math.min(1, Math.max(f.x, fp.x) / D));
-      const h = document.querySelector("#dh" + i + " b"); if (h) h.textContent = Math.round(f.v);
-      const g = document.getElementById("dg" + i); if (g) g.textContent = t <= 0 ? "N" : f.g;
-      const r = document.getElementById("dr" + i); if (r) r.style.width = Math.round(f.r * 100) + "%";
+      const T_ = tm(S), f = E().at(S, T_ == null ? t : Math.min(t, T_)), x = E().at(S, t).x;   // la voiture roule jusqu'à la ligne commune
+      const car = $("dc" + i); if (!car) return; car.style.setProperty("--pos", Math.min(1, Math.max(f.x, x) / D));
+      $("dv" + i).textContent = Math.round(f.v); $("dg" + i).textContent = t <= 0 ? "N" : f.g; $("dr" + i).style.transform = `scaleX(${t <= 0 ? 0 : f.r.toFixed(3)})`;
     });
-    const ck = document.getElementById("duel-clock"); if (ck) ck.textContent = nf(t, 2) + " s";
+    const ck = $("duel-clock"); if (ck) ck.textContent = nf(t, 2) + " s";
   }
-  let last = null;
   function run() {
-    cancelAnimationFrame(raf);
-    const goBtn = document.getElementById("duel-go"), res = document.getElementById("duel-result");
-    res.textContent = ""; document.getElementById("duel-share").hidden = true;
-    const tA = tm(SA), tB = tm(SB), end = Math.max(tA || 0, tB || 0) || Math.max(...[SA, SB].map((S) => S.samples.t[S.samples.t.length - 1] || 8));
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const speed = reduced ? 12 : Math.max(1.4, end / 8);
-    let t0 = null, countdown = 3; goBtn.disabled = true; place(0);
-    const lights = document.getElementById("duel-clock");
-    const tick = () => {
-      if (countdown > 0) { lights.textContent = "🔴".repeat(4 - countdown) + "⚫".repeat(countdown - 1); countdown--; setTimeout(tick, reduced ? 50 : 650); return; }
-      lights.textContent = "🟢 GO !";
-      const step = (ts) => { if (t0 === null) t0 = ts; const t = Math.min(end, ((ts - t0) / 1000) * speed); place(t); if (t < end) raf = requestAnimationFrame(step); else finish(tA, tB); };
-      raf = requestAnimationFrame(step);
-    };
+    stop(); $("duel-result").hidden = true; $("duel-go").disabled = true; place(0);
+    const tA = tm(SA), tB = tm(SB), end = Math.max(tA || 0, tB || 0) || Math.max(...[SA, SB].map((S) => S.samples.t[S.samples.t.length - 1] || 8)), speed = reduced() ? 12 : Math.max(1.4, end / 8);
+    let n = 0, t0 = null;
+    const r = $("du-race").getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) $("du-race").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+    const step = (ts) => { if (!$("du-race")) return; if (t0 === null) t0 = ts; const t = Math.min(end, ((ts - t0) / 1000) * speed); place(t); if (t < end) raf = requestAnimationFrame(step); else finish(tA, tB); };
+    const tick = () => { n++; lights(n); if (n < 4) { timer = setTimeout(tick, reduced() ? 50 : 650); return; } $("du-race").classList.add("run"); raf = requestAnimationFrame(step); };
     tick();
   }
   function finish(tA, tB) {
     document.dispatchEvent(new CustomEvent("ma:duel-done"));
-    const res = document.getElementById("duel-result"), btn = document.getElementById("duel-go"), ca = findCar(st.a), cb = findCar(st.b);
-    btn.disabled = false; btn.textContent = "↻ Rejouer";
-    const aOK = tA != null, bOK = tB != null;
-    [[0, aOK], [1, bOK]].forEach(([i, ok]) => { const el = document.getElementById("dc" + i); if (el && ok) el.style.setProperty("--pos", 1); });   // les deux voitures finissent pile sur la ligne
-    const win = !aOK && !bOK ? -1 : !bOK ? 0 : !aOK ? 1 : tA === tB ? -1 : tA < tB ? 0 : 1;
+    const [ca, cb] = cars(), aOK = tA != null, bOK = tB != null, win = !aOK && !bOK ? -1 : !bOK ? 0 : !aOK ? 1 : tA === tB ? -1 : tA < tB ? 0 : 1, w = win === 1 ? cb : ca, res = $("duel-result");
+    $("du-race").classList.remove("run"); $("duel-go").disabled = false; $("duel-go").textContent = T("Rejouer"); [aOK, bOK].forEach((ok, i) => { if (ok) $("dc" + i).style.setProperty("--pos", 1); });   // les deux finissent sur la ligne
     last = { a: ca, b: cb, tA: aOK ? tA : 99, tB: bOK ? tB : 99, win, mode: st.mode };
-    if (win < 0) res.innerHTML = `<b>${aOK ? "Égalité parfaite !" : "Aucune ne va au bout de l'épreuve."}</b>`;
-    else if (!aOK || !bOK) res.innerHTML = `<b>🏆 ${C.esc(label(win === 0 ? ca : cb))}</b> gagne : l'autre n'atteint pas l'objectif.`;
-    else {
-      const tw = Math.min(tA, tB), gapM = Math.abs(E().at(SA, tw).x - E().at(SB, tw).x);
-      res.innerHTML = `<b>🏆 ${C.esc(label(win === 0 ? ca : cb))}</b> gagne (${MODES[st.mode][0]}) avec <b>${nf(Math.abs(tA - tB), 2)} s</b> d'avance (≈ ${nf(gapM, 0)} m)<br><small>${nf(tA, 2)} s contre ${nf(tB, 2)} s</small>`;
-    }
-    document.getElementById("duel-share").hidden = false;
-    document.getElementById("duel-clock").textContent = nf(Math.max(tA || 0, tB || 0), 2) + " s";
+    const tw = Math.min(aOK ? tA : 99, bOK ? tB : 99), gap = aOK && bOK ? Math.abs(E().at(SA, tw).x - E().at(SB, tw).x) : 0;
+    const say = win < 0 ? (aOK ? T("Les deux passent la ligne en même temps.") : T("Aucune ne va au bout de l'épreuve.")) : !aOK || !bOK ? T("L'autre n'atteint pas l'objectif.") : `<b>${nf(Math.abs(tA - tB), 2)} s</b> ${T("d'avance")} (≈ ${nf(gap, 0)} m)`;
+    res.innerHTML = `<section class="du-win ${win === 1 ? "b" : "a"}">${win < 0 ? "" : `<span class="du-ph">${photo(w)}</span>`}<div><small>${T(win < 0 ? "Résultat" : "Gagnante")}</small><h2 ${win < 0 ? "" : "data-no-i18n"}>${win < 0 ? T(aOK ? "Égalité parfaite" : "Pas de gagnante") : C.esc(label(w))}</h2><p>${say}</p>
+      <dl><div class="${win === 0 ? "win" : ""}"><dt data-no-i18n>${C.esc(shortModel(ca))}</dt><dd>${fmt(tA, 2, "s")}</dd></div><div class="${win === 1 ? "win" : ""}"><dt data-no-i18n>${C.esc(shortModel(cb))}</dt><dd>${fmt(tB, 2, "s")}</dd></div></dl>
+      <button type="button" class="cta-btn btn-ghost" id="duel-share">${T("Partager le résultat")}</button></div></section>`;
+    res.hidden = false; $("duel-clock").textContent = nf(Math.max(tA || 0, tB || 0), 2) + " s";
   }
-  function shareResult() { if (last && window.MAShare) window.MAShare.duelImage(last); }
 
   // ------------------------------------------------------------------ comparateur : courbes estimées
   function curve(car) {
@@ -251,16 +230,16 @@
     } });
     document.addEventListener("ma:compare-opened", (e) => compareExtras(e.detail.cars));
     document.addEventListener("click", (e) => {
-      const o = e.target.closest("[data-opt]");
-      if (o && document.getElementById("duel-root").contains(o)) { st[o.dataset.opt] = o.dataset.val; render(); return; }
-      const s = e.target.closest("[data-slot]"); if (s) { openSheet(s.dataset.slot); return; }
-      if (e.target.closest("#duel-swap")) { const t = st.a; st.a = st.b; st.b = t; go(); return; }
-      if (e.target.closest("#duel-rand")) { const pool = C.cars; st.a = pool[Math.floor(Math.random() * pool.length)].id; st.b = pool[Math.floor(Math.random() * pool.length)].id; go(); return; }
-      if (e.target.closest("#duel-go")) { run(); return; }
-      if (e.target.closest("#duel-share")) { shareResult(); return; }
-      if (e.target.closest("[data-close-compare]")) { const b = document.getElementById("close-compare-modal"); if (b) b.click(); }
+      const t = e.target; if (!t.closest) return;
+      if (t.closest("[data-close-compare]")) { const b = $("close-compare-modal"); if (b) b.click(); return; }
+      if (!t.closest("#duel-root")) return; let b;
+      if ((b = t.closest("[data-opt]"))) { st[b.dataset.opt] = b.dataset.val; paint(); }
+      else if ((b = t.closest("[data-slot]"))) pickCar(b.dataset.slot);
+      else if (t.closest("#duel-swap")) { const x = st.a; st.a = st.b; st.b = x; go(); }
+      else if (t.closest("#duel-rand")) { const l = C.cars, r = () => l[Math.floor(Math.random() * l.length)].id; st.a = r(); do st.b = r(); while (st.b === st.a && l.length > 1); go(); }
+      else if (t.closest("#duel-go")) run();
+      else if (t.closest("#duel-share") && last && window.MAShare) window.MAShare.duelImage(last);
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
-    document.addEventListener("ma:route", (e) => { if (e.detail.name !== "duel") { cancelAnimationFrame(raf); closeSheet(); } });
+    document.addEventListener("ma:route", (e) => { if (e.detail.name !== "duel") stop(); });
   });
 })();

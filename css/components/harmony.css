@@ -3,9 +3,9 @@
 html :is(.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, .qz-tabs button.on, .page-tabs .page-tab.active, .cp-lv button.on, .cp-lv [aria-pressed="true"]) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #fff) !important; box-shadow: none !important; }
 html :is(.seg-btn.active, .chip.active, .filter-pill.active, .pro-tab.active) :is(svg, i, small, span):not(.ac-n):not([class*="logo"]) { color: inherit; }
 /* 2. tuiles et boutons illustrés : même surface claire, même ombre, mêmes titres */
-html :is(.cg-hubbtns .cg-shopbtn.cg-artbtn, button.cg-shopbtn.cg-artbtn.cg-ratesbtn, .cg-hb.cg-hb-art, .cg-free .cg-gift.cg-gift-art, .cg-free .cg-gift.cg-gift-art.ready, .cg-album, .salon-btn, .pub-posts) { background: var(--bg-surface); box-shadow: var(--st-shadow); }
-html :is(.cg-hubbtns .cg-shopbtn.cg-artbtn, button.cg-shopbtn.cg-artbtn.cg-ratesbtn, .cg-hb, .cg-free .cg-gift, .cg-album, .hub-tile, .cg-block) { border-radius: 24px; }
-html .hub-tile .hub-txt b, html .cg-hb.cg-hb-art b { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.12; overflow-wrap: break-word; } html .hub-tile .hub-txt b { font-size: clamp(1.02rem, 4.6vw, 1.45rem); } html .hub-tile.hub-full .hub-txt b { font-size: clamp(1.2rem, 5.6vw, 1.6rem); }
+html :is(.cg-free .cg-gift.cg-gift-art, .cg-free .cg-gift.cg-gift-art.ready, .cg-album, .salon-btn, .pub-posts) { background: var(--bg-surface); box-shadow: var(--st-shadow); }
+html :is(.cg-free .cg-gift, .cg-album, .hub-tile, .cg-block) { border-radius: 24px; }
+html .hub-tile .hub-txt b{ font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.12; overflow-wrap: break-word; } html .hub-tile .hub-txt b { font-size: clamp(1.02rem, 4.6vw, 1.45rem); } html .hub-tile.hub-full .hub-txt b { font-size: clamp(1.2rem, 5.6vw, 1.6rem); }
 /* 3. pages vides : même carte que le fil de l'accueil */
 html :is(.empty-note, .empty-state, .mkt-empty):not(.small):not(.todo-clear):not(.tcg-empty) { padding: 2.2rem 1.3rem; border: 1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent); border-radius: 24px; background: var(--bg-surface); color: var(--color-secondary); font-size: 1rem; line-height: 1.5; } html :is(.empty-note .empty-note, .empty-state .empty-note) { padding: 0; border: 0; background: none; }
 /* 4. champs : saisies et listes déroulantes identiques */
@@ -38,7 +38,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
   html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel)[hidden] { animation: none; opacity: 0; translate: 0 -10px; scale: .97; pointer-events: none; }   /* animation: none : sinon l'animation d'ouverture repartait à la fermeture (le panneau réapparaissait un instant) */
   html:not([data-anim="reduced"]) :is(.compare-tray, #ob-cta, .nudge)[hidden] { opacity: 0; translate: 0 26px; pointer-events: none; }
   @starting-style { html:not([data-anim="reduced"]) :is(.notif-panel, .combo-pop, .ui-more-pop, .mention-pop, .adv-panel):not([hidden]) { opacity: 0; translate: 0 -10px; scale: .97; } html:not([data-anim="reduced"]) :is(.compare-tray, #ob-cta):not([hidden]) { opacity: 0; translate: 0 26px; } }
-  .ma-confirm { animation: maFadeIn .2s ease both; } .ma-confirm-box, .ac-sheet > .ac-card, .fz-overlay > *, .duel-sheet > * { animation: maPop .34s cubic-bezier(.2, .9, .25, 1.1) both; }
+  .ma-confirm { animation: maFadeIn .2s ease both; } .ma-confirm-box, .ac-sheet > .ac-card, .fz-overlay > * { animation: maPop .34s cubic-bezier(.2, .9, .25, 1.1) both; }
   .po, .nw-item, .nw-old, .tr-row, .eng-card { animation: maRise .4s cubic-bezier(.22, 1, .36, 1) both; } .po-a.like.on svg { animation: maBeat .36s ease; } .hs-b { animation: maRise .4s cubic-bezier(.22, 1, .36, 1) both; } .hs-b:nth-child(2) { animation-delay: .05s; } .hs-b:nth-child(3) { animation-delay: .1s; } .hs-b:nth-child(4) { animation-delay: .15s; } .hs-b:active .hs-r { transform: scale(.94); }
   .tab-panel:not([hidden]), .sn-pane:not([hidden]), .pc-zone > * { animation: maRise .32s cubic-bezier(.22, 1, .36, 1) both; }
 }
@@ -78,7 +78,7 @@ html .vt-top .vt-x { display: none !important; } html .vt-slot:not(.on) { backgr
 /* fusion, visionneuse photo, choix d'une carte */
 html .fz-result, html .lightbox, html .ssn-pick-box h3 { color: var(--color-ink); } html .ssn-pick-card:hover, html .ssn-pick-card:focus-visible { border-color: var(--accent); } html .lightbox img { box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .5); }
 /* voile derrière les fenêtres : léger et teinté de pétrole en clair */
-html[data-tone="light"] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .duel-sheet, .cp-run, .ma-confirm, .ma-year-ov, .tr-sending, #spotlight, #report-sheet, .ui-more-back) { background-color: rgba(12, 52, 62, .3) !important; }
+html[data-tone="light"] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .cp-run, .ma-confirm, .ma-year-ov, .tr-sending, #spotlight, #report-sheet, .ui-more-back) { background-color: rgba(12, 52, 62, .3) !important; }
 /* 14. cadre autour de la photo, sur la page d'un pilote : les anneaux (double, triple, pointillés…) passaient sous l'ombre de la photo */
 html #public-profile-modal .pv3 .pro-avatar.cosm-f { border-color: var(--bg-surface); box-shadow: 0 0 0 4px var(--cf), 0 0 14px 5px color-mix(in srgb, var(--cf) 45%, transparent); }
 html #public-profile-modal .pv3 .pro-avatar.cosm-f:is(.cfx-duo, .cfx-swap) { box-shadow: 0 0 0 4px var(--cf), 0 0 0 7px var(--cf2, var(--cf)), 0 0 16px 8px color-mix(in srgb, var(--cf) 45%, transparent); }

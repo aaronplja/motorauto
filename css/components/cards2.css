@@ -208,7 +208,7 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
 @media (prefers-reduced-motion: reduce) { .pk3-wait { animation: none; } }
 
 /* ---- voiture de la semaine (défis) ---- */
-.chal-feat { margin: 0 0 1.6rem; padding: 1rem; border: 1px solid var(--stroke-line); border-radius: 20px; background: var(--bg-surface); }
+
 .feat-head { display: flex; gap: 1rem; align-items: center; margin-bottom: .9rem; }
 .feat-img { width: 96px; height: 64px; object-fit: cover; border-radius: 12px; flex: none; }
 .feat-head h3 { margin: .25rem 0 .15rem; }

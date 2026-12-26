@@ -96,7 +96,7 @@ ok("bandeau Comparer / bouton flottant / passe de saison : plus de chevauchement
   const t = read("css/themes/themefix.css"), s = read("css/pages/season.css");
   assert.ok(/#compare-go\{flex:none;white-space:nowrap\}/.test(t), "bouton Comparer sur une ligne");
   assert.ok(/#compare-tray:not\(\[hidden\]\)~\.fab-pack\{bottom:calc\(10\.1rem/.test(t), "bouton flottant au-dessus du bandeau");
-  assert.ok(/\.ssn-left small\{display:block;overflow-wrap:normal;word-break:keep-all/.test(s), "libellé du niveau de saison non coupé");
+  assert.ok(!/\.ssn-left/.test(s), "ancien bloc du niveau de saison retiré");
 });
 ok("traductions : les libellés de jeu, de marque et d'accueil ajoutés existent dans les 4 langues", () => {
   const keys = ["Retour au catalogue", "Objectif d'équipe", "pour le niveau", "cartes pour compléter la collection", "Tous les modèles", "secondes de 0 à 100", "{0} à faire · nouvelles à minuit", "Ouvre un pack {0}", "Ouvre 3 packs", "Flamme", "Platine", "Tueur de géants", "2026 MOTORAUTOFR - by aaronplja / Tous droits réservés", "contient une carte rare ou mieux, garantie"];

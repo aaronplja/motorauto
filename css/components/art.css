@@ -6,8 +6,8 @@
 .hub-art .l, .hub-art .l1 { stroke: var(--a-line); stroke-width: 2; } .hub-art .l1 { stroke-width: 1.2; } .hub-art .lp { stroke: var(--a-paper); stroke-width: 2; } .hub-art .lm { stroke: var(--a-mid); stroke-width: 2; } .hub-art .lw { stroke-width: 3; } .hub-art .lx { stroke-width: 5; } .hub-art text { font: 800 13px/1 var(--font-sans, system-ui, sans-serif); }
 .hub-art .road, .hub-art .roadin, .hub-art .dash { vector-effect: none; } .hub-art .road { stroke: var(--a-main); stroke-width: 20; } .hub-art .roadin { stroke: var(--a-mid); stroke-width: 15; } .hub-art .dash { stroke-width: 2; stroke-dasharray: 7 7; }
 /* place : la même partout. Petite tuile : en haut à droite ; bandeau : au milieu à droite */
-html :is(.hub-art-s, .cg-hb-art, .cg-gift-art) > .hub-art:not(.hub-art-wheel) { top: .5rem; right: .55rem; bottom: auto; left: auto; transform: none; width: auto; height: 58%; max-width: 74%; }
-html :is(.hub-full, .cg-artbtn) > .hub-art:not(.hub-art-globe) { top: 50%; right: .9rem; bottom: auto; left: auto; transform: translateY(-50%); width: auto; height: calc(100% - 1rem); max-height: 11rem; max-width: 48%; }
+html :is(.hub-art-s, .cg-gift-art) > .hub-art:not(.hub-art-wheel) { top: .5rem; right: .55rem; bottom: auto; left: auto; transform: none; width: auto; height: 58%; max-width: 74%; }
+html :is(.hub-full) > .hub-art:not(.hub-art-globe) { top: 50%; right: .9rem; bottom: auto; left: auto; transform: translateY(-50%); width: auto; height: calc(100% - 1rem); max-height: 11rem; max-width: 48%; }
 @media (min-width: 720px) { html .hub-grid .hub-tile.hub-full.hub-art-s > .hub-art { top: .5rem; transform: none; height: 58%; max-width: 74%; } }
 /* roue : la case spéciale et l'aiguille prennent la couleur chaude */
 .wh-s.top { color: #3a2a05; } .wh-s.top .wh-p { fill: var(--art-hot); } .wh-pin { fill: var(--art-hot); } .wh-needle .wh-pin { stroke: var(--accent); }
@@ -18,9 +18,9 @@ html :is(.gh-cta-art, .gh-art) > .hub-art { position: static; width: 100%; heigh
 html.ma-garage a.gh-cta2.ready .hub-art { --a-line: color-mix(in srgb, var(--accent) 45%, #000); --a-main: color-mix(in srgb, var(--accent) 60%, #000); --a-paper: #fff; --a-light: color-mix(in srgb, var(--accent) 28%, #fff); --a-mid: color-mix(in srgb, var(--accent) 60%, #fff); --a-disc: rgba(255, 255, 255, .16); }
 /* succès : l'icône dit la famille, la couleur dit le palier */
 :is(.badge-tile, .ph-badge, .sx-b, .ac-card) { --tier: #b9773b; } :is(.badge-tile, .ph-badge, .sx-b, .ac-card).silver { --tier: #7f8c99; } :is(.badge-tile, .ph-badge, .sx-b, .ac-card).gold { --tier: #d2921a; } :is(.badge-tile, .ph-badge, .sx-b, .ac-card).diamond { --tier: #2ba6bf; } :is(.badge-tile, .ac-card).off { --tier: var(--color-muted); }
-html :is(.badge-tile > i, .ph-badge, .sx-b > i, .ac-big) .mi { color: var(--tier) !important; }
+html :is(.badge-tile > i, .ph-badge, .sx-b > i) .mi { color: var(--tier) !important; }
 html .ph-badge, html .ph-badge.diamond { width: 40px; height: 40px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--tier) 60%, transparent); background: color-mix(in srgb, var(--tier) 12%, var(--bg-surface)); box-shadow: none; }
 /* icônes : même épaisseur de trait partout (les tracés volontairement épais, comme les flèches de retour, gardent la leur) */
 :where(svg[viewBox="0 0 24 24"]):where([stroke-width="1.6"], [stroke-width="1.7"], [stroke-width="1.9"], [stroke-width="2"]):where(:not(header *, .touch-bar *)) { stroke-width: 1.8; }
 :root[data-theme^="neutre"] { --ic-warm: currentColor; }
-html .cg-hb-art > .hub-art:not(.hub-art-wheel) { height: 47%; } html .hub-art-c .hub-txt { max-width: 100%; }
+ html .hub-art-c .hub-txt { max-width: 100%; }

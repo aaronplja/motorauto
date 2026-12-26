@@ -26,12 +26,12 @@
 
   // ------------------------------------------------------------------ morceaux de la page
   const head = (t, side) => `<header class="bq-h"><h2>${T(t)}</h2>${side || ""}</header>`, clock = () => `<span class="bq-clock">${T("Nouveau dans")} <b data-nextday>${D.left}</b></span>`;
-  const tile = (attrs, key, t, sub, on, badge) => `<button type="button" class="hub-tile hub-art-tile hub-art-s bq-tile${on ? "" : " done"}" ${attrs} ${D.busy ? "disabled" : ""}>${art(key)}${badge ? `<span class="bq-tag">${badge}</span>` : ""}<span class="hub-txt"><b>${t}</b><small>${sub}</small></span></button>`;
+  const tile = (attrs, key, t, sub, on, badge, img) => `<button type="button" class="hub-tile hub-art-tile hub-art-s bq-tile${on ? "" : " done"}" ${attrs} ${D.busy ? "disabled" : ""}>${img || art(key)}${badge ? `<span class="bq-tag">${badge}</span>` : ""}<span class="hub-txt"><b>${t}</b><small>${sub}</small></span></button>`;
   function free() {
     const gift = window.MADayCard ? window.MADayCard.state(D.doc) : null, got = gift && gift.id ? D.cardObj(gift.id) : null, b = Number(D.doc.bonus) || 0, ok = T("Gratuit"), dis = "disabled";
     return `<section class="bq-s">${head("Gratuit aujourd'hui", clock())}<div class="hub-grid bq-free">
       ${tile(D.daily ? 'data-pack="daily"' : dis, "packJour", T("Pack du jour"), D.daily ? T("3 cartes à ouvrir.") : T("Déjà ouvert."), D.daily, D.daily ? ok : "")}
-      ${gift ? tile(!gift.done ? "data-daycard" + (gift.busy ? " disabled" : "") : got ? `data-card="${esc(gift.id)}"` : dis, "carteJour", T("Carte du jour"), !gift.done ? T("À révéler.") : got ? short(got) : T("Déjà récupérée."), !gift.done, !gift.done ? ok : "") : ""}
+      ${gift ? tile(!gift.done ? "data-daycard" + (gift.busy ? " disabled" : "") : got ? `data-card="${esc(gift.id)}"` : dis, "carteJour", T("Carte du jour"), !gift.done ? T("À révéler.") : got ? short(got) : T("Déjà récupérée."), !gift.done, !gift.done ? ok : "", got ? `<span class="bq-got" aria-hidden="true">${D.cardHtml(got, { owned: true, count: 0, cls: "tcg-mini" })}</span>` : "") : ""}
       ${tile(D.wheel ? "data-wheel" : dis, "roueJour", T("Roue du jour"), D.wheel ? T("Un tour à jouer.") : T("Déjà tournée."), D.wheel, D.wheel ? ok : "")}
       ${tile(b ? 'data-pack="bonus"' : dis, "packBonus", T("Packs bonus"), b ? T("À ouvrir quand tu veux.") : T("Gagnés en jouant."), b > 0, b ? "×" + b : "")}
     </div></section>`;
@@ -81,7 +81,7 @@
     document.body.appendChild(o); document.documentElement.classList.add("fx-lock");
     const key = (e) => {
       if (e.key === "Escape") { e.stopPropagation(); o.close(); } if (e.key !== "Tab") return;
-      const f = Array.from(o.querySelectorAll("button:not([disabled]), summary")), i = f.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1; if (i < 0 || n < 0 || n >= f.length) { e.preventDefault(); f[n < 0 ? f.length - 1 : 0].focus(); }
+      const f = Array.from(o.querySelectorAll("button:not([disabled]), input, a[href], summary")), i = f.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1; if (i < 0 || n < 0 || n >= f.length) { e.preventDefault(); f[n < 0 ? f.length - 1 : 0].focus(); }
     };
     o.close = () => { if (win !== o) return; win = null; document.removeEventListener("keydown", key, true); document.documentElement.classList.remove("fx-lock"); o.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); };
     document.addEventListener("keydown", key, true); win = o; o.firstElementChild.focus({ preventScroll: true });
@@ -106,5 +106,6 @@
     else if ("bqRates" in t.dataset) D.rates(); else logPop();
   });
   document.addEventListener("ma:route", () => { if (win) win.close(); });
-  window.MAShop = { draw };
+  // pop / close : la même fenêtre au centre, aussi pour les succès et le duel
+  window.MAShop = { draw, pop, close: () => { if (win) win.close(); } };
 })();

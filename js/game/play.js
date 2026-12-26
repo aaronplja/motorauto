@@ -13,7 +13,7 @@
     const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
     return d ? `${d} j ${h} h` : h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
   }
-  const rewardText = (r, plain) => [r.dust ? `+${r.dust} ${plain ? "cristaux" : window.MA.dustIcon(14)}` : "", r.bonus ? `🎁 ${r.bonus} pack` : ""].filter(Boolean).join(" ");
+  const rewardText = (r, plain) => [r.dust ? `+${r.dust} ${plain ? "cristaux" : window.MA.dustIcon(14)}` : "", r.bonus ? `+${r.bonus} ${T(r.bonus > 1 ? "packs bonus" : "pack bonus")}` : ""].filter(Boolean).join(" ");
 
   let busyId = "";
   const readyCount = () => { const w = weekly; let n = 0; if (w) { const all = (Array.isArray(w.items) ? w.items : []).concat(w.daily ? [w.daily] : []); n += all.filter((x) => x.done && !x.claimed).length; } return n; };
@@ -54,28 +54,25 @@
   }
 
   // ------------------------------------------------------------------ défis
-  /** un bloc repliable (l'état ouvert / fermé est retenu par appareil) */
-  const chalAcc = (key, title, sum, def, body) => window.MAAcc ? window.MAAcc.o(key, title, sum, def, "chal-acc") + body + window.MAAcc.c : `<section class="chal-acc"><h3 class="sec-title">${title}</h3>${body}</section>`;
+  const art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
+  /** une ligne de défi : avancement en anneau, récompense, action */
+  const chalRow = (x, big) => {
+    const p = x.claimed ? 100 : Math.min(100, Math.round((x.value / x.goal) * 100)), st = x.claimed ? "got" : x.done ? "ready" : "";
+    return `<article class="ch-r ${st}${big ? " big" : ""}"><span class="su-m on" style="--p:${p}%" aria-hidden="true"><i>${x.claimed ? "✓" : x.icon}</i></span>
+      <div class="ch-t"><b>${C.esc(T(x.label))}</b><small>${x.claimed ? T("Récupéré") : `${x.value} / ${x.goal}`}</small><span class="bq-price">${rewardText(x.reward)}</span></div>
+      ${x.claimed ? "" : x.done ? `<button type="button" class="cta-btn fill-btn${busyId === x.id ? " ma-busy" : ""}" data-chal-claim="${C.esc(x.id)}" ${busy ? "disabled" : ""}>${T("Récupérer")}</button>` : `<a class="ch-go" href="${hintOf(x.id)}" aria-label="${T("Y aller")} : ${C.esc(T(x.label))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`}</article>`;
+  };
+  const midnight = () => remaining(G.parisMidnight(G.dayKey(Date.now() + 86400000)) - Date.now());
   function renderChallenges() {
     const root = document.getElementById("challenges-root"); if (!root) return;
-    if (!C.user) { delete root.dataset.h; root.innerHTML = `<div class="empty-note">Connecte-toi pour relever les défis de la semaine.<br><button type="button" class="cta-btn fill-btn mt" data-action="open-auth">Me connecter</button></div>`; return; }
+    if (!C.user) { delete root.dataset.h; root.innerHTML = `<div class="empty-note">${T("Connecte-toi pour relever les défis de la semaine.")}<br><button type="button" class="cta-btn fill-btn mt" data-action="open-auth">${T("Me connecter")}</button></div>`; return; }
     if (!weekly) { delete root.dataset.h; root.innerHTML = weeklyErr ? `<div class="empty-note error">${C.esc(weeklyErr)}</div>` : `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
-    const esc = C.esc, done = weekly.items.filter((x) => x.claimed).length;
-    const dl = weekly.daily, dpct = dl ? Math.round((dl.value / dl.goal) * 100) : 0;
-    const dailyHtml = dl ? chalAcc("chal-daily", "Défi du jour", dl.claimed ? "Récupéré · un nouveau demain" : dl.done ? "Prêt à récupérer" : "1 nouveau défi chaque jour, à minuit", true, `
-      <article class="chal ${dl.claimed ? "claimed" : dl.done ? "ready" : ""}"><span class="chal-ico" aria-hidden="true">${dl.icon}</span>
-        <div class="chal-main"><b>${esc(dl.label)}</b><div class="xp-bar small" aria-hidden="true"><i style="width:${dpct}%"></i></div><small>${dl.value} / ${dl.goal} · récompense ${rewardText(dl.reward)}</small></div>
-        ${dl.claimed ? `<span class="chal-done">✓ Récupéré</span>` : dl.done ? `<button type="button" class="cta-btn fill-btn compact-btn${busyId === dl.id ? " ma-busy" : ""}" data-chal-claim="${esc(dl.id)}" ${busy ? "disabled" : ""}>Récupérer</button>` : `<a class="cta-btn btn-ghost compact-btn" href="${hintOf(dl.id)}">Y aller</a>`}</article>`) : "";
-    const nReady = readyCount(), allBtn = nReady || allRun ? `<button type="button" class="cta-btn fill-btn claim-all" data-chal-all ${busy ? "disabled" : ""}>${allRun ? T("Récupération…") + " " + allRun : T("Tout récupérer") + " (" + nReady + ")"}</button>` : "";
-    const html = allBtn + dailyHtml + chalAcc("chal-week", "Défis de la semaine", `${done} / ${weekly.items.length} récupérés · <b id="chal-left">${remaining(weekly.endsAt - Date.now())}</b> restantes`, true, `
-      <div class="xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${weekly.items.length}" aria-valuenow="${done}"><i style="width:${(done / weekly.items.length) * 100}%"></i></div>
-      <div class="chal-list">${weekly.items.map((x) => {
-        const pct = Math.round((x.value / x.goal) * 100);
-        return `<article class="chal ${x.claimed ? "claimed" : x.done ? "ready" : ""}"><span class="chal-ico" aria-hidden="true">${x.icon}</span>
-          <div class="chal-main"><b>${esc(x.label)}</b><div class="xp-bar small" aria-hidden="true"><i style="width:${pct}%"></i></div><small>${x.value} / ${x.goal} · récompense ${rewardText(x.reward)}</small></div>
-          ${x.claimed ? `<span class="chal-done">✓ Récupéré</span>` : x.done ? `<button type="button" class="cta-btn fill-btn compact-btn${busyId === x.id ? " ma-busy" : ""}" data-chal-claim="${esc(x.id)}" ${busy ? "disabled" : ""}>Récupérer</button>` : `<a class="cta-btn btn-ghost compact-btn" href="${hintOf(x.id)}">Y aller</a>`}</article>`;
-      }).join("")}</div>
-      <p class="sec-lead">Les ${weekly.items.length} défis validés dans la semaine rapportent <b>${weekly.perfectBonus} pack bonus</b> en plus.</p>`);
+    const n = weekly.items.length, done = weekly.items.filter((x) => x.claimed).length, dl = weekly.daily, nr = readyCount(), rank = (x) => (x.claimed ? 2 : x.done ? 0 : 1);
+    const html = `<div class="bq pj"><section class="bq-w pj-hero"><div class="bq-wt"><small>${T("Cette semaine")}</small><b>${done}<i> / ${n}</i></b><p>${done >= n ? T("Semaine parfaite, bravo !") : `${T("Tous récupérés :")} +${weekly.perfectBonus} ${T(weekly.perfectBonus > 1 ? "packs bonus" : "pack bonus")}`}</p>
+        <span class="pj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}"><u style="width:${n ? (done / n) * 100 : 0}%"></u></span><p>${T("Fin dans")} <b id="chal-left">${remaining(weekly.endsAt - Date.now())}</b></p></div>${art("persos")}</section>
+      ${nr || allRun ? `<div class="pj-claim"><span><b>${allRun ? T("Récupération…") + " " + allRun : `${nr} ${T(nr > 1 ? "défis terminés" : "défi terminé")}`}</b><small>${T("Leurs récompenses t'attendent.")}</small></span><button type="button" class="cta-btn fill-btn" data-chal-all ${busy ? "disabled" : ""}>${T("Tout récupérer")}</button></div>` : ""}
+      ${dl ? `<section class="bq-s"><header class="bq-h"><h2>${T("Défi du jour")}</h2><span class="bq-clock">${T("Nouveau dans")} <b data-chal-day>${midnight()}</b></span></header><div class="ch-l">${chalRow(dl, 1)}</div></section>` : ""}
+      <section class="bq-s"><header class="bq-h"><h2>${T("Défis de la semaine")}</h2></header><div class="ch-l two">${weekly.items.slice().sort((a, b) => rank(a) - rank(b)).map((x) => chalRow(x)).join("")}</div></section></div>`;
     if (root.dataset.h === html) return;   // contenu identique : on ne redessine pas (évite le clignotement)
     root.dataset.h = html; root.innerHTML = html;
   }

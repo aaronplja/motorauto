@@ -66,15 +66,11 @@
 .pick.on { border-color: var(--accent); transform: translateY(-2px); }
 
 /* ---- défis ---- */
-.chal-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .7rem; }
-.chal-score { font-size: 1.6rem; font-weight: 900; color: var(--color-muted); } .chal-score b { color: var(--accent); font-size: 2rem; }
-.chal-list { display: grid; gap: .7rem; margin: 1rem 0; }
+
 .chal { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); transition: border-color .2s, background .2s; }
 .chal.ready { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface)); }
 .chal.claimed { opacity: .65; }
-.chal-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated); font-size: 1.4rem; }
-.chal-main { display: grid; gap: .35rem; min-width: 0; } .chal-main small { color: var(--color-muted); font-size: .78rem; }
-.chal-done { color: #10b981; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+
 @media (max-width: 520px) { .chal { grid-template-columns: auto 1fr; } .chal > :last-child { grid-column: 1 / -1; justify-self: stretch; text-align: center; } }
 
 /* ---- concours ---- */

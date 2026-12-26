@@ -2,12 +2,7 @@
 .ssn{display:grid;gap:14px;margin-top:22px;padding:16px;border:1px solid var(--stroke-line);border-radius: 16px;background:var(--bg-surface)}
 .ssn h2,.ssn h3,.ssn h4{margin:0}
 .ssn h3{font-size:1rem;margin-top:6px}
-.ssn-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
-.ssn-head small{opacity:.7;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}
-.ssn-head p{margin:4px 0 0;opacity:.75;font-size:.85rem}
-.ssn-left{text-align:center;min-width:84px;padding:8px 10px;border-radius: 12px;background:color-mix(in srgb,var(--color-ink) 6%,transparent)}
-.ssn-left b{display:block;font-size:1.5rem;line-height:1}
-.ssn-left{flex:none}.ssn-left small{display:block;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+
 .ssn-prog{display:flex;gap:14px;align-items:center}
 .ssn-prog>div:last-child{flex:1;display:grid;gap:6px}
 .ssn-ring{width:74px;height:74px;border-radius:50%;display:grid;place-content:center;text-align:center;flex:none;background:radial-gradient(closest-side,var(--bg-surface) 74%,transparent 76%),conic-gradient(var(--accent,#ff4d2e) var(--p),color-mix(in srgb,var(--color-ink) 12%,transparent) 0)}
@@ -29,13 +24,6 @@
 .ssn-tier.got{opacity:.55}.ssn-tier.lock{opacity:.8}
 @keyframes ssnPulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}}
 .ssn-how{margin:0;font-size:.78rem;opacity:.65}
-.ssn-quests{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.ssn-quests li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius: 12px;background:color-mix(in srgb,var(--color-ink) 4%,transparent)}
-.ssn-quests li>i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--color-ink) 12%,transparent);font-weight:700}
-.ssn-quests li>div{flex:1;display:grid;gap:5px;min-width:0}
-.ssn-quests li.done>i{background:#27c07a;color:#fff}.ssn-quests li.todo{opacity:.55}
-.ssn-quests li.final>i{background:linear-gradient(135deg,var(--gold,#ffb300),var(--accent,#ff4d2e));color:#111}
-.ssn-quests small{opacity:.7}
 
 .ssn-cos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .ssn-cos{display:grid;gap:4px;justify-items:center;align-content:start;padding:10px 6px;border-radius: 12px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);background:color-mix(in srgb,var(--color-ink) 4%,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer}
