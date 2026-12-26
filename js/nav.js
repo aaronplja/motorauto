@@ -41,10 +41,10 @@
       ? `<a class="me-card" href="#/pilotes" data-me="close-link" aria-label="Voir mon profil"><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Pilote connecté"}</small></div></a>`
       : `<div class="me-card guest"><div class="me-who"><b>Bienvenue sur MOTORAUTO</b><small>Connecte-toi pour ton garage, tes cartes et le salon.</small></div><button type="button" class="cta-btn me-login" data-me="login">Connexion</button></div>`;
     const rows = [
+      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO' + (c.isAdmin && Number(document.body.dataset.proTodo) ? " · " + Number(document.body.dataset.proTodo) : "") + '</span>'),
       user ? row("#/garage/suivi", "car", "Suivi de ma voiture") : "",
       row("#/communaute", "people", "Communauté"),
       c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
-      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO' + (c.isAdmin && Number(document.body.dataset.proTodo) ? " · " + Number(document.body.dataset.proTodo) : "") + '</span>'),
       (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
       user ? "" : btnRow("theme", "sun", "Ambiance visuelle"),   // connecté : dans Réglages (la page Réglages demande un compte)
       row("#/reglages", "cog", "Réglages", "", 'data-me-link'),

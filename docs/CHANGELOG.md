@@ -85,6 +85,12 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Le catalogue reste ouvert à tous, sans compte.
 - L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
 
+## Présentation
+- Toutes les fenêtres s'ouvrent au centre de l'écran, sur téléphone aussi.
+- Comparateur refait : plus lisible, avec la meilleure valeur de chaque ligne mise en avant.
+- MOTORAUTO PRO passe en premier dans le menu.
+- Textes plus grands et mieux contrastés, pages mieux alignées sur ordinateur comme sur téléphone.
+
 ## Équipe
 - Signalements, photos proposées et demandes de voitures arrivent dans un nouvel espace d'administration, pour te répondre plus vite.
 

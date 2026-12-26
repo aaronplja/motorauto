@@ -188,24 +188,7 @@
     })));
   }
 
-  function countUp(node, target) {
-    if (!node) return;
-    const from = Number(node.dataset.v || 0);
-    node.dataset.v = target;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || from === target) { node.textContent = target; return; }
-    const t0 = performance.now(), dur = 1200;
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      node.textContent = Math.round(from + (target - from) * e);
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
   function renderHeroExtras(groups) {
-    countUp($("stat-cars"), CATALOGUE.length);
-    countUp($("stat-engines"), CATALOGUE.reduce((n, c) => n + c.phases.reduce((m, p) => m + p.engines.length, 0), 0));
-    countUp($("stat-brands"), groups.length);
     const items = groups.map((g) => `<button type="button" class="marquee-item" data-action="filter-brand" data-brand="${esc(g)}" tabindex="-1">${esc(g)}</button>`).join("");
     $("brand-marquee").innerHTML = items + items + items + items; // répété pour une boucle sans coupure (js/marquee.js)
   }
@@ -2142,7 +2125,7 @@
       const cells = vals.map((v) => {
         const win = best !== null && v === best;
         const pct = r.better === "low" ? (v > 0 ? Math.round((best || v) / v * 100) : 0) : Math.round(v / maxV * 100);
-        return `<div class="cmp-cell${win ? " win" : ""}"><b>${v > 0 ? v : "—"}${v > 0 && r.unit ? `<small> ${r.unit}</small>` : ""}</b><i style="--w:${pct}%"></i></div>`;
+        return `<div class="cmp-cell${win ? " win" : ""}"><b>${v > 0 ? v.toLocaleString(document.documentElement.lang || "fr") : "—"}${v > 0 && r.unit ? `<small> ${r.unit}</small>` : ""}</b><i style="--w:${pct}%"></i></div>`;
       }).join("");
       return `<div class="cmp-label">${r.label}</div>${cells}`;
     }).join("") + ixRows.concat(textRows).map(([l, f]) => `<div class="cmp-label">${l}</div>${cars.map((c) => `<div class="cmp-cell txt"><b>${esc(String(f(c)))}</b></div>`).join("")}`).join("");

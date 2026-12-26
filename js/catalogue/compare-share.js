@@ -61,6 +61,6 @@
     ctx.Router.register("compare", { enter: async (p) => {
       await ctx.catReady; const list = String(p.ids || "").split(",").filter(Boolean).slice(0, 3);
       if (window.MAApp && window.MAApp.compareWith) window.MAApp.compareWith(list);
-    } });
+    }, leave: () => { const m = document.getElementById("compare-modal"); if (m && m.classList.contains("active")) ctx.closeModal(m); } });
   });
 })();
