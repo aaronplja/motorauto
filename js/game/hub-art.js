@@ -51,16 +51,26 @@
   art.cadres = () => svg(O(84, 58, 46, "a-hot l") + bust(84, 58, 37, "light", "main") + at(84, 98, 0, 1, R(-30, -9, 60, 20, 10, "a-main lp") + R(-17, -1.500, 34, 5, 2.5, "a-paper")));
 
   // ------------------------------------------------------------------ catalogue
-  art.vehicules = () => svg(car(10, 11, .222, "a-main", "a-light") + ground(80, 14, 150) + P("M34 91H76M88 91H132M54 101H112", "n lm"));
-  /** Moteurs : la distribution, deux poulies et leur courroie */
-  art.moteurs = () => { const teeth = (x, y, r, n) => Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n; return `M${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}L${(x + (r + 5) * Math.cos(a)).toFixed(1)} ${(y + (r + 5) * Math.sin(a)).toFixed(1)}`; }).join(""), holes = (x, y, r, n, q) => Array.from({ length: n }, (_, i) => O((x + r * Math.cos(i * 2 * Math.PI / n - 1.57)).toFixed(1), (y + r * Math.sin(i * 2 * Math.PI / n - 1.57)).toFixed(1), q, "a-paper")).join("");
-    return svg(P("M46.300 38.300L113.400 17A20 20 0 0 1 131 52.800L78.800 95.600A36 36 0 1 1 46.300 38.300Z", "a-light l lw") + O(56, 70, 25, "a-main") + P(teeth(56, 70, 25, 18), "n l") + holes(56, 70, 15, 6, 3.6) + O(56, 70, 6, "a-hot") + O(119, 36, 11, "a-main") + P(teeth(119, 36, 11, 10), "n l") + O(119, 36, 4, "a-paper")); };
+  /** Véhicules : un coupé de profil, avec ses vitres, sa portière, ses jantes et ses phares */
+  const rim = (x, y) => O(x, y, 15, "a-main lp") + O(x, y, 9.5, "a-paper") + P([0, 1, 2, 3, 4].map((i) => { const t = -Math.PI / 2 + i * 2 * Math.PI / 5; return `M${x} ${y}L${(x + 9 * Math.cos(t)).toFixed(1)} ${(y + 9 * Math.sin(t)).toFixed(1)}`; }).join(""), "n l lw") + O(x, y, 2.6, "a-main");
+  art.vehicules = () => svg(P("M10 78C9 68 12 61 21 58L46 52C56 40 70 33 88 33C106 33 118 39 130 50L145 53C151 55 153 61 153 68V76C153 80 151 82 147 82H16C12 82 10 81 10 78Z", "a-main l")
+    + P("M55 52C63 44 72 40 83 39.500V52Z", "a-light") + P("M88 39.500C101 39.500 111 43 119 51.500L88 52Z", "a-light") + P("M66 47L73 42.500", "n lp")
+    + P("M85.500 53V74M53 57C51 66 53 74 57 77M91 59H98", "n lp") + P("M58 74H105", "n lm lw") + P("M11 66L23 63C24 67 21 70 11 71Z", "a-hot") + P("M152 60H144V66H153Z", "a-hot")
+    + rim(38, 82) + rim(126, 82) + P("M6 98H154M46 106H70M80 106H122", "n l"));
+  /** Moteurs : un V8 vu de face, deux rangées de cylindres, filtre à air et poulie */
+  const bank = (side) => `<g transform="translate(84 82) rotate(${side * 40})">${R(-15, -52, 30, 40, 3, "a-paper l") + P("M-15 -42H15M-15 -33H15M-15 -24H15", "n lm") + R(-19, -68, 38, 18, 5, "a-main l") + P("M-10 -59H10", "n lp lw")}</g>`;
+  art.moteurs = () => svg(bank(-1) + bank(1) + P("M70 40H98L92 58H76Z", "a-mid l") + R(62, 18, 44, 13, 6, "a-hot l") + R(74, 30, 20, 11, 2, "a-light l") + P("M56 74L84 56L112 74V92C112 96 110 98 106 98H62C58 98 56 96 56 92Z", "a-main l")
+    + R(62, 98, 44, 10, 4, "a-mid l") + O(84, 80, 15, "a-paper l") + O(84, 80, 9, "a-main") + O(84, 80, 3.4, "a-hot"));
   const mag = (x, y, rot, main) => at(x, y, rot, 1, R(-31, -42, 62, 84, 6, `a-${main ? "main" : "paper"} l`) + R(-23, -34, 46, 11, 3, main ? "a-paper" : "a-main") + R(-23, -17, 46, 32, 3, main ? "a-mid" : "a-light") + car(-25, -20, .074, main ? "a-paper" : "a-main", main ? "a-mid" : "a-paper") + R(-23, 22, 30, 4, 2, main ? "a-paper" : "a-hot") + R(-23, 30, 44, 4, 2, "a-mid"));
   art.magazines = () => svg(mag(60, 60, -10, 1) + mag(108, 62, 8, 0));
 
   // ------------------------------------------------------------------ communauté et classements
   art.membres = () => svg(bust(40, 74, 27, "light", "mid") + bust(128, 74, 27, "light", "mid") + bust(84, 60, 38, "main", "paper"));
-  art.garages = () => svg(P("M26 50L84 14L142 50V104H26Z", "a-paper l") + P("M20 54L84 14L148 54", "n l lw") + R(46, 56, 76, 48, 4, "a-light l") + P("M46 66H122M46 76H122", "n lm") + car(50, 55, .1, "a-main", "a-paper") + R(74, 36, 20, 9, 4, "a-hot") + ground(104, 16, 152));
+  /** Garages : la porte levée, une voiture de face à l'intérieur */
+  art.garages = () => svg(P("M22 48L84 14L146 48V104H22Z", "a-paper l") + R(38, 46, 92, 58, 3, "a-main l") + R(38, 46, 92, 13, 3, "a-mid l") + P("M42 52.500H126", "n lp")
+    + P("M12 51L80 11.500C82.500 10 85.500 10 88 11.500L156 51", "n l lx") + O(84, 32, 6, "a-hot l")
+    + R(52, 90, 13, 14, 3, "a-mid") + R(103, 90, 13, 14, 3, "a-mid") + P("M62 79L67 67C68 65 69.500 64 72 64H96C98.500 64 100 65 101 67L106 79Z", "a-light lp") + P("M57 76H52M111 76H116", "n lp lw")
+    + P("M50 86C50 81 54 78 59 78H109C114 78 118 81 118 86V94C118 96 117 97 115 97H53C51 97 50 96 50 94Z", "a-paper l") + O(60, 86.500, 4, "a-hot l") + O(108, 86.500, 4, "a-hot l") + R(71, 84, 26, 6, 3, "a-main") + ground(104, 10, 158));
   art.clubs = () => svg(P("M84 12L126 26V60C126 86 107 101 84 110C61 101 42 86 42 60V26Z", "a-main l") + P("M84 12L126 26V60H84Z", "a-mid") + P("M42 60H84V110C61 101 42 86 42 60Z", "a-mid") + P("M84 12L126 26V60C126 86 107 101 84 110C61 101 42 86 42 60V26Z", "n l") + O(84, 60, 24, "a-paper l") + star(84, 60, 15, "a-hot l"));
   art.classement = () => svg(R(26, 74, 38, 34, 4, "a-light l") + R(104, 84, 38, 24, 4, "a-light l") + R(62, 60, 44, 48, 4, "a-main l") + P("M79 77L85 72V95", "n lp lw") + O(45, 91, 5, "a-mid") + O(123, 96, 5, "a-mid") + trophy(84, 30, .92) + ground(108, 18, 150));
   /** Chronos : le chronomètre */

@@ -53,7 +53,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Deux thèmes Néon, sur fond noir pur ou blanc : violet, bleu, vert ou rouge, avec une lumière douce, forte ou animée.
 - Barre du bas en 5 boutons, menu en haut à droite et version ordinateur refaite.
 - Toutes les illustrations et toutes les icônes redessinées dans un seul et même style : à chaque page son dessin, aux couleurs de ton thème.
-- Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout.
+- Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout : entre Cartes, Boutique et Plus, sur les filtres, les onglets et les grandes fenêtres du jeu.
 - Barre du bas plus stable et icône de l'application en bleu pétrole.
 
 ## Profil

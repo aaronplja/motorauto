@@ -42,7 +42,7 @@
     if (!ov) return;
     document.removeEventListener("keydown", onKey);
     document.body.classList.remove("tcg-open");
-    const o = ov; ov = null; o.classList.remove("on"); setTimeout(() => o.remove(), 180);
+    const o = ov; ov = null; o.classList.remove("on"); o.classList.add("off"); setTimeout(() => o.remove(), 210);
   }
   const onKey = (e) => { if (e.key === "Escape") leave(); };
   function leave() {

@@ -252,7 +252,7 @@
     document.removeEventListener("keydown", onKey);
     document.body.classList.remove("tcg-open");
     campCb = null; campMake = null;
-    const o = ov; ov = null; st = null; o.classList.remove("on"); setTimeout(() => o.remove(), 180);
+    const o = ov; ov = null; st = null; o.classList.remove("on"); o.classList.add("off"); setTimeout(() => o.remove(), 210);
   }
   function onKey(e) { if (e.key === "Escape") close(); }
   function open(o) {

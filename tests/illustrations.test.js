@@ -18,3 +18,13 @@ ok("icônes : un seul jeu, chaque nom utilisé existe", () => {
 ok("profil : plus de duel, ni de pastilles titre / cadre, ni de bouton de bataille hors ligne", () => {
   assert(!/duel/i.test(read("js/game/pilot-challenge.js"))); assert(!/ph-chip/.test(read("js/social/pilot-honors.js"))); assert(/b\.hidden = !\(p && p\.online\)/.test(read("js/game/battle-live.js"))); assert(!/pub-profile-badges/.test(read("pages/pilot.html") + read("js/app.js")));
 });
+ok("transitions : Cartes, Boutique, Plus… rejouent l'animation d'entrée à l'aller et au retour, pas un simple filtre", () => {
+  const J = read("js/page-reveal.js"), on = {}; const mk = () => { const c = new Set(), n = { nodeType: 1, tagName: "DIV", className: "", children: [], plays: 0, style: { setProperty() {} }, classList: { add(x) { c.add(x); n.plays++; }, remove() { c.clear(); } } }; return n; };
+  const wrap = mk(), pg = Object.assign(mk(), { id: "page-play", offsetWidth: 1, children: [wrap], querySelectorAll: () => [wrap] });
+  new Function("document", "setTimeout", "clearTimeout", J)({ addEventListener: (t, f) => { on[t] = f; }, querySelector: () => pg }, () => 0, () => {});
+  const go = (tab) => on["ma:route"]({ detail: { params: { tab } } });
+  go("cartes"); go("boutique"); go("cartes"); go("plus"); go("cartes"); assert(wrap.plays === 5); go("cartes"); assert(wrap.plays === 5); assert(typeof on.click === "function");
+});
+ok("fenêtres du jeu : elles sortent en fondu (classe « off »)", () => {
+  ["js/game/cards.js", "js/game/card-battle.js", "js/game/battle-live.js"].forEach((f) => assert(/classList\.add\("off"\)/.test(read(f)), f)); assert(/\.tcg-overlay\.off \{ animation: ovOut/.test(read("css/base/reveal.css")));
+});

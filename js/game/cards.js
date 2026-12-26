@@ -415,11 +415,11 @@
   let overlay = null, lastFocus = null;
   function closeOverlay() {
     if (!overlay) return;
-    overlay.classList.remove("on");
+    overlay.classList.remove("on"); overlay.classList.add("off");   // .off : fondu de sortie
     const o = overlay; overlay = null;
     document.removeEventListener("keydown", onKey);
     document.body.classList.remove("tcg-open");
-    setTimeout(() => o.remove(), 180);
+    setTimeout(() => o.remove(), 210);
     if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (_) { /* ignoré */ } }
     render();
   }
