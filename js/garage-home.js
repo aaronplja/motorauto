@@ -122,7 +122,7 @@
     const left = nextMidnight() - Date.now(), alertTxt = canDaily && left > 0 && left <= 6 * 3600000
       ? T("Plus que") + " " + (left < 3600000 ? Math.max(1, Math.ceil(left / 60000)) + " min" : Math.ceil(left / 3600000) + " h") + " " + T("pour ouvrir ton pack du jour") : "";
     box.innerHTML = `${alertTxt ? `<a class="gh-alert" href="#/jouer/boutique">${alertTxt}</a>` : ""}
-      <a class="gh-cta gh-cta2 st-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true"><svg viewBox="-105 -105 210 210" focusable="false"><g transform="rotate(-12)">${CTA_ART[cta.k]}</g></svg></span><span class="gh-cta-t"><small>${cta.lab}</small><b>${cta.t}</b></span></a>
+      <a class="gh-cta gh-cta2 dyn-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true"><svg viewBox="-105 -105 210 210" focusable="false"><g transform="rotate(-12)">${CTA_ART[cta.k]}</g></svg></span><span class="gh-cta-t"><small>${cta.lab}</small><b>${cta.t}</b></span></a>
       <div class="gh-grid">
         <a class="gh-tile" href="#/jouer/boutique">${artOf("gem")}<span class="gh-lab">${T("Cristaux")}</span><b class="gh-num">${nf(doc.dust)}</b></a>
         <a class="gh-tile" href="#/jouer/cadres">${artOf("fire")}<span class="gh-lab">${T("Série")}</span><b class="gh-num">${nf(nd)}<i>${T(nd > 1 ? "jours" : "jour")}</i></b></a>

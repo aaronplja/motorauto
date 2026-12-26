@@ -487,7 +487,7 @@
       </div>
       <div class="fv-main">
         <header class="fv-head">
-          <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" title="Toutes les ${esc(car.brand)} du catalogue">${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
+          <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" data-brand="${esc(car.brand)}" title="Toutes les ${esc(car.brand)} du catalogue"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i>${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
           <h2 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h2>
           ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
           <div class="fv-chips">${chips}</div>
@@ -981,7 +981,6 @@
       console.error("Chrono publié mais journal perso non sauvegardé :", err);
     }
     lapsFetchedAt = 0;
-    document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "record", text: `a signé le meilleur temps de ${track.slice(0, 60)} : ${chrono} en ${carName}`, link: "#/circuit/" + encodeURIComponent(tk) } }));
     MA.toast("Chrono enregistré : il est dans ton journal et au classement.", "ok");
   }
 
@@ -2867,7 +2866,7 @@
     Router.register("leaderboard", { enter: (p) => { if (p.tab === "chronos") loadLeaderboardPage(); } });
     Router.register("community", { enter: (p) => { if (p.tab === "voitures") loadCommunity(); else if (p.tab === "pilotes") loadPilotsRegistry(); } });
     // « Pilotes » : connecté → mon profil ; visiteur → la communauté (le profil et le garage demandent un compte)
-    Router.register("pilotes", { guard: async () => { await authReady; return currentUser ? "/pilote/" + encodeURIComponent(currentUser.uid) : "/communaute/fil"; } });
+    Router.register("pilotes", { guard: async () => { await authReady; return currentUser ? "/pilote/" + encodeURIComponent(currentUser.uid) : "/communaute"; } });
     Router.register("pilot", { enter: (p) => { renderPublicProfile(p.uid); } });
     Router.register("admin", { guard: needAdmin, enter: (p) => { loadAdminPage(p.tab); } });
     Router.register("contact", { enter: () => prefillContact() });

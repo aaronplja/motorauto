@@ -61,7 +61,7 @@
       <div class="maint-list">${items.length ? items.map((i) => `
         <div class="maint-row"><div class="m-main"><b>${esc(i.type)}</b> · ${esc(i.carName || "")}<small>${fmt(i.dateMs)}${i.km ? " · " + i.km + " km" : ""}${i.note ? " · " + esc(i.note) : ""}</small>
           ${(i.nextDateMs || i.nextKm) ? `<small>Prochain : ${i.nextDateMs ? fmt(i.nextDateMs) : ""}${i.nextDateMs && i.nextKm ? " ou " : ""}${i.nextKm ? i.nextKm + " km" : ""}</small>` : ""}</div>
-          <button type="button" class="secondary-destructive-btn" data-maint-del="${esc(i.id)}" aria-label="Supprimer cette ligne">Supprimer</button></div>`).join("") : `<div class="empty-note">Aucun entretien noté. Ajoute ta dernière vidange ou ta courroie : le rappel se fera tout seul.</div>`}</div>`;
+          <button type="button" class="secondary-destructive-btn" data-maint-del="${esc(i.id)}" aria-label="Supprimer cette ligne">Supprimer</button></div>`).join("") : `<div class="empty-note ei-wrench">Aucun entretien noté. Ajoute ta dernière vidange ou ta courroie : le rappel se fera tout seul.</div>`}</div>`;
     document.getElementById("maint-form").addEventListener("submit", add);
     const pdf = document.getElementById("maint-pdf"); if (pdf) pdf.addEventListener("click", exportPdf);
     root.querySelectorAll("[data-maint-del]").forEach((b) => b.addEventListener("click", () => del(b.dataset.maintDel)));

@@ -59,9 +59,9 @@
     if (busy || !C || !C.user || !M() || !M().mine()) return; busy = true;
     try {
       const { cv, name } = await draw(), url = cv.toDataURL("image/png");
-      const o = document.createElement("div"); o.className = "tcg-overlay on"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Ma carte pilote"));
-      o.innerHTML = `<div class="tcg-stage"><div class="pk3" style="text-align:center"><h2>🪪 ${T("Ma carte pilote")}</h2><img alt="${T("Ma carte pilote")}" src="${url}" style="max-width:min(86vw,380px);max-height:62vh;border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)">
-        <div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-share>${T("Partager / enregistrer")}</button><button type="button" class="cta-btn btn-ghost" data-x>${T("Fermer")}</button></div></div></div>`;
+      const o = document.createElement("div"); o.className = "tcg-overlay on"; o.dataset.kind = "pilotcard"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Ma carte pilote"));
+      o.innerHTML = `<div class="tcg-stage"><button type="button" class="dc-x" data-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="pk3" style="text-align:center"><h2>${T("Ma carte pilote")}</h2><img alt="${T("Ma carte pilote")}" src="${url}" style="max-width:min(86vw,380px);max-height:62vh;border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)">
+        <div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-share>${T("Partager / enregistrer")}</button></div></div></div>`;
       document.body.appendChild(o); document.body.classList.add("tcg-open");
       const close = () => { o.remove(); document.body.classList.remove("tcg-open"); document.removeEventListener("keydown", k); }, k = (e) => { if (e.key === "Escape") close(); };
       document.addEventListener("keydown", k);

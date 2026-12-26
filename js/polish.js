@@ -25,7 +25,7 @@
   // 2) les surcouches plein écran (cartes, packs) ont toujours une croix de fermeture et se ferment au retour arrière
   function addOverlayClose() {
     Array.from(TCG).forEach((o) => {
-      if (o.querySelector(".ov-x")) return;
+      if (o.querySelector(".ov-x, .dc-x")) return;
       const b = document.createElement("button");
       b.type = "button"; b.className = "ov-x"; b.setAttribute("aria-label", "Fermer"); b.innerHTML = "&times;";
       b.addEventListener("click", (e) => { e.stopPropagation(); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });

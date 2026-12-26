@@ -9,7 +9,7 @@
   let layer = null, lastFocus = null;
 
   const ICON = {
-    car: '<path d="M5 17H3v-5l2-5h13l3 5v5h-2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M9.500 17.500h5M4 12h16"/>',
+    car: '<path d="M3.5 16v-3.2c0-.8.5-1.4 1.2-1.7L7 7.5c.3-.5.9-.8 1.5-.8h6.4c.6 0 1.2.3 1.5.8l1.8 3.3 1.8.7c.8.3 1.3 1 1.3 1.8V16"/><path d="M3.5 16h2M9.5 16h5M18.5 16h2"/><path d="M7.5 14.6a2 2 0 1 0 .01 0zM16.5 14.6a2 2 0 1 0 .01 0z" fill="currentColor" fill-opacity=".16"/>',
     garage: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
     cards: '<rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><path d="M9 3.5h8a2 2 0 0 1 2 2V17"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>',

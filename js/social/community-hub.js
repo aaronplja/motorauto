@@ -8,7 +8,6 @@
   const tile = (href, ico, title, sub, cls, key) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[key] ? `<a class="hub-tile hub-art-tile hub-art-s ${cls || ""}" href="${href}">${A[key]()}<span class="hub-txt"><b>${T(title)}</b><small>${T(sub)}</small></span></a>` : `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${T(title)}</b><small>${T(sub)}</small></a>`; };
   const SV = (d) => `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const I = {
-    fil: SV('<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>'),
     membres: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/>'),
     garages: SV('<path d="M3 10l9-7 9 7v11H3z"/><path d="M8 21v-7h8v7M8 17.5h8"/>'),
     clubs: SV('<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/>'),
@@ -16,7 +15,6 @@
   };
   const HUBS = {
     apercu: () => `<div class="hub-grid hub-grid-main">
-      ${tile("#/communaute/fil", I.fil, "Fil", "L'actualité des pilotes.", "", "fil")}
       ${tile("#/communaute/pilotes", I.membres, "Membres", "Retrouve les pilotes.", "", "membres")}
       ${tile("#/communaute/voitures", I.garages, "Garages", "Les voitures des pilotes.", "", "garages")}
       ${tile("#/clubs", I.clubs, "Clubs", "Rejoins un club.", "", "clubs")}

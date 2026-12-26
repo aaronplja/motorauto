@@ -169,7 +169,7 @@
       if (!d.best || rk(top.rarity) < rk(curR)) d.best = top.id + "|" + top.rarity;
       d.packsAll = (d.packsAll || 0) + 1;
     }
-    async function openPackCore(caller, data) {
+    async function openPack(caller, data) {
       const uid = caller.uid, kind = data && data.kind;
       if (kind !== "daily" && kind !== "bonus" && kind !== "test" && kind !== "shop") fail("invalid-argument", "Type de pack inconnu.");
       const def = kind === "shop" && core.PACKS[String((data && data.pack) || "world")] ? Object.assign({}, core.PACKS[String((data && data.pack) || "world")]) : null;
@@ -305,7 +305,7 @@
     }
 
     // ---------------------------------------------------------------- sets de cartes complétés → cristaux + badge de set
-    async function claimSetsCore(caller) {
+    async function claimSets(caller) {
       const uid = caller.uid, pool = await getPool(), sets = core.setsOf(pool.list);
       return db.runTransaction(async (tx) => {
         const d = await readCol(tx, uid), ref = col("set_claims").doc(uid), cs = await tx.get(ref), done = cs.exists ? Object.assign({}, cs.data().done || {}) : {};
@@ -448,28 +448,6 @@
       });
     }
     /** pack de bienvenue : une seule fois par compte */
-    // ---------------------------------------------------------------- fil d'actualité : les beaux tirages et les albums complétés
-    async function feedPost(uid, text, link) {
-      try {
-        const u = await col("users").doc(uid).get(), p = u.exists ? u.data() : {};
-        await col("feed").add({ type: "game", uid, pilot: str(p.username, 40) || "Pilote", avatar: str(p.avatar, 500), text: str(text, 160), link: str(link, 200), createdAt: ts() });
-      } catch (_) { /* le fil est facultatif : un échec ne doit jamais gêner le jeu */ }
-    }
-    async function openPack(caller, data) {
-      const r = await openPackCore(caller, data);
-      try {
-        if (!r.test && r.cards) {
-          const top = r.cards.filter((c) => ["legendary", "shiny", "mythic"].indexOf(c.rarity) >= 0)[0];
-          if (top) { const pool = await getPool(), car = pool.byId.get(top.id); await feedPost(caller.uid, "a tiré " + (car ? (() => { const b = String(car.brand || "").trim(), m = String(car.model || car.name || "").replace(/\s*\(.*$/, "").trim(); return b && m.toLowerCase().startsWith(b.toLowerCase()) ? m : (b ? b + " " : "") + m; })() : "une carte") + " (" + core.RAR[top.rarity].label + ") dans un pack !", "#/voiture/" + encodeURIComponent(top.id)); }
-        }
-      } catch (_) { /* facultatif */ }
-      return r;
-    }
-    async function claimSets(caller) {
-      const r = await claimSetsCore(caller);
-      if (r && r.claimed && r.claimed.length) await feedPost(caller.uid, r.claimed.length === 1 ? "a complété l'album « " + r.claimed[0].name + " » !" : "a complété " + r.claimed.length + " albums d'un coup !", "#/jouer/collection");
-      return r;
-    }
     /** carte du jour offerte : une carte COMMUNE gratuite par jour, de préférence une que le joueur n'a pas encore */
     async function claimDayCard(caller) {
       const uid = caller.uid, today = core.dayKey(now()), pool = await getPool();

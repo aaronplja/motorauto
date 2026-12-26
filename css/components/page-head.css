@@ -28,7 +28,9 @@ html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
 @media (min-width: 760px) { .set-hub { grid-template-columns: 1fr 1fr; } }
 .admin-tools { margin-bottom: 1rem; }
 /* bandeau des marques, en bas du catalogue */
-#page-cathub .brand-marquee { margin-top: 1.4rem; }
+/* ordinateur et tablette : même largeur que les trois tuiles ; téléphone : d'un bord à l'autre */
+#page-cathub .brand-marquee { margin-top: 1rem; min-width: 0; }
+@media (max-width: 759px) { #page-cathub .brand-marquee { margin-inline: calc(50% - 50vw); } }
 .contact-section { margin-block-start: 0; }
 #page-main .page-wrap > .page-head.hd, #page-catalog .page-head.hd { margin-top: 0; }
 /* menus en tuiles : un titre long ne passe plus sur le dessin */
@@ -38,7 +40,6 @@ html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
   html .hub-grid-main > .hub-tile.hub-art-s:not(.hub-full) .hub-txt b { font-size: clamp(.9rem, 4.2vw, 1.25rem); line-height: 1.12; }
 }
 @media (max-width: 899px) { #page-catalog main.page-wrap { padding-top: clamp(1.4rem, 4vw, 2.6rem); } }
-#page-cathub .brand-marquee { margin-top: -1.4rem; }
 #page-cathub > .page-wrap { padding-bottom: 2.4rem; }
 html #page-catalog .catalog-search .command-search-wrapper input#catalog-search-input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 

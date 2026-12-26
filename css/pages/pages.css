@@ -205,29 +205,8 @@ a.rank-row:hover { border-color: var(--glow); }
 .telemetry-row .lap-right, .telemetry-row .pilot-row-right { flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
 
 /* fil d'actualité : réactions et réponses sous chaque publication */
-.feed-entry { display: grid; gap: .25rem; }
-.feed-soc { padding: 0 .35rem; }
-.fs-bar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-.fs-btn { display: inline-flex; align-items: center; gap: .3rem; min-height: 32px; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); font: inherit; font-size: .82rem; cursor: pointer; }
-.fs-btn b { font-weight: 700; font-variant-numeric: tabular-nums; }
-.fs-btn:hover { border-color: var(--accent); }
-.fs-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg-surface)); }
-.fs-reply { margin-left: auto; }
-.fs-thread { display: grid; gap: .35rem; margin: .4rem 0 .2rem; padding: .6rem .7rem; border-radius: 12px; background: var(--bg-elevated, var(--bg-surface)); border: 1px solid var(--stroke-line); }
-.fs-cmt { font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
-.fs-cmt small { color: var(--color-muted); margin-left: .3rem; }
-.fs-del { border: 0; background: none; color: var(--color-muted); cursor: pointer; padding: 0 .3rem; }
-.fs-form { display: flex; gap: .4rem; }
-.fs-form input { flex: 1; min-width: 0; padding: .45rem .7rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); font: inherit; font-size: .85rem; }
 
 /* fil : alertes de souhaits (« Pour toi »), signalement et formulaire de motif */
-.feed-wish { display: grid; gap: .4rem; margin-bottom: .9rem; }
-.feed-wish-h { margin: 0; font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
-.feed-wish-item.unread { border-color: var(--accent); }
-.fs-flag { opacity: .7; }
-.fs-flag.on { opacity: 1; color: var(--accent); border-color: var(--accent); }
-.fs-report { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .4rem 0; padding: .5rem .7rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-elevated, var(--bg-surface)); font-size: .85rem; }
-.fs-report select { padding: .3rem .5rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); font: inherit; }
 
 /* petits écrans (320 px) : les boutons compacts à icône + libellé long (ES, DE, EN) ne doivent plus être rognés */
 @media (max-width: 400px) { .cta-btn.compact-btn { padding-inline: min(16px, 2.6vw) !important; gap: .3rem; overflow-wrap: anywhere; } }

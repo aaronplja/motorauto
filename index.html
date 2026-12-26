@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=2913211a3c","admin":"js/lazy-admin.min.js?v=3413201636","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=0ccc277fef"};</script>
-  <script defer src="js/bundle1.min.js?v=a11e74552a"></script>
-  <script defer src="js/bundle2.min.js?v=68a4fae7cf"></script>
-  <script defer src="js/bundle3.min.js?v=d7fa756400"></script>
+  <script defer src="js/bundle1.min.js?v=2ece7854db"></script>
+  <script defer src="js/bundle2.min.js?v=c9ea1bf869"></script>
+  <script defer src="js/bundle3.min.js?v=a85a94df46"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=2d57f4bc8c">
+  <link rel="stylesheet" href="css/bundle.min.css?v=c4eec8a676">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -126,10 +126,10 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Catalogue</h1></header>
     <div id="cathub-root"></div>
+    <section class="brand-marquee" aria-label="Marques du catalogue">
+      <div class="marquee-track" id="brand-marquee"></div>
+    </section>
   </div>
-  <section class="brand-marquee" aria-label="Marques du catalogue">
-    <div class="marquee-track" id="brand-marquee"></div>
-  </section>
   </div>
   <div class="page" id="page-catalog" data-page="catalog">
   <main class="stage-shell page-wrap" id="main-catalog-view">
@@ -248,11 +248,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/chat" data-back="#/chat" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Communauté</h1></header>
     <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-apercu"></div></section>
-    <section class="tab-panel" data-tab="fil" hidden>
-      <div class="seg-switch" role="tablist" aria-label="Filtrer le fil"><button type="button" role="tab" class="seg-btn active" data-feed-mode="all">Tout</button><button type="button" role="tab" class="seg-btn" data-feed-mode="follow">Mes abonnements</button></div>
-      <div class="feed-list" id="feed-list" aria-live="polite"></div>
-      <button type="button" class="cta-btn btn-ghost w-100 mt" id="feed-more" data-action="feed-more" hidden>Voir plus</button>
-    </section>
     <section class="tab-panel" data-tab="voitures" hidden>
       <div class="community-tools">
         <input type="search" id="community-search" placeholder="Rechercher une voiture, un moteur, un pilote…" aria-label="Rechercher une voiture de la communauté">
@@ -829,7 +824,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <nav class="about-map" aria-label="Plan du site">
         <div><h3>Archive</h3><a href="#/catalogue">Catalogue</a><a href="#/classement/circuits">Circuits</a><a href="#/frise">Frise chronologique</a><a href="#/nouveautes">Nouveautés</a></div>
         <div><h3>Jeu</h3><a href="#/jouer/cartes">Cartes</a><a href="#/jouer/boutique">Boutique</a><a href="#/jouer/defis">Défis</a><a href="#/succes">Succès</a></div>
-        <div><h3>Communauté</h3><a href="#/communaute">Fil</a><a href="#/communaute/pilotes">Pilotes</a><a href="#/clubs">Clubs</a><a href="#/chat">Salon</a></div>
+        <div><h3>Communauté</h3><a href="#/communaute">Communauté</a><a href="#/communaute/pilotes">Pilotes</a><a href="#/clubs">Clubs</a><a href="#/chat">Salon</a></div>
         <div><h3>Mon espace</h3><a href="#/garage">Mon garage</a><a href="#/reglages">Réglages</a><a href="#/pro">PRO</a></div>
         <div><h3>Infos</h3><a href="#/contact">Contact</a><a href="#/legal/mentions">Mentions légales</a><a href="#/legal/confidentialite">Confidentialité</a><a href="#/legal/cgu">Conditions</a></div>
       </nav>

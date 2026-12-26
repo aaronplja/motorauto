@@ -16,6 +16,8 @@
     if (!known.has(k)) known.set(k, loadFileKeys().then((list) => (list.length ? list.indexOf(k) >= 0 : probe(k))));
     return known.get(k);
   }
+  /** même maison, autre nom */
+  const SAME = { mercedesamg: "mercedesbenz", saubermercedes: "mercedesbenz", rangerover: "landrover" };
   /** « Peugeot Sport » -> peugeotsport puis peugeot ; « Nissan / Datsun » -> nissan ; « Mercedes-Benz » -> mercedesbenz */
   let remote = {}, remoteReady = null;
   const keyOf = (brand) => norm(String(brand || "").split(/\s*[\/&]\s*/)[0]);
@@ -43,6 +45,7 @@
     const words = String(brand || "").split(/\s*[\/&]\s*/)[0].trim().split(/\s+/).filter(Boolean);
     for (let n = words.length; n >= 1; n--) { const k = norm(words.slice(0, n).join(" ")); if (k && remote[k]) return { k, remote: remote[k] }; }
     for (let n = words.length; n >= 1; n--) { const k = norm(words.slice(0, n).join(" ")); if (k && await exists(k)) return { k }; }
+    const twin = SAME[norm(words.join(" "))]; if (twin) return remote[twin] ? { k: twin, remote: remote[twin] } : await exists(twin) ? { k: twin } : null;
     const w = norm(words[0]);
     if (w.length >= 3) {
       const r = onlyStart(Object.keys(remote), w); if (r && remote[r]) return { k: r, remote: remote[r] };
