@@ -100,7 +100,6 @@ textarea:where(:not(.app-header *, .dock *)) { border-radius: 22px; }
 .cod-card img:where(:not(.app-header *, .dock *)), .cod-ph:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-sm); }
 
 /* ---------- police « Studio » (serif) : titres de cartes, noms et chiffres mis en avant ---------- */
-.car-model-name:where(:not(.app-header *, .dock *)),
 .cod-txt b:where(:not(.app-header *, .dock *)),
 .sheet-section h3:where(:not(.app-header *, .dock *)),
 .pilot-row-name:where(:not(.app-header *, .dock *)),
@@ -109,7 +108,6 @@ textarea:where(:not(.app-header *, .dock *)) { border-radius: 22px; }
 .theme-family-title:where(:not(.app-header *, .dock *)),
 .kpi b:where(:not(.app-header *, .dock *)),
 .stat-num:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.015em; }
-.car-model-name:where(:not(.app-header *, .dock *)) { font-size: 1.5rem; line-height: 1.1; }
 .cod-txt b:where(:not(.app-header *, .dock *)) { font-size: 1.45rem; }
 
 /* ======================= Maquette : titres de pages ======================= */
@@ -119,16 +117,9 @@ textarea:where(:not(.app-header *, .dock *)) { border-radius: 22px; }
 .page-sub:where(:not(.app-header *, .dock *)) { font-size: 1.02rem; color: var(--color-secondary); }
 
 /* ======================= Maquette : cartes du catalogue ======================= */
-.car-box:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-md); overflow: hidden; background: var(--bg-surface); border: 1px solid var(--stroke-line); }
 .car-thumb-wrap:where(:not(.app-header *, .dock *)) { aspect-ratio: 4 / 3; height: auto; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--bg-elevated)), color-mix(in srgb, var(--accent) 18%, var(--bg-elevated))); }
 .car-thumb-wrap img:where(:not(.app-header *, .dock *)) { width: 100%; height: 100%; object-fit: cover; }
-.car-card-body:where(:not(.app-header *, .dock *)) { padding: 1.1rem 1.3rem 1.3rem; }
-.car-make-row:where(:not(.app-header *, .dock *)) { justify-content: flex-start; align-items: center; gap: .4rem; margin-bottom: .1rem; }
 .car-brand-name:where(:not(.app-header *, .dock *)) { font-size: .82rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--color-muted); }
-.car-years-label:where(:not(.app-header *, .dock *)) { font-size: .82rem; color: var(--color-muted); }
-.car-years-label:where(:not(.app-header *, .dock *))::before { content: "·"; margin-right: .4rem; }
-.car-model-name:where(:not(.app-header *, .dock *)) { font-size: 1.85rem; line-height: 1.02; margin: .15rem 0 .8rem; }
-.spec-val:where(:not(.app-header *, .dock *)) { font-weight: 600; }
 
 /* ======================= Maquette : accueil, plus d'air ======================= */
 .hero-stage:where(:not(.app-header *, .dock *)) { padding-bottom: clamp(2rem, 6vw, 4rem); }
@@ -166,7 +157,6 @@ html:not(.ma-garage) #page-home .hero-copy { order: 1 !important; }
 .page-title:where(:not(.app-header *, .dock *)),
 .hero-heroic-title:where(:not(.app-header *, .dock *)),
 .sheet-big-title:where(:not(.app-header *, .dock *)),
-.car-model-name:where(:not(.app-header *, .dock *)),
 .cod-txt b:where(:not(.app-header *, .dock *)),
 .section-title:where(:not(.app-header *, .dock *)),
 .sheet-kpis b:where(:not(.app-header *, .dock *)),
@@ -175,44 +165,15 @@ html:not(.ma-garage) #page-home .hero-copy { order: 1 !important; }
 .cta-copy h2:where(:not(.app-header *, .dock *)) {
   -webkit-text-stroke: .035em currentColor; paint-order: stroke fill;
 }
-.car-model-name:where(:not(.app-header *, .dock *)), .cod-txt b:where(:not(.app-header *, .dock *)) { -webkit-text-stroke-width: .03em; }
+.cod-txt b:where(:not(.app-header *, .dock *)) { -webkit-text-stroke-width: .03em; }
 .ht-line.ht-outline:where(:not(.app-header *, .dock *)), .page-title em:where(:not(.app-header *, .dock *)) { -webkit-text-stroke: .035em currentColor; paint-order: stroke fill; }
 
 /* ======================= Catalogue (PC) : colonne de filtres à gauche, grille à droite ======================= */
-.side-label:where(:not(.app-header *, .dock *)) { display: block; margin: 1.3rem 0 .55rem; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
-.era-chips:where(:not(.app-header *, .dock *)) { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: 2px; }
-.era-chips .filter-pill { flex: none; }
 @media (min-width: 1100px) {
   #main-catalog-view { display: grid; grid-template-columns: 290px minmax(0, 1fr); column-gap: clamp(2rem, 3.5vw, 3.4rem); align-items: start; }
-  #main-catalog-view > .cat-side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
-  #main-catalog-view > .cat-main { min-width: 0; grid-column: 2; grid-row: 1; }
-  #main-catalog-view > .cat-side { grid-column: 1; grid-row: 1; }
   #main-catalog-view > :not(.cat-side):not(.cat-main) { grid-column: 1 / -1; grid-row: auto; }
-  .cat-side .vehicles-dynamic-grid, .cat-side .car-box { display: none !important; }
-  .cat-side .page-head { margin-bottom: .4rem; }
-  .cat-side .toolbar-cluster { display: block; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
-  .cat-side .categories-scroll { display: flex; flex-wrap: wrap; overflow: visible; gap: .5rem; padding: 0; mask-image: none; -webkit-mask-image: none; }
-  .cat-side .era-chips { flex-wrap: wrap; overflow: visible; }
-  .cat-side .selectors-cluster { display: grid; gap: .8rem; margin-top: 1.3rem; }
-  .cat-side .sort-cluster { display: grid; gap: .45rem; }
-  .cat-side .sort-title { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
-  .cat-side .custom-select, .cat-side select { width: 100%; }
-  .cat-side .adv-toggle { justify-self: start; }
-  .cat-side .adv-panel { margin-top: 1rem; }
-  .cat-side .adv-grid { grid-template-columns: 1fr 1fr; }
-  .cat-main .catalog-search { margin-top: 0; }
-  #vehicles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (min-width: 1100px) and (max-width: 1300px) { #vehicles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) {
-  .cat-side .toolbar-cluster, .cat-side .categories-scroll, .cat-side .selectors-cluster { margin-left: 0; margin-right: 0; width: auto; max-width: 100%; transform: none; }
-  .cat-side .page-title { font-size: clamp(3rem, 4.4vw, 4.2rem); overflow-wrap: normal; word-break: normal; }
-  .cat-main .bs { margin: 1rem 0; }
-}
-@media (min-width: 1100px) {
-  .cat-side .toolbar-cluster { background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
-  .cat-side .toolbar-cluster::before, .cat-side .toolbar-cluster::after { display: none !important; }
-}
+
 
 /* ===== Accueil connecté « Garage » (mixte maquette Studio) ===== */
 .gh-k{font-size:.95rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--color-secondary)}
@@ -327,24 +288,12 @@ html:not(.ma-garage) #home-feed-sec{display:none}
 /* ===== Typographie à trois voix, cartes, mouvements (tous thèmes) ===== */
 :root { --font-tech: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; }
 :where(.spec-val, .sheet-kpis b, .telemetry-row b, .gh-num, .sh-proof b, .sh-rec b, .pro-stat b, .stat-tile b, td) { font-variant-numeric: tabular-nums lining-nums; }
-.spec-val:where(:not(.app-header *, .dock *)) { font-family: var(--font-tech); font-weight: 600; letter-spacing: -.02em; }
-.spec-u:where(:not(.app-header *, .dock *)) { display: inline !important; margin-left: .18em !important; font: 500 .62rem var(--font-sans, Inter, system-ui, sans-serif) !important; letter-spacing: 0; color: var(--color-muted) !important; }
 /* texte long : 65 caractères, lettrine, citations */
 :where(.sheet-blurb, .page-sub, .profile-bio, .legal-text p, .prose p) { max-width: 65ch; }
 .sheet-blurb:where(:not(.app-header *, .dock *))::first-letter { float: left; font: 400 3.6em/.82 'Unbounded', 'Arial Black', sans-serif; padding: .08em .1em 0 0; color: var(--accent-ink, var(--accent)); }
 blockquote:where(:not(.app-header *, .dock *)), .quote-big { margin: 1.4rem 0; padding: .2rem 0 .2rem 1.2rem; border-left: 3px solid var(--accent); font: italic 400 clamp(1.4rem, 3.4vw, 2rem)/1.25 'Unbounded', 'Arial Black', sans-serif; color: var(--color-ink); max-width: 36ch; }
 /* cartes de voitures */
-.car-box:where(:not(.app-header *, .dock *)) { position: relative; overflow: hidden; }
-.car-box:where(:not(.app-header *, .dock *))::before { display: block; opacity: 1; width: auto; content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; z-index: 4; background: var(--rc, transparent); pointer-events: none; }
-.car-box:has(.cx-own.r-common) { --rc: var(--r-common); }
-.car-box:has(.cx-own.r-rare) { --rc: var(--r-rare); }
-.car-box:has(.cx-own.r-epic) { --rc: var(--r-epic); }
-.car-box:has(.cx-own.r-legendary) { --rc: var(--r-legendary); }
-.car-box:has(.cx-own.r-mythic) { --rc: var(--r-mythic); }
 .car-thumb-wrap img { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
-@media (hover: hover) { .car-box:hover .car-thumb-wrap img { transform: scale(1.04); } }
-.car-gauge { display: block; position: relative; height: 4px; margin: .15rem 0 .8rem; border-radius: 4px; background: color-mix(in srgb, var(--color-ink) 10%, transparent); overflow: hidden; }
-.car-gauge::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold, var(--accent))); }
 .brand-dot { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: .5rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink, var(--accent)); font: 700 .6rem/1 var(--font-sans, Inter, sans-serif); font-style: normal; letter-spacing: .02em; vertical-align: middle; }
 .car-brand-name { display: inline-flex; align-items: center; }
 /* mouvements */
@@ -366,9 +315,7 @@ blockquote:where(:not(.app-header *, .dock *)), .quote-big { margin: 1.4rem 0; p
 #ma-read.on { opacity: .85; }
 .sh-sec + .sh-sec::before { content: ""; display: block; height: 10px; margin-bottom: 1.8rem; border-radius: 2px; background: repeating-conic-gradient(var(--color-ink) 0 25%, transparent 0 50%) 0 0 / 10px 10px; opacity: .1; }
 .modal-dialog.ma-drag { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .gh-cta.ready, .toast, .page.page-on { animation: none !important; } .car-box .car-thumb-wrap img { transition: none; } }
-.spec-val:where(:not(.app-header *, .dock *)) { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; font-size: clamp(.78rem, .72rem + .3vw, .9rem) !important; }
-.spec-entry { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .gh-cta.ready, .toast, .page.page-on { animation: none !important; } }
 
 /* ===== Lisibilité : textes d'accent sur tous les thèmes ===== */
 :where(.status-tag-verified, .link-more, .ph-more, .bs-ini, .pv3-tag, .cod-txt small, .tile-sub) { color: var(--accent-ink, var(--accent)); }

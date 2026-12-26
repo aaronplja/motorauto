@@ -43,8 +43,7 @@ La source de vérité est `js/router.js` (tableaux `DEFS`, `PAGE_ID`, `NAV_OF`, 
 | `clubs` | `/clubs` | `page-clubs` | — |
 | `market` | `/annonces` | `page-market` | — |
 | `fusion` | `/fusion` | `page-fusion` | — |
-| `cardmarket` | `/marche` | `page-cardmarket` | — |
-| `wishfeed` | `/souhaits` | `page-wishfeed` | — |
+| `dons` | `/dons` (et `/don`) | `page-dons` | — |
 | `plusmoins` | `/plusmoins` | `page-plusmoins` | — |
 | `quizgame` | `/quiz` | `page-quizgame` | — |
 | `achievements` | `/succes` | `page-achievements` | — |
@@ -66,4 +65,4 @@ La source de vérité est `js/router.js` (tableaux `DEFS`, `PAGE_ID`, `NAV_OF`, 
 ## Atelier de cartes et Échanges (lot 3)
 - **Un onglet, une tâche.** `/jouer/collection` = l'Atelier : « Sélectionner » active le choix de cartes et une barre d'actions contextuelle (Inspecter, Vitrine, Vendre, Proposer, Comparer, Échanger, Fusionner 5 doublons). `/jouer/echanges` regroupe Pilotes, Marché, Souhaits, Reçues, Envoyées et Historique. `/jouer/minijeux` (« Jouer ») porte la Boutique et les jeux.
 - **Adresses conservées** (`REDIRECTS`) : `/fusion` et `/jouer/cartes` -> Atelier (`/fusion` préselectionne des doublons), `/marche` et `/souhaits` -> Échanges (section voulue via `window.MAHint`), `/jouer/boutique` -> Jouer, `/jouer/troc` -> Échanges.
-- Les pages `fusion`, `cardmarket` et `wishfeed` ne sont plus incluses dans le build ; leurs moteurs restent dans `js/game/play-plus.js` (`window.MAExchange`).
+- `/marche` et `/souhaits` mènent aux onglets de `#/jouer/echanges` (`js/game/exchange.js`, `exchange-market.js`, `exchange-wish.js`) ; la fusion est dans `js/game/fusion.js`. Tous partagent `window.MAExchange`.

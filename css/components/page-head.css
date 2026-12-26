@@ -41,7 +41,6 @@ html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
 }
 @media (max-width: 899px) { #page-catalog main.page-wrap { padding-top: clamp(1.4rem, 4vw, 2.6rem); } }
 #page-cathub > .page-wrap { padding-bottom: 2.4rem; }
-html #page-catalog .catalog-search .command-search-wrapper input#catalog-search-input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 
 /* Accueil : rotor du logo en fond, en haut à droite, penché et à peine visible (il part avec la page au défilement) */
 #page-home { position: relative; }

@@ -980,6 +980,21 @@
         return Object.assign({ ok: true, settings: await gameSettings() }, st);
       }
       if (action === "cardStats") return Object.assign({ ok: true }, await computeCardStats());
+      if (action === "purgeSpecial") {
+        // supprime une carte spéciale PARTOUT : collections (et leur copie publique), vitrines, souhaits, échanges en attente, attributions, puis la carte elle-même
+        const cardId = str(data && data.cardId, 90);
+        if (!core.isSpecial(cardId)) fail("invalid-argument", "Seule une carte spéciale peut être supprimée partout.");
+        // l'événement est fermé d'abord : personne ne peut récupérer la carte pendant le nettoyage
+        const cref = col("special_cards").doc(cardId), cs = await cref.get(); if (cs.exists) await cref.update({ active: false, claimable: false });
+        const has = (d) => !!((d.owned && cardId in d.owned) || (d.lv && cardId in d.lv) || (d.locked && cardId in d.locked));
+        const all = await col("collections").limit(5000).get(), ids = all.docs.filter((x) => has(x.data())).map((x) => x.id);
+        for (const id of ids) await db.runTransaction(async (tx) => { const d = await readCol(tx, id); if (!has(d)) return; ["owned", "lv", "locked"].forEach((k) => { if (d[k]) delete d[k][cardId]; }); writeCol(tx, id, d); });
+        for (const n of ["showcases", "wishlists"]) { const s = await col(n).where("ids", "array-contains", cardId).limit(500).get(); for (const x of s.docs) await x.ref.update({ ids: (x.data().ids || []).filter((i) => i !== cardId) }); }
+        for (const f of ["give", "want"]) { const s = await col("trades").where(f, "==", cardId).limit(500).get(); for (const x of s.docs) if (x.data().status === "open") await x.ref.update({ status: "cancelled", updatedAt: ts() }); }
+        const gr = await col("special_grants").where("cardId", "==", cardId).limit(5000).get(); for (const x of gr.docs) await x.ref.delete();
+        if (cs.exists) await cref.delete();
+        return { ok: true, pilots: ids.length, name: cs.exists ? str(cs.data().name, 60) : cardId };
+      }
       if (action === "revokeLegend") {
         // retire une carte Héritage à un pilote ; reopen = le pilote pourra de nouveau réclamer l'album (et regagner son Héritage)
         const cardId = str(data && data.cardId, 90), reopen = !!(data && data.reopen);

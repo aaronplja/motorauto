@@ -163,10 +163,6 @@
 .cg-legend-slot { width: min(46%, 170px); margin: 0 auto; }
 
 /* collection */
-.cg-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.cg-tools input { grid-column: 1 / -1; }
-@media (min-width: 720px) { .cg-tools { grid-template-columns: 2fr repeat(4, minmax(0, 1fr)); } .cg-tools input { grid-column: auto; } }
-.cg-viewseg { margin-left: auto; }
 .cg .tcg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
 @media (min-width: 640px) { .cg .tcg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 980px) { .cg .tcg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -295,7 +291,6 @@
 
 @media (prefers-reduced-motion: reduce) { .tcg .tcg-frame.lv5::after, .tcg-mythic .tcg-foil { animation: none !important; } }
 
-
 /* Titres de succès */
 .ttl { display: inline-block; margin-left: .45rem; padding: .08rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: .02em; vertical-align: middle; line-height: 1.5; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
 .ttl-silver { color: #cbd5e1; background: color-mix(in srgb, #94a3b8 14%, transparent); }
@@ -307,7 +302,6 @@
 .ttl-opts { display: flex; flex-wrap: wrap; gap: .4rem; }
 .ttl-opt { font: inherit; font-size: .8rem; font-weight: 700; padding: .35rem .8rem; min-height: 34px; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: inherit; cursor: pointer; }
 .ttl-opt[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
-
 
 /* Légende non découverte : silhouette très floutée, nom et chiffres cachés */
 .tcg-mythic.locked .tcg-art { overflow: hidden; }

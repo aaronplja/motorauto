@@ -1,7 +1,6 @@
 /* Lisibilité multi-thèmes : couleurs « or » adaptées aux thèmes clairs + correctifs de contraste */
 :root{--gold:#ffcf5a}
 
-
 :root{--bronze-ink:#d79a5c;--ice-ink:#7fd0ff}
 .ssn-ice{color:var(--ice-ink)}
 /* quiz : réponses multiples */
@@ -56,8 +55,6 @@
 /* roue du jour + Avent */
 .tcg-art{position:relative}
 .wh-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wh-row p{flex:1;min-width:160px;margin:0}
-.adv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-@media (max-width:480px){.adv-grid{grid-template-columns:repeat(4,1fr)}}
 .adv-c{aspect-ratio:1;border-radius: 12px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);display:grid;place-items:center;align-content:center;gap:2px;font:inherit;padding:2px;cursor:pointer;position:relative}
 .adv-c b{font-size:.8rem;opacity:.8}.adv-c span{font-size:1.2rem}.adv-c small{font-size:.75rem;opacity:.8;text-align:center;line-height:1.1}
 .adv-c.can{border-color:#2fa84f;box-shadow:0 0 0 2px color-mix(in srgb,#2fa84f 35%,transparent);animation:advPulse 1.6s ease-in-out infinite}
@@ -180,24 +177,16 @@ html.ma-garage #page-home>#cod-home{width:min(var(--st-w,1360px),100% - 2rem);ma
 .bs-chip:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--stroke-line))}.bs-chip:active{transform:scale(.97)}
 .bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--bg-elevated));color:var(--accent);font-size:.75rem;font-weight:900;letter-spacing:.02em}
 .bs-chip.on{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}.bs-chip.on .bs-ini{background:color-mix(in srgb,var(--on-accent,#fff) 22%,transparent);color:inherit}
-.cx-own{position:absolute;left:.5rem;bottom:.5rem;z-index:2;display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .55rem;border-radius: 999px;font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#fff;background:rgba(15,15,20,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18)}
-.cx-own.r-rare{border-color:#3b82f6}.cx-own.r-epic{border-color:#a855f7}.cx-own.r-legendary{border-color:#f5b301;color:#f5b301}.cx-own.r-mythic{border-color:#ef4444}
-.cx-own:not(.got){opacity:.78}.cx-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
 .car-thumb-wrap{position:relative}
-.adv-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:var(--z-sheet-back);opacity:0;animation:adv-fade .2s forwards}
 @keyframes adv-fade{to{opacity:1}}
-.adv-foot{display:none}
 @media(max-width:760px){
   #adv-panel:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sheet);max-height:82vh;overflow-y:auto;padding:1.1rem 1rem 6rem;border-radius:24px 24px 0 0;background:var(--bg-surface);border:1px solid var(--stroke-line);box-shadow:0 -20px 60px rgba(0,0,0,.45);animation:adv-up .26s cubic-bezier(.22,.9,.3,1)}  /* glissement net, sans rebond */
   #adv-panel:not([hidden])::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:var(--stroke-line);margin:-.3rem auto .9rem}
   @keyframes adv-up{from{transform:translateY(100%)}}
-  #adv-panel:not([hidden]) .adv-actions{display:none}
-  #adv-panel:not([hidden]) .adv-foot{display:flex;gap:.6rem;position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sheet-foot);padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));background:var(--bg-surface);border-top:1px solid var(--stroke-line)}
-  .adv-foot .fill-btn{flex:1}
   body.adv-open{overflow:hidden}
 }
-@media(prefers-reduced-motion:reduce){.adv-backdrop,#adv-panel{animation:none!important}}
-@media(max-width:760px){#adv-panel .adv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#adv-panel .adv-field,#adv-panel .adv-field *{min-width:0;max-width:100%}#adv-panel select,#adv-panel input{width:100%}}
+@media(prefers-reduced-motion:reduce){#adv-panel {animation:none!important}}
+@media(max-width:760px){#adv-panel select,#adv-panel input{width:100%}}
 
 /* ===== Fiche voiture : glissement entre onglets (js/sheet-swipe.js) ===== */
 @keyframes cpNext{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
@@ -256,9 +245,6 @@ html.splash-ran #boot-splash .sp-word,html.splash-ran #boot-splash .sp-sub{anima
 @media(min-width:900px){.tcg-grid.binder{grid-auto-columns:calc((100% - 3.2rem) / 5);grid-template-rows:repeat(2,auto)}}
 
 /* ===== Catalogue : fiches plus visuelles ===== */
-#vehicles-grid .car-thumb-wrap{aspect-ratio:16/10}
-#vehicles-grid .specs-trio{gap:.4rem}#vehicles-grid .spec-val{font-size:1.25rem;font-weight:900;letter-spacing:-.02em}
-.cat-frise-btn{min-height:38px;padding:0 .9rem;font-size:.82rem}
 
 /* ===== Fiche voiture : chiffres en tuiles, photo plus grande ===== */
 .sheet-kpis{gap:.6rem;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible}
@@ -367,8 +353,8 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 @media (prefers-reduced-motion:reduce){.bl-toast{transition:none}}
 
 /* prix en cristaux : couleur normale du texte (noir, ou blanc sur fond sombre) quand on a assez, rouge sinon */
-.cg-price, .cg-price :is(s, b), .mkt-price, .mkt-price * { color: var(--color-ink); }
-.cg-price.lack, .cg-price.lack :is(s, b), .mkt-price.lack, .mkt-price.lack * { color: #ef4444 !important; }
+.cg-price, .cg-price :is(s, b) { color: var(--color-ink); }
+.cg-price.lack, .cg-price.lack :is(s, b) { color: #ef4444 !important; }
 /* bandeau « Comparer » : le bouton ne se coupe plus en deux, et le bouton flottant « Pack du jour » se place au-dessus du bandeau au lieu de le recouvrir (mobile) */
 #compare-go{flex:none;white-space:nowrap}
 @media(max-width:899px){#compare-tray:not([hidden])~.fab-pack{bottom:calc(10.1rem + env(safe-area-inset-bottom))}}

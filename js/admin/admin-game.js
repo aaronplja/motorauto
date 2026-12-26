@@ -56,7 +56,7 @@
     const esc = C.esc, mine = grants.filter((g) => g.cardId === c.id), supply = Number(c.supply) || 0, left = supply ? supply - (c.granted || 0) : null;
     return `<article class="admin-card-row ${c.active === false ? "off" : ""}"><div class="acr-card">${preview(c)}</div><div class="acr-main"><b>${esc(c.name)}</b><small>${esc(c.edition || "")} · ${supply ? (c.granted || 0) + " / " + supply + " attribuées" : (c.granted || 0) + " attribuée(s), tirage illimité"}${c.active === false ? " · désactivée" : ""}</small>
       ${mine.length ? `<small class="acr-holders">Détenue par : ${mine.slice(0, 8).map((g) => esc(g.name || "?") + " (n°" + (g.serials || []).join(",") + ")").join(", ")}${mine.length > 8 ? "…" : ""}</small>` : ""}
-      <div class="acr-actions"><button type="button" class="cta-btn fill-btn compact-btn" data-sp-grant="${esc(c.id)}" ${left === 0 ? "disabled" : ""}>🎁 Attribuer</button><button type="button" class="cta-btn btn-ghost compact-btn" data-sp-edit="${esc(c.id)}">Modifier</button>${(c.granted || 0) === 0 ? `<button type="button" class="secondary-destructive-btn" data-sp-del="${esc(c.id)}">Supprimer</button>` : ""}</div>
+      <div class="acr-actions"><button type="button" class="cta-btn fill-btn compact-btn" data-sp-grant="${esc(c.id)}" ${left === 0 ? "disabled" : ""}>🎁 Attribuer</button><button type="button" class="cta-btn btn-ghost compact-btn" data-sp-edit="${esc(c.id)}">Modifier</button>${(c.granted || 0) === 0 && !mine.length ? `<button type="button" class="secondary-destructive-btn" data-sp-del="${esc(c.id)}">Supprimer</button>` : `<button type="button" class="secondary-destructive-btn" data-sp-purge="${esc(c.id)}">Supprimer chez tout le monde</button>`}</div>
       ${grantFor === c.id ? grantForm(c) : ""}</div></article>`;
   }
   function grantForm(c) {
@@ -327,6 +327,14 @@
       if (t.closest("[data-sp-cancel]")) { draft = null; editing = null; render(); return; }
       if (t.closest("[data-sp-upload]")) { document.getElementById("sp-file").click(); return; }
       const ed = t.closest("[data-sp-edit]"); if (ed) { const c = cards.find((x) => x.id === ed.dataset.spEdit); if (c) { draft = Object.assign(blankDraft(), c, { startsAt: dayStr(c.startsAtMs), endsAt: dayStr(c.endsAtMs) }); editing = c.id; render(); document.getElementById("sp-form").scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
+      const pg = t.closest("[data-sp-purge]");
+      if (pg) {
+        const c = cards.find((x) => x.id === pg.dataset.spPurge); if (!c || !(await window.MA.confirm("Supprimer « " + c.name + " » chez tous les pilotes ?\nLa carte disparaît des collections, des vitrines et des échanges. C'est définitif.", { ok: "Supprimer partout" }))) return;
+        pg.disabled = true; pg.textContent = "Suppression…";
+        try { const r = await window.MAGameAPI.call("adminGameTool", { action: "purgeSpecial", cardId: c.id }); C.toast("Carte supprimée chez " + r.pilots + (r.pilots > 1 ? " pilotes." : " pilote."), "ok"); await load(); render(); }
+        catch (ex) { C.toast("Suppression impossible : " + ex.message, "err"); pg.disabled = false; pg.textContent = "Supprimer chez tout le monde"; }
+        return;
+      }
       const dl = t.closest("[data-sp-del]"); if (dl) { if (await window.MA.confirm("Supprimer définitivement cette carte (aucun exemplaire attribué) ?")) C.db.collection("special_cards").doc(dl.dataset.spDel).delete().then(() => load()).then(render).catch((ex) => C.toast("Suppression impossible : " + ex.message, "err")); return; }
       const g = t.closest("[data-sp-grant]"); if (g) { grantFor = grantFor === g.dataset.spGrant ? "" : g.dataset.spGrant; render(); const u = document.getElementById("gr-user"); if (u) u.focus(); return; }
       if (t.closest("[data-sp-grant-cancel]")) { grantFor = ""; render(); return; }

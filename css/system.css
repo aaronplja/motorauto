@@ -20,7 +20,7 @@
 
 /* ---- UI-04 : trois composants carte (grande surface, tuile, ligne) au lieu de 31 variantes */
 .contact-card, .guide-card, .gh-card, .gate-card, .mini-card { border-radius: var(--r-card); }
-.mkt-card, .ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .trade-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard, .dash-card { border-radius: var(--r-tile); }
+.ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard, .dash-card { border-radius: var(--r-tile); }
 .stat-tile, .gh-tile, .theme-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .circuit-card, .ribbon-card { border-radius: var(--r-row); }
 
 /* ---- UI-08 : « Pack du jour » flottant : rond et compact sur téléphone, jamais sur un formulaire (voir fab-pack.js) */
@@ -58,7 +58,7 @@
 .hub-redraw .hub-grid > * { animation: none; }
 
 /* ---------- état vide unique (UI-110) : icône, phrase, action ---------- */
-.empty-state, .empty-note:not(.small):not(.todo-clear):not(.tcg-empty), .mkt-empty { display: grid; justify-items: center; gap: .5rem; text-align: center; padding: 2rem 1.2rem; border: 1px dashed var(--stroke-line, color-mix(in srgb, var(--color-ink) 18%, transparent)); border-radius: 20px; background: color-mix(in srgb, var(--color-ink) 3%, transparent); color: var(--color-muted); }
+.empty-state, .empty-note:not(.small):not(.todo-clear):not(.tcg-empty) { display: grid; justify-items: center; gap: .5rem; text-align: center; padding: 2rem 1.2rem; border: 1px dashed var(--stroke-line, color-mix(in srgb, var(--color-ink) 18%, transparent)); border-radius: 20px; background: color-mix(in srgb, var(--color-ink) 3%, transparent); color: var(--color-muted); }
 .empty-state { grid-column: 1 / -1; }
 .empty-state svg { opacity: .6; }
 .empty-state b { color: var(--color-ink); font-size: 1.02rem; }
@@ -111,7 +111,6 @@ h1:focus, h1:focus-visible { outline: none; }
 
 /* UI-202 : plus aucun texte courant sous 12 px (les micro-libellés d'unité restent à 11 px) */
 small:where(:not(.app-header *, .dock *)) { font-size: max(12px, .8em); }
-.spec-u { font-size: max(11px, .75rem); }
 .lap-meta { font-size: max(12px, .8rem); }
 
 /* UI-206 : l'aperçu d'avatar réserve sa place avant le chargement de l'image */

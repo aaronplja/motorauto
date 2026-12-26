@@ -8,12 +8,12 @@
 :root[data-tone="dark"] { --glass-bg: color-mix(in srgb, var(--bg-surface) 58%, transparent); --glass-line: rgba(255,255,255,.1);
   --glass-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 16px rgba(255,255,255,.02), 0 12px 32px -10px rgba(0,0,0,.6); }
 
-.app-header, .modal-dialog, .notif-panel, .page-tabs, .toolbar-cluster, .command-search-wrapper, .search-suggestions-dropdown, .menu-panel, .user-menu, .profile-menu, .settings-panel, .to-top, .toast {
+.app-header, .modal-dialog, .notif-panel, .page-tabs, .menu-panel, .user-menu, .profile-menu, .settings-panel, .to-top, .toast {
   background: var(--glass-bg) !important;
   -webkit-backdrop-filter: blur(var(--blur, 16px)) saturate(1.5) !important; backdrop-filter: blur(var(--blur, 16px)) saturate(1.5) !important;
   border-color: var(--glass-line) !important; box-shadow: var(--glass-shadow) !important;
 }
-.contest-box, .contest-hero, .pilot-trade, .chal-card, .hub-tile, .hall-card, .photo-card, .hub-card, .profile-card, .mini-card, .gate-card, .page-box, .feed-item, .event-card, .dash-card, .chart-box {
+.contest-box, .contest-hero, .chal-card, .hub-tile, .hall-card, .photo-card, .hub-card, .profile-card, .mini-card, .gate-card, .page-box, .feed-item, .event-card, .dash-card, .chart-box {
   background: color-mix(in srgb, var(--bg-surface) 70%, transparent) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   border-color: var(--glass-line) !important; box-shadow: var(--glass-shadow) !important;
@@ -29,10 +29,10 @@
 .modal-dialog { border: 1px solid var(--glass-line); }
 @media (min-width: 1000px) { .app-header.hide-up { transform: translateY(-110%); } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-header, .modal-dialog, .notif-panel, .page-tabs, .toolbar-cluster, .contest-box, .contest-hero, .photo-card, .hub-card, .profile-card, .page-box { background: var(--bg-surface) !important; }
+  .app-header, .modal-dialog, .notif-panel, .page-tabs, .contest-box, .contest-hero, .photo-card, .hub-card, .profile-card, .page-box { background: var(--bg-surface) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .app-header, .modal-dialog, .notif-panel, .page-tabs, .toolbar-cluster, .contest-box, .contest-hero, .photo-card, .hub-card, .profile-card, .page-box { background: var(--bg-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .app-header, .modal-dialog, .notif-panel, .page-tabs, .contest-box, .contest-hero, .photo-card, .hub-card, .profile-card, .page-box { background: var(--bg-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .app-header { transition: none !important; } }
 
@@ -51,11 +51,9 @@
 .notif-text { color: var(--color-secondary); font-size: .84rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* barre de tri / onglets collants : suivent l'en-tête, et montent tout en haut quand il se masque */
-.toolbar-cluster { top: calc(var(--hdr-h, 76px) + 6px) !important; transition: top .3s cubic-bezier(.3,.7,.3,1); }
 .page-tabs { top: calc(var(--hdr-h, 76px) + 6px) !important; transition: top .3s cubic-bezier(.3,.7,.3,1); }
-.hdr-hidden .toolbar-cluster, .hdr-hidden .page-tabs { top: calc(var(--safe-top, 0px) + 8px) !important; }
-@media (prefers-reduced-motion: reduce) { .toolbar-cluster, .page-tabs { transition: none; } }
-
+.hdr-hidden .page-tabs { top: calc(var(--safe-top, 0px) + 8px) !important; }
+@media (prefers-reduced-motion: reduce) { .page-tabs { transition: none; } }
 
 /* ==========================================================================
    Tour 22 — fluidité : barre du bas en capsule (transform seulement), modes d'animation
@@ -69,8 +67,7 @@
 
 html[data-anim="smooth"] { --blur: 10px; }
 html[data-anim="reduced"] *, html[data-anim="reduced"] *::before, html[data-anim="reduced"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-html[data-anim="reduced"] .app-header, html[data-anim="reduced"] #mobile-touch-bar .dock, html[data-anim="reduced"] .modal-dialog, html[data-anim="reduced"] .notif-panel, html[data-anim="reduced"] .page-tabs, html[data-anim="reduced"] .toolbar-cluster, html[data-anim="reduced"] .me-sheet
-{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-surface) !important; }
+html[data-anim="reduced"] .app-header, html[data-anim="reduced"] #mobile-touch-bar .dock, html[data-anim="reduced"] .modal-dialog, html[data-anim="reduced"] .notif-panel, html[data-anim="reduced"] .page-tabs, html[data-anim="reduced"] .me-sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-surface) !important; }
 /* accessibilité : contraste renforcé */
 html[data-contrast="high"] { --glass-line: color-mix(in srgb, var(--color-ink) 55%, transparent); --line: color-mix(in srgb, var(--color-ink) 45%, transparent); --stroke-line: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 html[data-contrast="high"] .lap-meta, html[data-contrast="high"] small { color: var(--color-ink) !important; opacity: .9; }

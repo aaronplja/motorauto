@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const G = window.MAGameCore;
-  let C = null, st = { brand: "", country: "", cat: "", q: "", ppy: 24 };
+  let C = null, st = { brand: "", country: "", cat: "", q: "", ppy: 24 }, fx = null, shown = 0;
   const ZMIN = 8, ZMAX = 60;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   function filtered() {
@@ -18,17 +18,18 @@
     const root = document.getElementById("timeline-root"); if (!root) return;
     const brands = Array.from(new Set(C.cars.map((c) => G.familyOf(c.brand)))).filter(Boolean).sort((a, b) => a.localeCompare(b, "fr"));
     const cats = Array.from(new Set(C.cars.map((c) => c.category))).filter(Boolean).sort();
-    const opt = (v, cur, l) => `<option value="${C.esc(v)}" ${cur === v ? "selected" : ""}>${C.esc(l === undefined ? v : l)}</option>`;
-    root.innerHTML = `<div class="cg-tools fr-tools"><input type="search" id="fr-q" placeholder="${T("Un modèle, une marque…")}" value="${C.esc(st.q)}" aria-label="${T("Rechercher")}" autocomplete="off">
-      <select id="fr-brand" aria-label="${T("Marque")}"><option value="">${T("Toutes les marques")}</option>${brands.map((b) => opt(b, st.brand)).join("")}</select>
-      <select id="fr-country" aria-label="${T("Pays")}"><option value="">${T("Tous pays")}</option>${G.COUNTRIES.map((k) => opt(k.id, st.country, k.label)).join("")}</select>
-      <select id="fr-cat" aria-label="${T("Catégorie")}"><option value="">${T("Toutes catégories")}</option>${cats.map((b) => opt(b, st.cat)).join("")}</select>
-      <label class="fr-zoom">${T("Zoom")} <input type="range" id="fr-zoom" min="${ZMIN}" max="${ZMAX}" step="2" value="${st.ppy}" aria-label="${T("Zoom de la frise")}"></label></div><div id="fr-body"></div>`;
+    const all = (l, list) => [["", l]].concat(list);
+    root.innerHTML = `<div id="fr-fx"></div><label class="fr-zoom">${T("Zoom")} <input type="range" id="fr-zoom" min="${ZMIN}" max="${ZMAX}" step="2" value="${st.ppy}" aria-label="${T("Zoom de la frise")}"></label><div id="fr-body"></div>`;
+    fx = window.MAFilters.mount(document.getElementById("fr-fx"), {
+      search: { id: "fr-q", key: "q", ph: "Un modèle, une marque…", label: "Rechercher" }, noun: ["voiture", "voitures"], count: () => shown, quiet: true, def: { brand: "", country: "", cat: "" },
+      get: () => st, set: (k, v, quiet) => { st[k] = v; if (!quiet) body(false); }, apply: () => body(false),
+      groups: [{ key: "cat", label: "Catégorie", opts: all("Toutes", cats.map((c) => [c, c])) }, { key: "country", label: "Pays", opts: all("Tous", G.COUNTRIES.map((k) => [k.id, k.label])) }, { key: "brand", label: "Marque", type: "logos", opts: all("Toutes", brands.map((b) => [b, b])) }]
+    });
     body();
   }
   function body(keepLeft) {
     const host = document.getElementById("fr-body"); if (!host) return;
-    const items = filtered();
+    const items = filtered(); shown = items.length;
     if (!items.length) { host.innerHTML = `<div class="empty-note">${T("Aucune voiture pour ces critères.")}</div>`; return; }
     const ppy = st.ppy, compact = ppy < 18, W_CHIP = compact ? 14 : ppy >= 34 ? 150 : 128, LANE = compact ? 18 : 58;
     const y0 = Math.floor(items[0].y / 10) * 10, y1 = Math.ceil((items[items.length - 1].y + 1) / 10) * 10, W = (y1 - y0) * ppy + W_CHIP + 40;
@@ -57,10 +58,8 @@
   const later = (keepLeft) => { clearTimeout(timer); timer = setTimeout(() => body(keepLeft), 140); };
   function bind() {
     document.addEventListener("input", (e) => {
-      if (e.target.id === "fr-q") { st.q = e.target.value; later(false); }
-      else if (e.target.id === "fr-zoom") { st.ppy = Math.min(ZMAX, Math.max(ZMIN, Number(e.target.value) || 22)); later(true); }
+      if (e.target.id === "fr-zoom") { st.ppy = Math.min(ZMAX, Math.max(ZMIN, Number(e.target.value) || 22)); later(true); }
     });
-    document.addEventListener("change", (e) => { const m = { "fr-brand": "brand", "fr-country": "country", "fr-cat": "cat" }[e.target.id]; if (m) { st[m] = e.target.value; clearTimeout(timer); body(false); } });
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

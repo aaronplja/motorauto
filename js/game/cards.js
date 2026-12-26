@@ -1117,7 +1117,7 @@
     });
     return sortList(list);
   }
-  let curList = [], gridPage = 0, gridSig = "";
+  let cfx = null, curList = [], gridPage = 0, gridSig = "";
   const PAGE = 25;
   const cardTpl = (c, w, sn) => cardHtml(c, { owned: countOf(c.id) > 0, count: countOf(c.id), wish: w.has(c.id) && !countOf(c.id), isNew: countOf(c.id) > 0 && !sn.has(c.id), lv: lvOf(c.id) });
   /** pagination : 25 cartes par page, boutons Précédent / Suivant */
@@ -1138,7 +1138,7 @@
     const sig = [filter, rarFilter, icFilter, ipFilter, countryFilter, minPower, sortBy, query, view].join("|");
     if (sig !== gridSig) { gridSig = sig; gridPage = 0; }
     if (gridPage * PAGE >= curList.length) gridPage = Math.max(0, Math.ceil(curList.length / PAGE) - 1);
-    const cnt = document.getElementById("tcg-count"); if (cnt) cnt.textContent = curList.length + " carte" + (curList.length > 1 ? "s" : "");
+    syncToolbar();
     el.className = "tcg-grid" + (view === "compact" ? " compact" : view === "binder" ? " binder" : "");
     const sp = Array.from(specials.values()).filter((s) => (filter === "all" ? (countOf(s.id) > 0 || (s.claimable && s.active !== false)) : filter === "owned" ? countOf(s.id) > 0 : false) && rarFilter === "all" && icFilter === "all" && ipFilter === "all" && countryFilter === "all" && !minPower && sortBy === "num");
     const sn = seenSet();
@@ -1146,16 +1146,27 @@
     if (!curList.length) { el.insertAdjacentHTML("beforeend", `<div class="empty-note tcg-empty">Aucune carte pour ce filtre.</div>`); return; }
     appendChunk();
   }
-  function syncToolbar() {
-    document.querySelectorAll("#cards-root [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-    const s = document.getElementById("cards-sort"); if (s) s.value = sortBy;
-    const c = document.getElementById("cards-country"); if (c) c.value = countryFilter;
-    const m = document.getElementById("cards-minp"); if (m) m.value = String(minPower);
-    const r = document.getElementById("cards-rar"); if (r) r.value = rarFilter;
-    const ci = document.getElementById("cards-ic"); if (ci) ci.value = icFilter; const cp = document.getElementById("cards-ip"); if (cp) cp.value = ipFilter;
-    document.querySelectorAll("#cards-root [data-cf]").forEach((b) => { const on = b.dataset.cf === filter; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
-    const fs = document.querySelector('#cards-root details[data-acc="filters"] .acc-t small');
-    if (fs) { const n = (rarFilter !== "all") + (icFilter !== "all") + (ipFilter !== "all") + (countryFilter !== "all") + (minPower > 0) + (sortBy !== "num") + (filter !== "all"); fs.textContent = n ? n + " actif" + (n > 1 ? "s" : "") + " · rareté, pays, puissance, tri, affichage" : "échelon, IC, IP, pays, puissance, tri, affichage"; }
+  /** barre de filtres de la collection (js/filters.js) : la même que dans le catalogue */
+  const syncToolbar = () => { if (cfx) cfx.paint(); };
+  function cardFilters() {
+    const host = document.getElementById("cards-fx"); if (!host) return;
+    if (host.classList.contains("fx")) { syncToolbar(); return; }
+    const all = (l, list) => [["all", l]].concat(list), RC = { common: "#94a3b8", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", shiny: "#22d3ee", mythic: "#ec4899" };
+    const put = { filter: (v) => { filter = v; }, rar: (v) => { rarFilter = v; }, ic: (v) => { icFilter = v; }, ip: (v) => { ipFilter = v; }, country: (v) => { countryFilter = v; }, minp: (v) => { minPower = Number(v) || 0; }, query: (v) => { query = v; }, sort: (v) => { sortBy = v; store.set("ma_cards_sort", v); }, view: (v) => { view = v; store.set("ma_cards_view", v); } };
+    cfx = window.MAFilters.mount(host, {
+      search: { id: "cards-search", ph: "Rechercher une carte…" }, quick: "filter", noun: ["carte", "cartes"], count: () => curList.length,
+      get: () => ({ filter, rar: rarFilter, ic: icFilter, ip: ipFilter, country: countryFilter, minp: minPower, query, sort: sortBy, view }),
+      set: (k, v, quiet) => { put[k](v); if (!quiet) renderGrid(); }, apply: () => renderGrid(), def: { minp: 0 },
+      sort: { opts: [["num", "Numéro"], ["rar", "Échelon"], ["ic", "IC"], ["ip", "IP"], ["owned", "Doublons d'abord"], ["level", "Niveau"], ["power", "Puissance"], ["speed", "Vitesse"], ["zero", "0 à 100"], ["brand", "Marque"], ["year", "Plus anciennes"], ["yeard", "Plus récentes"]] },
+      views: { opts: [["grid", "Grille", "grid"], ["compact", "Compact", "dense"], ["binder", "Classeur", "book"]] },
+      groups: [
+        { key: "filter", label: "Mes cartes", opts: [["all", "Toutes"], ["owned", "Possédées"], ["missing", "Manquantes"], ["dups", "Doublons"], ["wish", "Souhaits"], ["circuits", "Circuits et livrées"]] },
+        { key: "rar", label: "Échelon", opts: all("Tous", ORDER.map((r) => [r, RAR[r].label, RC[r]])) },
+        { key: "ic", label: "IC (collection)", tag: "IC", opts: all("Tous", G.IC_LEVELS.map((k) => [k, k])) },
+        { key: "ip", label: "IP (performance)", tag: "IP", opts: all("Tous", G.IP_LEVELS.map((k) => [k, k])) },
+        { key: "country", label: "Pays", opts: all("Tous", (G.COUNTRIES || []).map((k) => [k.id, k.label])) },
+        { key: "minp", label: "Puissance", opts: [[0, "Toutes"], [150, "150 ch et plus"], [300, "300 ch et plus"], [500, "500 ch et plus"], [800, "800 ch et plus"]] }
+      ] });
   }
 
   // ------------------------------------------------------------------ Atelier : on choisit des cartes, la barre du bas propose les actions possibles
@@ -1274,25 +1285,15 @@
     if (!C.user) { root.innerHTML = `<div class="empty-note">Connecte-toi pour ouvrir des packs et collectionner les cartes du catalogue.<br><button type="button" class="cta-btn fill-btn mt" data-action="open-auth">Me connecter</button></div>`; return; }
     if (!doc) { root.innerHTML = `<div class="tcg-skeleton" aria-busy="true" aria-label="Chargement de ta collection"><i></i><i></i><i></i></div>`; return; }
     if (!document.getElementById("cg-top")) {
-      const countries = (G.COUNTRIES || []).map((k) => `<option value="${k.id}">${C.esc(k.label)}</option>`).join("");
       root.innerHTML = `<div class="cg"><div class="cg-top" id="cg-top"></div>
         <div id="cg-hub" hidden></div>
         <div id="cg-shop" role="tabpanel"></div>
         <div id="cg-mine" role="tabpanel" hidden><div id="cg-mine-top"></div>
-          <section class="cg-block" aria-label="Collection"><header class="cg-bh"><h3>Collection</h3><button type="button" class="cg-recycle at-toggle" data-atelier-toggle aria-pressed="false">Sélectionner</button><button type="button" class="cg-recycle" data-recycle>♻️ Recycler</button><span class="tcg-count" id="tcg-count" aria-live="polite"></span></header>
-            <div class="cg-tools"><input type="search" id="cards-search" placeholder="Rechercher une carte…" aria-label="Rechercher une carte" value="${C.esc(query)}" autocomplete="off"></div>
-            ${window.MAAcc.o("filters", "Trier et filtrer", "échelon, IC, IP, pays, puissance, tri, affichage", false, "cg-filters")}<div class="cg-tools cg-tools-sel">
-              <select id="cards-rar" aria-label="Échelon"><option value="all">Tous échelons</option>${ORDER.map((r) => `<option value="${r}">${RAR[r].label}</option>`).join("")}</select>
-              <select id="cards-ic" aria-label="Indice de collection"><option value="all">Tous IC</option>${G.IC_LEVELS.map((k) => `<option value="${k}">IC ${k}</option>`).join("")}</select>
-              <select id="cards-ip" aria-label="Indice de performance"><option value="all">Tous IP</option>${G.IP_LEVELS.map((k) => `<option value="${k}">IP ${k}</option>`).join("")}</select>
-              <select id="cards-country" aria-label="Pays"><option value="all">Tous pays</option>${countries}</select>
-              <select id="cards-minp" aria-label="Puissance minimale">${[[0, "Toute puissance"], [150, "150 ch et +"], [300, "300 ch et +"], [500, "500 ch et +"], [800, "800 ch et +"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
-              <select id="cards-sort" aria-label="Trier par">${[["num", "Tri : numéro"], ["rar", "Tri : échelon"], ["ic", "Tri : IC"], ["ip", "Tri : IP"], ["owned", "Tri : doublons d'abord"], ["level", "Tri : niveau"], ["power", "Tri : puissance"], ["speed", "Tri : vitesse"], ["zero", "Tri : 0 à 100"], ["brand", "Tri : marque"], ["year", "Tri : année (anciennes)"], ["yeard", "Tri : année (récentes)"]].map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
-            <div class="chip-row" role="group" aria-label="Filtrer">${[["all", "Toutes"], ["owned", "Possédées"], ["missing", "Manquantes"], ["dups", "Doublons"], ["wish", "★ Wishlist"], ["circuits", "🏁 Circuits et livrées"]].map(([k, l]) => `<button type="button" class="chip" data-cf="${k}">${l}</button>`).join("")}
-              <span class="seg cg-viewseg" role="group" aria-label="Affichage">${[["grid", "Grille"], ["compact", "Compact"], ["binder", "Classeur"]].map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="false">${l}</button>`).join("")}</span></div>${window.MAAcc.c}
+          <section class="cg-block" aria-label="Collection"><header class="cg-bh"><h3>Collection</h3><button type="button" class="cg-recycle at-toggle" data-atelier-toggle aria-pressed="false">Sélectionner</button><button type="button" class="cg-recycle" data-recycle>♻️ Recycler</button></header>
+            <div id="cards-fx"></div>
             <div class="tcg-grid" id="tcg-grid"></div></section></div></div>`;
     }
-    syncToolbar(); renderHero(); if (cview === "all" || cview === "hub" || (cview === "raretes" && rarSel)) renderGrid();
+    cardFilters(); renderHero(); if (cview === "all" || cview === "hub" || (cview === "raretes" && rarSel)) renderGrid();
     fillTitles();
   }
 
@@ -1332,7 +1333,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
@@ -1384,10 +1385,6 @@
       if (wa) { addWish(wa.dataset.wishAdd, wa); return; }
       const gp = e.target.closest("[data-gpage]");
       if (gp) { gridPage = Math.max(0, Number(gp.dataset.gpage) || 0); renderGrid(); const g = document.getElementById("tcg-grid"); if (g) g.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-      const cf = e.target.closest("[data-cf]");
-      if (cf) { filter = cf.dataset.cf; syncToolbar(); renderGrid(); return; }
-      const vw = e.target.closest("#cards-root [data-view]");
-      if (vw) { view = vw.dataset.view; store.set("ma_cards_view", view); syncToolbar(); renderGrid(); return; }
       if (e.target.closest("#cards-root [data-battle]")) { if (window.MABattle) window.MABattle.open(); return; }
       const atg = e.target.closest("#cards-root [data-atelier-toggle]");
       if (atg) { if (selMode) atOff(); else { selMode = true; sel = []; atRender(); } return; }
@@ -1402,15 +1399,6 @@
     });
     document.addEventListener("pointermove", tiltMove, { passive: true });
     document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.matches && d.matches(".tcg-album") && d.open) fillAlbum(d); }, true);
-    document.addEventListener("input", (e) => { if (e.target.id === "cards-search") { query = e.target.value; renderGrid(); } });
-    document.addEventListener("change", (e) => {
-      if (e.target.id === "cards-ic") { icFilter = e.target.value; renderGrid(); }
-      else if (e.target.id === "cards-ip") { ipFilter = e.target.value; renderGrid(); }
-      else if (e.target.id === "cards-rar") { rarFilter = e.target.value; renderGrid(); }
-      else if (e.target.id === "cards-country") { countryFilter = e.target.value; renderGrid(); }
-      else if (e.target.id === "cards-minp") { minPower = Number(e.target.value) || 0; renderGrid(); }
-      else if (e.target.id === "cards-sort") { sortBy = e.target.value; store.set("ma_cards_sort", sortBy); renderGrid(); }
-    });
     shownDay = day(); setInterval(dayWatch, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) dayWatch(); });
     document.addEventListener("ma:game", () => { if (doc && (isCardsRoute())) load(true).then(render).catch(() => {}); });
   });

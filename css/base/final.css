@@ -17,22 +17,9 @@
 .tcg-big .tcg-foil,.tcg-grid .tcg:hover .tcg-foil,.flip.on .tcg .tcg-foil{animation-duration:5.2s!important}
 
 /* ---- échanges : voile « en cours d'envoi » ---- */
-.tr-sending{position:fixed;inset:0;z-index:var(--z-sending);display:grid;place-items:center;background:rgba(4,6,14,.72);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}
-.tr-sending.on{opacity:1}
-.tr-send-box{display:grid;justify-items:center;gap:14px;padding:26px 30px;border-radius:24px;background:var(--bg-surface,#12151f);border:1px solid var(--stroke-line,rgba(255,255,255,.12));box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(8px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.tr-sending.on .tr-send-box{transform:none}
-.tr-send-box b{font-size:1rem}
-.tr-send-cards{position:relative;width:110px;height:76px}
-.tr-send-cards i{position:absolute;top:6px;width:44px;height:62px;border-radius:8px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04))}
-.tr-send-cards i:first-child{left:6px;animation:trSwapA 1.3s ease-in-out infinite}
-.tr-send-cards i:last-child{right:6px;border-color:var(--accent,#ff4d2e);background:linear-gradient(160deg,color-mix(in srgb,var(--accent,#ff4d2e) 40%,transparent),rgba(255,255,255,.04));animation:trSwapB 1.3s ease-in-out infinite}
 @keyframes trSwapA{0%,100%{transform:translateX(0) rotate(-6deg)}50%{transform:translateX(50px) rotate(6deg) scale(.96)}}
 @keyframes trSwapB{0%,100%{transform:translateX(0) rotate(6deg)}50%{transform:translateX(-50px) rotate(-6deg) scale(.96)}}
-.tr-send-dots{display:flex;gap:6px}
-.tr-send-dots u{width:7px;height:7px;border-radius:50%;background:var(--accent,#ff4d2e);animation:trDot 1s ease-in-out infinite}
-.tr-send-dots u:nth-child(2){animation-delay:.15s}.tr-send-dots u:nth-child(3){animation-delay:.3s}
 @keyframes trDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.tr-send-cards i,.tr-send-dots u{animation:none}}
 
 /* ---- transitions communes (boutons, cartes, onglets, tuiles, feuilles) ---- */
 .cta-btn,.chip,.seg-btn,.page-tab,.pro-tab,.hub-tile,.play-tile,.cg-album,.badge-tile,.ssn-tier,.mk-card,.comm-card,.club-card,.event-card{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s,color .2s,opacity .2s}

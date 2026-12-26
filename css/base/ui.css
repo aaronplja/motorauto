@@ -77,7 +77,7 @@ table { max-width: 100%; }
 }
 
 /* texte minimal 11 px partout (étiquettes, tags, mentions) */
-.status-tag-verified, .admin-tag, .car-showcase-kicker, .duel-flag, .tcg-rar, .tcg-no, .tcg-dup, .spec-u, .match-tag, .hub-badge { font-size: max(.7rem, 11px); }
+.status-tag-verified, .admin-tag, .car-showcase-kicker, .duel-flag, .tcg-rar, .tcg-no, .tcg-dup, .hub-badge { font-size: max(.7rem, 11px); }
 .tcg-rar { padding: .12rem .5rem; } .tcg-stats span { white-space: nowrap; }
 .pilot-sub small, .stat-tile small, .touch-bar-item span { font-size: max(.7rem, 11px); }
 
@@ -137,7 +137,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
  .page-box,.feed-item,.event-card,.rank-row,.circuit-card,.chart-box,.dash-card,.cost-card,.comments-box,.history-box,.mini-row,
  .mk-card,.mk-form,.club-new,.quiz-card,.play-tile,.game-card,.badge-tile,.streak-chip,.maint-row,.log-row,.cmp-col,.rating-box,
- .contest-box,.contest-hero,.pilot-trade,.chal-card,.hub-tile,.hall-card,.photo-card,.hub-card,.profile-card,.notif-panel,.mini-card,.gate-card{
+ .contest-box,.contest-hero,.chal-card,.hub-tile,.hall-card,.photo-card,.hub-card,.profile-card,.notif-panel,.mini-card,.gate-card {
    background:color-mix(in srgb,var(--bg-surface) 66%,transparent)!important;
    -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
    border-color:color-mix(in srgb,var(--stroke-line) 70%,rgba(255,255,255,.55))!important;
@@ -200,18 +200,9 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 .event-banner span{font-size:.85rem;opacity:.8}
 
 /* barre de filtres collante du catalogue : opaque pour ne pas laisser voir les cartes défiler dessous */
-.toolbar-cluster{background:color-mix(in srgb,var(--bg-surface) 96%,transparent)!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.45)}
 .app-header.scrolled .header-bar{box-shadow:0 8px 20px -16px rgba(0,0,0,.4)!important}
-.toolbar-cluster{top:84px}
-@media (max-width:720px){.toolbar-cluster{top:76px}}
 
 /* catalogue : suggestions de recherche + boutons comparer / favori qui ne se chevauchent plus */
-.catalog-search{position:relative;z-index:var(--z-pop-low)}
-.catalog-search .search-suggestions-dropdown{top:calc(100% - 4px)}
-.suggestion-empty a{color:var(--accent);text-decoration:underline}
-.btn-bookmark-action{right:.6rem}
-.btn-compare-action{right:calc(.6rem + 44px + .45rem)!important}
-.badge-tag-phase{max-width:calc(100% - (.75rem + 2*44px + .45rem + .6rem + .5rem));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .garage-id{display:flex;align-items:center;gap:1.1rem;min-width:0}
 .garage-avatar{width:84px;height:84px;border-radius:24px;object-fit:cover;flex:none;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 10px 26px -14px var(--glow);background:var(--bg-elevated)}
 .garage-id-text{min-width:0}

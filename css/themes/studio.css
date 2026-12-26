@@ -59,9 +59,7 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 /* ------------------------------------------------------------------ titres de pages et onglets */
 .page-head:where(:not(.app-header *, .dock *)) { margin-bottom: 1.4rem; align-items: flex-end; }
 .page-title:where(:not(.app-header *, .dock *)) { font-size: clamp(2.1rem, 6.4vw, 3.6rem); font-weight: 800; line-height: 1.04; letter-spacing: -.04em; margin: 0 0 .35rem; }
-.page-sub:where(:not(.app-header *, .dock *)),
-.count-stream:where(:not(.app-header *, .dock *)) { font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.45; letter-spacing: -.011em; color: var(--color-secondary); text-transform: none; }
-.count-stream:where(:not(.app-header *, .dock *)) { font-size: .92rem; }
+.page-sub:where(:not(.app-header *, .dock *)) { font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.45; letter-spacing: -.011em; color: var(--color-secondary); text-transform: none; }
 .section-title:where(:not(.app-header *, .dock *)) { font-size: clamp(1.55rem, 4.2vw, 2.3rem); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; }
 .section-title.small:where(:not(.app-header *, .dock *)) { font-size: 1.2rem; }
 .section-head:where(:not(.app-header *, .dock *)) { margin-bottom: 1.1rem; align-items: flex-end; }
@@ -69,21 +67,18 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .link-more:hover:where(:not(.app-header *, .dock *)) { text-decoration: underline; }
 .page-wrap:where(:not(.app-header *, .dock *)) { padding-top: clamp(1.4rem, 4vw, 2.6rem); padding-bottom: 3rem; }
 /* ------------------------------------------------------------------ cartes de contenu */
-.car-box:where(:not(.app-header *, .dock *)),
 .comm-card:where(:not(.app-header *, .dock *)),
 .feed-item:where(:not(.app-header *, .dock *)),
 .panel:where(:not(.app-header *, .dock *)),
 .stat-card:where(:not(.app-header *, .dock *)),
 .dash-card:where(:not(.app-header *, .dock *)),
 .hub-card:where(:not(.app-header *, .dock *)),
-.trade-row:where(:not(.app-header *, .dock *)),
 .pilot-row:where(:not(.app-header *, .dock *)),
 .event-card:where(:not(.app-header *, .dock *)),
 .listing-card:where(:not(.app-header *, .dock *)),
 .club-card:where(:not(.app-header *, .dock *)),
 .contest-card:where(:not(.app-header *, .dock *)) {
   border-radius: var(--corner-md); border: 1px solid var(--st-line); background: var(--bg-surface); box-shadow: var(--st-shadow); transition: transform .3s var(--st-ease), box-shadow .3s, border-color .3s; }
-.car-box:hover:where(:not(.app-header *, .dock *)),
 .comm-card:hover:where(:not(.app-header *, .dock *)),
 .club-card:hover:where(:not(.app-header *, .dock *)),
 .listing-card:hover:where(:not(.app-header *, .dock *)),
@@ -91,17 +86,8 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .vehicles-dynamic-grid:where(:not(.app-header *, .dock *)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.1rem; }
 .car-thumb-wrap:where(:not(.app-header *, .dock *)) { border-radius: 0; aspect-ratio: 16 / 10; }
 .car-thumb-wrap:where(:not(.app-header *, .dock *))::after { background: linear-gradient(to top, color-mix(in srgb, var(--bg-surface) 70%, transparent), transparent 55%); }
-.car-card-body:where(:not(.app-header *, .dock *)) { padding: .35rem 1.15rem 1.15rem; gap: .25rem; }
 .car-brand-name:where(:not(.app-header *, .dock *)) { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.car-model-name:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
-.car-years-label:where(:not(.app-header *, .dock *)) { font-family: var(--font-sans); font-size: .8rem; color: var(--color-muted); background: none; padding: 0; }
 .panel-section-title:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: -.025em; text-transform: none; }
-.toolbar-cluster:where(:not(.app-header *, .dock *)),
-.adv-panel:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-md); border: 1px solid var(--st-line); background: var(--bg-surface); box-shadow: none; padding: 1rem; }
-.command-search-wrapper:where(:not(.app-header *, .dock *)) { border-radius: 999px; border: 1px solid var(--st-line); background: var(--st-soft); min-height: 52px; box-shadow: none; transition: border-color .2s, box-shadow .2s, background .2s; }
-.command-search-wrapper:focus-within:where(:not(.app-header *, .dock *)) { border-color: var(--accent); background: var(--bg-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
-.command-search-wrapper input:where(:not(.app-header *, .dock *)) { border: 0 !important; background: transparent !important; box-shadow: none !important; }
-.search-suggestions-dropdown:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-md); border: 1px solid var(--st-line); box-shadow: var(--st-shadow-up); }
 .modal-dialog:where(:not(.app-header *, .dock *)) { border-radius: var(--st-lg); border: 1px solid var(--st-line); box-shadow: var(--st-shadow-up); }
 .dialog-title:where(:not(.app-header *, .dock *)) { font-weight: 800; letter-spacing: -.03em; }
 .dialog-close-btn:where(:not(.app-header *, .dock *)) { border-radius: 50%; background: var(--st-soft); }
@@ -162,7 +148,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .page-head:where(:not(.app-header *, .dock *)) { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
-.car-box:where(:not(.app-header *, .dock *)),
 .comm-card:where(:not(.app-header *, .dock *)),
 .bento-tile:where(:not(.app-header *, .dock *)),
 .cta-btn:where(:not(.app-header *, .dock *)) { transition: none; }
@@ -176,8 +161,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .stage-shell:where(:not(.app-header *, .dock *)) { padding-inline: 0 !important; }
 .status-tag-verified:where(:not(.app-header *, .dock *)) { color: var(--accent) !important; }
 .chip-row:where(:not(.app-header *, .dock *)) { display: flex; flex-wrap: wrap; gap: .4rem; }
-.car-model-name:where(:not(.app-header *, .dock *)),
-.car-box h3:where(:not(.app-header *, .dock *)),
 .comm-card h3:where(:not(.app-header *, .dock *)) { text-transform: none; }
 h1:where(:not(.app-header *, .dock *)),
 h2:where(:not(.app-header *, .dock *)),

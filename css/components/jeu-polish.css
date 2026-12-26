@@ -9,8 +9,6 @@ html .cg .seg.cg-seg button[aria-pressed="true"] { background: var(--accent); bo
 /* ---------- en-tête de la collection : titre + compteur, puis les actions alignées ---------- */
 html section[aria-label="Collection"] > header.cg-bh { display: flex; flex-flow: row wrap; align-items: center; gap: .6rem; }
 html section[aria-label="Collection"] > header.cg-bh > h3 { order: 0; flex: 1 1 auto; margin: 0; }
-html section[aria-label="Collection"] > header.cg-bh > .tcg-count { order: 1; flex: none; margin: 0; padding: .22rem .7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink, var(--accent)); font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-html section[aria-label="Collection"] > header.cg-bh > .tcg-count:empty { display: none; }
 html section[aria-label="Collection"] > header.cg-bh::before { content: ""; order: 2; flex: 0 0 100%; height: 0; }
 html section[aria-label="Collection"] > header.cg-bh > .cg-recycle,
 html section[aria-label="Collection"] > header.cg-bh .ui-more-btn { order: 3; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; margin: 0; padding: 0 1.05rem; border: 1px solid var(--stroke-line); border-radius: 999px; background: var(--bg-elevated); color: var(--color-ink); font: inherit; font-size: .86rem; font-weight: 600; box-shadow: none; }
@@ -79,7 +77,6 @@ html .play-bar, html .play-bar .page-tabs { position: static !important; top: au
 /* ---------- recherche de cartes et bouton « Plus » : contours bien visibles ---------- */
 html #cards-search { border: 1.5px solid color-mix(in srgb, var(--color-ink) 24%, transparent) !important; background: var(--bg-surface) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05) !important; }
 html #cards-search:focus { border-color: var(--accent) !important; }
-html .cg-tools { padding: 0; background: none; box-shadow: none; border: 0; }
 html section[aria-label="Collection"] > header.cg-bh .ui-more-btn { border: 1px solid var(--stroke-line) !important; background: var(--bg-elevated) !important; box-shadow: none !important; }
 
 /* boutons : une seule forme, la pilule, quelle que soit la famille de classe */

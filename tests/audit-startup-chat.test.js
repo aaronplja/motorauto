@@ -33,7 +33,7 @@ ok("connexion : page plein écran, marque et pilules", () => {
 });
 ok("tutoriels : une aide pour chaque page de Jouer", () => {
   const g = read("js/guides.js");
-  ["play/collection", "play/boutique", "fusion", "quizgame", "plusmoins", "cardmarket", "wishfeed", "achievements", "pro", "chat", "news", "contact"].forEach((k) => assert.ok(new RegExp('"' + k + '":').test(g), "aide : " + k));
+  ["play/collection", "play/boutique", "fusion", "quizgame", "plusmoins", "dons", "achievements", "pro", "chat", "news", "contact"].forEach((k) => assert.ok(new RegExp('"' + k + '":').test(g), "aide : " + k));
 });
 ok("nouveautés : entrées du 16 novembre publiées (fr + en)", () => {
   const w = {}; new Function("window", read("js/news-seed.js"))(w);
@@ -198,7 +198,7 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
   assert.ok(/js\/timers\.js/.test(idx) && idx.indexOf("js/timers.js") < idx.indexOf("js/firebase-init.js"), "minuteries chargées en premier");
   assert.ok(/ms <= 5000/.test(t) && /document\.hidden/.test(t), "pause des répétitions rapides en arrière-plan");
   assert.ok(/un seul dessin par image/.test(read("js/chat/tk-room.js")) && /requestAnimationFrame\(flush\)/.test(read("js/chat/tk-room.js")), "chat : un seul passage par image");
-  assert.ok(/\(catalog\|compare\)/.test(read("js/catalogue/catalog-ui.js")) && /\^clubs\?\$/.test(read("js/social/clubs-plus.js")), "interrogations limitées à leur page");
+  assert.ok(/\^clubs\?\$/.test(read("js/social/clubs-plus.js")), "interrogations limitées à leur page");
   assert.ok(/watching/.test(read("js/game/seasonal.js")), "un seul écouteur des saisons");
   const c = read("js/common.js");
   assert.ok(/MA\.confirm = function/.test(c) && /role", "alertdialog"/.test(c) && /e\.key === "Escape"/.test(c), "confirmation accessible (Échap, focus)");

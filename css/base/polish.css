@@ -65,8 +65,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 /* ---- grilles/flex : les enfants peuvent rétrécir ---- */
 :where(.page-wrap, .stage-shell, .page-head, .page-head-text, .toolbar-cluster, .selectors-cluster, .sort-cluster, .telemetry-row, .record-line, .anecdote-card, .tcg-grid, .hub-tile, .referral-actions, .cta-actions) { min-width: 0; }
 .referral-actions, .cta-actions { flex-wrap: wrap; }
-.sort-cluster { min-width: 0; }
-.sort-cluster select, .selectors-cluster select { width: 100%; }
 .page-head { flex-wrap: wrap; gap: .75rem 1rem; }
 
 /* ---- en-tête sur très petits écrans ---- */
@@ -135,26 +133,14 @@ body.kb-open { padding-bottom: 0; }
 .section-head > :first-child { flex: 1 1 14rem; min-width: 0; }
 .section-head > a, .section-head > .link-more, .section-head > button { flex: none; }
 @media (max-width: 480px) {
-  .command-search-wrapper { min-height: 56px; padding: 0 .85rem; gap: .5rem; }
-  .command-search-wrapper input { font-size: 1rem; height: 54px; }
   .cmd-key-indicator { display: none; }
 }
 
 /* ---- photos manquantes : pas de texte alternatif qui déborde dans les pastilles ---- */
 img[class*="avatar"], img[data-fallback], .pro-id img { font-size: 0; color: transparent; background: var(--bg-elevated); object-fit: cover; }
-.trade-why { text-align: left; margin: .7rem auto; padding-left: 1.2rem; max-width: 36rem; display: grid; gap: .35rem; list-style: disc; }
 
 /* ---- échanges : jamais plus large que l'écran, sélection de carte qui glisse ---- */
-.trade-composer, .pilot-trade, .pilot-trades, .trade-list, .trade-row { min-width: 0; max-width: 100%; }
-.trade-composer { grid-template-columns: minmax(0, 1fr); }
-.comp-col, .comp-send, .pt-main { min-width: 0; }
-.pick-row { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; max-width: 100%; padding-inline: 2px; }
-.pick-row .tcg { pointer-events: none; }
 .pick { touch-action: pan-x; }
-.comp-send { grid-template-columns: minmax(0, 1fr); }
-.comp-send .cta-btn { width: 100%; }
-.trade-swap { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-@media (min-width: 700px) { .trade-composer { grid-template-columns: repeat(2, minmax(0, 1fr)); } .comp-send { grid-template-columns: minmax(0, 1fr) auto; } .comp-send .cta-btn { width: auto; } }
 
 /* ---- cartes : retournement fiable (iOS/Android) ---- */
 .tcg-3d { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }

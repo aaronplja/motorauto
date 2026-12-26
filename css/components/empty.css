@@ -4,6 +4,6 @@ html .empty-note:not(.small)::before { content: ""; display: block; width: 46px;
 html .empty-note.error:not(.small)::before { background: currentColor; -webkit-mask-image: var(--warn-ico); mask-image: var(--warn-ico); }
 #garage-modal { --ei: var(--ei-garage); } .garage-log, .ei-wrench { --ei: var(--ei-wrench); }
 #page-catalog, #page-engines, #page-brand, #page-engine, #page-timeline { --ei: var(--ei-search); }
-#page-play, #page-cardmarket, #page-wishfeed, #page-fusion { --ei: var(--ei-cards); }
+#page-play, #page-fusion { --ei: var(--ei-cards); }
 #page-community, #page-clubs, #page-club { --ei: var(--ei-people); }
 #page-chat { --ei: var(--ei-chat); } #leaderboard-modal, #page-circuit { --ei: var(--ei-timer); }

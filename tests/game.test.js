@@ -250,6 +250,21 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
   // outils d'administration
   db.seed("collections", "u1", Object.assign(core.blankCollection(), { bonus: 0, dust: 0, lastPack: core.dayKey(NOW), opened: 4 }));
   await rejects(G.openPack(U1, { kind: "test" }), "permission-denied", "pack de test refusé aux pilotes");
+  {  // carte spéciale supprimée partout (carte de Noël)
+    const id = "sp-noel-2026", other = "sp-autre", put = (u, o) => { db.seed("collections", u, Object.assign(core.blankCollection(), o)); db.seed("collections_public", u, { owned: o.owned }); };
+    put("n1", { owned: { [id]: 1, [other]: 1 }, lv: { [id]: 3 }, locked: { [id]: 1 }, specials: 2 }); put("n2", { owned: { [id]: 2 } }); put("n3", { owned: { [other]: 1 } });
+    db.seed("special_cards", id, { name: "Noël", granted: 3, active: true, claimable: true }); db.seed("special_grants", id + "_n1", { cardId: id, uid: "n1" }); db.seed("special_grants", other + "_n1", { cardId: other, uid: "n1" });
+    db.seed("showcases", "n1", { ids: [id, other] }); db.seed("trades", "tn", { give: id, want: other, status: "open" });
+    await rejects(G.adminGameTool(U1, { action: "purgeSpecial", cardId: id }), "permission-denied", "suppression partout refusée aux pilotes");
+    await rejects(G.adminGameTool(ADM, { action: "purgeSpecial", cardId: pool[0].id }), "invalid-argument", "une carte normale ne se supprime pas partout");
+    const pr = await G.adminGameTool(ADM, { action: "purgeSpecial", cardId: id });
+    const n1 = db.raw("collections", "n1");
+    ok(pr.pilots === 2 && !(id in n1.owned) && !(id in n1.lv) && !(id in n1.locked) && n1.owned[other] === 1 && n1.specials === 1, "carte retirée de toutes les collections, le reste ne bouge pas");
+    ok(!(id in db.raw("collections_public", "n2").owned) && db.raw("collections", "n3").owned[other] === 1, "copie publique à jour");
+    ok(!db.raw("special_cards", id) && !db.raw("special_grants", id + "_n1") && !!db.raw("special_grants", other + "_n1"), "carte et attributions supprimées, les autres gardées");
+    ok(db.raw("showcases", "n1").ids.join() === other && db.raw("trades", "tn").status === "cancelled", "vitrine et échange en attente nettoyés");
+    ok((await G.adminGameTool(ADM, { action: "purgeSpecial", cardId: id })).pilots === 0, "relancer ne casse rien");
+  }
   await rejects(G.adminGameTool(U1, { action: "bonus", uid: "u1", qty: 5 }), "permission-denied", "outils admin refusés aux pilotes");
   r = await G.openPack(ADM, { kind: "test" }); ok(r.cards.length >= 3 && r.test === true, "pack de test admin");
   r = await G.openPack(ADM, { kind: "test" }); ok(r.cards.length >= 3, "pack de test illimité (2e)");

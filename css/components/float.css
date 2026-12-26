@@ -68,8 +68,8 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 @media (prefers-reduced-motion: reduce) { html .app-header .brand-link, html .app-header .desktop-navigation, html .app-header .header-actions > * { transition: none; } }
 
 /* ---------- 2. boutons : secondaires en verre, principaux en verre teinté ---------- */
-.cta-btn.btn-ghost, .btn-ghost, .btn-outline, .btn-compare-action, .btn-bookmark-action, .google-auth-btn, .ui-more-btn, .related-chip, .react-btn, .like-btn,
-.chip, .filter-pill, .quick-chip, .mkt-chip, .bs-chip, .page-btn, .seg-btn, .phase-pill-btn, .dialog-tab-btn, .pro-tab, .guide-help, .secondary-destructive-btn {
+.cta-btn.btn-ghost, .btn-ghost, .btn-outline, .google-auth-btn, .ui-more-btn, .related-chip, .react-btn, .like-btn,
+.chip, .filter-pill, .quick-chip, .bs-chip, .page-btn, .seg-btn, .phase-pill-btn, .dialog-tab-btn, .pro-tab, .guide-help, .secondary-destructive-btn {
   background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); transition: transform .3s var(--dock-spring, var(--ease-out)), box-shadow .3s, background .3s, color .2s, border-color .2s; }
 .icon-btn:not(.app-header .icon-btn), .dialog-close-btn, .back-link, .play-back, .link-more, a.mp-chip:not(.app-header .mp-chip) {
   background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); }
@@ -78,7 +78,7 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 .cta-btn:active, .btn-ghost:active, .chip:active, .filter-pill:active, .bs-chip:active, .icon-btn:active, .back-link:active, .play-back:active { transform: scale(.96); }
 
 /* états « actif / sélectionné » : verre teinté de la couleur d'accent */
-.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, button.on:not(.icon-btn) {
+.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, button.on:not(.icon-btn) {
   background: var(--fl-on) !important; color: var(--accent) !important; border-color: color-mix(in srgb, var(--accent) 38%, var(--fl-line)) !important; }
 
 /* boutons principaux : accent translucide, même liseré et reflet */
@@ -88,10 +88,9 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 .cta-btn.fill-btn:disabled, .btn-primary:disabled { opacity: .5; box-shadow: none !important; }
 
 /* ---------- 3. onglets et barres de sélection : une pilule de verre, l'onglet actif est une pilule qui épouse la barre ---------- */
-html .toolbar-cluster { border-radius: 26px !important; padding: .9rem 1rem !important; background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow) !important; -webkit-backdrop-filter: var(--fl-blur) !important; backdrop-filter: var(--fl-blur) !important; }
 html .page-tabs { border-radius: 999px !important; padding: 4px !important; height: 52px; box-sizing: border-box; align-items: stretch; background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow) !important; -webkit-backdrop-filter: var(--fl-blur) !important; backdrop-filter: var(--fl-blur) !important; overflow-y: hidden; }
 html .page-tabs .page-tab, html .page-tabs.fit .page-tab { border-radius: 999px !important; border: 0 !important; margin: 0 !important; min-height: 0 !important; height: auto !important; align-self: stretch; padding-block: 0 !important; background: none !important; box-shadow: none; }
-html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active, html .mkt-tabs .page-tab.active { background: var(--fl-pill) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; color: var(--accent); }
+html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active { background: var(--fl-pill) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; color: var(--accent); }
 html[data-tone="dark"] .page-tabs .page-tab.active, html[data-tone="dark"] .page-tabs.fit .page-tab.active { box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; }
 html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
 /* jamais « :has(> .seg-btn) » sans classe devant : chaque bloc ajouté ferait recalculer les styles de tout le site */
@@ -102,14 +101,14 @@ html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
 /* ---------- 4. champs de recherche et listes déroulantes : pilules de verre ---------- */
 input[type="search"], select, .combo-input, .custom-select { background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); }
 input[type="search"]:focus, select:focus, .combo-input:focus { border-color: var(--accent) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 3px var(--glow-soft); }
-.command-search-wrapper, .spot-field { box-shadow: var(--fl-shadow) !important; }
+.spot-field { box-shadow: var(--fl-shadow) !important; }
 
 /* ---------- repli / accessibilité ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html .brand-link, html .desktop-navigation, html .page-tabs, html .toolbar-cluster, html .app-header .header-actions .icon-btn, html .app-header .header-actions .pilot-chip, .back-link, .play-back, .icon-btn, .dialog-close-btn { background: var(--bg-surface) !important; }
+  html .brand-link, html .desktop-navigation, html .page-tabs, html .app-header .header-actions .icon-btn, html .app-header .header-actions .pilot-chip, .back-link, .play-back, .icon-btn, .dialog-close-btn { background: var(--bg-surface) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html .brand-link, html .desktop-navigation, html .page-tabs, html .toolbar-cluster, html .app-header .header-actions > *, .back-link, .play-back, .icon-btn, .dialog-close-btn { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-surface) !important; }
+  html .brand-link, html .desktop-navigation, html .page-tabs, html .app-header .header-actions > *, .back-link, .play-back, .icon-btn, .dialog-close-btn { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-surface) !important; }
 }
 @media (prefers-reduced-motion: reduce) { .cta-btn, .chip, .icon-btn { transition: none !important; } }
 
@@ -122,7 +121,6 @@ h1:where(:not(.app-header *, .dock *)), h2:where(:not(.app-header *, .dock *)), 
 .sheet-big-title:where(:not(.app-header *, .dock *)) { letter-spacing: .004em; line-height: 1.04; }
 .hero-stats dd:where(:not(.app-header *, .dock *)), .sheet-kpis b:where(:not(.app-header *, .dock *)), .sheet-stat b:where(:not(.app-header *, .dock *)), [class*="big-stat"] b:where(:not(.app-header *, .dock *)) { letter-spacing: .008em; }
 .page-title:where(:not(.app-header *, .dock *)) { font-size: clamp(1.8rem, 4.6vw, 2.9rem); }
-
 
 /* ---------- navigation compacte (1000–1279 px) : le même dock que sur mobile — icône au-dessus du libellé, pilule active — mais en haut ---------- */
 @media (min-width: 1000px) and (max-width: 1279px) {
@@ -145,18 +143,6 @@ html[data-tone="dark"] .me-sheet { background: color-mix(in srgb, var(--bg-surfa
 @media (prefers-reduced-transparency: reduce) { html .me-sheet { background: var(--bg-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
 /* ---------- catalogue sur mobile : un panneau compact (2 rangées défilantes + marque / tri / filtres sur une ligne) ---------- */
-@media (max-width: 700px) {
-  html .toolbar-cluster { display: grid !important; gap: .5rem !important; padding: .65rem !important; border-radius: 24px !important; }
-  html .toolbar-cluster .side-label { display: none !important; }
-  html .toolbar-cluster .categories-scroll, html .toolbar-cluster .era-chips { display: flex !important; flex-wrap: nowrap !important; gap: .4rem !important; overflow-x: auto; margin: 0 -.65rem; padding: 3px .65rem 8px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 .65rem, #000 calc(100% - 1.2rem), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 .65rem, #000 calc(100% - 1.2rem), transparent); background: none !important; box-shadow: none !important; }
-  html .toolbar-cluster .filter-pill { box-shadow: var(--fl-hi), 0 3px 6px -3px rgba(0,0,0,.25) !important; flex: none; height: 36px; min-height: 0; padding: 0 .9rem; font-size: .82rem; border-radius: 999px; white-space: nowrap; }
-  html .toolbar-cluster .selectors-cluster { display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: .4rem !important; align-items: center; }
-  html .toolbar-cluster .sort-cluster { display: block; margin: 0; min-width: 0; }
-  html .toolbar-cluster .sort-title { display: none !important; }
-  html .toolbar-cluster select.custom-select { width: 100%; height: 40px; min-height: 0; padding: 0 .8rem; font-size: .84rem; border-radius: 999px; text-overflow: ellipsis; }
-  html .toolbar-cluster .adv-toggle { height: 40px; min-height: 0; padding: 0 .85rem; border-radius: 999px; font-size: .84rem; gap: .35rem; white-space: nowrap; }
-  html .toolbar-cluster .adv-toggle svg { width: 16px; height: 16px; }
-}
 
 /* ---- menu de la roue crantée : blocs espacés ---- */
 html .me-sheet .me-group { display: grid; gap: .95rem; padding-block: .25rem; }
@@ -181,8 +167,6 @@ html .play-bar.inner .play-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; ma
 .play-sec-sub { margin: .25rem 0 0; color: var(--color-secondary); font-size: .92rem; max-width: 65ch; }
 
 /* ---------- Connexion / inscription : carte pleine, en-tête centré, onglets et champs en pilules ---------- */
-@media (max-width: 720px) {
-}
 
 /* Photos de profil : toujours rondes, jamais étirées (une hauteur en % non résolue donnait un ovale pour les photos hautes) */
 .me-avatar img, .ssn-av img, .ph-av img, .pe-prev .pe-av img, .gh-av img { aspect-ratio: 1 / 1; object-fit: cover; }
@@ -190,8 +174,9 @@ html .play-bar.inner .play-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; ma
 /* nom du site en Unbounded, rotor qui tourne au survol */
 html .brand-link, html .footer-brand { font-family: "Unbounded", var(--font-display), sans-serif; font-weight: 700; letter-spacing: -.035em; }
 html .brand-link { font-size: calc(var(--hb) * .4); }
-html .brand-link .brand-mark { fill: var(--accent); transition: transform .8s var(--ease-spring, cubic-bezier(.34,1.45,.56,1)); }
-html .brand-link:hover .brand-mark { transform: rotate(240deg); }
+/* le point fixe est le centre du disque : dans l'image (viewBox -105 -87 210 210), il se trouve à 87/210 de la hauteur */
+html .brand-link .brand-mark { fill: var(--accent); transform-box: border-box; transform-origin: 50% 41.4286%; overflow: visible; transition: transform .8s var(--ease-spring, cubic-bezier(.34,1.45,.56,1)); }
+html .brand-link:hover .brand-mark { transform: rotate(360deg); }
 @media (prefers-reduced-motion: reduce) { html .brand-link:hover .brand-mark { transform: none; } }
 
 /* téléphone et tablette : un seul flou à l'écran (la barre du bas). Chaque autre bouton « en verre » obligeait à refloutter le fond à chaque image du défilement. */

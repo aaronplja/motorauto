@@ -67,7 +67,6 @@
   <link rel="stylesheet" href="css/components/cards.css">
   <link rel="stylesheet" href="css/themes/studio.css">
   <link rel="stylesheet" href="css/base/homog.css">
-  <link rel="stylesheet" href="css/pages/trades.css">
   <link rel="stylesheet" href="css/components/guides.css">
   <link rel="stylesheet" href="css/components/presence.css">
   <link rel="stylesheet" href="css/components/plus.css">
@@ -116,6 +115,10 @@
   <link rel="stylesheet" href="css/pages/talk.css">
   <link rel="stylesheet" href="css/pages/fiche.css">
   <link rel="stylesheet" href="css/themes/neon.css">
+  <link rel="stylesheet" href="css/components/filters.css">
+  <link rel="stylesheet" href="css/pages/catalogue.css">
+  <link rel="stylesheet" href="css/pages/dons.css">
+  <link rel="stylesheet" href="css/pages/exchange.css">
   <link rel="stylesheet" href="css/components/harmony.css">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
@@ -281,6 +284,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <!--@include pages/news.html-->
   </div>
+
+  <!--@include pages/dons.html-->
 
   <!--@include pages/chat.html-->
 
@@ -475,7 +480,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/garage-home.js"></script>
   <script defer src="js/stories.js"></script>
   <script defer src="js/home-stories.js"></script>
-  <script defer src="js/catalogue/catalog-ui.js"></script>
+  <script defer src="js/filters.js"></script>
   <script defer src="js/game/fab-pack.js"></script>
   <script defer src="js/social/profile-banner.js"></script>
   <script defer src="js/social/profile-reveal.js"></script>
@@ -497,7 +502,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/game/battle-ui.js"></script>
   <script defer src="js/game/card-battle.js"></script>
   <script defer src="js/game/battle-live.js"></script>
-  <script defer src="js/game/trades.js"></script>
   <script defer src="js/game/play.js"></script>
   <script defer src="js/game/hub-art.js"></script>
   <script defer src="js/game/contest.js"></script>
@@ -530,7 +534,10 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/chat/mentions.js"></script>
   <script defer src="js/chat/pilot-mentions.js"></script>
   <script defer src="js/news-seed.js"></script>
-  <script defer src="js/game/play-plus.js"></script>
+  <script defer src="js/game/fusion.js"></script>
+  <script defer src="js/game/exchange.js"></script>
+  <script defer src="js/game/exchange-market.js"></script>
+  <script defer src="js/game/exchange-wish.js"></script>
   <script defer src="js/game/minigames.js"></script>
   <script defer src="js/game/frise.js"></script>
   <script defer src="js/game/campaign-story.js"></script>
@@ -539,6 +546,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/social/follow.js"></script>
   <script defer src="js/pro-cats.js"></script>
   <script defer src="js/pro.js"></script>
+  <script defer src="js/dons.js"></script>
   <script defer src="js/news.js"></script>
   <script defer src="js/chat/chat-boot.js"></script>
   <script defer src="js/chat/tk-store.js"></script>
@@ -576,7 +584,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/game/seasonal.js"></script>
   <script defer src="js/feel.js"></script>
   <script defer src="js/marquee.js"></script>
-  <script defer src="js/catalogue/studio-catalog.js"></script>
   <script defer src="js/studio-motion.js"></script>
   <script defer src="js/update-check.js"></script>
   <script defer src="js/page-reveal.js"></script>

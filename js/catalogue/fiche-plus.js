@@ -127,17 +127,16 @@
   // ------------------------------------------------------------------ recherche vocale et recherches sans résultat
   const seenMiss = new Set();
   function watchMisses() {
-    const sug = document.getElementById("catalog-suggestions"), input = document.getElementById("catalog-search-input"); if (!sug || !input) return;
     let t = 0;
-    new MutationObserver(() => {
+    document.addEventListener("ma:catalog-miss", (e) => {
       clearTimeout(t); t = setTimeout(() => {
-        const q = input.value.trim().toLowerCase().replace(/\s+/g, " ");
-        if (q.length < 3 || q.length > 40 || !sug.querySelector(".suggestion-empty") || seenMiss.has(q)) return;
+        const input = document.getElementById("catalog-search-input"), q = String(e.detail || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (q.length < 3 || q.length > 40 || seenMiss.has(q) || !input || input.value.trim().toLowerCase().replace(/\s+/g, " ") !== q) return;   // la personne écrit encore
         seenMiss.add(q);
         const id = q.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40); if (!id) return;
         C.db.collection("search_misses").doc(id).set({ q: q.slice(0, 40), n: C.FieldValue.increment(1), last: C.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
       }, 1500);
-    }).observe(sug, { childList: true, subtree: true });
+    });
   }
 
   // ------------------------------------------------------------------ tableau de bord admin : corrections, recherches sans résultat, pages en erreur
