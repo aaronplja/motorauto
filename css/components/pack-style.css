@@ -52,13 +52,14 @@
 /* cartes empilées : une par une, en grand */
 .pk3 .tcg-flips.stack { display: block !important; position: relative; width: min(300px, 74vw); aspect-ratio: 5 / 7; margin: .6rem auto 2.4rem; padding: 0 !important; gap: 0 !important; }
 .tcg-flips.stack .flip { position: absolute !important; inset: 0; width: 100% !important; height: 100%; z-index: calc(10 - var(--d, 0)); cursor: default; transform-origin: 50% 90%;
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; animation: pkStackIn .55s cubic-bezier(.2, .9, .25, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s ease;
   transform: translate(calc(var(--d, 0) * 4%), calc(var(--d, 0) * -2.6%)) rotate(calc(var(--d, 0) * 2.4deg)) scale(calc(1 - var(--d, 0) * .045)); }
 .tcg-flips.stack .flip.act { cursor: pointer; }
 .tcg-flips.stack .flip.out { transform: translate(115%, 6%) rotate(16deg); opacity: 0; pointer-events: none; }
 .tcg-flips.stack .flip:not(.act):not(.out) { pointer-events: none; }
 .tcg-flips.stack .flip.on .tcg-tag { bottom: -1.8rem !important; font-size: .85rem !important; }
 .tcg-flips.stack .flip-front .tcg { font-size: 1.45em !important; }
+.tcg-flips.stack.enter .flip { animation: pkStackIn .55s cubic-bezier(.2, .9, .25, 1) calc(var(--i, 0) * 90ms) backwards; }
 @keyframes pkStackIn { from { opacity: 0; transform: translateY(60px) scale(.7) rotate(-8deg); } }
-@media (prefers-reduced-motion: reduce) { .tcg-flips.stack .flip { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tcg-flips.stack .flip, .tcg-flips.stack.enter .flip { transition: none; animation: none; } }
 .tcg-flips .flip-back.pkback > :not(.pkw) { display: none; }

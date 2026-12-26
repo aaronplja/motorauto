@@ -510,7 +510,7 @@
     function stage() {
       const box = o.querySelector("#pk3"); if (!box || overlay !== o) return;
       box.innerHTML = `<h2>Ton pack</h2><p class="tcg-hint" id="tcg-hint">${pa ? "Touche la carte pour la révéler" : "Touche chaque carte pour la révéler"}</p>
-        <div class="tcg-flips${pa ? " stack" : ""}" id="tcg-stack">${results.map((r, i) => `<div class="flip${pa ? "" : " deal"}" style="--i:${i}${flipCol(r.car)}" data-i="${i}" data-r="${rarityOf(r.car)}" role="button" tabindex="0" aria-label="Révéler la carte ${i + 1}"><div class="flip-in"><div class="flip-face flip-back${pa ? " pkback" : ""}">${pa ? pa.face(pkId, { back: true }) : ""}<span class="fb-frame" aria-hidden="true"></span><svg class="fb-mark" viewBox="180 280 660 466" aria-hidden="true"><polygon points="415,288 544,288 320,736 192,736"/><polygon points="703,288 832,288 608,736 480,736"/></svg><b>MOTOR<span>AUTO</span></b><small>Révéler</small><i class="fb-shine" aria-hidden="true"></i></div><div class="flip-face flip-front">${cardHtml(r.car, r.newPic ? { image: r.image } : null)}<span class="tcg-tag ${r.fresh || r.newPic ? "new" : "dup"}">${r.fresh ? "NOUVELLE" : r.newPic ? "NOUVELLE IMAGE " + r.picN + "/" + r.picTotal + (r.reward ? " · +" + r.reward : "") : "DOUBLON +" + RAR[rarityOf(r.car)].dust}</span></div></div><i class="flip-ring" aria-hidden="true"></i></div>`).join("")}</div>
+        <div class="tcg-flips${pa ? " stack enter" : ""}" id="tcg-stack">${results.map((r, i) => `<div class="flip${pa ? "" : " deal"}" style="--i:${i}${flipCol(r.car)}" data-i="${i}" data-r="${rarityOf(r.car)}" role="button" tabindex="0" aria-label="Révéler la carte ${i + 1}"><i class="flip-halo" aria-hidden="true"></i><div class="flip-in"><div class="flip-face flip-back${pa ? " pkback" : ""}">${pa ? pa.face(pkId, { back: true }) : ""}<span class="fb-frame" aria-hidden="true"></span><svg class="fb-mark" viewBox="180 280 660 466" aria-hidden="true"><polygon points="415,288 544,288 320,736 192,736"/><polygon points="703,288 832,288 608,736 480,736"/></svg><b>MOTOR<span>AUTO</span></b><small>Révéler</small><i class="fb-shine" aria-hidden="true"></i></div><div class="flip-face flip-front">${cardHtml(r.car, r.newPic ? { image: r.image } : null)}<span class="tcg-tag ${r.fresh || r.newPic ? "new" : "dup"}">${r.fresh ? "NOUVELLE" : r.newPic ? "NOUVELLE IMAGE " + r.picN + "/" + r.picTotal + (r.reward ? " · +" + r.reward : "") : "DOUBLON +" + RAR[rarityOf(r.car)].dust}</span></div></div><i class="flip-ring" aria-hidden="true"></i></div>`).join("")}</div>
         <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" id="tcg-all">Tout révéler</button></div>
         <div class="pk3-sum" id="tcg-sum" hidden></div>
         <div class="tcg-actions" id="tcg-end" hidden><button type="button" class="cta-btn fill-btn" id="tcg-done">Terminer</button></div>`;
@@ -519,6 +519,7 @@
       // mise en scène Prestige / Apex / Héritage : rayons qui montent pendant l'attente, puis impact, bandeau et étincelles
       const CINE = { legendary: "Prestige", shiny: "Apex", mythic: "Héritage" };
       const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const noRays = () => o.querySelectorAll(".pk-rays").forEach((x) => { if (x.animate && !calm()) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: "forwards" }).onfinish = () => x.remove(); else x.remove(); });
       const rays = (rr) => { o.querySelectorAll(".pk-rays").forEach((x) => x.remove()); if (CINE[rr] && !calm()) o.insertAdjacentHTML("beforeend", `<i class="pk-rays ${rr}" aria-hidden="true"></i>`); };
       const banner = (rr, el) => {
         if (!CINE[rr] || calm()) return;
@@ -531,6 +532,7 @@
         if (el.classList.contains("on") || el.classList.contains("pend")) return;
         const w = SUSP[el.dataset.r];
         if (w && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.style.setProperty("--pw", w / Math.max(1, Math.round(w / 700)) + "ms");   // nombre entier de battements : la carte est à sa taille normale quand elle se retourne
           el.classList.add("pend", "susp-" + el.dataset.r); buzz([10, 60, 10]); o.classList.add("dim"); rays(el.dataset.r);
           return void setTimeout(() => { el.classList.remove("pend"); o.classList.remove("dim"); doReveal(el); }, w);
         }
@@ -548,7 +550,7 @@
           else if (rr === "legendary" || rr === "shiny" || rr === "special" || rr === "mythic") { sparks(el, rr === "shiny" || rr === "mythic" ? 40 : 28); buzz([30, 40, 60, 40, 90]); if (CINE[rr] && !calm()) { el.classList.add("slam"); setTimeout(() => el.classList.remove("slam"), 1000); banner(rr, el); } }
           if (BURST[rr] && rr !== "rare") { { const bx = G.indexOf(results[+(el && el.dataset ? el.dataset.i : 0)] ? results[+(el.dataset.i)].car.id : ""); o.style.setProperty("--burst", bx && IC_COL[bx.ic] ? IC_COL[bx.ic] : BURST[rr]); } o.classList.remove("flash"); void o.offsetWidth; o.classList.add("flash"); }
         }, 320);
-        if (shown === results.length) { if (stackOn) setTimeout(() => { if (overlay === o) { endStack(); finish(); } }, 1100); else finish(); }
+        if (shown === results.length) { if (stackOn) setTimeout(() => { if (overlay === o) { endStack(); finish(); } }, CINE[rr] && !calm() ? 1700 : 1100); else finish(); }
         else if (stackOn) { const h = o.querySelector("#tcg-hint"); if (h) h.textContent = "Touche la carte pour passer à la suivante"; }
       };
       const finish = () => {
@@ -579,13 +581,15 @@
       const setDepth = () => flips.forEach((f, i) => { f.classList.toggle("act", stackOn && i === act); f.style.setProperty("--d", Math.max(0, i - act)); if (stackOn) f.tabIndex = i === act ? 0 : -1; });
       function endStack() {
         if (!stackOn) return;
-        stackOn = false; stackEl.classList.remove("stack");
-        flips.forEach((f) => { f.classList.remove("out", "act"); f.style.removeProperty("--d"); f.tabIndex = 0; f.classList.remove("deal"); void f.offsetWidth; f.classList.add("deal"); });
+        // la carte affichée glisse jusqu'à sa place, les autres la rejoignent : rien ne disparaît
+        const top = flips[act], from = top.getBoundingClientRect(); stackOn = false; stackEl.classList.remove("stack", "enter"); noRays();
+        flips.forEach((f) => { f.classList.remove("out", "act", "fwd", "slam"); f.style.removeProperty("--d"); f.tabIndex = 0; if (f !== top || !f.animate || calm()) { f.classList.add("deal"); setTimeout(() => f.classList.remove("deal"), 1000 + flips.length * 90); } });
+        if (top.animate && !calm()) { const to = top.getBoundingClientRect(); top.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" }); }
       }
       let auto = false;
       const dismiss = (f, fwd) => {
         f.classList.add("out"); if (fwd) f.classList.add("fwd"); act++; setDepth(); buzz(8);
-        o.querySelectorAll(".pk-rays").forEach((x) => x.remove());
+        noRays();
         const h = o.querySelector("#tcg-hint"); if (h && !auto) h.textContent = "Touche la carte pour la révéler";
         if (!auto) flips[act].focus({ preventScroll: true });
       };
@@ -612,6 +616,8 @@
         }
       }
       if (stackOn) setDepth();
+      // l'animation d'arrivée ne sert qu'une fois : tant que sa classe restait, elle repartait de zéro (carte invisible) à la fin de chaque autre effet
+      setTimeout(() => { if (stackEl) stackEl.classList.remove("enter"); if (!pa) flips.forEach((f) => f.classList.remove("deal")); }, 700 + flips.length * 90);
       flips.forEach((f) => { f.addEventListener("click", () => tap(f)); f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(f); } }); });
       o.querySelector("#tcg-all").addEventListener("click", () => { if (stackOn) playAll(); else o.querySelectorAll(".flip").forEach((f, i) => setTimeout(() => reveal(f), i * 260)); });
       o.querySelector("#tcg-done").addEventListener("click", closeOverlay);

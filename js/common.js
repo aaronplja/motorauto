@@ -563,7 +563,8 @@
         } else { s.row.style.transform = ""; s.row.style.opacity = ""; }
       };
       panel.addEventListener("touchend", endSwipe); panel.addEventListener("touchcancel", endSwipe);
-      document.addEventListener("click", () => closePanel());
+      // toucher ailleurs ferme le panneau ; en capture, pour que le menu et la recherche (qui arrêtent le clic) le ferment aussi
+      document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && !anchor.contains(e.target)) closePanel(); }, true);
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
       window.addEventListener("resize", () => { if (!panel.hidden) placePanel(); }, { passive: true });
       updateBadge();

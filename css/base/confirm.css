@@ -6,4 +6,3 @@
 .ma-confirm-actions { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; }
 .ma-confirm-actions .cta-btn { flex: 1 1 130px; min-height: 46px; justify-content: center; }
 .ma-confirm-actions .is-danger { background: #c4352f; border-color: #c4352f; color: #fff; }
-@media (max-width: 560px) { .ma-confirm { place-items: end center; padding: .6rem; } .ma-confirm-box { border-radius: 26px; padding-bottom: calc(1.1rem + var(--safe-bottom, 0px)); } }

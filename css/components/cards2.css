@@ -103,7 +103,7 @@
 .tcg-overlay { background: radial-gradient(ellipse at 50% 30%, rgba(28,30,52,.985), rgba(2,3,8,.99)); }
 .tcg-overlay::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 45%, var(--burst, #f59e0b), transparent 62%); }
 .tcg-overlay.flash::before { animation: burst .95s ease-out; }
-@keyframes burst { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes burst { 0% { opacity: 0; } 18% { opacity: .5; } 100% { opacity: 0; } }
 .tcg-overlay.flash { animation: none; }
 .pk3 { display: grid; justify-items: center; gap: 1.2rem; padding: 1rem 0 2rem; }
 .pk3-pack { position: relative; width: min(220px, 58vw); aspect-ratio: 5 / 7; border: 0; border-radius: 16px; cursor: pointer; color: #fff; font: inherit; overflow: hidden;

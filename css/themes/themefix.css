@@ -44,11 +44,10 @@
 .rc-q{display:flex;align-items:center;gap:6px}.rc-q button{width:30px;height:30px;border-radius: 999px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);font-size:1rem;cursor:pointer}
 .rc-q output{min-width:20px;text-align:center;font-weight:700}
 .rc-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-@keyframes suspPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.5)}}
-@keyframes suspShake{0%,100%{translate:0 0}25%{translate:-3px 1px}75%{translate:3px -1px}}
-.flip.pend{animation:suspPulse .45s ease-in-out infinite,suspShake .12s linear infinite;z-index:3;box-shadow:0 0 28px 6px var(--burst,#b86bff)}
+@keyframes suspPulse{0%,100%{transform:none}50%{transform:scale(1.05)}}
+@keyframes suspShake{0%,100%{translate:0 0}25%{translate:-1.5px .5px}75%{translate:1.5px -.5px}}
+.flip.pend{animation:suspPulse var(--pw,.7s) ease-in-out infinite,suspShake calc(var(--pw,.7s)/5) linear infinite;z-index:3}
 .flip.susp-epic{--burst:#b86bff}.flip.susp-legendary{--burst:#f5b301}.flip.susp-shiny,.flip.susp-special,.flip.susp-mythic{--burst:#ff4fd8}
-.flip.pend.susp-legendary,.flip.pend.susp-shiny,.flip.pend.susp-special,.flip.pend.susp-mythic{animation-duration:.3s,.08s}
 .dim .flip:not(.pend){opacity:.45;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.flip.pend{animation:none}}
 

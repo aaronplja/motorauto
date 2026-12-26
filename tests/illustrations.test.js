@@ -28,3 +28,10 @@ ok("transitions : Cartes, Boutique, Plus… rejouent l'animation d'entrée à l'
 ok("fenêtres du jeu : elles sortent en fondu (classe « off »)", () => {
   ["js/game/cards.js", "js/game/card-battle.js", "js/game/battle-live.js"].forEach((f) => assert(/classList\.add\("off"\)/.test(read(f)), f)); assert(/\.tcg-overlay\.off \{ animation: ovOut/.test(read("css/base/reveal.css")));
 });
+ok("packs : l'animation d'arrivée ne peut plus repartir de zéro, le halo n'est plus un filtre sur la carte", () => {
+  const P = read("css/components/pack-style.css"), K = read("css/components/card-style.css"), J = read("js/game/cards.js");
+  assert(/\.stack\.enter \.flip \{ animation: pkStackIn/.test(P)); assert(!/\.tcg-flips\.stack \.flip \{[^}]*pkStackIn/.test(P)); assert(/classList\.remove\("enter"\)/.test(J)); assert(/flip-halo/.test(J) && /\.flip-halo/.test(K)); assert(!/brightness/.test((read("css/themes/themefix.css").match(/@keyframes suspPulse[^\n]*/) || [""])[0]));
+});
+ok("notifications : elles se ferment quand on ouvre le menu ; fenêtres de confirmation au centre", () => {
+  assert(/!panel\.contains\(e\.target\) && !anchor\.contains\(e\.target\)\) closePanel\(\); \}, true\)/.test(read("js/common.js"))); assert(!/place-items: end/.test(read("css/base/confirm.css")));
+});
