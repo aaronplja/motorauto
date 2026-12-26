@@ -9,6 +9,11 @@
   let C = null;
   const G = window.MAGameCore;                                 // niveaux, badges et calendrier : définis une seule fois (js/game-core.js)
   const LEVELS = G.LEVELS, BADGES = G.BADGES, levelOf = G.levelOf, goalOf = G.goalOf;
+  /** une icône par famille de succès (la couleur dit le palier : bronze, argent, or, diamant) — affichage seulement, le moteur du jeu n'est pas touché */
+  const FAMILY = [[/^lap|^r-perf4/, "⏱️"], [/^record|^r-perf1/, "🏆"], [/^podium|^r-perf2/, "🎖️"], [/^globe|^r-perf3/, "🏁"], [/^cmt|^r-soc1/, "💬"], [/^like/, "♥"], [/^car\d/, "🚗"], [/^event|^r-soc4/, "📅"], [/^rsvp/, "👥"], [/^streak/, "🔥"],
+    [/^(card(\d|all)|r-col1$)/, "🎴"], [/^(swap|r-game2)/, "🔄"], [/^chal/, "🎯"], [/^photo|^r-soc3/, "📷"], [/^special|^shiny|^r-col3/, "✦"], [/^lvl|^r-game4/, "⚡"], [/^epic/, "💎"], [/^leg/, "👑"], [/^(mythic|r-col[256]$)/, "🏛️"], [/^sets/, "📖"],
+    [/^brands/, "🌍"], [/^opened|^r-col4/, "📦"], [/^(up\d|lvmax|r-game3)/, "⏫"], [/^fuse/, "⚗️"], [/^sell/, "🏷️"], [/^buy/, "🛒"], [/^pm\d/, "📊"], [/^quiz|^r-game1/, "🎓"], [/^wish/, "🔍"], [/^follow/, "🔔"], [/^mentor|^r-soc2/, "🧑‍🏫"], [/^b-/, "🛡️"]];
+  BADGES.forEach((b) => { const f = FAMILY.find((x) => x[0].test(b.id)); if (f) b.icon = f[1]; });
   const day = (ms) => G.dayKey(ms);
   const nf = (n) => Math.round(n).toLocaleString("fr-FR");
 

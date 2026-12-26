@@ -242,7 +242,7 @@ ok("design system : en-tête unique, échelle de texte ≥ 12 px, cartes et bout
   assert.ok(!/ma\.tab\./.test(read("js/router.js")), "une section s'ouvre toujours sur son menu");
   assert.ok(/typing/.test(read("js/game/fab-pack.js")) && /reglages\|contact\|admin/.test(read("js/game/fab-pack.js")), "bouton flottant masqué sur les formulaires");
   assert.ok(/nEng/.test(read("js/app.js")) && /class="fv-nums"/.test(read("js/app.js")) && /class="fv-facts"/.test(read("js/app.js")), "fiche voiture : trois chiffres clés puis la liste des caractéristiques");
-  assert.ok(/"🚧":"warn"/.test(read("js/emoji-icons.js")), "émojis restants reliés aux icônes");
+  assert.ok(/cone: "🚧"/.test(read("js/emoji-icons.js")), "émojis restants reliés aux icônes");
 });
 ok("structure : Pilotes = Mon espace / Communauté / Classement, libellés uniques, accueil réordonné, tuiles de Jouer, squelettes, profil hiérarchisé", () => {
   const rt = read("js/router.js"), idx = read("index.src.html");

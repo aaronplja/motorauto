@@ -13,10 +13,8 @@
   html .hub-grid-main:has(> :nth-child(5):last-child) .hub-txt b { font-size: 1.25rem; }
   html #page-main .hub-grid-main > .hub-tile.hub-full.hub-art-s, html .hub-grid-main > .hub-tile.hub-full { flex-direction: column; justify-content: flex-end; align-items: stretch; }
   html .hub-grid-main > .hub-tile.hub-full .hub-txt { max-width: 100%; }
-  html .hub-grid-main > .hub-tile.hub-full > .hub-art.hub-art-s { top: .9rem; right: .9rem; height: 52%; }
 
   html .hub-grid-main:has(> :nth-child(3):last-child) .hub-txt b { font-size: 1.45rem; }
-  html .hub-grid-main > .hub-tile.hub-full > .hub-art:not(.hub-art-s) { max-width: 56%; }
   html .hub-grid-main > .hub-tile.hub-full[href="#/campagne"] > .hub-art { inset: 0 auto 0 56%; width: auto; height: 100%; max-width: none; transform: none; }
 
   /* Cartes : trois tuiles puis deux rangées de deux */

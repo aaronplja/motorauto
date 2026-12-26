@@ -36,7 +36,6 @@ html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
 /* menus en tuiles : un titre long ne passe plus sur le dessin */
 @media (max-width: 759px) {
   html .hub-grid-main > .hub-tile.hub-art-tile.hub-art-s:not(.hub-full) { min-height: 12rem; }
-  html .hub-grid-main > .hub-tile.hub-art-s:not(.hub-full) > .hub-art.hub-art-s { height: 45%; }
   html .hub-grid-main > .hub-tile.hub-art-s:not(.hub-full) .hub-txt b { font-size: clamp(.9rem, 4.2vw, 1.25rem); line-height: 1.12; }
 }
 @media (max-width: 899px) { #page-catalog main.page-wrap { padding-top: clamp(1.4rem, 4vw, 2.6rem); } }

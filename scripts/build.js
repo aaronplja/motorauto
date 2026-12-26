@@ -81,12 +81,10 @@ const lazyOut = Object.keys(LAZY).map((k) => { const body = LAZY[k].filter((f) =
 
 // --- icônes à la source (TECH-107) : les emojis du HTML statique deviennent des SVG dès le build, sans clignotement au chargement
 function iconifyStatic(h) {
-  const code = rd("js/emoji-icons.js");
-  const ICONS = eval("(" + code.match(/var ICONS=(\{.*?\});\s*var MAP=/s)[1] + ")");
-  const MAP = eval("(" + code.match(/var MAP=(\{.*?\});/s)[1] + ")");
-  const keys = Object.keys(MAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const w = {}; new Function("window", "document", rd("js/emoji-icons.js"))(w, { body: null, addEventListener() {} });   // le vrai fichier du site : un seul dessin, une seule règle
+  const E = w.MAEmoji, keys = E.emojis.slice().sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const RE = new RegExp("(" + keys.join("|") + ")[\\uFE0F\\uFE0E]?", "g");
-  const icon = (e) => { const ic = ICONS[MAP[e]]; if (!ic) return null; return '<i class="mi mi-' + MAP[e] + '" data-e="' + e + '" role="img"' + (ic.c ? ' style="color:' + ic.c + '"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ic.s + '</svg><b class="mi-t">' + e + "</b></i>"; };
+  const icon = (e) => (E.has(e) ? E.html(e) : null);
   let n = 0;
   const out = h.replace(/(<(script|style|textarea|option|title|noscript|pre|code|svg)\b[\s\S]*?<\/\2>)|>([^<]+)</g, (m, blk, tag, txt) => {
     if (blk || !txt) return m;

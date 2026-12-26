@@ -37,17 +37,13 @@
     const eq = M.get(uid) || {}, doc = col || {};
     const fr = Object.keys(G.FRAMES).map((id) => [id, M.unlocked("f", id, uid, doc)]), ti = Object.keys(G.TITLES).map((id) => [id, M.unlocked("t", id, uid, doc)]);
     const nF = fr.filter((x) => x[1]).length, nT = ti.filter((x) => x[1]).length;
-    // bandeau du profil : titre équipé, cadre équipé, meilleurs succès
+    // bandeau du profil : ses meilleurs succès (le titre est dans la bannière, le cadre autour de la photo)
     const earned = stats ? new Set(stats.badges) : new Set();
     const top = (MG.BADGES || []).filter((b) => earned.has(b.id)).sort((a, b) => (TIER[b.tier || ""] || 0) - (TIER[a.tier || ""] || 0)).slice(0, 6);
-    const chips = [];
-    if (eq.title && G.TITLES[eq.title]) chips.push(`<span class="ph-chip ph-chip-title">🎖 ${esc(T(G.TITLES[eq.title].name))}</span>`);
-    if (eq.frame && G.FRAMES[eq.frame]) chips.push(`<span class="ph-chip" style="--cf:${G.FRAMES[eq.frame].color}"><i class="ph-dot"></i>${T("Cadre")} ${esc(T(G.FRAMES[eq.frame].name))}</span>`);
     const badgesHtml = top.map((b) => `<span class="ph-badge ${esc(b.tier || "")}" title="${esc(b.label)} — ${esc(b.desc || "")}">${b.icon}</span>`).join("");
-    if (hero) { hero.dataset.uid = uid; if (!chips.length && !top.length) hero.hidden = true; }
-    if (hero && (chips.length || top.length)) {
-      hero.innerHTML = (chips.length ? `<div class="ph-chips">${chips.join("")}</div>` : "") +
-        (top.length ? `<div class="ph-badges" aria-label="${T("Meilleurs succès")}">${badgesHtml}${earned.size > top.length ? `<button type="button" class="ph-more" data-pt-go="badges">+${earned.size - top.length}</button>` : `<button type="button" class="ph-more" data-pt-go="badges">${T("Tout voir")} ›</button>`}</div>` : "");
+    if (hero) { hero.dataset.uid = uid; if (!top.length) hero.hidden = true; }
+    if (hero && top.length) {
+      hero.innerHTML = `<div class="ph-badges" aria-label="${T("Meilleurs succès")}">${badgesHtml}${earned.size > top.length ? `<button type="button" class="ph-more" data-pt-go="badges">+${earned.size - top.length}</button>` : `<button type="button" class="ph-more" data-pt-go="badges">${T("Tout voir")} ›</button>`}</div>`;
       hero.hidden = false;
     }
     // onglet Badges : collection de cadres et titres

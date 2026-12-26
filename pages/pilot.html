@@ -24,7 +24,7 @@
         <a class="cta-btn btn-ghost compact-btn" id="pub-msg-btn" href="#/chat" hidden>Envoyer un message</a>
         <button type="button" class="cta-btn btn-ghost compact-btn" id="pub-battle-btn" data-battle-challenge hidden>Défier en bataille</button>
       </div>
-      <p id="pub-profile-bio" class="profile-bio pv3-bio">Aucune bio renseignée.</p>
+      <p id="pub-profile-bio" class="profile-bio pv3-bio"></p>
       <div id="pub-socials"></div>
       <a class="pub-posts" id="pub-posts-btn" href="#/posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Posts du pilote</span></a>
       <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
@@ -40,9 +40,8 @@
     </section>
     <!-- tableau de bord personnel (venu de l'accueil) : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
-    <section class="pv3-more" aria-label="Niveau et badges">
+    <section class="pv3-more" aria-label="Niveau">
       <div class="pv2-level pv3-level" id="pub-level-card" hidden></div>
-      <div class="badge-row" id="pub-profile-badges"></div>
     </section>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none">🔒 Ce pilote garde son garage privé.</div>
     <nav class="pro-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">

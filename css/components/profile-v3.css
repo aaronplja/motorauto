@@ -39,13 +39,11 @@
 .pv3-actions:not(:has(>:not([hidden]))),.is-own .pv3-actions{display:none}
 .pv3-actions .cta-btn{flex:1 1 calc(50% - .5rem);min-width:0;width:auto;min-height:44px;margin:0;justify-content:center}
 .pv3-actions .follow-btn{flex-basis:100%}
-.pv3-actions .pub-challenge{display:contents}
-.pub-challenge [data-trade-with]{display:none}
 .pv3-bio{margin:0;line-height:1.5;text-align:left;max-width:68ch;color:var(--color-secondary,inherit)}
 #pub-socials{display:flex;justify-content:flex-start}
 #pub-socials:empty{display:none}
 #pub-src{display:none!important}
-.ph-honors,.ph-honors .ph-chips,.ph-honors .ph-badges{align-items:flex-start;justify-content:flex-start}
+.ph-honors,.ph-honors .ph-badges{align-items:flex-start;justify-content:flex-start}
 /* tableau de bord personnel */
 #pilot-garage{--gh-gap:.7rem;display:flex;flex-direction:column;gap:var(--gh-gap);margin:.7rem 0 0;padding:0}
 #pilot-garage[hidden]{display:none}

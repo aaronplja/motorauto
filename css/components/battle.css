@@ -119,7 +119,7 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bat .bl-mode:hover, .bat .bl-mode:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--accent); }
 .bat .bl-mode b { max-width: 58%; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.6rem; line-height: 1.05; }
 .bat .bl-mode small { max-width: 56%; font-size: .8rem; line-height: 1.35; color: var(--color-muted); }
-.bat .bl-mode .hub-art { top: 50%; right: .9rem; transform: translateY(-50%); height: 78%; max-width: 40%; }
+.bat .bl-mode .hub-art { top: 50%; right: .9rem; transform: translateY(-50%); width: auto; height: 78%; max-width: 42%; }
 .bat .bl-q { width: 100%; box-sizing: border-box; padding: .75rem 1.1rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); font: inherit; }
 .bat .bl-list { display: grid; gap: 8px; width: 100%; max-height: none; overflow: visible; }
 .bat .bl-user { display: flex; align-items: center; gap: .75rem; padding: .6rem .8rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); text-align: left; font: inherit; cursor: pointer; }
@@ -172,7 +172,7 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bts-mode small { max-width: 58%; line-height: 1.35; }
 .bts-mode .pill { justify-self: start; padding: 3px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .72rem; font-weight: 800; }
 .bts-mode .pill.gh { background: transparent; color: var(--color-muted); border: 1px solid var(--stroke-line); }
-.bts-mode .hub-art { top: 50%; right: .9rem; transform: translateY(-50%); height: 76%; max-width: 38%; }
+.bts-mode .hub-art { top: 50%; right: .9rem; transform: translateY(-50%); width: auto; height: 76%; max-width: 40%; }
 .bts-sec { display: grid; gap: 10px; min-width: 0; }
 .bts-lv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bts-lv button { display: grid; justify-items: center; gap: 6px; padding: .8rem .4rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: inherit; font: inherit; cursor: pointer; }

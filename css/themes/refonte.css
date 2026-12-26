@@ -401,7 +401,6 @@ body:not([data-admin-todo="0"])[data-admin-todo] #user-profile-btn::before { con
 @media (min-width: 700px) { #report-sheet { align-items: center; } }
 .photo-card { position: relative; }
 .photo-flag { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; opacity: .8; }
-.pub-challenge { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0; }
 
 /* Tour 22 — clubs : calendrier, classement, annonces épinglées */
 .club-plus { margin: 1rem 0; padding: 1rem; border-radius: 16px; background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid var(--glass-line, var(--line)); }

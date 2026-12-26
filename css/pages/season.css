@@ -154,10 +154,7 @@
 /* Profil public : distinctions (titre, cadre, meilleurs succès) */
 .ph-honors{display:flex;flex-direction:column;gap:.6rem;margin-top:-.2rem}
 .ph-honors[hidden]{display:none}
-.ph-chips,.ph-badges{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
-.ph-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .75rem;border-radius: 999px;font-size:.78rem;font-weight:600;background:color-mix(in srgb,var(--color-ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--color-ink) 12%,transparent)}
-.ph-chip-title{background:rgba(255,179,0,.14);border-color:rgba(255,179,0,.45);color:var(--gold)}
-.ph-dot{width:10px;height:10px;border-radius:50%;background:var(--cf,#aaa);box-shadow:0 0 8px var(--cf,#aaa)}
+.ph-badges{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
 .ph-badge{width:38px;height:38px;border-radius: 12px;display:grid;place-items:center;font-size:1.25rem;background:color-mix(in srgb,var(--color-ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent)}
 .ph-badge.gold{border-color:#f59e0b;background:rgba(245,158,11,.12)} .ph-badge.silver{border-color:#94a3b8} .ph-badge.bronze{border-color:#b45309}
 .ph-more{border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;cursor:pointer;padding:.3rem .4rem}

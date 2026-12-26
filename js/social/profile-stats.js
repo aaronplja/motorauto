@@ -26,12 +26,8 @@
     return { s, u, rank, ranked: ranked.length, col, cars };
   }
 
-  const ICON = {
-    cards: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="17" rx="2.5"/><path d="M8 7h4M19 7v13a2 2 0 0 1-2 2H9"/></svg>',
-    flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>',
-    car: '<svg viewBox="0 0 24 24"><path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.5h9a2 2 0 0 1 1.9 1.5L20 15v3h-3v-1.5H7V18H4z"/><circle cx="8" cy="13.5" r=".7"/><circle cx="16" cy="13.5" r=".7"/></svg>',
-    game: '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>'
-  };
+  const IC = (n) => (window.MAEmoji ? `<svg viewBox="0 0 24 24">${window.MAEmoji.icon(n)}</svg>` : "");   // dessins communs : js/emoji-icons.js
+  const ICON = { cards: IC("cards"), flag: IC("flag"), car: IC("car"), game: IC("trophy") };
   const sec = (ico, title, tiles) => `<section class="stats-sec"><h3><i aria-hidden="true">${ICON[ico] || ""}</i>${title}</h3><div class="stats-grid">${tiles.filter(Boolean).join("")}</div></section>`;
 
   function render(uid, d, self) {

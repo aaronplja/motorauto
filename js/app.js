@@ -1579,7 +1579,6 @@
       $("pub-profile-favorites").innerHTML = "";
       $("pub-profile-private-warning").style.display = "none";
       $("pub-profile-public-content").style.display = "block";
-      $("pub-profile-badges").innerHTML = "";
       $("pub-profile-carcard").hidden = true;
       $("pub-profile-cars").hidden = true;
       $("pub-admin-btn").hidden = true;
@@ -1590,7 +1589,7 @@
       $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? "🚗 " + d.currentCar : "🚗 Voiture non renseignée";
       const cv = $("pub-cover"), cu = safeUrl(d.carPhoto); if (cv) { cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
-      $("pub-profile-bio").textContent = d.bio || "Ce pilote n'a pas rédigé de biographie.";
+      $("pub-profile-bio").textContent = d.bio || "";
       page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher
     };
     if (!same && currentUser && currentUser.uid === userId && profile && profile.username) paintHead(profile);   // son propre profil est déjà connu : pas d'attente
@@ -1611,7 +1610,6 @@
       if (window.MAPilot) window.MAPilot.render(userId, data);
       fetchAllLaps().then(() => {
         if (pubUid === userId) {
-          $("pub-profile-badges").innerHTML = badgesHtml(computeBadges(userId, data, null));
         }
       }).catch(() => {});
 

@@ -52,7 +52,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
 - Deux thèmes Néon, sur fond noir pur ou blanc : violet, bleu, vert ou rouge, avec une lumière douce, forte ou animée.
 - Barre du bas en 5 boutons, menu en haut à droite et version ordinateur refaite.
-- Dessins de voiture et icônes des pages vides refaits.
+- Toutes les illustrations et toutes les icônes redessinées dans un seul et même style : à chaque page son dessin, aux couleurs de ton thème.
 - Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout.
 - Barre du bas plus stable et icône de l'application en bleu pétrole.
 
@@ -61,6 +61,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Cadres et titres, réglages et suivi de ma voiture rangés plus clairement.
 - Liste des membres avec la bannière de chacun.
 - Les boutons retour ramènent à la page d'avant.
+- Profil allégé : il ne reste que l'essentiel sous la bio, et le titre et le cadre sont dans la bannière et autour de la photo.
 - Le grand bouton du profil (pack, roue, défis) garde toujours la bonne forme.
 
 ## PRO
@@ -69,6 +70,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 
 ## Jeux
 - « Tout récupérer » en un geste dans les défis et les succès.
+- Succès : une icône par famille, la couleur indique le palier.
 - Les pastilles rouges des défis et des succès sont au bon endroit.
 - Roue du jour redessinée aux couleurs du site.
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».

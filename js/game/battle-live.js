@@ -346,13 +346,10 @@
     const b = document.getElementById("pub-battle-btn"); if (!b) return;
     uid = uid || hashUid();
     if (!uid || !C.user || uid === C.user.uid) { b.hidden = true; return; }
-    b.hidden = false; b.dataset.uid = uid;
+    b.hidden = true; b.dataset.uid = uid;   // hors ligne : pas de bouton du tout
     const p = window.MAPresence ? await window.MAPresence.get(uid).catch(() => null) : null;
     if (b.dataset.uid !== uid) return;
-    const on = !!(p && p.online);
-    b.disabled = !on; b.classList.toggle("fill-btn", on); b.classList.toggle("btn-ghost", !on);
-    b.textContent = on ? "Défier en bataille" : "Hors ligne : défi impossible";
-    b.title = on ? "" : "Ce pilote n'est pas en ligne : tu ne peux pas lui proposer de bataille.";
+    b.hidden = !(p && p.online);
   }
   async function challenge(uid) {
     if (!C.user) { if (C.requireLogin) C.requireLogin(); return; }

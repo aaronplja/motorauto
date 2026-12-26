@@ -15,7 +15,8 @@
   const D = { trades: [], others: [], users: new Map(), wishes: new Map(), at: 0, ready: false, err: "" };   // données partagées par les quatre onglets
   const esc = (s) => C.esc(s), tsMs = (t) => (t && t.toMillis ? t.toMillis() : Number(t) || 0), $ = (id) => document.getElementById(id);
   const RC = { common: "#94a3b8", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", shiny: "#22d3ee", mythic: "#ec4899" };
-  const I = { pilots: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><circle cx="17.500" cy="9" r="2.600"/><path d="M17 14.200c2.600.2 4.500 2 4.500 5"/>', market: '<path d="M4 9h16l-1.200 11H5.200z"/><path d="M8.500 9V7a3.500 3.500 0 0 1 7 0v2"/>', wish: '<path d="m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z"/>', mine: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>' };
+  const IC = (n) => (window.MAEmoji ? window.MAEmoji.icon(n) : "");   // dessins communs : js/emoji-icons.js
+  const I = { pilots: IC("people"), market: IC("cart"), wish: IC("star_o"), mine: IC("refresh"), x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>' };
   const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
   // ------------------------------------------------------------------ cartes

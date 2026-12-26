@@ -10,16 +10,17 @@
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const IC = (n) => (window.MAEmoji ? window.MAEmoji.icon(n) : "");   // dessins communs : js/emoji-icons.js
   const ICO = {
-    cog: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/>',
-    pen: '<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500z"/><path d="M14.500 6l3 3"/>',
-    img: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>',
-    medal: '<path d="M8 3l4 7 4-7"/><circle cx="12" cy="15" r="6"/><path d="M12 12.500l.9 1.700 1.900.3-1.400 1.300.3 1.900-1.700-.9-1.700.9.3-1.900-1.400-1.300 1.900-.3z"/>',
-    bar: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
-    swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>',
-    ban: '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
-    shield: '<path d="M12 3 4 6v6c0 5 3.400 8.400 8 9 4.600-.6 8-4 8-9V6z"/>',
-    mute: '<path d="M11 5 6 9H3v6h3l5 4zM16 9.500l5 5M21 9.500l-5 5"/>'
+    cog: IC("gear"),
+    pen: IC("pencil"),
+    img: IC("picture"),
+    medal: IC("medal"),
+    bar: IC("chart"),
+    swap: IC("refresh"),
+    ban: IC("ban"),
+    shield: IC("shield"),
+    mute: IC("mute")
   };
   const own = () => { const p = $("public-profile-modal"); return !!(p && p.classList.contains("is-own")); };
   /** [icône, élément d'origine, libellé, danger] ; une ligne n'apparaît que si son bouton d'origine est disponible */

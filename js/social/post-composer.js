@@ -6,11 +6,12 @@
 (function () {
   "use strict";
   const MAXP = 10, MAXV = 100 * 1024 * 1024, MAXS = 120, TYPES = [["photo", "Photos"], ["video", "Vidéo"], ["thought", "Pensée"], ["card", "Carte"], ["pack", "Pack"], ["lap", "Chrono"], ["car", "Voiture"], ["poll", "Sondage"], ["outing", "Sortie"]];
+  const IC = (n) => (window.MAEmoji ? window.MAEmoji.icon(n) : "");   // dessins communs : js/emoji-icons.js
   const ICON = {
     poll: '<path d="M4 6h9M4 12h16M4 18h6" stroke-width="3.400"/>',
-    outing: '<path d="M12 21.500c-4.500-5-7-8-7-11.500a7 7 0 0 1 14 0c0 3.500-2.500 6.500-7 11.500z"/><circle cx="12" cy="10" r="2.500"/>',
-    photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', video: '<rect x="3" y="6" width="12.500" height="12" rx="3"/><path d="M15.500 10.500L21 7.500v9l-5.500-3"/>', thought: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>',
-    card: '<rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M9 14h6M9 17h4"/>', pack: '<path d="M5 6l1.500-2L8 6l1.500-2L11 6l1.500-2L14 6l1.500-2L17 6l1-1.300V20H5z"/><path d="M8 12h7"/>', lap: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5"/>', car: '<path d="M4 16v-3l2-5a2 2 0 0 1 2-1.300h8A2 2 0 0 1 18 8l2 5v3z"/><path d="M4 13h16"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/>'
+    outing: IC("pin"),
+    photo: IC("picture"), video: '<rect x="3" y="6" width="12.500" height="12" rx="3"/><path d="M15.500 10.500L21 7.500v9l-5.500-3"/>', thought: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>',
+    card: IC("cards"), pack: IC("box"), lap: IC("stopwatch"), car: IC("car")
   };
   let C = null, P = null, S = null, L = null;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
