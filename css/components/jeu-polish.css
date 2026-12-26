@@ -28,11 +28,6 @@ html .cg-free .cg-gift.ready { border-color: color-mix(in srgb, var(--accent) 55
 html .cg-free .cg-gift.ready:hover { box-shadow: 0 12px 24px -16px var(--accent); }
 html .cg-free .cg-gift .cg-gi { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: .3rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 1.4rem; }
 html .cg-free .cg-gift .cg-gi > * { max-width: 26px; max-height: 26px; }
-html .cg-free .cg-gift.adv { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; column-gap: 1rem; padding: .85rem 1.1rem; border-color: color-mix(in srgb, #16a34a 40%, var(--stroke-line)); }
-html .cg-free .cg-gift.adv .cg-gi { grid-row: 1 / span 2; margin: 0; background: color-mix(in srgb, #16a34a 14%, transparent); }
-html .cg-free .cg-gift.adv small { display: block; font-size: .78rem; }
-html .cg-free .cg-gift.adv.ready { background: color-mix(in srgb, #16a34a 8%, var(--bg-surface)); }
-@media (min-width: 720px) { html .cg-free { grid-template-columns: repeat(3, minmax(0, 1fr)); } html .cg-free .cg-gift.adv { grid-column: auto; grid-template-columns: 1fr; justify-items: center; text-align: center; } html .cg-free .cg-gift.adv .cg-gi { grid-row: auto; margin-bottom: .3rem; } }
 /* carte du jour offerte */
 html .cg-free .cg-gift.cg-daycard { padding: 1rem 1.2rem; background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface)); }
 html .cg-daycard .cg-gback { box-shadow: 0 8px 16px -12px var(--accent); }

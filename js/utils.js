@@ -225,19 +225,47 @@
     return prev[b.length];
   }
 
-  /** Recherche multi-mots, sans accents, tolérante : tous les mots doivent être trouvés, tels quels, collés (« golf7 »),
-   *  avec un surnom (« vw ») ou avec une faute de frappe (« peugot », « renaut »). */
-  function matchesQuery(car, query) {
-    const words = normalize(query).split(/\s+/).filter(Boolean);
-    return words.every((w0) => {
-      const w = ALIASES[w0] || w0;
-      if (car.searchBlob.includes(w)) return true;
-      const compact = w.replace(/[^a-z0-9]+/g, "");
-      if (compact && car.searchCompact && car.searchCompact.includes(compact)) return true;
-      if (w.length < 4 || !car.searchTokens) return false;
-      const max = w.length >= 9 ? 2 : 1;
-      return car.searchTokens.some((t) => t.length >= 3 && (t.startsWith(w) || editDistance(t, w, max) <= max));
-    });
+  /** mots d'une recherche : sans accents, tirets et ponctuation ignorés (« gt3-rs » = « gt3 rs »), petits mots retirés s'il en reste d'autres */
+  const STOP = new Set(["la", "le", "les", "de", "des", "du", "une", "un", "et", "avec", "voiture", "voitures", "auto"]);
+  function words(q) { const w = normalize(q).split(/[^\p{L}\p{N}.]+/u).map((x) => x.replace(/^\.+|\.+$/g, "")).filter(Boolean), k = w.filter((x) => !STOP.has(x)); return k.length ? k : w; }
+  const ROMAN = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"], gen = (t, w) => { const n = /^\d{1,2}$/.test(w) ? Number(w) : ROMAN.indexOf(w); return n > 0 && n < 11 && [String(n), "mk" + n, ROMAN[n]].some((x) => t.includes(x)); };   // « golf 7 », « golf vii » et « golf mk7 » : la même
+  const near = (tokens, w, min) => { if (w.length < min || /\d/.test(w)) return false; const max = w.length >= 9 ? 2 : 1; return tokens.some((t) => t.length >= 3 && editDistance(t, w, max) <= max); };
+  /** Tous les mots cherchés sont-ils dans ce texte ? L'ordre, les accents, les espaces et une faute de frappe ne comptent pas. */
+  function matchText(text, query) {
+    const n = normalize(text), c = n.replace(/[^\p{L}\p{N}]+/gu, ""), t = n.split(/[^\p{L}\p{N}]+/u);
+    return words(query).every((w) => n.includes(w) || c.includes(w.replace(/\./g, "")) || near(t, w, 5));
+  }
+  /** Note d'une voiture pour une recherche (0 : ne correspond pas). Chaque mot doit être trouvé ; le nom compte plus que le reste de la fiche. */
+  function searchScore(car, query) {
+    const W = words(query); if (!W.length) return 1;
+    let k = car._name; if (!k) { const n = normalize(car.brand + " " + car.model), t0 = n.split(/[^a-z0-9.]+/).filter(Boolean), t = Array.from(new Set(t0.concat(t0.map((x) => x.replace(/\./g, "")), n.split(/[^a-z0-9]+/)))).filter(Boolean); k = { t, l: t0.length, c: n.replace(/[^a-z0-9]+/g, "") }; Object.defineProperty(car, "_name", { value: k, enumerable: false, configurable: true }); }
+    let sum = 0;
+    for (const w0 of W) {
+      const w = ALIASES[w0] || w0, c = w.replace(/[^a-z0-9]+/g, ""), y = /^(19|20)\d\d$/.test(w) ? Number(w) : 0; let p = 0;
+      if (k.t.includes(w)) p = 100;
+      else if (gen(k.t, w)) p = 80;
+      else if (k.t.some((t) => t.startsWith(w))) p = 60;
+      else if (y && car.yearRange && y >= car.yearRange[0] && y <= car.yearRange[1]) p = 45;
+      else if (c.length > 2 && !/^\d+$/.test(c) && k.c.includes(c)) p = 45;
+      else if (near(k.t, w, 4)) p = 30;
+      else if (c.length > 1 && new RegExp("(^|[^a-z0-9])" + w.replace(/[.]/g, "\\.")).test(car.searchBlob)) p = 12;
+      else if (c.length > 2 && !/^\d+$/.test(c) && car.searchCompact.includes(c)) p = 5;
+      else if (w.length >= 4 && car.searchTokens.some((t) => t.startsWith(w)) || near(car.searchTokens, w, 4)) p = 3;
+      if (!p) return 0; sum += p;
+    }
+    const all = W.map((w) => (ALIASES[w] || w).replace(/[^a-z0-9]+/g, "")).join("");
+    return sum / W.length + (k.c === all ? 80 : k.c.startsWith(all) || k.c.endsWith(all) ? 40 : k.c.includes(all) ? 25 : 0) - Math.min(10, k.l) / 4;
+  }
+  const matchesQuery = (car, query) => searchScore(car, query) > 0;
+  /** « r5 » : Renault 5, si rien ne porte ce nom tel quel */
+  const other = (q) => q.replace(/(^|\s)r\s?(\d{1,2})(?=\s|$)/i, "$1renault $2");
+  /** Voitures trouvées, les plus proches d'abord ; si rien ne correspond à tous les mots, celles qui en ont tous sauf un (approx) */
+  function searchCars(list, query, limit) {
+    const run = (q) => list.map((c) => [searchScore(c, q), c]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]);
+    let r = run(query), approx = false; if (!r.length && other(query) !== query) r = run(other(query));
+    const W = words(query);
+    if (!r.length && W.length > 1) { approx = true; const m = new Map(); W.forEach((_, i) => run(W.filter((_x, k) => k !== i).join(" ")).forEach(([s, c]) => { if (s >= 25 && !(m.get(c) > s)) m.set(c, s); })); r = Array.from(m.entries()).map(([c, s]) => [s, c]).sort((a, b) => b[0] - a[0]); }
+    const out = r.slice(0, limit || r.length).map((x) => x[1]); out.approx = approx && out.length > 0; return out;
   }
 
   /** Traduit les codes d'erreur Firebase Auth en français. */
@@ -436,7 +464,7 @@
     FALLBACK_AVATAR, FALLBACK_CAR,
     esc, safeUrl, normalize,
     parseLapTime, formatLapTime, trackKey, lapMs, sortLaps,
-    num, brandGroup, normalizeCar, engineKey, engineCode, buildEngineIndex, matchesQuery, authErrorMessage,
+    num, brandGroup, normalizeCar, engineKey, engineCode, buildEngineIndex, matchesQuery, matchText, searchScore, searchCars, authErrorMessage,
     driveOf, isTurbo, inCategory, yearRange,
     parseCSV, csvToCars, carsToCsv, slugify, parseCategory, CSV_COLUMNS
   };

@@ -157,7 +157,7 @@
   }
   function pkList() {
     if (!ov || !pk) return; const g = $("#dk-grid", ov); if (!g) return;
-    const q = pk.q.trim().toLowerCase(), rows = eligible().filter((c) => !q || (c.brand + " " + c.model).toLowerCase().includes(q)).slice(0, 150);
+    const q = pk.q.trim().toLowerCase(), rows = eligible().filter((c) => !q || window.MA.matchText(c.brand + " " + c.model, q)).slice(0, 150);
     g.innerHTML = rows.length ? rows.map((c) => {
       const at = pk.sel.indexOf(c.id), img = C.safeUrl(c.image);
       return `<button type="button" class="dk-t${at >= 0 ? " on" : ""}" data-dk="${C.esc(c.id)}" aria-pressed="${at >= 0}">${img ? `<img src="${C.esc(img)}" alt="" loading="lazy" data-fallback="car">` : `<i class="dk-ni"></i>`}<b>${C.esc(c.brand)} ${C.esc(String(c.model).replace(/\s*\(.*$/, ""))}</b><small>${c.stats.power} ch · ${c.stats.speed} km/h · ${c.stats.zero} s</small>${at >= 0 ? `<em class="dk-n">${at + 1}</em>` : ""}</button>`;

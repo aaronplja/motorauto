@@ -19,7 +19,7 @@
   const FALLBACK_CODES = /^(not-found|internal|unavailable|failed-to-fetch|unknown|cancelled)$/;
   // en ligne, le serveur existe toujours : une panne passagère (mise à jour, réveil) ne doit pas faire basculer toute la visite en mode local, où la base refuse d'écrire
   const LOCAL_OK = /^(localhost|127\.|\[::1\]|0\.0\.0\.0)|\.(test|localhost)$/.test(location.hostname);
-  const AGAIN = /^(claim|weekly|sync|touch|card|chrono|openAdvent|spinWheel|lockCard)/;   // sans risque à relancer : le serveur refuse un second gain
+  const AGAIN = /^(claim|weekly|sync|touch|card|chrono|spinWheel|lockCard)/;   // sans risque à relancer : le serveur refuse un second gain
   let localMode = false, engine = null;
 
   const clean = (e) => String(e && e.code || "").replace(/^functions\//, "");

@@ -51,7 +51,7 @@
     async function isKnownCard(pool, id) { return pool.byId.has(id) || (core.isSpecial(id) && !!(await specialCard(id))); }
 
     // ---------------------------------------------------------------- petits utilitaires
-    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, frags: d.frags || 0, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bclaimed: d.bclaimed || [], bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, advent: d.advent || null, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
+    const view = (d) => ({ owned: d.owned, count: d.count, specials: d.specials || 0, circuits: d.circuits || 0, liveries: d.liveries || 0, dust: d.dust, lastPack: d.lastPack, bonus: d.bonus, claimed: d.claimed, opened: d.opened, dustLog: d.dustLog || [], trades: d.trades || 0, chal: d.chal || 0, pics: d.pics || {}, picClaims: d.picClaims || {}, lv: d.lv || {}, frags: d.frags || 0, mis: d.mis || { day: "", p: {}, done: [] }, offers: d.offers || { day: "", pack: 0, card: 0 }, log: d.log || [], packsAll: d.packsAll || 0, best: d.best || "", welcome: !!d.welcome, bclaimed: d.bclaimed || [], bt: d.bt || null, bdDay: d.bdDay || "", dcDay: d.dcDay || "", season: core.seasonOf(d, now()) && d.season, cosm: core.seasonCosm(d, now()), locked: d.locked || {}, hist: d.hist || {}, pity: d.pity || 0, pityApex: d.pityApex || 0, wheelDay: d.wheelDay || "", wheelN: d.wheelN || 0, prestigeFree: d.prestigeFree || 0, offerToday: poolCache.list ? Object.assign({ day: core.dayKey(now()) }, core.dailyOffers(core.dayKey(now()), poolCache.list, poolCache.rar)) : null });
     /** historique des cristaux (40 dernières lignes) : [{t: date, n: variation, w: motif}] */
     function dustMove(d, n, why) {
       if (!n) return;
@@ -203,7 +203,7 @@
             if (src.length < 2) fail("failed-precondition", "Ce pack n'est pas disponible pour l'instant.");
           }
           if (def.prestige && data.offer !== true && (d.prestigeFree || 0) > 0) {
-            d.prestigeFree -= 1;                                  // pack Prestige offert par le calendrier de l'Avent : gratuit
+            d.prestigeFree -= 1;                                  // pack Prestige offert (gagné en décembre 2026) : gratuit
           } else {
             if (d.dust < def.cost) fail("failed-precondition", "Il te faut " + def.cost + " cristaux pour ce pack (tu en as " + d.dust + ").");
             dustMove(d, -def.cost, def.country || def.circuit || def.theme || def.prestige ? def.label + " acheté" : "Pack acheté");
@@ -419,7 +419,7 @@
         return { text, cards, doc: view(d) };
       });
     }
-    // ---------------------------------------------------------------- roue quotidienne et calendrier de l'Avent
+    // ---------------------------------------------------------------- roue quotidienne
     async function giveFreezeTx(tx, uid, pre) {
       const ref = col("streaks").doc(uid), cur = pre.exists ? pre.data() : { days: 0, best: 0, last: "" };
       if ((cur.freezes || 0) >= core.FREEZE_MAX) return false;
@@ -447,35 +447,6 @@
         return { prize: Object.assign({ text, cardId }, res), doc: view(d) };
       });
     }
-    async function openAdvent(caller, data) {
-      if ((await gameSettings()).advent === false) fail("failed-precondition", "Le calendrier de l'Avent est en pause pour le moment.");
-      const uid = caller.uid, at = core.adventToday(now()), n = Math.floor(Number(data && data.day));
-      if (!at) fail("failed-precondition", "Le calendrier de l'Avent ouvre le 1er décembre.");
-      if (!(n >= 1 && n <= 24)) fail("invalid-argument", "Case inconnue.");
-      if (n > at.d) fail("failed-precondition", "Cette case ouvre le " + n + " décembre.");
-      const reward = core.adventReward(n), cid = "sp-noel-" + at.y;
-      if (reward.card) {
-        const sref = col("special_cards").doc(cid), cs = await sref.get();
-        if (!cs.exists) await sref.set({ name: "Carte de Noël " + at.y, edition: "Calendrier de l'Avent " + at.y, image: "", images: [], text: "Offerte aux pilotes qui ont ouvert la dernière case du calendrier de l'Avent.", supply: 0, granted: 0, active: true, kind: "advent", color: "gold", createdAt: ts() });
-      }
-      const out = await db.runTransaction(async (tx) => {
-        const d = await readCol(tx, uid), ss = await tx.get(col("streaks").doc(uid));
-        const av = d.advent && d.advent.y === at.y ? d.advent : { y: at.y, o: [] };
-        if (av.o.indexOf(n) >= 0) fail("already-exists", "Case déjà ouverte.");
-        av.o = av.o.concat([n]); d.advent = av;
-        if (reward.dust) dustMove(d, reward.dust, "Avent, case " + n);
-        if (reward.bonus) d.bonus = (d.bonus || 0) + reward.bonus;
-        if (reward.prestige) d.prestigeFree = (d.prestigeFree || 0) + reward.prestige;
-        let fz = reward.freeze ? await giveFreezeTx(tx, uid, ss) : true;
-        if (reward.freeze && !fz) dustMove(d, 75, "Avent, case " + n);
-        if (reward.pts) core.seasonAdd(d, reward.pts, null, now(), true);
-        writeCol(tx, uid, d);
-        return { reward, doc: view(d) };
-      });
-      if (reward.card) await adminGrantCard({ uid: "system", system: true }, { uid, cardId: cid, qty: 1 }).catch(() => {});
-      return Object.assign(out, { text: core.adventLabel(reward) });
-    }
-
     /** pack de bienvenue : une seule fois par compte */
     // ---------------------------------------------------------------- fil d'actualité : les beaux tirages et les albums complétés
     async function feedPost(uid, text, link) {
@@ -1022,8 +993,8 @@
         return { ok: true, count: Object.keys(map).length };
       }
       if (action === "gameSettings") {
-        const cur = await gameSettings(), next = { wheel: data.wheel !== false, advent: data.advent !== false, at: ts() };
-        await col("config").doc("gameSettings").set(Object.assign({}, cur, next)); return { ok: true, wheel: next.wheel, advent: next.advent };
+        const cur = await gameSettings(), next = { wheel: data.wheel !== false, at: ts() };
+        await col("config").doc("gameSettings").set(Object.assign({}, cur, next)); return { ok: true, wheel: next.wheel };
       }
       if (action === "gameStats") {
         const today = core.dayKey(now()), snap = await col("collections").limit(5000).get(), st = { players: 0, today: 0, packs: 0, cards: 0, crystals: 0, wheelToday: 0 };
@@ -1882,7 +1853,7 @@
       return { status: "done" };
     }
 
-    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, claimBadgeReward, closeCardChallenge, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, openAdvent, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
+    return { clubGoal, clubGoalClaim, wishOffers, battleReport, battleDailyStart, battleDailyPlay, closeDueContests, syncCollection, openPack, craftCard, upgradeCard, claimSets, touchStreak, buyFreeze, seasonClaim, claimWelcome, claimDayCard, clubClash, logAction, weeklyStatus, claimChallenge, cardChallenges, claimCardChallenge, battleInvite, battleQueue, claimBadgeReward, closeCardChallenge, battleRespond, battleCancel, battlePlay, battleClaim, battleEmote, proposeTrade, respondTrade, cancelTrade, claimSpecial, claimReferral, adminGameTool, adminBroadcast, adminGrantCard, adminContest, monthlyContest, fuseCards, pmPlay, quizSubmit, lockCard, recycleCards, spinWheel, chronoStart, chronoSubmit, survivalStart, survivalSubmit, marketList, marketBuy, marketCancel, notifyFollowers, wishDigest, computeCardStats, dailyReminder, _getPool: getPool };
   }
   return { createGame, GameError };
 });

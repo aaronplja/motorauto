@@ -331,26 +331,13 @@
     return Array.from(ids).map((id) => C.carsById.get(id)).filter(Boolean);
   }
 
-  function historyHtml(car) {
-    const esc = C.esc;
-    const items = [];
-    car.phases.forEach((p) => {
-      const eds = (p.notableEditions || []).filter(Boolean);
-      const engines = (p.engines || []).filter((e) => e && e.power).map((e) => `${esc(e.name)} (${e.power} ch)`).slice(0, 3).join(" · ");
-      if (!p.details && !eds.length && !engines) { items.push(`<li><b>${esc(p.phaseName)}</b></li>`); return; }
-      items.push(`<li><b>${esc(p.phaseName)}</b>${p.details ? `<span>${esc(p.details)}</span>` : ""}${engines ? `<small class="lap-meta">${engines}</small>` : ""}${eds.length ? `<small class="lap-meta">Éditions : ${eds.map(esc).join(", ")}</small>` : ""}</li>`);
-    });
-    if (items.length < 2) return "";
-    return `<div class="history-box"><div class="sheet-section-head">Versions &amp; générations</div><ol class="timeline">${items.join("")}</ol></div>`;
-  }
-
   function enhanceSheet(car) {
     const root = document.getElementById("vehicle-detail-content");
     if (!root || root.querySelector(".social-zone")) return;
     const esc = C.esc;
     const body = root.querySelector(".sheet-core-body");
     // galerie : vignettes qui pilotent le carrousel
-    const hero = root.querySelector(".sheet-hero-banner");
+    const hero = root.querySelector(".fv-photo");
     if (hero && car.images && car.images.length > 1) {
       const strip = document.createElement("div");
       strip.className = "gallery-strip"; strip.setAttribute("role", "group"); strip.setAttribute("aria-label", "Galerie photos");
@@ -369,23 +356,12 @@
         strip.querySelectorAll("button").forEach((x, n) => x.classList.toggle("on", n === i));
       }, { passive: true });
     }
-    const rel = relatedOf(car);
-    const head = root.querySelector(".sheet-heading-box");
-    if (head && rel.length) {
-      const line = document.createElement("div");
-      line.className = "related-line";
-      line.innerHTML = `<b>Voir aussi :</b>` + rel.map((r) => `<a class="related-chip" href="#/voiture/${encodeURIComponent(r.id)}">${esc(r.model)}</a>`).join("");
-      head.appendChild(line);
-    }
     if (body) {
-      const hist = document.createElement("div");
-      hist.innerHTML = historyHtml(car);
-      const first = hist.firstElementChild;
       const recHead = Array.from(body.querySelectorAll(".sheet-section-head")).find((h) => /Photos de la communaut/.test(h.textContent));
       const zone = document.createElement("div");
       zone.className = "social-zone";
       zone.innerHTML = `<div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div>`;
-      if (recHead) { if (first) recHead.before(first); recHead.before(zone); } else { if (first) body.appendChild(first); body.appendChild(zone); }
+      if (recHead) recHead.before(zone); else body.appendChild(zone);
       mount(zone.querySelector(".social-mount"), "cat", car.id, { ownerUid: null, title: car.brand + " " + car.model, link: "index.html#/voiture/" + encodeURIComponent(car.id) });
     }
     loadStats();
@@ -406,21 +382,21 @@
     const meta = [car.year, car.engine, car.power ? car.power + " ch" : "", car.zero ? "0-100 : " + car.zero + " s" : "", car.speed ? "Vmax : " + car.speed + " km/h" : ""].filter(Boolean).map(esc).join(" · ");
     const mods = String(car.mods || "").split("\n").map((x) => x.trim()).filter(Boolean);
     root.innerHTML = `
-      <div class="sheet-hero-banner"><div class="car-slides${photos.length > 1 ? "" : " single"}" ${photos.length > 1 ? "data-slides" : ""}>${(photos.length ? photos : [""]).map((u, i) => `<img src="${esc(C.safeUrl(u) || "")}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div>
-        ${photos.length > 1 ? `<button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : ""}</div>
-      <div class="sheet-heading-box">
-        <div class="sheet-brandline">Voiture de pilote</div>
-        <h2 class="sheet-big-title">${esc(car.name || "Voiture")}</h2>
-        ${meta ? `<p class="sheet-blurb">${meta}</p>` : ""}
-        ${car.description ? `<p class="sheet-blurb">${esc(car.description)}</p>` : ""}
+      <div class="fv fv-pilot"><div class="fv-side"><div class="fv-photo${photos.length > 1 ? " multi" : ""}"><div class="car-slides${photos.length > 1 ? "" : " single"}" ${photos.length > 1 ? "data-slides" : ""}>${(photos.length ? photos : [""]).map((u, i) => `<img src="${esc(C.safeUrl(u) || "")}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div>
+        ${photos.length > 1 ? `<button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : ""}</div></div>
+      <div class="fv-main"><header class="fv-head">
+        <p class="fv-brand"><span>Voiture de pilote</span></p>
+        <h2 class="fv-title">${esc(car.name || "Voiture")}</h2>
+        ${meta ? `<p class="fv-blurb">${meta}</p>` : ""}
+        ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
         <button type="button" class="comm-owner" data-action="open-profile" data-uid="${esc(car.uid)}">${C.avatarImg(car.avatar, "pilot-row-avatar")}<span>${esc(car.pilot || "Pilote")}${C.MA.admins.tag(car.uid)}</span></button>
-        <div class="sheet-actions"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">🛠 Modifier (admin)</button>` : ""}</div>
+        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">🛠 Modifier (admin)</button>` : ""}</div>
       </div>
       <div class="sheet-core-body">
         ${mods.length ? `<div class="sheet-section-head">Modifications</div><ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
         <div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div>
         <div class="car-history" data-car-history hidden><div class="sheet-section-head">Historique des modifications</div><ul class="mods-list car-history-list"></ul></div>
-      </div>`;
+      </div></div></div>`;
     C.db.collection("community_cars").doc(id).collection("history").orderBy("at", "desc").limit(8).get().then((hs) => {
       const box = root.querySelector("[data-car-history]"); if (!box || hs.empty) return;
       const fmt = (t) => { try { return (t && t.toDate ? t.toDate() : new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (_) { return ""; } };

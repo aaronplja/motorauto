@@ -10,7 +10,7 @@
   const T = {
     "peugeot-206-berline": ["F", 1000, 1], "peugeot-206-s16-gt": ["F", 1100, 2], "peugeot-206-rc": ["F", 1130, 2], "peugeot-206-cc": ["F", 1200, 2],
     "peugeot-206-sw": ["F", 1130, 1], "peugeot-206-plus": ["F", 960, 1], "peugeot-206-wrc": ["A", 1230, 5], "peugeot-206-sedan": ["F", 1000, 1],
-    "peugeot-205-berline": ["F", 850, 1], "peugeot-205-gti": ["F", 900, 3], "peugeot-205-rallye": ["F", 830, 2], "peugeot-205-cti": ["F", 950, 3],
+    "peugeot-104": ["F", 780, 1], "peugeot-205-berline": ["F", 850, 1], "peugeot-205-gti": ["F", 900, 3], "peugeot-205-rallye": ["F", 830, 2], "peugeot-205-cti": ["F", 950, 3],
     "peugeot-205-t16": ["A", 1150, 5], "peugeot-306-berline": ["F", 1050, 1], "peugeot-306-s16": ["F", 1100, 2], "peugeot-306-cabriolet": ["F", 1200, 2],
     "peugeot-306-break": ["F", 1150, 1], "peugeot-306-maxi": ["F", 960, 5], "saxo-berline": ["F", 850, 1], "saxo-vts": ["F", 900, 2],
     "saxo-s1600": ["F", 960, 5], "saxo-electrique": ["F", 1100, 1], "peugeot-106-berline": ["F", 800, 1], "peugeot-106-xsi": ["F", 830, 2],

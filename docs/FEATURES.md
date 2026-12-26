@@ -59,7 +59,7 @@ Barre basse mobile « dock » + barre haute qui se masque ; menu « Moi ». Adre
 ### 2.4 Jeu de cartes [B]
 Toute la logique est dans `js/game-core.js` (règles **partagées** navigateur/serveur) et `functions/game.js` (autorité serveur).
 - Une fiche = une carte, raretés calculées (`computeRarities`), cartes à **plusieurs images débloquées une à une sans compter les doublons** [B], progression par barre/courbe, 25 cartes par page [B].
-- Collection, packs (3 cartes), boutique, cristaux, craft/amélioration, fusion, recyclage, verrouillage, cartes spéciales et livrées, cartes sacrées, défis de la semaine et défis de cartes, série quotidienne + gels, roue, calendrier de l'Avent, pass de saison (30 paliers), parrainage, succès et titres.
+- Collection, packs (3 cartes), boutique, cristaux, craft/amélioration, fusion, recyclage, verrouillage, cartes spéciales et livrées, cartes sacrées, défis de la semaine et défis de cartes, série quotidienne + gels, roue, pass de saison (30 paliers), parrainage, succès et titres.
 - Échanges entre pilotes, marché de cartes, fil « je cherche / je propose », liste de souhaits + résumé quotidien.
 - **Batailles** : contre l'IA, et en direct contre un joueur (invitation par chat, mains équilibrées par raretés, récompenses, émotes, revanche). Duel physique de voitures (ligne droite), défis entre pilotes, clash de clubs.
 - Mini-jeux : plus ou moins, quiz, chrono. Concours photo mensuel (votes, signalements, clôture automatique).
@@ -72,6 +72,7 @@ Chronos par circuit (démarrage/validation côté serveur `chronoStart/chronoSub
 Salon général en temps réel, canaux personnalisés, messages privés, mentions, réactions et émojis, partage de fiche voiture dans le chat, invitations de bataille, présence. Photos téléversées vers Storage (compression canvas côté client), filtres de blocage / sourdine, modération (supprimer / masquer / signaler), réponses prédéfinies admin. Page indépendante `chat.html`.
 
 ### 2.7 Événements, notifications, e-mails [B]
+- Sondages (2 à 4 réponses) dans les posts, de 1 h à 7 jours, et sur les stories.
 - Sorties/événements : inscription « J'y vais », albums photo réservés aux inscrits, carte (tuiles OpenStreetMap maison), calendrier de clubs.
 - Notifications : in-app (collection `notifications`), push FCM (`pushOnNotification`, `firebase-messaging-sw.js`), préférences par catégorie, rappel quotidien 18 h, point rouge admin.
 - E-mails via SMTP (Brevo) : `onLoginMail` (connexion au compte) et `onNotificationMail` (événements), expéditeur `no-reply@motorauto.fr`. **Aucun e-mail pour les messages** (à vérifier lors de la phase 7, cf. §9).
@@ -131,7 +132,7 @@ Formulaire de contact → `motorautofr@gmail.com` (`CONTACT_TO` dans `js/app.js`
 | Capacitor + APK | iOS dans `app-ios/`, APK dans `apk/` + workflow | Conservés, branchés sur le nouveau build |
 
 ## 6. Fonctionnalités hors brief à CONSERVER (proposition : tout garder)
-Batailles (IA et joueurs), duel, fusion, marché de cartes, souhaits, pass de saison, succès, roue, Avent, clubs et clashs, mentorat, parrainage, annonces entre pilotes, frise chronologique, comparateur, import tout-en-un, concours photo, albums de sorties, carte des pilotes, journal des nouveautés, éditeur visuel, i18n 5 langues, sauvegarde hebdomadaire.
+Batailles (IA et joueurs), duel, fusion, marché de cartes, souhaits, pass de saison, succès, roue, clubs et clashs, mentorat, parrainage, annonces entre pilotes, frise chronologique, comparateur, import tout-en-un, concours photo, albums de sorties, carte des pilotes, journal des nouveautés, éditeur visuel, i18n 5 langues, sauvegarde hebdomadaire.
 → Dis-moi celles que tu veux **abandonner** : chaque fonction retirée fait gagner du temps.
 
 ---

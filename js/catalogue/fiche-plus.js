@@ -109,19 +109,19 @@
 
   // ------------------------------------------------------------------ injection dans la fiche
   function miniCar(c, cur) {
-    const [a, b] = yearsOf(c);
-    return `<a class="fp-car${cur ? " cur" : ""}" href="#/voiture/${encodeURIComponent(c.id)}"${cur ? ' aria-current="true"' : ""}><i>${a || "?"}</i><b>${esc(nameOf(c).replace(c.brand, "").trim() || nameOf(c))}</b><small>${esc(String(c.years || ""))}${powerOf(c) ? " · " + powerOf(c) + " ch" : ""}</small></a>`;
+    const im = C.safeUrl(c.image) || window.MA.FALLBACK_CAR, short = nameOf(c).replace(c.brand, "").trim() || nameOf(c);
+    return `<a class="fv-car${cur ? " cur" : ""}" href="#/voiture/${encodeURIComponent(c.id)}"${cur ? ' aria-current="true"' : ""}><img src="${esc(im)}" alt="" loading="lazy" decoding="async" data-fallback="car"><span><b>${esc(short)}</b><small data-no-i18n>${esc(String(c.years || "").replace(/\s*-\s*/, " – "))}${powerOf(c) ? " · " + powerOf(c) + " ch" : ""}</small></span></a>`;
   }
+  /** remplit la section « Générations et rivales » dans la même passe que la fiche : rien ne bouge ensuite à l'écran */
   function inject(car) {
-    const body = document.querySelector("#vehicle-detail-content .sheet-core-body"); if (!body || body.querySelector(".fp-zone") || !C) return;
-    const fam = lineage(car), riv = rivals(car), vers = versions(car).length >= 2;
-    const on = (document.querySelector(".sheet-tabs [aria-selected=true]") || {}).dataset;
-    const wrap = document.createElement("div"); wrap.className = "fp-zone" + (!on || on.sheetTab === "apercu" ? " tab-on" : ""); wrap.setAttribute("data-tab", "apercu");
-    wrap.innerHTML = `${fam.length ? `<h3 class="fp-h">${T("Les générations")}</h3><div class="fp-line" role="list">${fam.map((c) => miniCar(c, c.id === car.id)).join("")}</div>` : ""}
-      ${riv.list.length ? `<h3 class="fp-h">${T("Rivales d'époque")}</h3><div class="fp-riv">${riv.list.map((c) => miniCar(c, false)).join("")}</div><a class="fp-cmp" href="#/comparer/${[car.id].concat(riv.list.slice(0, 2).map((c) => c.id)).map(encodeURIComponent).join(",")}">${T("Comparer avec ses rivales")}</a>` : ""}
-      <div class="fp-actions">${vers ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-fp-ver>${T("Comparer deux versions")}</button>` : ""}${fam.length >= 2 ? (() => { const i = fam.findIndex((c) => c.id === car.id), o = fam[i + 1] || fam[i - 1]; return o && i >= 0 ? `<a class="cta-btn btn-ghost compact-btn" href="#/comparer/${encodeURIComponent(car.id)},${encodeURIComponent(o.id)}">${T("Comparer avec la génération voisine")}</a>` : ""; })() : ""}
-        <button type="button" class="cta-btn btn-ghost compact-btn fp-flag" data-fp-report>${T("Signaler une erreur")}</button></div>`;
-    body.appendChild(wrap);
+    const z = document.querySelector("#vehicle-detail-content .fp-zone"); if (!z || !C) return;
+    const seen = (c) => c.id === car.id || !(c.draft && !c.image), fam = lineage(car).filter(seen), riv = rivals(car).list.filter(seen), vers = versions(car).length >= 2; const had = new Set(fam.concat(riv).map((c) => c.id)), rel = (window.MASocial && window.MASocial.relatedOf ? window.MASocial.relatedOf(car) : []).filter((c) => !had.has(c.id) && seen(c)); if (fam.length < 2) fam.length = 0; if (!fam.length && !riv.length && !rel.length) { z.remove(); return; }
+    const i = fam.findIndex((c) => c.id === car.id), o = fam[i + 1] || fam[i - 1], link = (ids, t) => `<a class="cta-btn btn-ghost compact-btn" href="#/comparer/${ids.map(encodeURIComponent).join(",")}">${T(t)}</a>`;
+    z.hidden = false;
+    z.innerHTML = `${fam.length ? `<h3 class="fv-h">${T("Les générations")}</h3><div class="fv-cars">${fam.map((c) => miniCar(c, c.id === car.id)).join("")}</div>` : ""}
+      ${riv.length ? `<h3 class="fv-h">${T("Rivales d'époque")}</h3><div class="fv-cars">${riv.map((c) => miniCar(c, false)).join("")}</div>` : ""}
+      ${rel.length ? `<h3 class="fv-h">${T("Voir aussi")}</h3><div class="fv-cars">${rel.map((c) => miniCar(c, false)).join("")}</div>` : ""}
+      <div class="fv-links">${riv.length ? link([car.id].concat(riv.slice(0, 2).map((c) => c.id)), "Comparer avec ses rivales") : ""}${o && i >= 0 ? link([car.id, o.id], "Comparer avec la génération voisine") : ""}${vers ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-fp-ver>${T("Comparer deux versions")}</button>` : ""}</div>`;
   }
 
   // ------------------------------------------------------------------ recherche vocale et recherches sans résultat
@@ -161,7 +161,7 @@
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    document.addEventListener("ma:car-rendered", (e) => setTimeout(() => inject(e.detail.car), 60));
+    document.addEventListener("ma:car-rendered", (e) => inject(e.detail.car));
     document.addEventListener("click", (e) => {
       const car = () => C.carsById.get(((location.hash.match(/#\/voiture\/([^/?#]+)/) || [])[1] && decodeURIComponent(location.hash.match(/#\/voiture\/([^/?#]+)/)[1])) || "");
       if (e.target.closest("[data-fp-ver]")) { const c = car(); if (c) versionsOverlay(c); }

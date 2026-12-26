@@ -645,8 +645,26 @@ service cloud.firestore {
             && d.data.time is string && d.data.time.matches('^([0-9]{2}:[0-9]{2})?$')
             && d.data.lat is number && d.data.lat >= -85 && d.data.lat <= 85
             && d.data.lng is number && d.data.lng >= -180 && d.data.lng <= 180
-            && d.data.place is string && d.data.place.size() <= 80 && d.data.at is number);
+            && d.data.place is string && d.data.place.size() <= 80 && d.data.at is number)
+        || (d.type == 'poll' && d.media.size() == 0 && d.text.size() >= 1 && d.text.size() <= 200
+            && d.data.keys().hasOnly(['o', 'end']) && pollOptions(d.data.o, 60)
+            && d.data.end is timestamp && d.data.end > request.time && d.data.end <= request.time + duration.value(8, 'd'));
     }
+    // --- Sondages (post de type 'poll', ou champ « poll » d'une story) : 2 à 4 réponses, un vote définitif par pilote.
+    //     Le compteur v0…v3 ne monte que d'une unité, dans le même lot que le vote correspondant, avant la fin, et jamais par l'auteur.
+    function pollOption(o, i, max) { return o.size() <= i || (o[i] is string && o[i].size() >= 1 && o[i].size() <= max); }
+    function pollOptions(o, max) {
+      return o is list && o.size() >= 2 && o.size() <= 4 && pollOption(o, 0, max) && pollOption(o, 1, max) && pollOption(o, 2, max) && pollOption(o, 3, max);
+    }
+    function pollStep(vote, options) {
+      let i = getAfter(vote).data.o;
+      let k = 'v' + string(i);
+      return !exists(vote) && i is int && i >= 0 && i < options.size()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([k])
+        && request.resource.data[k] == resource.data.get(k, 0) + 1;
+    }
+    function postVote(pid) { return /databases/$(database)/documents/post_votes/$(pid + '_' + request.auth.uid); }
+    function storyVote(sid) { return /databases/$(database)/documents/stories/$(sid)/votes/$(request.auth.uid); }
     match /posts/{pid} {
       allow read: if true;
       allow create: if signedIn() && notMuted() && rateOkS(15)
@@ -668,7 +686,7 @@ service cloud.firestore {
         && validPostKind(request.resource.data);
       // l'auteur corrige son texte ; les compteurs ne bougent que d'une unité, avec le j'aime ou le commentaire correspondant dans le même lot
       allow update: if signedIn() && (
-        (resource.data.uid == request.auth.uid && notMuted()
+        (resource.data.uid == request.auth.uid && notMuted() && resource.data.type != 'poll'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'tags'])
           && request.resource.data.get('tags', []) is list && request.resource.data.get('tags', []).size() <= 10
           && request.resource.data.edited == true
@@ -696,8 +714,22 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nShares'])
           && request.resource.data.nShares == resource.data.get('nShares', 0) + 1
           && !exists(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))
-          && existsAfter(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))));
+          && existsAfter(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid)))
+        || (resource.data.type == 'poll' && resource.data.uid != request.auth.uid && notMuted()
+          && request.time < resource.data.data.end && pollStep(postVote(pid), resource.data.data.o)));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /post_votes/{vid} {
+      allow read: if signedIn() && (vid.matches('.*_' + request.auth.uid) || (resource != null && resource.data.uid == request.auth.uid));
+      allow create: if signedIn() && notMuted()
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'o', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.post is string && vid == request.resource.data.post + '_' + request.auth.uid
+        && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o <= 3
+        && request.resource.data.createdAt == request.time
+        && getAfter(postDoc(request.resource.data.post)).data['v' + string(request.resource.data.o)]
+            == get(postDoc(request.resource.data.post)).data.get('v' + string(request.resource.data.o), 0) + 1;
+      allow update, delete: if false;
     }
     // --- Hashtags connus de la recherche : seulement un mot présent dans un post dont on est l'auteur
     match /post_tags/{tag} {
@@ -713,7 +745,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     // --- Stories des pilotes : 12 h, 24 h ou 2 jours. aud = 'all' : tous les connectés ; 'fol' : seulement les abonnés listés dans « to ». À son nom, 10 s entre deux stories ;
-    //     la date de fin doit correspondre à la durée choisie (10 min de tolérance). Une story ne se modifie pas.
+    //     la date de fin doit correspondre à la durée choisie (10 min de tolérance). Une story ne se modifie pas (sauf le compteur de son sondage).
     //     aud = 'moto' : story MOTORAUTO, réservée aux administrateurs, de 1 à 31 jours, lisible sans compte.
     function storyDoc(sid) { return /databases/$(database)/documents/stories/$(sid); }
     function storyUrl(u) { return u is string && u.size() <= 800 && u.matches('https://firebasestorage.googleapis.com/.*'); }
@@ -721,7 +753,7 @@ service cloud.firestore {
       allow read: if resource.data.aud == 'moto' || signedIn() && (resource.data.aud == 'all' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.to || isAdmin());
       allow create: if signedIn() && notMuted() && rateOkS(10)
         && sid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt', 'poll'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
         && request.resource.data.to is list
         && ((request.resource.data.aud == 'all' && request.resource.data.to.size() == 0)
@@ -743,9 +775,26 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
-        && request.resource.data.expiresAt <= request.time + duration.value(request.resource.data.hours * 60 + 10, 'm');
-      allow update: if false;
+        && request.resource.data.expiresAt <= request.time + duration.value(request.resource.data.hours * 60 + 10, 'm')
+        && (!('poll' in request.resource.data) || (request.resource.data.poll is map && request.resource.data.poll.keys().hasOnly(['q', 'o', 'y'])
+          && request.resource.data.poll.q is string && request.resource.data.poll.q.size() >= 1 && request.resource.data.poll.q.size() <= 80
+          && request.resource.data.poll.y is number && request.resource.data.poll.y >= 0 && request.resource.data.poll.y <= 100
+          && pollOptions(request.resource.data.poll.o, 40)));
+      // seul changement possible : un vote au sondage de la story
+      allow update: if signedIn() && notMuted() && 'poll' in resource.data && resource.data.uid != request.auth.uid && request.time < resource.data.expiresAt
+        && (resource.data.aud in ['all', 'moto'] || request.auth.uid in resource.data.to)
+        && pollStep(storyVote(sid), resource.data.poll.o);
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      match /votes/{uid} {
+        allow create: if isOwner(uid) && notMuted()
+          && request.resource.data.keys().hasOnly(['uid', 'o', 'at']) && request.resource.data.uid == uid
+          && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o <= 3
+          && request.resource.data.at == request.time
+          && getAfter(storyDoc(sid)).data['v' + string(request.resource.data.o)] == get(storyDoc(sid)).data.get('v' + string(request.resource.data.o), 0) + 1;
+        allow read: if isOwner(uid) || isAdmin() || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && get(storyDoc(sid)).data.uid == request.auth.uid);
+      }
       // « Vu par » : une vue par pilote, visible seulement par l'auteur de la story (et l'admin, pour l'effacer)
       match /views/{uid} {
         allow create: if isOwner(uid)

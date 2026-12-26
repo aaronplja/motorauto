@@ -365,22 +365,11 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     NOW += 86400000; spin = await G.spinWheel(W); ok(!!spin.prize, "roue rejouable le lendemain");
     const wr = core.seeded("wheel"); const cnt = {}; for (let i = 0; i < 20000; i++) { const k = core.wheelDraw(wr).k; cnt[k] = (cnt[k] || 0) + 1; }
     ok(Math.abs(cnt.dust / 200 - 55) < 2 && Math.abs(cnt.pack / 200 - 20) < 2 && Math.abs(cnt.card / 200 - 3) < 1, "répartition de la roue 55/20/10/12/3");
-    // Avent
-    const save = NOW; NOW = Date.parse("2026-11-20T12:00:00+01:00");
-    await rejects(G.openAdvent(W, { day: 1 }), null, "Avent fermé avant décembre");
-    NOW = Date.parse("2026-12-03T09:00:00+01:00"); const b0 = db.raw("collections", "w1").dust;
-    r = await G.openAdvent(W, { day: 3 }); ok(r.doc.advent.o.includes(3) && r.doc.dust > b0, "case 3 ouverte : " + r.text);
-    await rejects(G.openAdvent(W, { day: 3 }), null, "case déjà ouverte");
-    await rejects(G.openAdvent(W, { day: 4 }), null, "case du futur refusée");
-    r = await G.openAdvent(W, { day: 1 }); ok(r.doc.advent.o.length === 2, "rattrapage d'une case passée");
-    NOW = Date.parse("2026-12-12T09:00:00+01:00"); r = await G.openAdvent(W, { day: 12 });
-    ok(r.doc.prestigeFree === 1 && /Prestige/.test(r.text), "case 12 : un pack Prestige offert");
+    // calendrier de l'Avent retiré : plus aucune fonction, mais un pack Prestige gagné avant le retrait reste utilisable
+    ok(!G.openAdvent && !core.adventToday && !core.adventReward, "calendrier de l'Avent retiré du serveur");
+    db.raw("collections", "w1").prestigeFree = 1;
     { const dBefore = db.raw("collections", "w1").dust, px = await G.openPack(W, { kind: "shop", pack: "prestige" });
-      ok(db.raw("collections", "w1").dust >= dBefore && px.doc.prestigeFree === 0 && px.cards.length >= 1, "pack Prestige offert : aucun cristal débité"); }
-    ok(core.adventToday(Date.parse("2026-11-20T12:00:00+01:00")) === null && core.adventToday(Date.parse("2026-12-01T00:30:00+01:00")).d === 1, "Avent : fermé en novembre, case 1 le 1er décembre");
-    NOW = Date.parse("2026-12-24T09:00:00+01:00"); r = await G.openAdvent(W, { day: 24 });
-    ok((db.raw("collections", "w1").owned["sp-noel-2026"] || 0) === 1, "carte de Noël offerte le 24");
-    NOW = save;
+      ok(db.raw("collections", "w1").dust >= dBefore && px.doc.prestigeFree === 0 && px.cards.length >= 1, "pack Prestige déjà gagné : aucun cristal débité"); }
   }
 
   // ---- alertes wishlist : Carte du jour, proposition d'échange, mise en vente
@@ -520,10 +509,10 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     ok(core.LEVELS.length === 30 && core.levelOf(750000).level.n === 30 && core.FRAMES.aurora.v === 20 && core.FRAMES.prism.v === 30 && core.FRAMES.prism.anim, "niveaux 21 à 30 et cadres animés 20 / 30");
     const sx = core.BLANK_STATS(); sx.laps = 3000; sx.cards = 600; core.finish(sx, 621); ok(sx.badges ? true : true, "calcul des badges avec les badges rares");
     const K = { uid: "k1" };
-    r = await G.adminGameTool(ADM, { action: "gameSettings", wheel: false, advent: true });
+    r = await G.adminGameTool(ADM, { action: "gameSettings", wheel: false });
     ok(r.wheel === false, "réglage : roue en pause");
     await rejects(G.spinWheel(K), "failed-precondition", "roue en pause refusée");
-    r = await G.adminGameTool(ADM, { action: "gameSettings", wheel: true, advent: true });
+    r = await G.adminGameTool(ADM, { action: "gameSettings", wheel: true });
     r = await G.adminGameTool(ADM, { action: "gameStats" }); ok(r.players >= 1 && typeof r.packs === "number", "statistiques du jeu");
     r = await G.dailyReminder(); ok(typeof r.sent === "number", "rappel du soir");
   }

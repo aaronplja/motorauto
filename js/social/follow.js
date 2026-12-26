@@ -40,20 +40,19 @@
 
   // ---- boutons sur la fiche voiture
   function paint() {
-    const box = document.querySelector("#vehicle-detail-content .sheet-actions"); if (!box) return;
+    const box = document.querySelector("#vehicle-detail-content .fv"); if (!box) return;
     const route = C.Router.current(); if (!route || route.name !== "car") return;
     const car = C.carsById.get(route.params.id); if (!car) return;
-    const fam = G.familyOf(car.brand);
-    let wrap = box.querySelector(".follow-btns");
-    if (!wrap) { wrap = document.createElement("span"); wrap.className = "follow-btns"; box.appendChild(wrap); }
-    const on1 = has("car", car.id), on2 = has("brand", fam);
-    wrap.innerHTML = `<button type="button" class="cta-btn btn-ghost compact-btn follow-btn${on1 ? " on" : ""}" data-follow="car" data-val="${C.esc(car.id)}" aria-pressed="${on1}">${on1 ? T("Voiture suivie") : T("Suivre cette voiture")}</button>
-      <button type="button" class="cta-btn btn-ghost compact-btn follow-btn${on2 ? " on" : ""}" data-follow="brand" data-val="${C.esc(fam)}" aria-pressed="${on2}">${on2 ? T("Marque suivie") : T("Suivre") + " " + C.esc(fam)}</button>`;
+    const fam = G.familyOf(car.brand), on1 = has("car", car.id), on2 = has("brand", fam);
+    const a = box.querySelector('[data-follow="car"]'), b = box.querySelector('[data-follow="brand"]');
+    if (a) { a.classList.toggle("on", on1); a.setAttribute("aria-pressed", String(on1)); a.querySelector("span").textContent = T(on1 ? "Suivie" : "Suivre"); a.setAttribute("aria-label", T(on1 ? "Voiture suivie" : "Suivre cette voiture")); }
+    if (b) { b.dataset.val = fam; b.classList.toggle("on", on2); b.setAttribute("aria-pressed", String(on2)); b.textContent = (on2 ? T("Marque suivie") + " : " : T("Suivre") + " ") + fam; }
+    box.dataset.ready = "1";
   }
   function watch() {
     const host = document.getElementById("vehicle-detail-content"); if (!host) return;
     let t = null;
-    new MutationObserver(() => { if (host.querySelector(".follow-btns")) return; clearTimeout(t); t = setTimeout(() => load().then(paint).catch(() => {}), 30); }).observe(host, { childList: true });
+    new MutationObserver(() => { if (host.querySelector(".fv[data-ready]")) return; clearTimeout(t); t = setTimeout(() => load().then(paint).catch(() => {}), 30); }).observe(host, { childList: true });
   }
 
   window.MAFollow = { load, has, toggle, get: () => doc, remove: async (kind, val) => { await load(); if (has(kind, val)) return toggle(kind, val); return false; } };

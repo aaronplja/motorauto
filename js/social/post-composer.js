@@ -1,12 +1,13 @@
 /**
- * MOTORAUTO — écran « Nouveau post » (bulle « Ajouter un post » de l'accueil) : photos, vidéo, pensée, carte, pack, chrono, fiche, sortie.
+ * MOTORAUTO — écran « Nouveau post » (bulle « Ajouter un post » de l'accueil) : photos, vidéo, pensée, carte, pack, chrono, fiche, sondage, sortie.
  * Les photos sont réduites (1600 px) dans le navigateur ; la vidéo part telle quelle avec une image d'aperçu.
  * Le post et le tampon anti-spam feed_rate/{uid} partent dans le même lot (voir firestore.rules, match /posts).
  */
 (function () {
   "use strict";
-  const MAXP = 10, MAXV = 100 * 1024 * 1024, MAXS = 120, TYPES = [["photo", "Photos"], ["video", "Vidéo"], ["thought", "Pensée"], ["card", "Carte"], ["pack", "Pack"], ["lap", "Chrono"], ["car", "Voiture"], ["outing", "Sortie"]];
+  const MAXP = 10, MAXV = 100 * 1024 * 1024, MAXS = 120, TYPES = [["photo", "Photos"], ["video", "Vidéo"], ["thought", "Pensée"], ["card", "Carte"], ["pack", "Pack"], ["lap", "Chrono"], ["car", "Voiture"], ["poll", "Sondage"], ["outing", "Sortie"]];
   const ICON = {
+    poll: '<path d="M4 6h9M4 12h16M4 18h6" stroke-width="3.400"/>',
     outing: '<path d="M12 21.500c-4.500-5-7-8-7-11.500a7 7 0 0 1 14 0c0 3.500-2.500 6.500-7 11.500z"/><circle cx="12" cy="10" r="2.500"/>',
     photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', video: '<rect x="3" y="6" width="12.500" height="12" rx="3"/><path d="M15.500 10.500L21 7.500v9l-5.500-3"/>', thought: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>',
     card: '<rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M9 14h6M9 17h4"/>', pack: '<path d="M5 6l1.500-2L8 6l1.500-2L11 6l1.500-2L14 6l1.500-2L17 6l1-1.300V20H5z"/><path d="M8 12h7"/>', lap: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5"/>', car: '<path d="M4 16v-3l2-5a2 2 0 0 1 2-1.300h8A2 2 0 0 1 18 8l2 5v3z"/><path d="M4 13h16"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/>'
@@ -21,14 +22,14 @@
   function open(o) {
     if (!C.user) { C.requireLogin(); return; }
     if (C.MA && C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return; }
-    free(); S = { type: (o && o.type) || "photo", text: "", photos: [], video: null, bg: 1, card: (o && o.card) || "", pack: lastPack(), lap: null, car: (o && o.car) || "", out: window.MAOuting.blank(), q: "", busy: false };
+    free(); S = { type: (o && o.type) || "photo", text: "", photos: [], video: null, bg: 1, card: (o && o.card) || "", pack: lastPack(), lap: null, car: (o && o.car) || "", out: window.MAOuting.blank(), poll: window.MAPolls.blank(), q: "", busy: false };
     L = P.sheet(T("Nouveau post"), `<div class="pc"><div class="pc-types" role="tablist" aria-label="${T("Type de post")}">${TYPES.map((t) => `<button type="button" role="tab" data-pct="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[t[0]]}</svg><span>${T(t[1])}</span></button>`).join("")}</div>
       <div class="pc-zone"></div><textarea class="pc-text" data-at data-mention-ok maxlength="2000" rows="3" placeholder="${T("Écris une description, ajoute des #…")}" aria-label="${T("Description")}"></textarea>
       <input type="file" class="pc-file" data-pcf="photo" accept="image/*" multiple hidden><input type="file" class="pc-file" data-pcf="video" accept="video/*" hidden></div>
       <div class="pc-foot"><i class="pc-bar" hidden><u></u></i><button type="button" class="cta-btn fill-btn w-100" data-pc-go>${T("Publier")}</button></div>`, "pc-sheet");
     L.addEventListener("click", click); L.addEventListener("change", files); L.addEventListener("input", input); draw();
   }
-  const valid = () => (S.type === "photo" ? S.photos.length > 0 : S.type === "video" ? !!S.video : S.type === "thought" ? !!S.text.trim() : S.type === "card" ? !!S.card : S.type === "pack" ? !!S.pack : S.type === "lap" ? !!S.lap : S.type === "outing" ? !window.MAOuting.missing(S.out) : !!S.car);
+  const valid = () => (S.type === "photo" ? S.photos.length > 0 : S.type === "video" ? !!S.video : S.type === "thought" ? !!S.text.trim() : S.type === "card" ? !!S.card : S.type === "pack" ? !!S.pack : S.type === "lap" ? !!S.lap : S.type === "poll" ? window.MAPolls.valid(S.text, S.poll.o) : S.type === "outing" ? !window.MAOuting.missing(S.out) : !!S.car);
   function foot() { const b = L.querySelector("[data-pc-go]"); b.disabled = S.busy || !valid(); }
   const row = (k, id, img, a, b) => `<button type="button" class="pc-row" data-pcp="${k}" data-id="${esc(id)}">${img}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`;
   const picked = (inner) => `<div class="pc-picked">${inner}<button type="button" class="cta-btn btn-ghost compact-btn" data-pc-clear>${T("Changer")}</button></div>`;
@@ -42,7 +43,7 @@
       return list.length ? `<div class="pc-cards">${list.map((c) => `<button type="button" data-pcp="card" data-id="${esc(c.id)}" aria-label="${esc(P.nameOf(c))}">${P.cardEl(c.id)}</button>`).join("")}</div>` : `<p class="pc-none">${T("Aucun résultat.")}</p>`;
     }
     if (S.type === "lap") { if (!S.laps) return `<p class="pc-none"><span class="po-spin"></span></p>`; return S.laps.length ? S.laps.map((l) => row("lap", l.docId, "", l.chrono + " · " + l.track, l.carName || "")).join("") : `<p class="pc-none">${T("Tu n'as pas encore de chrono. Enregistre-en un depuis une fiche voiture.")}</p>`; }
-    const list = q.length ? C.cars.filter((c) => ok(P.nameOf(c) + " " + (c.years || ""))).slice(0, 20) : C.cars.filter((c) => c.image).slice(0, 12);
+    const list = q.length ? window.MA.searchCars(C.cars, S.q, 20) : C.cars.filter((c) => c.image).slice(0, 12);
     return list.map((c) => row("car", c.id, `<img src="${esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car">`, P.nameOf(c), c.years || "")).join("") || `<p class="pc-none">${T("Aucun résultat.")}</p>`;
   }
   function draw() {
@@ -56,8 +57,9 @@
     else if (S.type === "pack") h = S.pack ? `<div class="pc-picked"><b>${esc(S.pack.label || T("Pack"))}</b><div class="po-cards n${Math.min(5, S.pack.cards.length)}">${S.pack.cards.map((id) => `<div class="po-card">${P.cardEl(id)}</div>`).join("")}</div><small>${T("Le dernier pack que tu as ouvert sur cet appareil.")}</small></div>` : `<p class="pc-none">${T("Ouvre d'abord un pack : son résultat apparaîtra ici.")}</p><a class="cta-btn btn-ghost" href="#/jouer/boutique" data-po-close>${T("Aller à la boutique")}</a>`;
     else if (S.type === "lap") { h = S.lap ? picked(row("none", "", "", S.lap.chrono + " · " + S.lap.track, S.lap.carName || "")) : `<div class="pc-res">${results()}</div>`; if (!S.laps) loadLaps(); }
     else if (S.type === "outing") h = window.MAOuting.zone(S.out);
+    else if (S.type === "poll") h = window.MAPolls.zone(S.poll, S.text);
     else { const c = S.car && C.carsById.get(S.car); h = c ? picked(row("none", "", `<img src="${esc(C.safeUrl(c.image) || "")}" alt="" data-fallback="car">`, P.nameOf(c), c.years || "")) : search(T("Chercher une voiture")) + `<div class="pc-res">${results()}</div>`; }
-    z.innerHTML = h; ta.hidden = S.type === "thought"; if (S.type !== "thought") ta.value = S.text; else fit(z.querySelector("textarea")); if (S.type === "outing") window.MAOuting.mount(z.firstElementChild, S.out, foot); foot();
+    z.innerHTML = h; ta.hidden = S.type === "thought" || S.type === "poll"; if (S.type !== "thought") ta.value = S.text; else fit(z.querySelector("textarea")); if (S.type === "outing") window.MAOuting.mount(z.firstElementChild, S.out, foot); if (S.type === "poll") window.MAPolls.bind(z.firstElementChild, S.poll, draw, foot); foot();
   }
   const fit = (t) => { if (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; } };
   async function loadLaps() { const my = S; try { const all = await window.MAApp.getLaps(); my.laps = all.filter((l) => l.pilotUid === C.user.uid).sort((a, b) => a.chronoMs - b.chronoMs).slice(0, 60); } catch (_) { my.laps = []; } if (S === my && S.type === "lap") draw(); }
@@ -121,6 +123,7 @@
       if (my.type === "pack") doc.data = { cards: my.pack.cards.slice(0, 12), label: String(my.pack.label || "").slice(0, 60) };
       if (my.type === "lap") doc.data = { lap: my.lap.docId, chrono: my.lap.chrono, track: my.lap.track, car: my.lap.carName || "", carId: my.lap.carId || "" };
       if (my.type === "car") doc.data = { car: my.car };
+      if (my.type === "poll") { doc.text = doc.text.slice(0, window.MAPolls.MAXQ); doc.data = { o: window.MAPolls.clean(my.poll.o), end: new Date(await window.MAPilotStories.clock() + my.poll.h * 3600000) }; }
       if (my.type === "outing") { const o = window.MAOuting.data(my.out); doc.data = o.data; if (o.expiresAt) doc.expiresAt = o.expiresAt; }
       const tags = Array.from(P.tagsOf(doc.text).keys()); if (tags.length) doc.tags = tags;
       const w = C.db.batch(); w.set(C.db.collection("posts").doc(id), doc); w.set(C.db.collection("feed_rate").doc(uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();

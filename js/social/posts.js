@@ -5,6 +5,7 @@
  *   comment_likes/{cid_uid} { c, post, uid, createdAt }        post_shares/{id_uid}    { post, uid, createdAt } (un partage compté par pilote)
  *   users/{uid}/saved_posts/{id} { at, n: true si compté }         (privé)
  *   post_tags/{mot}       { k: mot, t: écrit par le pilote, post, at }    (suggestions de la recherche ; les posts gardent leurs mots dans « tags »)
+ * Sondage (type « poll ») : js/social/polls.js, votes dans post_votes/{id_uid}.
  * type : photo · video · thought (pensée) · card · pack · lap (chrono) · car (fiche) · outing (sortie : js/social/outing.js, avec expiresAt facultatif).
  * Les identifiants commencent par un temps inversé : trier par identifiant = du plus récent au plus ancien, sans index à créer.
  * L'écran de publication est dans js/social/post-composer.js.
@@ -64,7 +65,9 @@
   const LOAD = '<span class="ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span>';
   const cardOf = (id) => { try { return window.MACards ? window.MACards.cardObj(String(id)) : null; } catch (_) { return null; } };
   const cardEl = (id) => { const c = cardOf(id); if (!c) return `<div class="po-nocard">${T("Carte introuvable")}</div>`; try { return window.MACards.cardHtml(c, { owned: true, count: 0 }); } catch (_) { return `<div class="po-nocard">${esc(nameOf(c))}</div>`; } };
-  const label = { card: "a partagé une carte", pack: "a ouvert un pack", lap: "a partagé un chrono", car: "a partagé une fiche", thought: "a partagé une pensée", outing: "propose une sortie", video: "a partagé une vidéo", photo: "" };
+  const label = { card: "a partagé une carte", pack: "a ouvert un pack", lap: "a partagé un chrono", car: "a partagé une fiche", thought: "a partagé une pensée", outing: "propose une sortie", poll: "lance un sondage", video: "a partagé une vidéo", photo: "" };
+  /** un post « sondage » tel que l'attend js/social/polls.js */
+  const pollOf = (p) => { const d = p.data || {}, o = (Array.isArray(d.o) ? d.o : []).slice(0, 4).map(String); return { q: p.text, rich: rich(p.text), o, v: window.MAPolls.votes(p, o.length), end: window.MAPolls.ms(d.end), own: !!me() && p.uid === me() }; };
   function body(p) {
     const d = p.data || {};
     if (p.type === "photo") {
@@ -78,6 +81,7 @@
     }
     if (p.type === "thought") { const t = String(p.text || ""), n = t.length, bg = Math.max(0, Math.min(6, Number(p.bg) | 0)); return `<div class="po-th po-bg${bg} ${n < 60 ? "xl" : n < 150 ? "l" : "m"}"><p>${rich(t)}</p></div>`; }
     if (p.type === "outing") return window.MAOuting.card(p);
+    if (p.type === "poll") { const x = pollOf(p); return x.o.length ? window.MAPolls.html("post", p.id, x) : ""; }
     if (p.type === "card") return `<div class="po-item"><div class="po-card">${cardEl(d.card)}</div></div>`;
     if (p.type === "pack") { const ids = (Array.isArray(d.cards) ? d.cards : []).slice(0, 12); return `<div class="po-item"><b class="po-t">${esc(d.label || T("Pack"))}</b><div class="po-cards n${Math.min(ids.length, 5)}">${ids.map((id) => `<div class="po-card">${cardEl(id)}</div>`).join("")}</div></div>`; }
     if (p.type === "lap") {
@@ -94,7 +98,7 @@
   function acts(p) {
     const on = !!liked.get(p.id), sv = saved.has(p.id), c = Math.max(0, p.nCom | 0), btn = (cls, attr, k, name, n, press) => `<button type="button" class="po-a${cls}" ${attr}${press == null ? "" : ` aria-pressed="${press}"`} aria-label="${T(name)}${n ? " (" + nf(n) + ")" : ""}">${svg(k)}<span class="po-c" data-no-i18n>${n > 0 ? short(n) : ""}</span></button>`;
     return `<div class="po-acts">${btn(" like" + (on ? " on" : ""), "data-po-like", "heart", "J'aime", p.nLikes | 0, on)}${btn("", "data-po-com", "com", "Commenter", c)}${btn("", "data-po-share", "share", "Partager", p.nShares | 0)}${btn(" save" + (sv ? " on" : ""), "data-po-save", "save", "Enregistrer", p.nSaves | 0, sv)}</div>
-      ${p.type !== "thought" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${rich(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
+      ${p.type !== "thought" && p.type !== "poll" && p.text ? `<p class="po-txt"><b>${esc(p.name || T("Pilote"))}</b> <span>${rich(p.text)}</span></p><button type="button" class="po-link po-more" data-po-more hidden>${T("Voir plus")}</button>` : ""}
       <button type="button" class="po-link" data-po-com>${c ? T(c > 1 ? "Voir les commentaires" : "Voir le commentaire") : T("Ajouter un commentaire")}</button>`;
   }
   function html(p) {
@@ -114,6 +118,7 @@
     if (!C.user) { liked.clear(); return; }
     const u = C.user.uid;
     if (savedFor !== u) { savedFor = u; saved.clear(); try { const s = await C.db.collection("users").doc(u).collection("saved_posts").limit(300).get(); s.docs.forEach((d) => saved.set(d.id, d.data().n === true)); } catch (_) { /* règles pas encore publiées */ } }
+    ids.forEach((id) => { const p = posts.get(id); if (p && p.type === "poll" && p.uid !== u) window.MAPolls.load("post", id); });
     await Promise.all(ids.filter((id) => !liked.has(id)).map((id) => C.db.collection("post_likes").doc(id + "_" + u).get().then((s) => liked.set(id, !!s.exists)).catch(() => {})));
   }
   async function ready() { await Promise.all([Promise.resolve(C.catReady).catch(() => null), window.MACards && window.MACards.loadSpecials ? Promise.race([Promise.resolve(window.MACards.loadSpecials()).catch(() => null), new Promise((r) => setTimeout(r, 1500))]) : null]); }
@@ -232,7 +237,7 @@
   function menu(id) {
     const p = posts.get(id); if (!p) return; const own = p.uid === me(), R = [];
     const row = (k, t, bad) => R.push(`<button type="button" class="me-row${bad ? " danger" : ""}" data-pom="${k}"><span class="me-label">${T(t)}</span></button>`);
-    row("link", "Copier le lien"); if (own) row("edit", "Modifier le texte"); if (own || C.isAdmin) row("del", "Supprimer le post", true); if (!own) { row("report", "Signaler", true); if (C.user) row("block", "Bloquer ce pilote", true); }
+    row("link", "Copier le lien"); if (own && p.type !== "poll") row("edit", "Modifier le texte"); if (own || C.isAdmin) row("del", "Supprimer le post", true); if (!own) { row("report", "Signaler", true); if (C.user) row("block", "Bloquer ce pilote", true); }
     const l = sheet(T("Options du post"), `<div class="pm-list">${R.join("")}</div>`);
     l.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-pom]"); if (!b) return; const k = b.dataset.pom; closeSheet();
@@ -321,6 +326,7 @@
     if (m) inner = `${LOAD}<img src="${esc(m)}" alt="" loading="lazy" decoding="async" data-fade>`; else if (p.type === "video") inner = `<span class="pst-ic">${svg("play")}</span>`;
     else if (p.type === "thought") inner = `<span class="pst-th po-bg${Math.max(0, Math.min(6, Number(p.bg) | 0))}">${esc(String(p.text || "").slice(0, 90))}</span>`;
     else if (p.type === "outing") inner = window.MAOuting.tile(p);
+    else if (p.type === "poll") { const x = pollOf(p), s = window.MAPolls.shares(x.v); inner = `<span class="pst-pl"><b>${esc(String(p.text || "").slice(0, 80))}</b>${x.o.map((_, i) => `<i style="--p:${Math.max(6, s[i])}%"></i>`).join("")}</span>`; }
     else if (p.type === "lap") inner = `<span class="pst-lap"><b>${esc(d.chrono)}</b><small>${esc(d.track)}</small></span>`;
     else if (p.type === "car") { const c = C.carsById.get(d.car), im = c && C.safeUrl(c.image); inner = im ? `<img src="${esc(im)}" alt="" loading="lazy" data-fallback="car">` : `<span class="pst-lap"><small>${esc(c ? nameOf(c) : "")}</small></span>`; }
     else inner = `<span class="pst-cards">${(p.type === "pack" ? (d.cards || []).slice(0, 3) : [d.card]).map((id) => `<i>${cardEl(id)}</i>`).join("")}</span>`;
@@ -364,6 +370,7 @@
   window.MA.register("Posts", { tagsOf, tagKey, published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
+    window.MAPolls.source("post", { get: (id) => { const p = posts.get(id); return p ? pollOf(p) : null; }, ref: (id) => C.db.collection("posts").doc(id), vote: (id, u) => C.db.collection("post_votes").doc(id + "_" + u), step: (id, i, n) => { const p = posts.get(id); if (p) p["v" + i] = Math.max(0, (Number(p["v" + i]) | 0) + n); } });
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });
     R.register("post", { enter: enterPost, leave: () => { const b = $("post-one"); if (b) b.innerHTML = ""; } });
     R.register("posts", { enter: enterPosts }); R.register("tag", { enter: enterTag });

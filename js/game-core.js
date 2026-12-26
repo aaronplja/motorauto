@@ -532,7 +532,7 @@
 
   // ------------------------------------------------------------------ historique des cartes et verrou
 
-  // ------------------------------------------------------------------ roue quotidienne et calendrier de l'Avent
+  // ------------------------------------------------------------------ roue quotidienne
   /** roue : 55 % cristaux, 20 % pack bonus, 10 % gel, 12 % points de saison, 3 % carte rare ou épique */
   const WHEEL = [{ k: "dust", p: 55 }, { k: "pack", p: 20 }, { k: "freeze", p: 10 }, { k: "pts", p: 12 }, { k: "card", p: 3 }];
   const WHEEL_DUST = [[10, 40], [20, 30], [30, 18], [50, 9], [100, 3]];
@@ -546,21 +546,6 @@
     return { k, rarity: rng() < 0.7 ? "rare" : "epic" };
   }
   const wheelLabel = (r) => (r.k === "dust" ? r.n + " cristaux" : r.k === "pack" ? "1 pack bonus" : r.k === "freeze" ? "1 gel de série" : r.k === "pts" ? r.n + " points de saison" : "une carte " + (r.rarity === "epic" ? "épique" : "rare"));
-  /** Avent : cases 1 à 24 ouvrables du 1er au 24 décembre (heure de Paris), puis rattrapables jusqu'au 31 */
-  function adventToday(ms) {
-    const k = dayKey(ms), y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7)), d = Number(k.slice(8, 10));
-    return m === 12 ? { y, d: Math.min(d, 24), over: d > 24 } : null;
-  }
-  function adventReward(n) {
-    if (n === 24) return { dust: 250, bonus: 2, card: true, prestige: 1 };
-    const r = { dust: 15 + n * 3 };
-    if (n === 12) r.prestige = 1;                              // pack Prestige offert à mi-parcours et à Noël
-    if (n % 6 === 0) r.bonus = 1;
-    if (n === 9 || n === 15 || n === 21) r.freeze = 1;
-    if (n % 6 === 3) r.pts = 20;
-    return r;
-  }
-  const adventLabel = (r) => [r.dust && r.dust + " cristaux", r.bonus && r.bonus + " pack" + (r.bonus > 1 ? "s" : "") + " bonus", r.prestige && "1 pack Prestige", r.freeze && "1 gel de série", r.pts && r.pts + " points de saison", r.card && "la carte de Noël"].filter(Boolean).join(" + ");
   /** objectif d'équipe d'un club : 30 cartes ouvertes par membre dans la semaine, au moins 60, arrondi à la dizaine */
   const clubGoalTarget = (members) => Math.max(60, Math.round((Number(members) || 0) * 30 / 10) * 10);
   const HIST_MAX = 6;
@@ -1977,7 +1962,7 @@ Le Cheval cabré|Ferrari|2
     TZ, dayKey, monthKey, weekKey, weekStart, weekEnd, parisMidnight, monthLabel,
     brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, DUP_FULL_AT, dupFactor, dupDust, dupFrags, missingOf, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
     LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish, badgeReward, hashStr, CC_THEMES, ccTheme,
-    ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, adventToday, adventReward, adventLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
+    ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
     ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
     DROP_IC, DROP_IP, dropTable, IP_LEVELS, IC_LEVELS, ECH_NAMES, ECH_RAR, indexOf, ipOf, icOf, echOf, SHINY, CARD_WEIGHT, oddsOf, dropRates, PIN_EPIC, PIN_LEGENDARY, PRESTIGE_PACK_RX, isPrestige, CHALLENGES, DAILY, FEATURED, CARD_CHALS, CARD_GOALS, cardChalCars, featuredItems, autoFeatured, weekChallenges, dailyChallenge, PERFECT_WEEK_BONUS, THEMES
   };

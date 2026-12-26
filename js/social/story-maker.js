@@ -11,7 +11,7 @@
   const FONTS = [["Moderne", "700", "Inter, system-ui, sans-serif"], ["Titre", "400", "Unbounded, 'Arial Black', sans-serif"], ["Élégant", "italic 700", "Georgia, 'Times New Roman', serif"], ["Machine", "700", "ui-monospace, Menlo, Consolas, monospace"]];
   const GRIDS = [[[0, 0, 1, .5], [0, .5, 1, .5]], [[0, 0, .5, 1], [.5, 0, .5, 1]], [[0, 0, 1, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, 1, 1 / 3], [0, 1 / 3, 1, 1 / 3], [0, 2 / 3, 1, 1 / 3]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, .5, 1 / 3], [.5, 0, .5, 1 / 3], [0, 1 / 3, .5, 1 / 3], [.5, 1 / 3, .5, 1 / 3], [0, 2 / 3, .5, 1 / 3], [.5, 2 / 3, .5, 1 / 3]]];
   const LIFE = [[12, "12 h"], [24, "24 h"], [48, "2 jours"]];
-  const P = { cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.600"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>', text: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>', bg: '<path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', flip: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', less: '<path d="M5 12h14"/>', more: '<path d="M12 5v14M5 12h14"/>', turn: '<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 4v4.500h-4.500"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>', on: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM16 9.500l5 5M21 9.500l-5 5"/>' };
+  const P = { cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.600"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>', text: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>', poll: '<path d="M4 6h9M4 12h16M4 18h6" stroke-width="3.400"/>', bg: '<path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', flip: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', less: '<path d="M5 12h14"/>', more: '<path d="M12 5v14M5 12h14"/>', turn: '<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 4v4.500h-4.500"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>', on: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM16 9.500l5 5M21 9.500l-5 5"/>' };
   let C = null, S = null, R = null, back = null;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), esc = (s) => C.esc(String(s == null ? "" : s));
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
@@ -37,7 +37,7 @@
   async function leave() { if (!S || S.busy) return; if (S.step === "edit" || S.cells.some((c) => c && c.cv)) { const r = R; if (!(await C.MA.confirm(T("Abandonner cette story ?"), { ok: T("Abandonner"), danger: true })) || R !== r) return; } shut(); }
   const top = (k, a) => `<button type="button" class="sm-ic" data-sm="${k}" aria-label="${a}">${svg(k === "close" ? "x" : "back")}</button>`;
   function start() {
-    stopCam(); q(".sm-bar").inert = false; S.step = "start"; S.cells = []; if (S.bg) drop(S.bg); S.bg = null; S.layers = []; S.sel = null;
+    stopCam(); q(".sm-bar").inert = false; S.step = "start"; S.cells = []; if (S.bg) drop(S.bg); S.bg = null; S.layers = []; S.poll = null; S.sel = null;
     const b = (k, ic, t, d) => `<button type="button" data-sm="${k}"><i>${svg(ic)}</i><b>${t}</b><small>${d}</small></button>`;
     q(".sm-stage").innerHTML = `<div class="sm-top">${top("close", T("Fermer"))}</div><div class="sm-start"><h2>${T("Nouvelle story")}</h2><div class="sm-pick">${b("cam", "cam", T("Appareil photo"), T("Photo ou vidéo, tout de suite"))}${b("gal", "pic", T("Galerie"), T("Une photo ou une vidéo"))}${b("grid", "grid", T("Grille"), T("2 à 6 photos ensemble"))}${b("text", "text", T("Texte"), T("Sur un fond de couleur"))}</div></div>`;
     q(".sm-bar").innerHTML = "";
@@ -147,9 +147,9 @@
   function edit() {
     S.step = "edit"; q(".sm-bar").inert = false; const st = q(".sm-stage"), b = S.bg; st.classList.remove("wait");
     st.innerHTML = `<div class="sm-art"></div><i class="sm-gx" hidden></i><i class="sm-gy" hidden></i><div class="sm-top">${top("close", T("Fermer"))}</div>
-      <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
+      <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["poll", "poll", "Sondage"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
     const art = q(".sm-art"), m = b && (b.kind === "vid" ? b.el : b.cv); if (m) { m.className = "sm-m"; m.removeAttribute("style"); art.appendChild(m); if (b.kind === "vid") { b.el.muted = !b.snd; b.el.currentTime = 0; b.el.play().catch(() => { b.el.muted = true; b.el.play().catch(() => {}); }); } }
-    S.layers.forEach((l) => art.appendChild(l.cv)); paint();
+    S.layers.forEach((l) => art.appendChild(l.cv)); paint(); pollBox();
     R.classList.toggle("adm", !!C.isAdmin); bar();
     if (!b && !S.layers.length) typeText(null);
   }
@@ -171,6 +171,28 @@
     f.addEventListener("change", async () => { const x = f.files && f.files[0]; f.value = ""; if (!x) return; try { const b = await C.MA.resizeImage(x, 400, .88); if (!o.isConnected) return; free(d.src); d.blob = b; d.src = URL.createObjectURL(b); o.querySelector(".sm-mi img").src = d.src; } catch (_) { err("Cette image ne peut pas être lue par ton navigateur."); } });
     o.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.day) { d.days = +b.dataset.day; o.querySelector("#sm-md b").textContent = days(d.days); o.querySelectorAll("[data-day]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); } else if (b.dataset.mo === "pic") f.click(); else o.done(b.dataset.mo === "ok"); });
     name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); name.blur(); } });
+  }
+  /** sondage : un seul par story, à faire glisser de haut en bas ; toucher pour modifier */
+  function pollBox() {
+    const st = q(".sm-stage"), old = st && st.querySelector(".sm-poll"); if (old) old.remove(); const P = S && S.poll; if (!P || !st) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "sm-poll"; b.style.top = P.y + "%"; b.setAttribute("aria-label", T("Modifier le sondage"));
+    b.innerHTML = `<span class="pl pl-story"><span class="pl-q">${esc(P.q)}</span>${window.MAPolls.clean(P.o).map((o) => `<span class="pl-r">${esc(o)}</span>`).join("")}</span>`; q(".sm-stage").appendChild(b);
+    let d = null; b.addEventListener("pointerdown", (e) => { e.stopPropagation(); d = { y: e.clientY, t: P.y, m: false }; b.setPointerCapture(e.pointerId); });
+    b.addEventListener("pointermove", (e) => { if (!d) return; if (Math.abs(e.clientY - d.y) > 5) d.m = true; if (d.m) { P.y = Math.round(clamp(d.t + (e.clientY - d.y) * 100 / st.clientHeight, 20, 68)); b.style.top = P.y + "%"; } });
+    const end = () => { if (d) b.dataset.m = d.m ? "1" : ""; d = null; }; b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (b.dataset.m) { b.dataset.m = ""; return; } if (S && !S.busy) pollSheet(); });
+    b.addEventListener("keydown", (e) => { const k = { ArrowUp: -2, ArrowDown: 2 }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); P.y = clamp(P.y + k, 20, 68); b.style.top = P.y + "%"; } });
+  }
+  function pollSheet() {
+    const M = window.MAPolls, was = S.poll, P = was ? Object.assign({}, was, { o: was.o.slice() }) : M.blank(), o = document.createElement("div"); while (P.o.length < 2) P.o.push(""); o.className = "sm-type sm-moto"; if (S.bg && S.bg.kind === "vid") S.bg.el.pause();
+    o.innerHTML = `<div class="sm-tt"><button type="button" class="sm-tx" data-mo="no">${T("Annuler")}</button><button type="button" class="sm-tx b" data-mo="ok">${T("OK")}</button></div><div class="sm-mf"><h2>${T("Sondage")}</h2><input type="text" class="pl-ask" maxlength="${M.SQ}" autocomplete="off" value="${esc(P.q)}" placeholder="${T("Pose ta question")}" aria-label="${T("Question du sondage")}"><div class="pl-host"></div><p class="pl-note">${T("Le sondage dure autant que la story. Chaque pilote vote une fois, puis voit les pourcentages.")}</p>${was ? `<button type="button" class="sm-tx" data-mo="del">${T("Retirer le sondage")}</button>` : ""}</div>`;
+    R.appendChild(o); const host = o.querySelector(".pl-host"), ask = o.querySelector(".pl-ask"), ok = o.querySelector('[data-mo="ok"]'), stage = q(".sm-stage"); stage.style.height = stage.offsetHeight + "px";
+    const draw = () => { host.innerHTML = M.fields(P, M.SO); }, chk = () => { ok.disabled = !M.valid(ask.value, P.o); };
+    M.bind(host, P, draw, chk); ask.addEventListener("input", chk); draw(); chk(); ask.focus({ preventScroll: true });
+    const out = (v) => { if (!o.isConnected || !S) return; S.poll = v; o.remove(); setTimeout(() => { if (R && !q(".sm-type")) stage.style.height = ""; }, 700); if (S.bg && S.bg.kind === "vid") S.bg.el.play().catch(() => {}); pollBox(); };
+    o.done = (y) => out(y && M.valid(ask.value, P.o) ? { q: ask.value.trim(), o: M.clean(P.o), y: P.y } : was);
+    o.addEventListener("click", (e) => { const b = e.target.closest("[data-mo]"); if (b) { if (b.dataset.mo === "del") out(null); else o.done(b.dataset.mo === "ok"); } });
+    o.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.target.tagName !== "INPUT") return; e.preventDefault(); const l = Array.from(o.querySelectorAll("input")), n = l[l.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur(); });
   }
   const css = (el, o) => { el.style.width = (o.w / W) * 100 + "%"; el.style.left = (o.x / W) * 100 + "%"; el.style.top = (o.y / H) * 100 + "%"; el.style.transform = `translate(-50%,-50%) rotate(${o.r}deg) scale(${o.s})`; };
   function paint() {
@@ -246,7 +268,7 @@
     const up = (e) => {
       if (cell && e.pointerId === cell.id) { st.dataset.drag = cell.moved ? "1" : ""; cell = null; return; }
       if (!pts.delete(e.pointerId) || !g) return; if (pts.size) { if (g.o) base(); return; }
-      const k = g; g = null; if (S && S.step === "edit") { guides(false, false); if (!k.moved && e.type === "pointerup") { if (k.l) { if (k.was === k.l && k.l.kind === "text") typeText(k.l); } else if (S.sel) { S.sel = null; paint(); } else if (!S.bg) typeText(null); } }
+      const k = g; g = null; if (S && S.step === "edit") { guides(false, false); if (!k.moved && e.type === "pointerup") { if (k.l) { if (k.was === k.l && k.l.kind === "text") typeText(k.l); } else if (S.sel) { S.sel = null; paint(); } else if (!S.bg && !S.poll) typeText(null); } }
     };
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
     st.addEventListener("wheel", (e) => { if (!S || S.step !== "edit" || S.busy) return; const o = S.sel || S.bg; if (!o) return; e.preventDefault(); o.s = clamp(o.s * Math.exp(-e.deltaY * .0015), .2, 6); paint(); }, { passive: false });
@@ -265,7 +287,7 @@
     else if (k === "addtext") typeText(null); else if (k === "addpic") q('[data-smf="layer"]').click();
     else if (k === "bg") { S.pal++; if (S.pal >= PAL.length) S.pal = S.auto ? -1 : 0; paint(); }
     else if (k === "snd") { S.bg.snd = !S.bg.snd; S.bg.el.muted = !S.bg.snd; b.querySelector("i").innerHTML = svg(S.bg.snd ? "on" : "off"); b.setAttribute("aria-label", T(S.bg.snd ? "Couper le son" : "Activer le son")); }
-    else if (k === "moto") motoSheet(); else if (k === "send") send();
+    else if (k === "poll") pollSheet(); else if (k === "moto") motoSheet(); else if (k === "send") send();
   }
 
   // ------------------------------------------------------------------ publication
@@ -275,7 +297,7 @@
     S.layers.forEach(put); return c;
   }
   async function send() {
-    if (!S.bg && !S.layers.length) { err("Ajoute d'abord un texte ou une image."); return; }
+    if (!S.bg && !S.layers.length && !S.poll) { err("Ajoute d'abord un texte ou une image."); return; }
     const my = S, uid = C.user && C.user.uid, id = window.MAPosts.newId(), b = my.bg, vid = b && b.kind === "vid", done = []; if (!uid) return; if (!C.storage) { err("Publication impossible : vérifie ta connexion."); return; }
     S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = Array.from(R.querySelectorAll(".sm-seg, .sm-mb")), off = my.aud === "moto", hours = off ? my.moto.days * 24 : my.hours; btn.disabled = true; life.forEach((x) => { x.inert = true; }); q(".sm-stage").inert = true;
     const show = (x) => { if (R && S === my) { btn.style.setProperty("--p", Math.round(x * 100) + "%"); btn.textContent = T("Envoi") + " " + Math.round(x * 100) + " %"; } }; show(0);
@@ -291,6 +313,7 @@
         doc.p = await put("p.jpg", await toBlob(b.poster, "image/jpeg", .8), "image/jpeg"); if (my.layers.length) doc.o = await put("o.png", await toBlob(compose(true), "image/png"), "image/png");
         doc.u = await put("v." + (/quicktime/.test(type) ? "mov" : /webm/.test(type) ? "webm" : "mp4"), b.file, type, tot ? show : null);
       } else doc.u = await put("i.jpg", await toBlob(compose(false), "image/jpeg", .88), "image/jpeg", show);
+      if (my.poll) { doc.poll = my.poll; if (!doc.alt) doc.alt = (T("Sondage :") + " " + my.poll.q).slice(0, 300); }
       doc.expiresAt = new Date((await now) + hours * 3600000);
       const w = C.db.batch(); w.set(C.db.collection("stories").doc(id), Object.assign({ createdAt: C.FieldValue.serverTimestamp() }, doc)); w.set(C.db.collection("feed_rate").doc(uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();
       if (S === my) shut(); window.MAPilotStories.published(Object.assign({ id }, doc)); C.toast(off ? T("Story MOTORAUTO publiée pour") + " " + days(my.moto.days) + " !" : T(my.hours === 48 ? "Story publiée pour 2 jours !" : my.hours === 12 ? "Story publiée pour 12 h !" : "Story publiée pour 24 h !"), "ok");

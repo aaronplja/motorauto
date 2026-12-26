@@ -38,7 +38,7 @@
   function draw() {
     const root = document.getElementById("market-root"), mine = mineCache; if (!root) return;
     const n = C.normalize(q);
-    const rows = list.filter((l) => (kind === "all" || l.kind === kind) && (!n || C.normalize(l.title + " " + l.desc).includes(n)));
+    const rows = list.filter((l) => (kind === "all" || l.kind === kind) && (!n || window.MA.matchText(l.title + " " + l.desc, n)));
     root.innerHTML = `<p class="lap-meta">⚠ Les transactions se font entre pilotes, hors du site : méfie-toi des paiements à l'avance, privilégie la remise en main propre, et signale toute annonce douteuse.</p>
       <div class="tcg-tools"><input type="search" id="mk-search" placeholder="Rechercher une pièce…" aria-label="Rechercher une annonce" value="${C.esc(q)}"><div class="chip-row" role="group" aria-label="Type d'annonce">${[["all", "Toutes"], ["sell", "À vendre"], ["swap", "À échanger"], ["wanted", "Recherchées"]].map(([k, l]) => `<button type="button" class="chip ${kind === k ? "active" : ""}" data-mk-kind="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div></div>
       <details class="mk-form-wrap" ${C.user ? "" : ""}><summary class="cta-btn fill-btn compact-btn">+ Déposer une annonce</summary>

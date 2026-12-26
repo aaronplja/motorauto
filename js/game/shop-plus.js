@@ -55,17 +55,28 @@
       if (anchor && !root.querySelector("#shop-themed")) anchor.insertAdjacentHTML("beforebegin", packsHtml(doc));
     }
   }
-  function reveal(r) {
-    const car = M().cardObj(r.card.id); if (!car) return;
-    const o = document.createElement("div"); o.className = "tcg-overlay on"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Carte du jour offerte"));
-    o.innerHTML = `<div class="tcg-stage"><div class="pk3" style="text-align:center"><h2>🃏 ${T("Ta carte du jour")}</h2><div style="display:flex;justify-content:center;margin:12px 0"><div style="width:min(240px,64vw)">${M().cardHtml(car, { owned: true, count: 1, lv: 1 })}</div></div>
-      <p class="tcg-hint">${esc(car.brand + " " + String(car.model).replace(/\s*\(.*$/, ""))} · ${r.card.fresh ? T("nouvelle dans ta collection !") : T("déjà possédée : +") + r.card.dust + " " + T("cristaux")}</p>
-      <div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-x>${T("Super")}</button></div></div></div>`;
-    document.body.appendChild(o); document.body.classList.add("tcg-open");
-    const close = () => { o.remove(); document.body.classList.remove("tcg-open"); document.removeEventListener("keydown", k); }, k = (e) => { if (e.key === "Escape") close(); };
-    document.addEventListener("keydown", k); o.addEventListener("click", (e) => { if (e.target === o || e.target.closest("[data-x]")) close(); });
-    const b = o.querySelector("[data-x]"); if (b) b.focus();
+  /** fenêtre au centre de l'écran (jamais en plein écran) : la carte obtenue, offerte ou achetée */
+  function reveal(r, bought) {
+    const c = r.card || {}, car = M().cardObj(c.id); if (!car) return false;
+    const old = document.querySelector(".dc-pop"); if (old) old.remove();
+    const back = document.activeElement, o = document.createElement("div"); o.className = "dc-pop";
+    o.innerHTML = `<div class="dc-win" role="dialog" aria-modal="true" aria-labelledby="dc-t"><button type="button" class="dc-x" data-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      <h2 id="dc-t">${T(bought ? "Carte du jour achetée !" : "Ta carte du jour")}</h2><div class="dc-card">${M().cardHtml(car, { owned: true, count: 1, lv: 1 })}</div>
+      <p class="dc-n">${esc(car.brand + " " + String(car.model).replace(/\s*\(.*$/, ""))}</p>
+      <p class="dc-s">${bought || c.fresh ? T("Nouvelle dans ta collection !") : T("Déjà possédée : +") + (Number(c.dust) || 0) + " " + T("cristaux")}</p>
+      <button type="button" class="cta-btn fill-btn" data-x>${T("Super")}</button></div>`;
+    document.body.appendChild(o);
+    const close = () => { o.remove(); document.removeEventListener("keydown", k, true); if (back && back.isConnected && back.focus) back.focus(); };
+    const k = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); close(); }
+      else if (e.key === "Tab") { const f = o.querySelectorAll("button[data-x]"), n = document.activeElement === f[0] ? 1 : 0; e.preventDefault(); f[n].focus(); }
+    };
+    document.addEventListener("keydown", k, true);
+    o.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === o || e.target.closest("[data-x]")) close(); });   // toucher la carte n'ouvre rien d'autre derrière
+    o.querySelector(".cta-btn[data-x]").focus({ preventScroll: true });
+    return true;
   }
+  window.MADayCard = { bought: (id) => reveal({ card: { id } }, true) };
   async function claim() {
     if (busy || !C.requireLogin()) return;
     busy = true;

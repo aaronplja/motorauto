@@ -11,7 +11,7 @@
   function filtered() {
     const q = st.q.trim().toLowerCase();
     return C.cars.filter((c) => (!st.brand || G.familyOf(c.brand) === st.brand) && (!st.country || G.countryOf(c.brand) === st.country) && (!st.cat || c.category === st.cat)
-      && (!q || (c.brand + " " + c.model + " " + (c.years || "")).toLowerCase().includes(q))).map((c) => ({ c, y: G.yearOf(c) })).filter((x) => x.y > 1880).sort((a, b) => a.y - b.y || (a.c.id < b.c.id ? -1 : 1));
+      && (!q || window.MA.matchText(c.brand + " " + c.model + " " + (c.years || ""), q))).map((c) => ({ c, y: G.yearOf(c) })).filter((x) => x.y > 1880).sort((a, b) => a.y - b.y || (a.c.id < b.c.id ? -1 : 1));
   }
   /** les commandes ne sont dessinées qu'une fois : seul le corps de la frise est refait (le curseur de zoom reste en place) */
   function shell() {

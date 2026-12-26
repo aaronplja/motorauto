@@ -2,7 +2,7 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-24 — Le nouveau MOTORAUTO est là
+## 2026-12-26 — Le nouveau MOTORAUTO est là
 
 Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.
 
@@ -12,6 +12,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Commentaires : réponses, j'aime et mentions avec @. Les mentions marchent aussi dans les posts.
 - Ajoute des # dans tes posts : touche un mot, ou tape-le dans la recherche, pour voir tous les posts qui le contiennent.
 - Nouveau post « Sortie » : une date, une heure et un point sur une vraie carte, à ouvrir dans Google Maps, Waze ou Apple Plans. Tu choisis jusqu'à quand il reste affiché.
+- Nouveau post « Sondage » : 2 à 4 réponses, une durée de 1 h à 7 jours, et les pourcentages dès que tu as voté.
 - Notifications : la photo de profil des pilotes et de vrais emojis.
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
@@ -20,11 +21,17 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 ## Stories des pilotes
 - Photo, vidéo, grille de 2 à 6 photos ou texte, avec le bouton « + ».
 - Textes et images à placer au doigt, taille du texte réglable.
+- Pose un sondage sur ta story : les pilotes votent d'un geste et voient les pourcentages.
 - Pour 12 h, 24 h ou 2 jours, puis elles sont effacées pour de bon.
 - Pour tous les pilotes ou seulement tes abonnés.
 - Les stories pas encore vues passent devant, celles déjà vues vont à la fin.
 - Réponds à une story par un message ou réagis avec un emoji : l'auteur le reçoit en privé.
 - Les bulles défilent d'un bord à l'autre de l'écran.
+
+## Catalogue
+- Fiches voiture entièrement refaites : photo en grand, chiffres clés, moteurs et rivales bien rangés, sur téléphone, tablette et ordinateur.
+- Recherche plus fine : « porsche gt3 », « 911gt3 », « golf 7 » ou un mot mal écrit trouvent la bonne voiture, la plus proche en premier.
+- Nouvelle fiche : Peugeot 104.
 
 ## Chat et partage
 - Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
@@ -63,6 +70,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
 - Les mini-jeux s'appellent maintenant Entraînement.
 - Invitations et recherche de bataille dans une fenêtre au centre.
+- Carte du jour : elle apparaît dans une petite fenêtre au centre.
 - Histoire : une épreuve ne se relance plus toute seule.
 
 ## Compte
@@ -71,7 +79,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
 
 ## Retirés
-- Pass de saison, mentorat et éditeur de mise en page.
+- Pass de saison, mentorat, calendrier de l'Avent et éditeur de mise en page.
 
 ## 2026-12-03 — Campagne en 4 difficultés, catalogue en trois parties, Jouer allégé
 

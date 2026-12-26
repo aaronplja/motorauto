@@ -18,9 +18,8 @@ html .me-sheet, html[data-tone="dark"] .me-sheet, html .modal-layer .modal-dialo
 html .me-sheet .me-row { background: var(--bg-core); box-shadow: none; border-color: var(--stroke-line); } html .me-sheet .me-row:hover { background: var(--bg-elevated); }
 /* 7. écrans de cartes : nuit pétrole au lieu du violet */
 html .tcg-overlay { background: radial-gradient(ellipse at 50% 20%, #12414e, #07171c 68%); } html .tcg-overlay.pk-themed { background: #07171c; }
-/* 8. boutique : calendrier, gel, prix manquant */
-html .cg-free .cg-gift.adv, html .cg-free .cg-gift.adv.ready { border-color: color-mix(in srgb, var(--accent) 45%, var(--stroke-line)); background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface)); box-shadow: var(--st-shadow); } html .cg-free .cg-gift.adv .cg-gi { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-html .cg-advent .adv-c { border-color: var(--stroke-line); background: var(--bg-core); box-shadow: none; border-radius: 16px; } html .cg-advent .adv-c.can { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface)); color: var(--accent); animation: none; }
+/* 8. boutique : gel, prix manquant */
+
 html .ssn-freeze { padding: 1rem; border-radius: 18px; background: var(--bg-core); border: 1px solid var(--stroke-line); } html .ssn-ice { color: var(--accent); } html .cta-btn.lack, html .cta-btn.lack:disabled { color: var(--color-muted) !important; border-color: var(--stroke-line) !important; background: var(--bg-elevated) !important; } html .tcg-overlay .cta-btn.lack { color: #d8e3e6 !important; background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .2) !important; }
 html .ab-leg { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink, var(--accent)); } html .ab-leg.got { background: var(--accent); color: var(--on-accent, #fff); } html .cg-album.done .ab-foot { color: var(--accent-ink, var(--accent)); } html .cg-gauge.full i { background: var(--accent); }
 /* 9. profil, réglages */
@@ -48,7 +47,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
 /* 13. derniers fonds beiges : même surface partout */
 html :is(.pv2-level, .pv3-level, .sx-kpi, .qz-tabs button:not(.on), .qz-lv, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
 html #page-settings .acc .theme-tile, html .ob .input-stack input { background: var(--bg-core); }
-html .cg-free .cg-gift.adv.ready { animation: none; }
+
 html #side-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); box-shadow: none; }
 html .hs-fire .st-flame .fl2 { transform: translate(1px, 13px) scale(.8); } html .hs-fire b { bottom: 18%; font-size: 1.12rem; letter-spacing: -.03em; }
 html .st-ring > span { background: var(--pt-4, #0d3a49); } html .st-ring { background: conic-gradient(#ffc247 calc(var(--p) * 1%), rgba(255, 255, 255, .2) 0); }

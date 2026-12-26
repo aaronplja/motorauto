@@ -24,7 +24,7 @@
     const sync = () => { const o = select.selectedOptions[0]; input.value = o && o.value ? label(o).replace(/ — aucun chrono$/, "") : ""; };
     function draw() {
       const q = norm(input.dataset.typing === "1" ? input.value : "").trim();
-      const all = options().filter((o) => !q || norm(o.textContent).includes(q));
+      const all = options().filter((o) => !q || (window.MA ? window.MA.matchText(o.textContent, q) : norm(o.textContent).includes(q)));
       const shown = all.slice(0, MAX); active = shown.length ? 0 : -1;
       pop.innerHTML = shown.length
         ? shown.map((o, i) => `<button type="button" role="option" class="combo-opt${o.dataset.none ? " none" : ""}${i === 0 ? " on" : ""}" data-v="${esc(o.value)}">${esc(label(o).replace(/ — aucun chrono$/, ""))}${o.dataset.none ? `<small>aucun chrono</small>` : ""}</button>`).join("") + (all.length > MAX ? `<div class="combo-more">${all.length - MAX} autres… précise ta recherche</div>` : "")

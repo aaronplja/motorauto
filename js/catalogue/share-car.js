@@ -23,7 +23,7 @@
     let items = [{ type: "global", id: "global", name: "Salon général", sub: "Visible par tous les pilotes" }]
       .concat(channels.map((c) => ({ type: "channel", id: c.id, name: "# " + c.name, sub: "Canal" })))
       .concat(pilots.map((p) => ({ type: "private", id: p.id, name: p.name, sub: "Message privé", avatar: p.avatar })));
-    items = items.filter((x) => !q || C.normalize(x.name).includes(q));
+    items = items.filter((x) => !q || window.MA.matchText(x.name, q));
     if (!q) items.sort((x, y) => { const ix = rec.indexOf(keyOf(x)), iy = rec.indexOf(keyOf(y)); return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy); });
     $("sharecar-list").innerHTML = items.slice(0, 40).map((x) => { const on = dests.has(keyOf(x)), r = rec.includes(keyOf(x)) && !q;
       return `<button type="button" class="engine-pick sharecar-dest${on ? " on" : ""}" aria-pressed="${on}" data-type="${esc(x.type)}" data-id="${esc(x.id)}" data-name="${esc(x.name)}"><b>${on ? "✓ " : ""}${esc(x.name)}</b><small>${r ? "Récent · " : ""}${esc(x.sub)}</small></button>`; }).join("") || `<div class="empty-note">Aucun résultat.</div>`;

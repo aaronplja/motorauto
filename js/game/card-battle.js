@@ -185,7 +185,7 @@
     const deckCars = cfg.deck.map((id) => mine.find((c) => c.id === id)).filter(Boolean);
     if (deckCars.length !== cfg.deck.length) cfg.deck = deckCars.map((c) => c.id);
     const q = pickQ.trim().toLowerCase();
-    const list = picking ? mine.filter((c) => !q || (c.brand + " " + c.model).toLowerCase().includes(q)).sort((a, b) => (a.brand + a.model).localeCompare(b.brand + b.model)).slice(0, 60) : [];
+    const list = picking ? mine.filter((c) => !q || window.MA.matchText(c.brand + " " + c.model, q)).sort((a, b) => (a.brand + a.model).localeCompare(b.brand + b.model)).slice(0, 60) : [];
     const RL = { common: "Série", rare: "Sport", epic: "Élite", legendary: "Prestige", shiny: "Apex", mythic: "Héritage" };
     const last = (bt.last || []).slice(0, 15).map((x) => { const d = new Date(x.t); const dt = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); return `<div><span>${esc(dt)} · IA ${esc((LEVELS[x.lv] || LEVELS.normal).label.toLowerCase())}${x.dl ? " · défi du jour" : ""}</span><b class="${x.r === "w" ? "w" : x.r === "l" ? "l" : ""}">${x.me} – ${x.ai} ${x.r === "w" ? "Victoire" : x.r === "l" ? "Défaite" : "Nul"}</b></div>`; }).join("");
     const LV = { easy: ["Facile", "Adversaire distrait", 1], normal: ["Normal", "Duel équilibré", 2], hard: ["Difficile", "Cartes fortes, réponses justes", 3] };

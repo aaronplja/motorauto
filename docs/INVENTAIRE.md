@@ -120,7 +120,7 @@ Catalogue (recherche, filtres marque / catégorie / pays / année, tri), page fi
 ### 3.8 Jeu de cartes (Jouer)
 Écran d'accueil en 5 tuiles : **Cartes, Boutique, Jeux, Échanges, Défis**. Règles partagées navigateur/serveur dans `js/game-core.js` (1985 lignes).
 - **Cartes** : 25 par page (`PAGE`), albums, raretés, vitrine (`showcases`), verrouillage d'une carte (`lockCard`), recyclage (60 max, `RECYCLE_MAX`), fusion de 5 cartes (`FUSE_COUNT`), amélioration, craft (poussière 4/10/25/50/90, craft 40/100/250/500/1100).
-- **Boutique** : packs de 3 cartes tirées par poids IC puis IP (`DROP_IC [38,26,17,10,6,2.6,0.4]`, `DROP_IP [14,17,19,18,14,9,5,2.5,1,0.5]`), **pitié** (rare 10, épique 15, légendaire 30, apex 150), packs pays (fr 250, de 200, it 250, gb 350, jp 250, us 300, se 350, xx 350 cristaux), packs thématiques temporaires, carte du jour offerte (`claimDayCard`), roue (`spinWheel`), calendrier de l'Avent (`openAdvent`), pass de saison (30 paliers × 50 points, saison de 31 jours), gel de série (150 cristaux, 2 max).
+- **Boutique** : packs de 3 cartes tirées par poids IC puis IP (`DROP_IC [38,26,17,10,6,2.6,0.4]`, `DROP_IP [14,17,19,18,14,9,5,2.5,1,0.5]`), **pitié** (rare 10, épique 15, légendaire 30, apex 150), packs pays (fr 250, de 200, it 250, gb 350, jp 250, us 300, se 350, xx 350 cristaux), packs thématiques temporaires, carte du jour offerte (`claimDayCard`), roue (`spinWheel`), pass de saison (30 paliers × 50 points, saison de 31 jours), gel de série (150 cristaux, 2 max).
 - **Jeux** : quiz (10 questions, 3 cristaux par bonne réponse, banque `js/quiz-bank.js`, propositions `quiz_proposals`), chrono, survie, « plus ou moins » (`pmPlay`), batailles de cartes (invitation 120 s, tour 90 s, file `battle_queue`, quotidien `bt_daily`), duel de clubs (`clubClash`, prix 60).
 - **Campagne** : globe interactif, chapitres par pays, la France = 6 épreuves, 4 difficultés (`campaign`).
 - **Échanges** : échanges entre pilotes (5 ouverts max), **marché** de cartes (frais 10 %, 8 annonces max).
@@ -315,7 +315,7 @@ closeDueContests 00:20 · monthlyContest le 1er à 00:10 · cardStatsNightly 03:
 
 ## 9. Fonctions de l'ancien site ABSENTES du cahier des charges
 
-À décider une par une (**je ne supprime rien sans votre accord**) : batailles de cartes en direct et duel, fusion, marché de cartes, pass de saison, succès/badges, roue, calendrier de l'Avent, clubs et duel de clubs, mentorat, parrainage, annonces, comparateur, import tout-en-un, concours photo mensuel, albums d'événements, carte des pilotes, éditeur visuel (`ui_layout`), 5 langues, mode « Mon année », messages vocaux, canaux personnalisés, ambiances saisonnières, 18 thèmes (la v2 n'en garde que 2 + 1 personnalisé), sauvegarde hebdomadaire, application Android/iOS (Capacitor).
+À décider une par une (**je ne supprime rien sans votre accord**) : batailles de cartes en direct et duel, fusion, marché de cartes, pass de saison, succès/badges, roue, clubs et duel de clubs, mentorat, parrainage, annonces, comparateur, import tout-en-un, concours photo mensuel, albums d'événements, carte des pilotes, éditeur visuel (`ui_layout`), 5 langues, mode « Mon année », messages vocaux, canaux personnalisés, ambiances saisonnières, 18 thèmes (la v2 n'en garde que 2 + 1 personnalisé), sauvegarde hebdomadaire, application Android/iOS (Capacitor).
 
 ---
 

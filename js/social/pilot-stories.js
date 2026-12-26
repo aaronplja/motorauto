@@ -3,6 +3,7 @@
  *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, aud, to, createdAt, expiresAt }
  *     aud « all » : tous les pilotes connectés ; « fol » : seulement les abonnés du pilote au moment de la publication (leurs identifiants sont dans « to »)
  *     aud « moto » : story MOTORAUTO, publiée par un administrateur ; name et avatar sont ceux choisis pour la bulle, durée de 1 à 31 jours, visible aussi sans compte
+ *     poll (facultatif) { q, o, y } : sondage posé sur la story, votes dans stories/{id}/votes/{uid} (js/social/polls.js)
  *   stories/{id}/views/{uid}  { uid, name, avatar, at }   lisible seulement par l'auteur de la story
  * Photo : une seule image 1080 × 1920 déjà composée. Vidéo : le fichier + son aperçu (p) + un calque transparent (o) pour les textes et images ; « fit » donne sa place.
  * Une story expirée n'est plus jamais affichée ; elle est effacée (fichiers compris) par la fonction cleanStories ou, à défaut, à la visite suivante de son auteur ou d'un admin.
@@ -63,9 +64,12 @@
     document.querySelectorAll("[data-ps-views]").forEach((b) => { if (b.dataset.psViews === s.id) b.lastElementChild.textContent = count(s); });
   }
 
+  /** sondage d'une story, tel que l'attend js/social/polls.js ; il finit avec la story */
+  const pollOf = (s) => { const p = s && s.poll; if (!p || !Array.isArray(p.o) || p.o.length < 2) return null; const o = p.o.slice(0, 4).map(String); return { q: String(p.q || ""), o, v: window.MAPolls.votes(s, o.length), end: s.end - off, own: s.uid === me(), style: `top:${num(p.y, 20, 68, 58)}%` }; };
+
   // ------------------------------------------------------------------ lecture
   function slide(s) {
-    const own = s.uid === me(), f = s.fit || {}, c1 = colour(s.bg && s.bg[0], "#14303a"), c2 = colour(s.bg && s.bg[1], "#060d10"), u = med(s.u), alt = esc(s.alt || T("Story de") + " " + (s.name || T("Pilote")));
+    const own = s.uid === me(), pl = pollOf(s), f = s.fit || {}, c1 = colour(s.bg && s.bg[0], "#14303a"), c2 = colour(s.bg && s.bg[1], "#060d10"), u = med(s.u), alt = esc(s.alt || T("Story de") + " " + (s.name || T("Pilote")));
     const w = num(f.w, 1, 1e4, 1080) / 10.8, place = `width:${w.toFixed(3)}%;left:${(num(f.x, -4000, 5000, 540) / 10.8).toFixed(3)}%;top:${(num(f.y, -6000, 8000, 960) / 19.2).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${num(f.r, -720, 720, 0).toFixed(2)}deg) scale(${num(f.s, .05, 20, 1).toFixed(4)})`;
     const inner = s.kind === "vid" ? `<video src="${esc(u)}" style="${place}"${med(s.p) ? ` poster="${esc(med(s.p))}"` : ""} ${f.m ? " data-mute" : ""} playsinline preload="auto" aria-label="${alt}"></video>${med(s.o) ? `<img class="sp-full" src="${esc(med(s.o))}" alt="">` : ""}` : `<img class="sp-full" src="${esc(u)}" alt="${alt}" draggable="false">`;
     const low = own ? `<button type="button" class="st-btn ghost" data-ps-views="${esc(s.id)}">${eye}<span>${count(s)}</span></button><span class="sp-gap"></span><!--s--><button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>`
@@ -73,8 +77,8 @@
       : `<div data-noicons data-no-icons class="sp-emo${react.has(s.id) ? " done" : ""}" role="group" aria-label="${T("Réagir à la story")}">${EMO.map((e) => `<button type="button" data-ps-emo="${e}" data-id="${esc(s.id)}" aria-label="${T("Réagir avec")} ${e}"${react.get(s.id) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>
         <form class="sp-say" data-ps-say="${esc(s.id)}"><input type="text" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="${T("Répondre à")} ${esc(s.name || T("Pilote"))}" aria-label="${T("Répondre à la story")}"><button type="submit" class="sp-ic sp-go" aria-label="${T("Envoyer")}">${plane}</button><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button></form>`;
     const send = s.aud === "fol" && !own ? "" : `<button type="button" class="sp-ic" data-ps-share="${esc(s.id)}" aria-label="${T("Partager cette story")}">${plane}</button>`;
-    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : 6000, sub: (moto(s) && !own ? "" : span(now() - s.t)) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : moto(s) && own ? " · MOTORAUTO" : ""),
-      on: () => { mark(s); if (own) readViews(s); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own || moto(s) ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
+    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : pl ? 10000 : 6000, sub: (moto(s) && !own ? "" : span(now() - s.t)) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : moto(s) && own ? " · MOTORAUTO" : ""),
+      on: () => { mark(s); if (own) readViews(s); if (pl && !own) window.MAPolls.load("story", s.id); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}${pl ? window.MAPolls.html("story", s.id, pl) : ""}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own || moto(s) ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
   }
   /** réponse ou réaction : un message privé à l'auteur, avec la story en vignette (affichée par js/chat/tk-view.js) */
   async function answer(id, text) {
@@ -107,7 +111,7 @@
   async function erase(s) {
     const ref = C.db.collection("stories").doc(s.id), files = [s.u, s.p, s.o].concat(moto(s) ? s.avatar : []).filter((u) => STO.test(String(u || "")));
     if (C.storage && C.storage.refFromURL) await Promise.all(files.map((u) => { try { return C.storage.refFromURL(u).delete().catch(() => {}); } catch (_) { return null; } }));
-    try { const v = await ref.collection("views").limit(400).get(); if (v.docs.length) { const b = C.db.batch(); v.docs.forEach((d) => b.delete(d.ref)); await b.commit(); } } catch (_) { /* vues déjà parties */ }
+    for (const k of s.poll ? ["views", "votes"] : ["views"]) try { const v = await ref.collection(k).limit(400).get(); if (v.docs.length) { const b = C.db.batch(); v.docs.forEach((d) => b.delete(d.ref)); await b.commit(); } } catch (_) { /* déjà parties */ }
     await ref.delete();
   }
   async function clean() {   // une fois par session : mes stories expirées, et toutes celles des autres si je suis admin
@@ -153,7 +157,8 @@
 
   window.MA.register("PilotStories", { load, items, official, published, clock, removeById });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    C = ctx;
+    C = ctx; const one = (id) => all.find((x) => x.id === id), col = () => C.db.collection("stories");
+    window.MAPolls.source("story", { get: (id) => pollOf(one(id)), ref: (id) => col().doc(id), vote: (id, u) => col().doc(id).collection("votes").doc(u), step: (id, i, n) => { const s = one(id); if (s) s["v" + i] = Math.max(0, (Number(s["v" + i]) | 0) + n); } });
     // lien partagé #/story/… : l'accueil s'affiche, puis la story par-dessus
     ctx.Router.register("story", { guard: (p) => { setTimeout(() => Promise.resolve(C.authReady).catch(() => null).then(() => openOne(p.id)), 500); return "/"; } });
     document.addEventListener("ma:auth", () => { all = []; at = 0; views.clear(); react.clear(); });

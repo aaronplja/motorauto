@@ -15,7 +15,7 @@
 
   const {
     esc, safeUrl, normalize, parseLapTime, formatLapTime, trackKey, lapMs, sortLaps,
-    normalizeCar, matchesQuery, authErrorMessage, FALLBACK_AVATAR, FALLBACK_CAR
+    normalizeCar, searchCars, matchText, authErrorMessage, FALLBACK_AVATAR, FALLBACK_CAR
   } = window.MA;
 
   const ITEMS_PER_PAGE = 20;
@@ -234,20 +234,20 @@
     return g;
   }
   /** fiche technique complète : poids, rapport poids-puissance, cylindrée, exemplaires, prix neuf, consommation (champ « specs » facultatif) */
-  function specsHtml(car) {
-    const x = car.specs; if (!x) return "";
-    const nf = (n) => Number(n).toLocaleString("fr-FR"), it = [];
-    if (x.w) it.push([nf(x.w) + " kg", "poids"]);
-    if (x.w && car.stats && car.stats.power) it.push([nf(Math.round(car.stats.power * 1000 / x.w)) + " ch/t", "rapport poids-puissance"]);
-    if (x.d) it.push([nf(x.d) + " cm³", "cylindrée"]);
-    if (x.n) it.push([nf(x.n), x.n > 1 ? "exemplaires construits" : "exemplaire construit"]);
-    if (x.p) it.push([esc(x.p), "prix neuf"]);
-    if (x.c) it.push([esc(x.c), "consommation"]);
-    return it.length ? `<div class="sheet-kpis sheet-specs" aria-label="Fiche technique">${it.map((k) => `<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>` : "";
+  function specsHtml(car, nEng) {
+    const x = car.specs || {}, nf = (n) => Number(n).toLocaleString("fr-FR"), it = [["Production", esc(String(car.years || "—").replace(/\s*-\s*/, " – "))]];
+    if (nEng) it.push(["Motorisations", nEng]);
+    if (x.w) it.push(["Poids", nf(x.w) + " kg"]);
+    if (x.w && car.stats && car.stats.power) it.push(["Rapport poids-puissance", nf(Math.round(car.stats.power * 1000 / x.w)) + " ch/t"]);
+    if (x.d) it.push(["Cylindrée", nf(x.d) + " cm³"]);
+    if (x.n) it.push(["Exemplaires construits", nf(x.n)]);
+    if (x.p) it.push(["Prix neuf", esc(x.p)]);
+    if (x.c) it.push(["Consommation", esc(x.c)]);
+    return `<dl class="fv-facts" aria-label="Fiche technique">${it.map((k) => `<div><dt>${k[0]}</dt><dd>${k[1]}</dd></div>`).join("")}</dl>`;
   }
   function getFilteredCars() {
     let result = filters.noimg && isAdmin && PENDING.length ? CATALOGUE.concat(PENDING) : CATALOGUE;
-    if (filters.query.trim()) result = result.filter((c) => matchesQuery(c, filters.query));
+    if (filters.query.trim()) result = searchCars(result, filters.query);   // les plus proches d'abord
     if (filters.noimg && isAdmin) result = result.filter((c) => noImageIds.has(c.id));
     if (filters.category !== "all") result = result.filter((c) => c.category === filters.category);
     if (filters.genre !== "all") result = result.filter((c) => carGenres(c).indexOf(filters.genre) >= 0);
@@ -276,7 +276,7 @@
     else if (filters.sort === "ic-desc" || filters.sort === "ip-desc") { const k = filters.sort === "ic-desc" ? "icN" : "ipN", o = filters.sort === "ic-desc" ? "ipN" : "icN"; sorted.sort((a, b) => ((carIx(b) || {})[k] ?? -1) - ((carIx(a) || {})[k] ?? -1) || ((carIx(b) || {})[o] ?? -1) - ((carIx(a) || {})[o] ?? -1) || b.stats.power - a.stats.power); }
     else if (filters.sort === "rarity-desc") sorted.sort((a, b) => (RARK[carRarity(a)] ?? 9) - (RARK[carRarity(b)] ?? 9) || b.stats.power - a.stats.power);
     else if (filters.sort === "rating-desc") sorted.sort((a, b) => socStat(b.id).avg - socStat(a.id).avg || socStat(b.id).votes - socStat(a.id).votes);
-    else sorted.sort((a, b) => COLL_NUM.compare(a.model, b.model));
+    else if (!filters.query.trim()) sorted.sort((a, b) => COLL_NUM.compare(a.model, b.model));
     return sorted;
   }
 
@@ -291,7 +291,7 @@
       <div class="slide-dots" aria-hidden="true">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>`;
   }
   function slideBy(node, dir) {
-    const box = node.closest(".car-thumb-wrap, .sheet-hero-banner");
+    const box = node.closest(".car-thumb-wrap, .fv-photo");
     const sl = box && box.querySelector("[data-slides]");
     if (!sl) return;
     const n = sl.children.length;
@@ -418,7 +418,7 @@
     const box = $("catalog-suggestions"), input = $("catalog-search-input"); if (!box || !input) return;
     const q = input.value.trim();
     if (q.length < 2) { hideSuggestions(); return; }
-    const matches = CATALOGUE.filter((c) => matchesQuery(c, q)).slice(0, 6);
+    const matches = searchCars(CATALOGUE, q, 6);
     box.innerHTML = matches.length ? matches.map((c) => `
       <button type="button" class="suggestion-item" role="option" data-action="open-suggestion" data-id="${esc(c.id)}">
         <span class="suggestion-model">${esc(c.brand)} ${esc(c.model)}</span>
@@ -429,32 +429,24 @@
 
   // ------------------------------------------------------------ fiche véhicule
   const pct = (v, max) => Math.max(4, Math.min(100, Math.round((v / max) * 100)));
-  function bar(label, value, unit, ratio) {
-    return `<div class="eng-bar"><span>${label}</span><strong>${esc(value)}${unit}</strong><i style="--w:${ratio}%"></i></div>`;
-  }
-
   function renderPhaseDetails(phase) {
-    const editions = phase.notableEditions && phase.notableEditions.length
-      ? `<p class="phase-editions">Éditions notables : ${phase.notableEditions.map(esc).join(" • ")}</p>` : "";
-    return `
-      ${phase.details ? `<p class="phase-details">${esc(phase.details)}</p>` : ""}
-      ${editions}
-      <div class="engines-matrix">
-        ${phase.engines.length ? phase.engines.map((e) => `
-          <div class="engine-blueprint-card">
-            <a class="eng-name eng-link" href="#/moteur/${encodeURIComponent(MA.engineKey(e))}" title="Voir toutes les voitures qui partagent ce moteur">${esc(e.name)}<span aria-hidden="true"> ↗</span></a>
-            ${bar("Puissance", e.power, " ch", pct(e.power, SCALE.power))}
-            ${bar("Couple", e.torque, " Nm", pct(e.torque, SCALE.torque))}
-            ${bar("V-Max", e.speed, " km/h", pct(e.speed, SCALE.speed))}
-            ${bar("0-100 km/h", e.zeroToHundred || "—", e.zeroToHundred ? " s" : "", e.zeroToHundred ? pct(Math.max(0.5, 16 - e.zeroToHundred), 14) : 4)}
-            <div class="eng-trans"><span class="eng-trans-l">Boîte${window.MATrack && window.MATrack.gearboxes(e.transmission).length > 1 ? "s" : ""}</span><span class="gear-chips">${window.MATrack ? window.MATrack.gearHtml(e.transmission) : `<b>${esc(e.transmission)}</b>`}</span></div>
-          </div>`).join("") : `<div class="empty-note">Aucune motorisation renseignée pour cette phase.</div>`}
-      </div>`;
+    const eds = (phase.notableEditions || []).filter(Boolean), dec = (n) => String(n).replace(".", ",");
+    const bar = (l, v, u, w) => !v ? "" : `<div class="fv-eb"><span>${l}</span><strong data-no-i18n>${dec(v)} ${u}</strong><i style="--w:${w}%"></i></div>`;
+    return `${phase.details ? `<p class="fv-p">${esc(phase.details)}</p>` : ""}${eds.length ? `<p class="fv-p"><b>Éditions notables :</b> ${eds.map(esc).join(", ")}</p>` : ""}
+      <div class="fv-engs">${phase.engines.length ? phase.engines.map((e) => `<div class="fv-eng">
+          <a class="fv-eng-n" href="#/moteur/${encodeURIComponent(MA.engineKey(e))}" title="Voir toutes les voitures qui partagent ce moteur">${esc(e.name)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+          ${bar("Puissance", e.power, "ch", fvLog(e.power))}${bar("Couple", e.torque, "Nm", fvLog(e.torque))}${bar("Vitesse maxi", e.speed, "km/h", pct(e.speed, SCALE.speed))}${bar("0 à 100 km/h", e.zeroToHundred, "s", pct(Math.max(0.5, 16 - e.zeroToHundred), 14))}
+          <div class="fv-gear"><span>${window.MATrack && window.MATrack.gearboxes(e.transmission).length > 1 ? "Boîtes" : "Boîte"}</span><span class="gear-chips">${window.MATrack ? window.MATrack.gearHtml(e.transmission) : `<b>${esc(e.transmission)}</b>`}</span></div>
+        </div>`).join("") : `<div class="empty-note">Aucune motorisation renseignée pour cette phase.</div>`}</div>`;
   }
 
-  function sheetFavLabel(carId) {
-    return garage.favorites.includes(carId) ? "★ Dans mon écurie" : "☆ Ajouter à mon écurie";
-  }
+  /** jauge de puissance ou de couple : échelle logarithmique, comme sur les cartes du catalogue (une citadine de 60 ch reste lisible à côté d'une hypercar) */
+  const fvLog = (v) => (v ? Math.max(4, Math.min(100, Math.round(Math.log(v / 25) / Math.log(40) * 100))) : 0);
+  const FV_ICON = { star: '<path d="m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z"/>', cmp: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', share: '<path d="M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/>', bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/>' };
+  const fvIcon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FV_ICON[k]}</svg>`;
+  const fvFav = (on) => (on ? "Dans mon écurie" : "Mon écurie"), fvCmp = (on) => (on ? "Ajoutée" : "Comparer");
+  /** bouton rond de la fiche : allumé ou non, avec son libellé */
+  function fvSet(b, on, label) { if (!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); const l = b.querySelector("span"); if (l) l.textContent = label; }
 
   // Lien de partage : la page statique voiture/<id>.html (aperçu riche) si elle existe, sinon ?car=<id>
   const STATIC_IDS = new Set(MOTORAUTO_DATABASE.map((c) => c.id));
@@ -482,66 +474,67 @@
     const car = carsById.get(carId);
     if (!car) { MA.toast("Cette fiche n'existe pas (ou plus).", "err"); Router.go("/catalogue", { replace: true }); return; }
     setSeo(car);
-    const s = car.stats, nEng = car.phases.reduce((n, p) => n + (p.engines ? p.engines.length : 0), 0);
-    $("vehicle-detail-content").innerHTML = `
-      <div class="sheet-hero-banner${(car.images && car.images.length > 1) ? " multi" : ""}">
-        ${slidesHtml(car, false)}
+    const s = car.stats, many = car.images && car.images.length > 1, engs = car.phases.flatMap((p) => p.engines || []), inCmp = compareIds.includes(car.id), fav = garage.favorites.includes(car.id);
+    const brandKey = String(car.group || car.brand || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""), dec = (n) => String(n).replace(".", ",");
+    const num = (v, u, l, w) => `<div class="fv-num"><b data-no-i18n>${v ? `${dec(v)}<i>${u}</i>` : "—"}</b><small>${l}</small><u style="--w:${v ? w : 0}%"></u></div>`;
+    const act = (ic, l, attr, on) => `<button type="button" class="fv-act${on ? " on" : ""}" ${attr}><i>${fvIcon(ic)}</i><span>${l}</span></button>`;
+    const row = (l, attr) => `<button type="button" class="fv-more-b" ${attr} data-id="${esc(car.id)}">${l}</button>`;
+    const chips = [car.category].concat(carGenres(car).map((k) => GENRE_NAMES[k])).filter(Boolean).map((c) => `<span class="fv-chip">${esc(c)}</span>`).join("") + (window.MATrack && car.drives.length ? window.MATrack.driveChips(car) : "");
+    $("vehicle-detail-content").innerHTML = `<div class="fv">
+      <div class="fv-side">
+        <div class="fv-photo${many ? " multi" : ""}">${slidesHtml(car, false)}</div>
+        ${car.imageCredit ? `<p class="img-credit">${esc(car.imageCredit)}</p>` : ""}
       </div>
-      ${car.imageCredit ? `<p class="img-credit">${esc(car.imageCredit)}</p>` : ""}
-      <div class="sheet-heading-box${(car.images && car.images.length > 1) ? " after-gallery" : ""}">
-        <div class="sheet-brandline"><a class="brand-page-link" href="#/marque/${encodeURIComponent(String(car.group || car.brand || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""))}" title="Toutes les ${esc(car.brand)} du catalogue">${esc(car.brand)}</a> <span>${esc(car.years)}</span></div>
-        <h2 class="sheet-big-title">${esc(car.model)}</h2>
-        <p class="sheet-blurb">${esc(car.description)}</p>
-        ${window.MATrack && car.drives.length ? `<div class="drive-chips" aria-label="Transmission">${window.MATrack.driveChips(car)}</div>` : ""}
-        <div class="sheet-actions">
-          <button type="button" class="cta-btn fill-btn compact-btn" id="sheet-fav-btn" data-action="sheet-fav" data-id="${esc(car.id)}">${sheetFavLabel(car.id)}</button>
-          <button type="button" class="cta-btn btn-ghost compact-btn" id="sheet-compare-btn" data-action="toggle-compare" data-id="${esc(car.id)}">${compareIds.includes(car.id) ? "✓ Dans le comparateur" : "⇄ Comparer"}</button>
-          <button type="button" class="cta-btn btn-ghost compact-btn" data-action="share-car" data-id="${esc(car.id)}">Copier le lien</button>
-          <button type="button" class="cta-btn btn-ghost compact-btn" data-action="share-car-chat" data-id="${esc(car.id)}">Envoyer dans le chat</button>
-          ${car.archives.length || isAdmin ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="open-archives" data-id="${esc(car.id)}">Archives${car.archives.length ? " (" + car.archives.length + ")" : ""}</button>` : ""}
-          ${isAdmin ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo" data-id="${esc(car.id)}">+ Photo</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo-url" data-id="${esc(car.id)}">+ Lien</button>` : ""}
-          <button type="button" class="cta-btn btn-ghost compact-btn" data-action="suggest-car" data-id="${esc(car.id)}">✎ Proposer une modification</button>
+      <div class="fv-main">
+        <header class="fv-head">
+          <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" title="Toutes les ${esc(car.brand)} du catalogue">${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
+          <h2 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h2>
+          ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
+          <div class="fv-chips">${chips}</div>
+        </header>
+        <div class="fv-acts">
+          ${act("star", fvFav(fav), `id="sheet-fav-btn" data-action="sheet-fav" data-id="${esc(car.id)}" aria-pressed="${fav}"`, fav)}
+          ${act("cmp", fvCmp(inCmp), `id="sheet-compare-btn" data-action="toggle-compare" data-id="${esc(car.id)}" aria-pressed="${inCmp}"`, inCmp)}
+          ${act("share", "Partager", `data-sheet-share data-id="${esc(car.id)}"`)}
+          ${act("bell", "Suivre", `data-follow="car" data-val="${esc(car.id)}" aria-pressed="false"`)}
         </div>
-      </div>
-      <div class="sheet-core-body">
-        <div class="sheet-kpis">
-          <div><b>${s.power || "—"}</b><small>ch (maximum)</small></div>
-          <div><b>${s.speed || "—"}</b><small>km/h en pointe</small></div>
-          <div><b>${s.zero || "—"}</b><small>secondes de 0 à 100</small></div>
-          <div><b>${esc(String(car.years || "—").replace(/\s*-\s*/, "–"))}</b><small>production</small></div>
-          <div><b>${esc(car.category || "—")}${carGenres(car).length ? ` · ${carGenres(car).map((k) => esc(GENRE_NAMES[k])).join(" · ")}` : ""}</b><small>catégorie</small></div>
-          <div><b>${nEng || "—"}</b><small>${nEng > 1 ? "motorisations" : "motorisation"}</small></div>
+        <div class="fv-nums" aria-label="Chiffres clés">
+          ${num(s.power, "ch", "puissance maxi", fvLog(s.power))}${num(s.speed, "km/h", "vitesse maxi", pct(s.speed, SCALE.speed))}${num(s.zero, "s", "0 à 100 km/h", s.zero ? pct(Math.max(0.5, 16 - s.zero), 14) : 0)}
         </div>
-        ${specsHtml(car)}
-
-        ${car.approx ? `<p class="sheet-approx">Chiffres de référence arrondis (indicatifs) : ils varient selon l'année, le marché et le règlement.</p>` : ""}
+        ${specsHtml(car, engs.length)}
+        ${car.approx ? `<p class="fv-approx">Chiffres de référence arrondis (indicatifs) : ils varient selon l'année, le marché et le règlement.</p>` : ""}
         ${window.MACards && window.MACards.sheetBadge ? window.MACards.sheetBadge(car) : ""}
-        ${car.history ? `<div class="sheet-section-head">Histoire</div><div class="history-prose">${car.history.split(/\n{2,}|\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
-        ${window.MATrack ? window.MATrack.trackHtml(car) : ""}
-        <div class="sheet-section-head">Motorisations</div>
-        <div class="phases-strip" role="tablist">
-          ${car.phases.map((p, idx) => `<button type="button" role="tab" class="phase-pill-btn ${idx === 0 ? "active" : ""}" data-action="switch-phase" data-car="${esc(car.id)}" data-idx="${idx}">${esc(p.phaseName)}</button>`).join("")}
+        <div class="sheet-core-body">
+          ${car.history ? `<div class="sheet-section-head">Histoire</div><div class="history-prose">${car.history.split(/\n{2,}|\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+          <div class="sheet-section-head">Motorisations</div>
+          ${car.phases.length > 1 ? `<div class="fv-phases" role="group" aria-label="Versions">${car.phases.map((p, idx) => `<button type="button" class="phase-pill-btn ${idx === 0 ? "active" : ""}" data-action="switch-phase" data-car="${esc(car.id)}" data-idx="${idx}" aria-pressed="${idx === 0}">${esc(p.phaseName)}</button>`).join("")}</div>` : ""}
+          <div id="active-phase-container">${renderPhaseDetails(car.phases[0])}</div>
+          ${window.MATrack ? window.MATrack.trackHtml(car) : ""}
+          ${car.records.length ? `<div class="sheet-section-head">Palmarès &amp; records</div>
+          <dl class="fv-recs">${car.records.map((r) => `<div><dt>${esc(r.type)}</dt><dd>${esc(r.description)}</dd></div>`).join("")}</dl>` : ""}
+          ${car.anecdotes.length ? `<div class="sheet-section-head">Anecdotes</div><div class="fv-notes">${car.anecdotes.map((a) => `<div>${a.title ? `<b>${esc(a.title)}</b>` : ""}<p>${esc(a.text)}</p></div>`).join("")}</div>` : ""}
+          <div class="fp-zone" hidden></div>
+          <div class="sheet-section-head">Photos de la communauté</div>
+          <div class="community-gallery" id="community-gallery"><div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i></div></div>
+          <div class="sheet-section-head">Enregistrer un chrono</div>
+          <div class="fv-lap">
+            <div class="input-stack"><label for="telemetry-track">Circuit</label><input type="text" id="telemetry-track" maxlength="60" list="circuit-names" autocomplete="off" placeholder="Rechercher ou saisir un circuit"></div>
+            <div class="input-stack"><label for="telemetry-time">Chrono (M:SS.cc)</label><input type="text" id="telemetry-time" maxlength="10" inputmode="decimal" placeholder="Ex : 7:44.88"></div>
+            <div class="input-stack"><label for="telemetry-note">Configuration</label><input type="text" id="telemetry-note" maxlength="80" placeholder="Ex : semi-slicks, stage 1"></div>
+            <div class="form-feedback error-txt" id="telemetry-error" role="alert"></div>
+            <button type="button" class="cta-btn fill-btn w-100" data-action="submit-telemetry" data-id="${esc(car.id)}">Envoyer le chrono</button>
+          </div>
+          <div class="sheet-section-head">Plus d'actions</div>
+          <div class="fv-more">
+            ${row("Copier le lien", 'data-action="share-car"')}${row("Envoyer dans le chat", 'data-action="share-car-chat"')}
+            <button type="button" class="fv-more-b" data-follow="brand" data-val="" aria-pressed="false">Suivre la marque</button>
+            <a class="fv-more-b" id="sheet-duel-btn" href="#/duel">Lancer un duel</a>
+            ${car.archives.length || isAdmin ? row("Archives" + (car.archives.length ? " (" + car.archives.length + ")" : ""), 'data-action="open-archives"') : ""}
+            ${row("Proposer une modification", 'data-action="suggest-car"')}<button type="button" class="fv-more-b" data-fp-report>Signaler une erreur</button>
+            ${isAdmin ? row("Ajouter une photo", 'data-action="quick-photo"') + row("Ajouter une photo par lien", 'data-action="quick-photo-url"') : ""}
+          </div>
         </div>
-        <div id="active-phase-container">${renderPhaseDetails(car.phases[0])}</div>
-
-        <div class="sheet-section-head">Palmarès &amp; records</div>
-        <div class="records-box">
-          ${car.records.length ? car.records.map((r) => `<div class="record-line"><strong>${esc(r.type)} :</strong> ${esc(r.description)}</div>`).join("") : `<div class="record-line">Aucun record renseigné.</div>`}
-        </div>
-
-        ${car.anecdotes.length ? `<div class="sheet-section-head">Anecdotes</div><div class="anecdote-list">${car.anecdotes.map((a) => `<div class="anecdote-card">${a.title ? `<b>${esc(a.title)}</b>` : ""}<p>${esc(a.text)}</p></div>`).join("")}</div>` : ""}
-        <div class="sheet-section-head">Photos de la communauté</div>
-        <div class="community-gallery" id="community-gallery"><div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div></div>
-
-        <div class="sheet-section-head">Enregistrer un chrono</div>
-        <div class="telemetry-input-matrix">
-          <div class="input-stack"><label for="telemetry-track">Circuit</label><input type="text" id="telemetry-track" maxlength="60" list="circuit-names" autocomplete="off" placeholder="Rechercher ou saisir un circuit"></div>
-          <div class="input-stack"><label for="telemetry-time">Chrono (M:SS.cc)</label><input type="text" id="telemetry-time" maxlength="10" inputmode="decimal" placeholder="Ex : 7:44.88"></div>
-          <div class="input-stack"><label for="telemetry-note">Configuration</label><input type="text" id="telemetry-note" maxlength="80" placeholder="Ex : semi-slicks, stage 1"></div>
-        </div>
-        <div class="form-feedback error-txt" id="telemetry-error" role="alert"></div>
-        <button type="button" class="cta-btn fill-btn w-100" data-action="submit-telemetry" data-id="${esc(car.id)}">Envoyer le chrono</button>
-      </div>`;
+      </div></div>`;
     loadCommunityPhotos(car.id);
     document.dispatchEvent(new CustomEvent("ma:car-rendered", { detail: { car } }));
   }
@@ -563,7 +556,7 @@
   // ------------------------------------------------------------------ favoris
   function syncSheetFav(carId) {
     const b = $("sheet-fav-btn");
-    if (b && b.dataset.id === carId) b.textContent = sheetFavLabel(carId);
+    if (b && b.dataset.id === carId) { const on = garage.favorites.includes(carId); fvSet(b, on, fvFav(on)); }
   }
 
   async function toggleFavorite(carId) {
@@ -1200,7 +1193,7 @@
   function renderPilotsList() {
     const list = $("pilots-registry-list");
     const q = normalize(($("pilots-search") && $("pilots-search").value) || "");
-    const pilots = pilotsCache.filter((p) => !q || normalize([p.username, p.currentCar].join(" ")).includes(q));
+    const pilots = pilotsCache.filter((p) => !q || matchText([p.username, p.currentCar].join(" "), q));
     $("pilots-count").textContent = `${pilots.length} pilote${pilots.length > 1 ? "s" : ""}`;
     if (!pilots.length) { list.innerHTML = `<div class="empty-note">Aucun pilote${q ? " pour cette recherche" : " enregistré"}.</div>`; return; }
     {
@@ -1526,7 +1519,7 @@
   }
   function renderCommunity() {
     const q = normalize($("community-search").value || "");
-    const list = communityCache.list.filter((c) => !q || normalize([c.name, c.engine, c.year, c.pilot, c.description, c.mods].join(" ")).includes(q));
+    const list = communityCache.list.filter((c) => !q || matchText([c.name, c.engine, c.year, c.pilot, c.description, c.mods].join(" "), q));
     $("community-count").textContent = `${list.length} voiture${list.length > 1 ? "s" : ""}`;
     $("community-grid").innerHTML = list.length
       ? list.map((c) => commCarHtml(c, { owner: true })).join("")
@@ -2050,7 +2043,7 @@
   function syncCompareButtons() {
     document.querySelectorAll('[data-action="toggle-compare"]').forEach((b) => b.classList.toggle("on", compareIds.includes(b.dataset.id)));
     const sb = $("sheet-compare-btn");
-    if (sb) sb.textContent = compareIds.includes(sb.dataset.id) ? "✓ Dans le comparateur" : "⇄ Comparer";
+    if (sb) { const on = compareIds.includes(sb.dataset.id); fvSet(sb, on, fvCmp(on)); }
   }
 
   function renderCompareTray() {
@@ -2736,7 +2729,7 @@
     "switch-phase": (d, node) => {
       const car = carsById.get(d.car);
       if (!car) return;
-      node.parentElement.querySelectorAll(".phase-pill-btn").forEach((b) => b.classList.toggle("active", b === node));
+      node.parentElement.querySelectorAll(".phase-pill-btn").forEach((b) => { b.classList.toggle("active", b === node); b.setAttribute("aria-pressed", String(b === node)); });
       $("active-phase-container").innerHTML = renderPhaseDetails(car.phases[Number(d.idx)]);
     },
     "submit-telemetry": (d) => submitTelemetry(d.id),

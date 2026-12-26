@@ -36,7 +36,7 @@
   function drawList() {
     const box = document.getElementById("circuits-list"), esc = C.esc;
     const q = C.normalize((document.getElementById("circuits-search") || {}).value || "");
-    const list = tracksCache.filter((t) => !q || C.normalize(t.name).includes(q));
+    const list = tracksCache.filter((t) => !q || window.MA.matchText(t.name, q));
     document.getElementById("circuits-count").textContent = `${list.length} circuit${list.length > 1 ? "s" : ""}`;
     box.innerHTML = list.length ? list.map((t) => `<a class="circuit-card" href="#/circuit/${encodeURIComponent(t.key)}"><b>${esc(t.name)}</b><span class="rec">${esc(t.best.chrono)}</span><small class="lap-meta">${esc(t.best.pilot || "Pilote")} · ${esc(t.best.carName || "")}</small><small class="lap-meta">${t.laps.length} chrono${t.laps.length > 1 ? "s" : ""} · ${t.pilots} pilote${t.pilots > 1 ? "s" : ""}</small></a>`).join("")
       : `<div class="empty-note">Aucun circuit pour l'instant : enregistre un chrono depuis une fiche voiture.</div>`;

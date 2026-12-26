@@ -107,7 +107,7 @@
   }
   function search() {
     const v = $("ob-car-q").value.trim(), box = $("ob-car-res"); if (v.length < 2) { box.innerHTML = ""; return; }
-    const L = C.cars.filter((c) => window.MA.matchesQuery(c, v)).slice(0, 5);
+    const L = window.MA.searchCars(C.cars, v, 5);
     box.innerHTML = L.map((c) => `<button type="button" data-ob-car="${C.esc(c.id)}"><img src="${C.esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car"><span><b>${C.esc(nameOf(c))}</b><small>${C.esc([c.years, c.stats && c.stats.power ? c.stats.power + " ch" : ""].filter(Boolean).join(" · "))}</small></span></button>`).join("") + `<button type="button" class="free" data-ob-free><span><b>${C.esc(v)}</b><small>${T("Ma voiture n'est pas dans la liste : garder ce nom")}</small></span></button>`;
   }
   async function saveCar() {

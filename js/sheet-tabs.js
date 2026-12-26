@@ -27,7 +27,7 @@
     });
     groups.forEach((g, i) => {
       const wrap = document.createElement("div");
-      wrap.innerHTML = window.MAAcc.o("fiche-" + slug(g.t), esc(g.t), "", i === 0, "fiche-acc") + window.MAAcc.c;
+      wrap.innerHTML = window.MAAcc.o("fiche-" + slug(g.t), esc(g.t), "", i === 0 || (i === 1 && window.innerWidth >= 1000), "fiche-acc") + window.MAAcc.c;
       const det = wrap.firstElementChild, inner = det.querySelector(".acc-body");
       g.els[0].before(det);
       g.els.forEach((e) => inner.appendChild(e));

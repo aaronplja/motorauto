@@ -84,6 +84,17 @@ test("recherche tolérante : fautes, surnoms, mots collés", () => {
   assert.ok(!MA.matchesQuery(car, "clio"), "pas de faux positif court");
 });
 
+test("recherche : mots dans le désordre, tirets, années, générations, plus proches d'abord", () => {
+  const mk = (id, brand, model, years, engine) => MA.normalizeCar({ id, brand, model, years, phases: [{ phaseName: "p", engines: [{ name: engine || "x" }] }] });
+  const L = [mk("a", "Porsche", "911 GT3 RS (997)", "2006 - 2011"), mk("b", "Porsche", "911 GT3 (996)", "1999 - 2005"), mk("c", "Porsche", "Cayman", "2005 - 2012"), mk("d", "Volkswagen", "Golf GTI (Mk7)", "2012 - 2020"), mk("e", "Mazda", "RX-7 (FD)", "1992 - 2002"), mk("f", "BMW", "M3 E46", "2000 - 2006")];
+  const ids = (q) => MA.searchCars(L, q).map((c) => c.id).join("");
+  assert.strictEqual(ids("porsche gt3"), "ba"); assert.strictEqual(ids("gt3 porsche"), "ba"); assert.strictEqual(ids("911gt3"), "ba");
+  assert.strictEqual(ids("gt3-rs"), "a"); assert.strictEqual(ids("rx7"), "e"); assert.strictEqual(ids("golf 7"), "d"); assert.strictEqual(ids("golf vii"), "d");
+  assert.strictEqual(ids("porsche 2001"), "b"); assert.strictEqual(ids("la porsche cayman"), "c"); assert.strictEqual(ids("zzzz"), "");
+  const near = MA.searchCars(L, "bmw m3 competition"); assert.ok(near.approx && near[0].id === "f", "un mot de trop : les plus proches");
+  assert.ok(MA.matchText("Aaron Pelleja — Peugeot 206 RC", "206 aaron") && !MA.matchText("Aaron", "zoé"));
+});
+
 test("authErrorMessage", () => {
   assert.strictEqual(MA.authErrorMessage({ code: "auth/email-already-in-use" }), "Cette adresse e-mail est déjà utilisée.");
   assert.ok(MA.authErrorMessage({}).length > 0);

@@ -137,15 +137,15 @@
       const d = b.dataset, who = d.pilot ? d.pilot + " a fait " : "J'ai fait ";
       shareLink("Chrono MOTORAUTO", `${who}${d.chrono} sur ${d.track} avec ${d.car} — MOTORAUTO`, origin() + "/#/classement/chronos");
     });
-    // bouton « Partager » sur la fiche voiture (lien vers la page statique avec aperçu)
+    // fiche voiture : « Partager » (lien vers la page statique avec aperçu) et adversaire du duel
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sheet-share]"), car = b && C.carsById.get(b.dataset.id); if (!car) return;
+      shareLink(car.brand + " " + car.model, `${car.brand} ${car.model} : ${car.stats.power} ch, ${car.stats.speed} km/h — fiche MOTORAUTO`, carUrl(car.id));
+    });
     document.addEventListener("ma:car-rendered", (e) => {
-      const car = e.detail.car, anchor = document.getElementById("sheet-compare-btn");
-      if (!anchor || document.getElementById("sheet-share-btn")) return;
-      const b = document.createElement("button"); b.type = "button"; b.id = "sheet-share-btn"; b.className = "cta-btn btn-ghost compact-btn"; b.textContent = "↗ Partager";
-      b.addEventListener("click", () => shareLink(car.brand + " " + car.model, `${car.brand} ${car.model} : ${car.stats.power} ch, ${car.stats.speed} km/h — fiche MOTORAUTO`, carUrl(car.id)));
-      anchor.insertAdjacentElement("afterend", b);
-      const d = document.createElement("a"); d.className = "cta-btn btn-ghost compact-btn"; d.id = "sheet-duel-btn"; d.href = "#/duel/" + encodeURIComponent(car.id) + "/" + encodeURIComponent(C.cars.find((c) => c.id !== car.id && Math.abs(c.stats.power - car.stats.power) < 40 && c.category === car.category)?.id || C.cars[0].id); d.textContent = "🏁 Duel";
-      b.insertAdjacentElement("afterend", d);
+      const car = e.detail.car, d = document.getElementById("sheet-duel-btn"); if (!d) return;
+      const o = C.cars.find((c) => c.id !== car.id && Math.abs(c.stats.power - car.stats.power) < 40 && c.category === car.category) || C.cars[0];
+      d.href = "#/duel/" + encodeURIComponent(car.id) + "/" + encodeURIComponent(o.id);
     });
   });
 })();

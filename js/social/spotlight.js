@@ -30,8 +30,8 @@
   function results(q) {
     const n = norm(q), esc = C.esc, out = [];
     if (!n) return out;
-    const has = (...a) => a.some((x) => norm(x).includes(n));
-    const cars = (C.cars || []).filter((c) => has(c.brand + " " + c.model, c.years, c.category, c.searchBlob)).slice(0, LIMIT)
+    const has = (...a) => window.MA.matchText(a.filter(Boolean).join(" "), q), found = window.MA.searchCars((C.cars || []).filter((c) => !(c.draft && !c.image)), q, 8);
+    const cars = found
       .map((c) => ({ href: "#/voiture/" + encodeURIComponent(c.id), t: c.brand + " " + c.model, s: [c.years, c.category].filter(Boolean).join(" · "), img: c.image }));
     const pl = (pilots || []).filter((p) => has(p.name)).slice(0, LIMIT).map((p) => ({ href: "#/pilote/" + encodeURIComponent(p.id), t: p.name, s: "Pilote", img: p.avatar, round: true }));
     const sp = window.MACards && window.MACards.specials ? Array.from(window.MACards.specials().values()) : [];
@@ -40,7 +40,7 @@
       .concat((C.cars || []).filter((c) => mine[c.id] > 0 && has(c.brand + " " + c.model)).slice(0, 4).map((c) => ({ href: "#/jouer/collection", t: "🃏 " + c.brand + " " + c.model, s: "Dans ta collection", img: c.image })));
     const ads = (listings || []).filter((l) => has(l.title, l.desc, l.name)).slice(0, LIMIT).map((l) => ({ href: "#/annonces", t: l.title || "Annonce", s: (l.price ? l.price + " € · " : "") + (l.name || ""), img: Array.isArray(l.photos) ? l.photos[0] : l.photo }));
     if (q.startsWith("#")) return tags.length ? [{ g: "Hashtags", a: tags }] : out;
-    [["Voitures", cars], ["Pilotes", pl], ["Cartes", cards], ["Annonces", ads], ["Hashtags", tags]].forEach(([g, a]) => { if (a.length) out.push({ g, a }); });
+    [[found.approx ? "Voitures proches de ta recherche" : "Voitures", cars], ["Pilotes", pl], ["Cartes", cards], ["Annonces", ads], ["Hashtags", tags]].forEach(([g, a]) => { if (a.length) out.push({ g, a }); });
     return out;
   }
   function draw() {
