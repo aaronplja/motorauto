@@ -43,7 +43,7 @@ ok("pages en fragments : chaque include existe et index.src.html reste court (OR
 ok("ranger : data/, docs/, js/data/, js/admin/ ; plus de fichier de données à la racine (ORG-102/103, DEL-105)", () => {
   const top = fs.readdirSync(path.join(__dirname, ".."));
   assert(!top.some((f) => /^(enrich-.*\.txt|cars-.*\.csv|IMAGES-A-AJOUTER\.txt|SECURITE\.md|GO-LIVE\.md|PRO-STRIPE\.md|FEATURES\.md)$/.test(f)), "fichiers à la racine");
-  assert(fs.existsSync(path.join(__dirname, "../docs/NAVIGATION.md")) && fs.existsSync(path.join(__dirname, "../js/data/data.js")) && fs.existsSync(path.join(__dirname, "../js/admin/admin-extra.js")));
+  assert(fs.existsSync(path.join(__dirname, "../docs/NAVIGATION.md")) && fs.existsSync(path.join(__dirname, "../js/data/data.js")) && fs.existsSync(path.join(__dirname, "../js/admin/bo-core.js")));
   assert(!fs.readdirSync(path.join(__dirname, "../js")).some((f) => /^(data|admin-)/.test(f) && f.endsWith(".js")), "js/data-*.js et js/admin-*.js doivent être dans leurs dossiers");
 });
 

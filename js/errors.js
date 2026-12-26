@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const MAX = 10, sentIds = new Set(), pending = [];
-  let C = null, count = 0;
+  let C = null;
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const IGNORE = /ResizeObserver loop|Script error\.?$|chrome-extension:|moz-extension:|safari-extension:|Non-Error promise rejection|Load failed$|NetworkError when attempting|The operation is insecure/i;
   const clip = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").slice(0, n);
@@ -36,40 +36,10 @@
     } catch (_) { /* ne jamais casser le site à cause du suivi */ }
   }
   window.addEventListener("unhandledrejection", (ev) => { report("promesse", ev.reason); userFacing(ev.reason); });
-  window.MAErrors = { report, openCount: () => count };
+  window.MAErrors = { report };
 
-  // ----- côté administrateur
-  const tsMs = (t) => (t && t.toMillis ? t.toMillis() : 0);
-  let showDone = false;
-  async function load() { const s = await C.db.collection("client_errors").orderBy("last", "desc").limit(150).get(); return s.docs.map((d) => Object.assign({ id: d.id }, d.data())); }
-  const isOpen = (e) => !e.done || (e.n || 0) > (e.doneN || 0);
-  async function render() {
-    const root = document.getElementById("errors-root"); if (!root || !C.isAdmin) return;
-    root.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    let list = [];
-    try { list = await load(); } catch (e) { root.innerHTML = `<div class="empty-note error">Journal illisible : ${C.esc(e.message)}. Publie le fichier firestore.rules complet.</div>`; return; }
-    count = list.filter(isOpen).length;
-    const open = list.filter(isOpen), shown = showDone ? list.filter((x) => !isOpen(x)) : open, esc = C.esc;
-    const fmt = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    root.innerHTML = `<div class="err-head"><div class="err-count ${open.length ? "bad" : "ok"}"><b>${open.length}</b><span>erreur${open.length > 1 ? "s" : ""} à corriger</span></div>
-      <div class="seg" role="group" aria-label="Filtre"><button type="button" data-err-f="open" aria-pressed="${!showDone}">À corriger</button><button type="button" data-err-f="done" aria-pressed="${showDone}">Résolues (${list.length - open.length})</button></div></div>
-      <div class="err-list">${shown.length ? shown.map((e) => `<article class="err-row"><div class="err-n"><b>${e.n || 1}×</b><small>${e.kind === "promesse" ? "promesse" : e.kind === "mycar-save" ? "enreg." : "script"}</small></div>
-        <div class="err-main"><b>${esc(e.msg || "")}</b><small>${esc(e.src || "?")} · page ${esc(e.page || "")} · ${esc(e.ua || "")} · dernière fois ${e.last ? fmt(tsMs(e.last)) : "?"}</small></div>
-        <div class="err-act">${isOpen(e) ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-err-done="${esc(e.id)}" data-n="${e.n || 1}">Résolu</button>` : ""}<button type="button" class="secondary-destructive-btn" data-err-del="${esc(e.id)}">Supprimer</button></div></article>`).join("") : `<div class="empty-note">${showDone ? "Aucune erreur résolue." : "Aucune erreur enregistrée. Tout va bien."}</div>`}</div>`;
-    updateBadge();
-  }
-  function updateBadge() { document.dispatchEvent(new CustomEvent("ma:errors", { detail: { open: count } })); }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     pending.splice(0).forEach(send);
-    ctx.Router.register("admin", { enter: (p) => { if (p.tab === "erreurs") render(); } });
-    document.addEventListener("click", async (e) => {
-      const f = e.target.closest("[data-err-f]"); if (f) { showDone = f.dataset.errF === "done"; render(); return; }
-      const d = e.target.closest("[data-err-done]"), x = e.target.closest("[data-err-del]");
-      try {
-        if (d) { await C.db.collection("client_errors").doc(d.dataset.errDone).update({ done: true, doneN: Number(d.dataset.n) || 0 }); render(); }
-        else if (x) { await C.db.collection("client_errors").doc(x.dataset.errDel).delete(); render(); }
-      } catch (err) { C.toast("Action impossible : " + err.message, "err"); }
-    });
   });
 })();

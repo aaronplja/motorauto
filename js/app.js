@@ -2245,161 +2245,7 @@
     } catch (e) { st.textContent = "Image illisible."; }
   }
 
-  // -- côté administration
-  async function loadAdminSuggestions() {
-    const box = $("admin-sg-list");
-    box.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    try {
-      const snap = await db.collection("suggestions").where("status", "==", "pending").limit(60).get();
-      const rows = [];
-      snap.forEach((d) => rows.push(Object.assign({ id: d.id }, d.data())));
-      rows.sort((a, b) => (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0) - (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0));
-      $("adm-stat-sg").textContent = rows.length;
-      if (!rows.length) { box.innerHTML = `<div class="empty-note">Aucune proposition en attente.</div>`; return; }
-      box.innerHTML = rows.map((r) => `
-        <div class="admin-msg">
-          <div class="admin-msg-head"><span class="msg-type">${r.kind === "photo" ? "📷 Photo" : "✎ Correction"}</span><b>${esc(r.carName)}</b><span class="lap-meta">par ${esc(r.pilot)}${r.field ? " · " + esc(r.field) : ""}</span></div>
-          ${r.kind === "photo" ? `<img class="sg-thumb" src="${esc(safeUrl(r.photoUrl))}" alt="" loading="lazy" data-fallback="car">` : ""}
-          ${r.text ? `<p class="admin-msg-body">${esc(r.text)}</p>` : ""}
-          ${safeUrl(r.source) ? `<a class="lap-meta" href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener noreferrer">Source : ${esc(r.source)}</a>` : (r.source ? `<span class="lap-meta">Source : ${esc(r.source)}</span>` : "")}
-          <div class="admin-row-actions">
-            <button type="button" class="cta-btn fill-btn compact-btn" data-action="sg-approve" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}" data-car="${esc(r.carName)}" data-kind="${esc(r.kind)}">Accepter</button>
-            ${r.kind === "correction" ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="admin-edit-car" data-id="${esc(r.carId)}">Ouvrir la fiche</button>` : ""}
-            <button type="button" class="secondary-destructive-btn" data-action="sg-reject" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}" data-car="${esc(r.carName)}">Refuser</button>
-          </div>
-        </div>`).join("");
-    } catch (err) {
-      $("adm-stat-sg").textContent = "—";
-      box.innerHTML = `<div class="empty-note">Lecture impossible (règles Firestore à republier ?) : ${esc(err.message)}</div>`;
-    }
-  }
-
-  async function reviewSuggestion(id, uid, carName, kind, approve) {
-    if (!isAdmin) return;
-    let note = "";
-    if (!approve) { note = (prompt("Motif du refus (optionnel, visible par le pilote) :", "") || "").trim().slice(0, 80); }
-    try {
-      await db.collection("suggestions").doc(id).update({ status: approve ? "approved" : "rejected" });
-      logAdmin(approve ? "suggestion-approve" : "suggestion-reject", { target: id, targetName: carName, detail: (kind === "photo" ? "photo" : "correction") + (note ? " — " + note : "") });
-      MA.notif.send(uid, {
-        type: "suggestion", from: "MOTORAUTO", link: "index.html",
-        text: approve
-          ? (kind === "photo" ? `Ta photo pour « ${carName} » est publiée. Merci !` : `Ta correction pour « ${carName} » a été acceptée. Merci !`)
-          : `Ta proposition pour « ${carName} » n'a pas été retenue${note ? " : " + note : "."}`
-      });
-      loadAdminSuggestions();
-    } catch (e) { MA.toast("Erreur : " + e.message, "err"); }
-  }
-
-  // ------------------------------------------------------ panneau d'administration
-  const TYPE_LABEL = { vehicle: "Ajout véhicule", bug: "Bug", data: "Erreur fiche", idea: "Suggestion", other: "Autre" };
-  async function loadAdminMessages() {
-    const box = $("admin-msg-list");
-    box.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    try {
-      const snap = await db.collection("contact_messages").orderBy("createdAt", "desc").limit(100).get();
-      $("adm-stat-msgs").textContent = snap.size;
-      if (snap.empty) { box.innerHTML = `<div class="empty-note">Aucun message pour l'instant.</div>`; return; }
-      box.innerHTML = snap.docs.map((d) => {
-        const m = d.data();
-        const when = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
-        const veh = m.type === "vehicle" ? `<div class="lap-meta">🚗 ${esc([m.brand, m.model, m.years, m.engine].filter(Boolean).join(" · ") || "—")}</div>` : "";
-        const reply = `mailto:${encodeURIComponent(m.email || "")}?subject=${encodeURIComponent("Re: [MOTORAUTO] " + (TYPE_LABEL[m.type] || "Demande"))}`;
-        return `
-          <div class="admin-msg">
-            <div class="admin-msg-head"><span class="msg-type">${esc(TYPE_LABEL[m.type] || m.type)}</span><b>${esc(m.pilot)}</b>${m.mailed === true ? `<span class="mail-ok" title="${esc(m.mailInfo || "")}">✉ e-mail parti</span>` : m.mailed === false ? `<span class="mail-ko" title="${esc(m.mailInfo || "")}">⚠ e-mail non parti : ${esc(m.mailInfo || "inconnu")}</span>` : ""}<span class="lap-meta">${esc(m.email)} · ${esc(when)}</span></div>
-            ${veh}
-            <p class="admin-msg-body">${esc(m.message)}</p>
-            <div class="admin-row-actions">
-              <a class="cta-btn fill-btn compact-btn" href="${esc(reply)}">Répondre</a>
-              <button type="button" class="secondary-destructive-btn" data-action="admin-delete-msg" data-id="${esc(d.id)}">Supprimer</button>
-            </div>
-          </div>`;
-      }).join("");
-    } catch (err) {
-      $("adm-stat-msgs").textContent = "—";
-      box.innerHTML = `<div class="empty-note">Lecture impossible (règles Firestore à republier ?) : ${esc(err.message)}</div>`;
-    }
-  }
-
-  const REPORT_REASONS = { insulte: "Insultes / harcèlement", spam: "Spam / publicité", illegal: "Contenu choquant ou illégal", perso: "Informations personnelles", autre: "Autre" };
-  async function loadAdminReports() {
-    const box = $("admin-rp-list");
-    box.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    try {
-      const snap = await db.collection("reports").where("status", "==", "open").limit(100).get();
-      $("adm-stat-rp").textContent = snap.size;
-      if (snap.empty) { box.innerHTML = `<div class="empty-note">Aucun message signalé. 👌</div>`; return; }
-      const rows = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
-      box.innerHTML = rows.map((r) => {
-        const where = r.msgPath.startsWith("stories/") ? "Story" : r.msgPath.startsWith("posts/") ? "Post de l'accueil" : r.msgPath.startsWith("post_comments/") ? "Commentaire d'un post" : r.msgPath.startsWith("feed/") ? "Fil d'actualité" : r.msgPath.startsWith("comments/") ? "Réponse du fil" : r.msgPath.startsWith("global_chat") ? "Salon général" : r.msgPath.startsWith("custom_channels") ? "Canal #" + (r.msgPath.split("/")[1] || "") : "Message privé";
-        return `
-          <div class="admin-msg">
-            <div class="admin-msg-head"><span class="msg-type">${esc(REPORT_REASONS[r.reason] || r.reason)}</span><b>${esc(r.msgPilot)}</b><span class="lap-meta">${esc(where)} · signalé par ${esc(r.reporter)}</span></div>
-            <p class="admin-msg-body">${esc(r.msgText)}</p>
-            ${r.details ? `<p class="lap-meta">« ${esc(r.details)} »</p>` : ""}
-            <div class="admin-row-actions">
-              <button type="button" class="secondary-destructive-btn" data-action="rp-delete" data-id="${esc(r.id)}" data-path="${esc(r.msgPath)}">Supprimer le message</button>
-              <button type="button" class="cta-btn btn-ghost compact-btn" data-action="rp-dismiss" data-id="${esc(r.id)}">Ignorer</button>
-              ${r.msgPath.startsWith("posts/") ? `<a class="cta-btn btn-ghost compact-btn" href="#/post/${encodeURIComponent(r.msgId)}">Voir le post</a>` : ""}${r.msgPath.startsWith("stories/") ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-ps-open="${esc(r.msgId)}">Voir la story</button>` : ""}
-              ${r.msgUid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="open-profile" data-uid="${esc(r.msgUid)}">Voir le pilote</button>` : ""}
-            </div>
-          </div>`;
-      }).join("");
-    } catch (err) {
-      $("adm-stat-rp").textContent = "—";
-      box.innerHTML = `<div class="empty-note">Lecture impossible (règles Firestore à republier ?) : ${esc(err.message)}</div>`;
-    }
-  }
-  async function resolveReport(id, path) {
-    try {
-      if (path) { try { if (path.startsWith("post_comments/") && window.MAPosts) await window.MAPosts.delComment(path.split("/")[1]); else if (path.startsWith("stories/") && window.MAPilotStories) await window.MAPilotStories.removeById(path.split("/")[1]); else await db.doc(path).delete(); } catch (e) { if (e.code === "permission-denied") throw e; } }
-      await db.collection("reports").doc(id).update({ status: path ? "deleted" : "dismissed" });
-      logAdmin(path ? "report-delete" : "report-dismiss", { target: id, detail: path ? "message du salon supprimé" : "signalement ignoré" });
-      MA.toast(path ? "Message supprimé." : "Signalement ignoré.", "ok");
-    } catch (e) { MA.toast("Action impossible : " + e.message, "err"); }
-    loadAdminReports();
-  }
-
   function openAdminPanel(tab) { Router.go("/admin" + (typeof tab === "string" ? "/" + tab : "")); }
-  async function loadAdminPage() {
-    if (!isAdmin) return;
-    const list = $("admin-car-list");
-    list.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    ["adm-stat-cars", "adm-stat-users", "adm-stat-laps", "adm-stat-msgs", "adm-stat-sg", "adm-stat-rp"].forEach((id) => { $(id).textContent = "…"; });
-    $("adm-stat-cars").textContent = carsById.size;
-    try {
-      const AC = window.MAAdminCache, cg = (k, f) => (AC ? AC.get(k, f, 60000) : f());
-      const [users, laps, cat] = await Promise.all([
-        cg("users", () => db.collection("users").limit(500).get()),
-        cg("laps", () => db.collection("global_laps").limit(500).get()),
-        cg("catalog", () => db.collection("motorauto_catalog").limit(500).get())
-      ]);
-      $("adm-stat-users").textContent = users.size;
-      $("adm-stat-laps").textContent = laps.size;
-      document.dispatchEvent(new CustomEvent("ma:admin-loaded", { detail: { users: users.size, laps: laps.size, cars: carsById.size } }));
-      loadAdminMessages();
-      loadAdminSuggestions();
-      loadAdminReports();
-      if (cat.empty) { list.innerHTML = `<div class="empty-note">Aucun véhicule en ligne pour l'instant. Utilise « Ajouter un véhicule ».</div>`; return; }
-      const rows = [];
-      cat.forEach((d) => rows.push(Object.assign({ id: d.id }, d.data())));
-      rows.sort((a, b) => COLL.compare(String(a.brand || ""), String(b.brand || "")));
-      list.innerHTML = rows.map((c) => `
-        <div class="telemetry-row">
-          <div class="pilot-row-left">
-            <img src="${esc(safeUrl(c.image) || FALLBACK_CAR)}" alt="" class="pilot-row-avatar" data-fallback="car">
-            <div><div class="lap-title">${esc(c.brand || "")} ${esc(c.model || c.id)}</div><div class="lap-meta">${esc(c.years || "")}</div></div>
-          </div>
-          <div class="admin-row-actions">
-            <button type="button" class="cta-btn fill-btn compact-btn" data-action="admin-edit-car" data-id="${esc(c.id)}">Modifier</button>
-            <button type="button" class="secondary-destructive-btn" data-action="admin-delete-car" data-id="${esc(c.id)}">Supprimer</button>
-          </div>
-        </div>`).join("");
-    } catch (err) {
-      list.innerHTML = `<div class="empty-note">Lecture impossible : ${esc(err.message)}</div>`;
-    }
-  }
 
   // ------------------------------------------------------------- contact
   const CONTACT_TO = "motorautofr@gmail.com";
@@ -2660,8 +2506,6 @@
     "suggest-car": (d) => openSuggest(d.id),
     "open-archives": (d) => openArchives(d.id),
     "admin-edit-archives": (d) => { closeModal($("archives-modal")); const c = carsById.get(d.id); if (c) openAdminEditor(c); },
-    "sg-approve": (d) => reviewSuggestion(d.id, d.uid, d.car, d.kind, true),
-    "sg-reject": (d) => reviewSuggestion(d.id, d.uid, d.car, "", false),
     "edit-car": (d) => openAdminEditor(carsById.get(d.id)),
     "quick-photo": (d) => quickPhotoPick(d.id),
     "quick-photo-url": (d) => { const u = prompt("Adresse (https://…) de la photo à ajouter :"); if (u) quickAddPhoto(d.id, u.trim()); },
@@ -2683,22 +2527,10 @@
     "open-compare": () => openCompare(),
     "clear-compare": () => { compareIds = []; saveCompare(); renderCompareTray(); syncCompareButtons(); },
     "open-car-from-compare": (d) => { closeModal($("compare-modal")); openVehicleSheet(d.id); },
-    "admin-new-car": () => openAdminEditor(null),
     "admin-open-import": () => { if (isAdmin) { $("import-preview").innerHTML = ""; openModal($("import-modal")); } },
     "import-template": () => importTemplate(),
     "import-export": () => importExport(),
     "import-run": () => runImport(),
-    "rp-delete": async (d) => { if (await window.MA.confirm("Supprimer définitivement ce message ?", { ok: "Supprimer" })) resolveReport(d.id, d.path); },
-    "rp-dismiss": (d) => resolveReport(d.id, ""),
-    "admin-delete-msg": async (d) => {
-      if (!isAdmin || !await window.MA.confirm("Supprimer ce message ?", { ok: "Supprimer" })) return;
-      try { await db.collection("contact_messages").doc(d.id).delete(); logAdmin("contact-delete", { target: d.id, detail: "message de contact supprimé" }); loadAdminMessages(); }
-      catch (e) { MA.toast("Erreur : " + e.message, "err"); }
-    },
-    "admin-edit-car": (d) => { const c = carsById.get(d.id); if (c) openAdminEditor(c); },
-    "admin-delete-car": async (d) => { await deleteCar(d.id); if (isAdmin) openAdminPanel(); },
-    "admin-open-pilots": () => openPilotsRegistry(),
-    "admin-open-leaderboard": () => openLeaderboard(),
     "delete-car": (d) => deleteCar(d.id),
     "change-page": (d) => { filters.page = Number(d.page); renderCatalog(); scrollToCatalog(); },
     "switch-phase": (d, node) => {
@@ -2824,7 +2656,7 @@
     // « Pilotes » : connecté → mon profil ; visiteur → la communauté (le profil et le garage demandent un compte)
     Router.register("pilotes", { guard: async () => { await authReady; return currentUser ? "/pilote/" + encodeURIComponent(currentUser.uid) : "/communaute"; } });
     Router.register("pilot", { enter: (p) => { renderPublicProfile(p.uid); } });
-    Router.register("admin", { guard: needAdmin, enter: (p) => { loadAdminPage(p.tab); } });
+    Router.register("admin", { guard: needAdmin });
     Router.register("contact", { enter: () => prefillContact() });
   }
 
@@ -3126,6 +2958,7 @@
     renderCatalogNow: () => renderCatalog({ animate: false }),
     reloadCatalog: () => loadPublicCatalog(),
     openEditor: (car, draft) => openAdminEditor(car, draft),
+    toggleAdmin: (uid, name) => toggleAdminGrade(uid, name), deleteCar: (id) => deleteCar(id), photoFile: (id) => quickPhotoPick(id), onlineIds: () => cloudIds,
     previewImport: (txt) => renderImportPreview(MA.csvToCars(txt))
   };
 

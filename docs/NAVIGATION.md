@@ -35,7 +35,7 @@ La source de vérité est `js/router.js` (tableaux `DEFS`, `PAGE_ID`, `NAV_OF`, 
 | `pilot` | `/pilote/<uid>` | `public-profile-modal` | — |
 | `garage` | `/garage[/onglet]` | `garage-modal` | apercu, voitures, suivi |
 | `settings` | `/reglages[/onglet]` | `page-settings` | profil, ambiance, notifications, carte |
-| `admin` | `/admin[/onglet]` | `admin-panel-modal` | tableau, moderation, catalogue, jeu, pro, journal, erreurs |
+| `admin` | `/admin[/onglet]` | `admin-panel-modal` | tableau, traiter, pilotes, catalogue, chiffres, cartes, concours, affiche, raretes, jeu, annonce, reponses, pro, saisons, travaux, equipe, erreurs, journal (écrans : `js/admin/bo-*.js`) |
 | `pro` | `/pro` | `page-pro` | — |
 | `compare` | `/comparer/<ids>` | `page-catalog` | — |
 | `duel` | `/duel(:/<a, b>/<a, b>)` | `page-duel` | — |

@@ -317,8 +317,8 @@
   }
   function giveFromButton(k) {
     const g = grants.find((x) => x.uid === pickUid), now = Date.now(), base = g && tsMs(g.until) > now ? tsMs(g.until) : now;
-    if (k === "remove") { if (confirm("Retirer l'accès offert à " + (pickName || nameOf(pickUid)) + " ?")) give(pickUid, 0, true); return; }
-    if (k === "forever") { if (confirm("Offrir un accès sans limite de date à " + (pickName || nameOf(pickUid)) + " ? (Tu pourras le retirer à tout moment.)")) give(pickUid, FOREVER); return; }
+    if (k === "remove") { const u = pickUid; ask("Retirer l'accès offert à " + (pickName || nameOf(u)) + " ?", { ok: "Retirer" }).then((y) => { if (y) give(u, 0, true); }); return; }
+    if (k === "forever") { const u = pickUid; ask("Offrir un accès sans limite de date à " + (pickName || nameOf(u)) + " ?\nTu pourras le retirer à tout moment.", { ok: "Offrir", danger: false }).then((y) => { if (y) give(u, FOREVER); }); return; }
     if (k === "date") { const v = $("pa-gdate") && $("pa-gdate").value; if (!v) { C.toast("Choisis d'abord une date.", "err"); return; } const t = new Date(v + "T23:59:00").getTime(); if (!(t > now)) { C.toast("La date doit être dans le futur.", "err"); return; } give(pickUid, t); return; }
     give(pickUid, addMonths(base, Number(k)));
   }
@@ -370,8 +370,8 @@
   // ------------------------------------------------------------ actions
   async function saveCfg(key, val) {
     const cur = window.MAPro.cfg();
-    if (key === "live" && val && !confirm("Activer le paiement RÉEL ? Les abonnés seront vraiment débités. N'active que si le cadre légal est en place (statut, CGV, mentions…).")) { render(); return; }
-    if (key === "signups" && val && !confirm("Ouvrir les inscriptions PRO au public ?")) { render(); return; }
+    if (key === "live" && val && !await ask("Activer le paiement RÉEL ? Les abonnés seront vraiment débités. N'active que si le cadre légal est en place (statut, CGV, mentions…).", { ok: "Activer" })) { render(); return; }
+    if (key === "signups" && val && !await ask("Ouvrir les inscriptions PRO au public ?", { ok: "Ouvrir", danger: false })) { render(); return; }
     const next = Object.assign({}, { signups: !!cur.signups, live: !!cur.live, priceEur: Number(cur.priceEur) || 5, trialDays: cur.trialDays == null ? 90 : Number(cur.trialDays) }, { [key]: val });
     try { await C.db.collection("pro_config").doc("settings").set(Object.assign(next, { updatedAt: C.FieldValue.serverTimestamp(), updatedBy: C.user.uid })); await window.MAPro.reload(); C.toast("Réglage enregistré.", "ok"); }
     catch (e) { C.toast("Enregistrement impossible : publie le fichier firestore.rules complet.", "err"); }
@@ -539,12 +539,12 @@
       else if (k === "cancel") { if (form && form.prop) view = "props"; form = null; render(); }
       else if (k === "delete") delMod();
       else if (k === "save-cats") saveCats();
-      else if (k === "reset-cats") { if (confirm("Revenir à la liste de départ ? (Les modifications déjà saisies ne sont pas supprimées.)")) { catsDraft = JSON.parse(JSON.stringify(window.MA_PRO_DEFAULT_CATS)); render(); } }
+      else if (k === "reset-cats") ask("Revenir à la liste de départ ?\nLes modifications déjà saisies ne sont pas supprimées.", { ok: "Revenir" }).then((y) => { if (y) { catsDraft = JSON.parse(JSON.stringify(window.MA_PRO_DEFAULT_CATS)); render(); } });
       return;
     }
     if ((b = q("[data-pa-add]"))) { const l = draft(); if (b.dataset.paAdd === "cat") l.push({ id: "", label: "Nouvelle catégorie", icon: "🔧", subs: [] }); else l[+b.dataset.ci].subs.push({ id: "", label: "Nouvelle sous-catégorie" }); render(); return; }
     if ((b = q("[data-pa-mv]"))) { const l = draft(), ci = +b.dataset.ci, d = +b.dataset.d; if (b.dataset.paMv === "cat") move(l, ci, d); else move(l[ci].subs, +b.dataset.si, d); render(); return; }
-    if ((b = q("[data-pa-del]"))) { const l = draft(), ci = +b.dataset.ci; if (b.dataset.paDel === "cat") { if (!confirm("Supprimer cette catégorie et ses sous-catégories de la liste ? (Les modifications déjà saisies ne sont pas effacées mais ne seront plus rangées.)")) return; l.splice(ci, 1); } else l[ci].subs.splice(+b.dataset.si, 1); render(); }
+    if ((b = q("[data-pa-del]"))) { const l = draft(), ci = +b.dataset.ci; if (b.dataset.paDel === "cat") { ask("Supprimer cette catégorie et ses sous-catégories de la liste ?\nLes modifications déjà saisies ne sont pas effacées mais ne seront plus rangées.", { ok: "Supprimer" }).then((y) => { if (y) { l.splice(ci, 1); render(); } }); return; } else l[ci].subs.splice(+b.dataset.si, 1); render(); }
   }
   function onInput(e) {
     const t = e.target;
@@ -581,11 +581,15 @@
     if (ed.scrollIntoView) ed.scrollIntoView({ block: "start", behavior: "smooth" });
   }
   function closeInPro() { const ed = $("pro-editor"); if (ed) { ed.dataset.on = ""; ed.hidden = true; ed.innerHTML = ""; form = null; paste = null; changed(); const x = $("pro-explorer"); if (x && x.scrollIntoView) x.scrollIntoView({ block: "center" }); } }
-  if (window.MAPro) window.MAPro.admin = { open: openInPro, close: closeInPro };
+  if (window.MAPro) window.MAPro.admin = { open: openInPro, close: closeInPro, section };
+  /** ouvre une section précise de l'écran Administration › PRO (depuis « À traiter » ou la fiche d'un pilote) */
+  let wanted = null;
+  function section(v, uid, name) { wanted = [v, uid || "", name || ""]; if (C && C.Router.is("admin", { tab: "pro" }) && $("admin-pro").children.length) applyWanted(); }
+  function applyWanted() { if (!wanted) return false; const [v, u, n] = wanted; wanted = null; if (u) { pickUid = u; pickName = n; } go(v); return true; }
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; { const pe = $("pro-editor"); if (pe) { pe.dataset.on = ""; } } if (window.MAPro) await window.MAPro.reload(); await Promise.all([loadAll(), loadProps()]); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } render(); if (view === "access") loadAccess(true).then(render); } });
+    ctx.Router.register("admin", { enter: async (p) => { if (p.tab !== "pro" || !C.isAdmin) return; { const pe = $("pro-editor"); if (pe) { pe.dataset.on = ""; } } if (window.MAPro) await window.MAPro.reload(); await Promise.all([loadAll(), loadProps()]); try { const g = sessionStorage.getItem("ma_pro_goto"); if (g) { sessionStorage.removeItem("ma_pro_goto"); view = "fiches"; carId = g; } } catch (_) { /* ignoré */ } if (applyWanted()) return; render(); if (view === "access") loadAccess(true).then(render); } });
     const root = rootEl;
     document.addEventListener("click", (e) => { if (root() && root().contains(e.target)) onClick(e); });
     document.addEventListener("input", (e) => { if (root() && root().contains(e.target)) onInput(e); });

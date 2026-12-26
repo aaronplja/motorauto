@@ -82,7 +82,7 @@ ok("PRO : aucune clé secrète dans le code du site", () => {
 ok("PRO : entrée unique dans la barre du haut + route + onglet admin", () => {
   const h = read("index.src.html"), rt = read("js/router.js");
   assert.strictEqual((h.match(/id="pro-btn"/g) || []).length, 1);
-  assert(/name: "pro", re:/.test(rt) && /"jeu", "pro", "journal"/.test(rt) && /data-tab="pro"/.test(h));
+  assert(/name: "pro", re:/.test(rt) && /tabs: \["tableau", "traiter"[^\]]*"pro"/.test(rt) && /data-tab="pro"/.test(h));
 });
 ok("navigation : Chat remplace Communauté, « Moi » devient Pilotes (profil · garage · communauté · classement)", () => {
   const h = read("index.src.html"), rt = read("js/router.js"), nv = read("js/nav.js");
@@ -245,8 +245,8 @@ ok("modules à la demande lancés une seule fois ; histoire : un seul écouteur 
 });
 ok("statistiques : connectés et non connectés comptés à part, mêmes champs dans les règles", () => {
   const st = read("js/social/stats.js"), r = read("firestore.rules"), b = r.slice(r.indexOf("match /site_stats/"), r.indexOf("match /set_claims/"));
-  ["vIn", "vOut", "uIn", "uOut", "pIn", "pOut"].forEach((k) => assert(b.split("'" + k + "'").length > 3 && st.includes('"' + k + '"'), k));
-  assert(!/uid|email/.test(st.slice(st.indexOf("async function track"), st.indexOf("async function panel"))), "aucune donnée personnelle");
+  ["vIn", "vOut", "uIn", "uOut", "pIn", "pOut"].forEach((k) => assert(b.split("'" + k + "'").length > 3 && read("js/admin/bo-home.js").includes('"' + k + '"') && st.includes('"' + k[0] + '" + side'), k));
+  assert(!/uid|email/.test(st.slice(st.indexOf("async function track"))), "aucune donnée personnelle");
 });
 ok("chat, données : fenêtre des derniers messages, suppression, reprise sans trou", () => {
   let live = null; const ts = (n) => ({ toMillis: () => n });

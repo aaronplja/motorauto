@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=2913211a3c","admin":"js/lazy-admin.min.js?v=f51b772274","quiz":"js/lazy-quiz.min.js?v=cb0195e21e","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=0ccc277fef"};</script>
-  <script defer src="js/bundle1.min.js?v=9cee20d64c"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=41501f4cb5","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=0ccc277fef"};</script>
+  <script defer src="js/bundle1.min.js?v=ab88e94f8e"></script>
   <script defer src="js/bundle2.min.js?v=bdbe06aed9"></script>
-  <script defer src="js/bundle3.min.js?v=f30e57400a"></script>
+  <script defer src="js/bundle3.min.js?v=b6f8843818"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=8b6db25e96">
+  <link rel="stylesheet" href="css/bundle.min.css?v=82939dbade">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -484,38 +484,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="admin-panel-modal" data-page="admin">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/pilotes" data-back="#/pilotes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Administration</h1></header>
-    <section class="tab-panel" data-tab="tableau" hidden>
-      <div class="admin-quick admin-tools"><i id="admin-tools-slot" hidden></i></div>
-      <div class="adm-block-head"><h2>À traiter</h2><span>Ce qui attend une décision</span></div>
-      <div id="admin-inbox"><div class="empty-note">Chargement…</div></div>
-      <div id="adm-dash"></div>
-      <div hidden aria-hidden="true"><span id="adm-stat-cars"></span><span id="adm-stat-users"></span><span id="adm-stat-laps"></span><span id="adm-stat-msgs"></span><span id="adm-stat-sg"></span><span id="adm-stat-rp"></span></div>
-    </section>
-    <section class="tab-panel" data-tab="moderation" hidden>
-      <details class="adm-sec" open><summary><span class="adm-t">Messages signalés du salon</span></summary><div class="adm-body"><div class="admin-list" id="admin-rp-list"></div></div></details><details class="adm-sec" open><summary><span class="adm-t">Propositions de la communauté</span></summary><div class="adm-body"><div class="admin-list" id="admin-sg-list"></div></div></details><details class="adm-sec" open><summary><span class="adm-t">Messages reçus (contact)</span></summary><div class="adm-body"><div class="admin-list" id="admin-msg-list"></div></div></details><details class="adm-sec"><summary><span class="adm-t">Pilotes en sourdine</span></summary><div class="adm-body"><div class="admin-list" id="admin-mute-list"></div></div></details><details class="adm-sec"><summary><span class="adm-t">Raccourcis</span></summary><div class="adm-body"><div class="admin-quick"><a class="cta-btn btn-ghost" href="#/communaute/pilotes">Gérer les pilotes</a><a class="cta-btn btn-ghost" href="#/classement/chronos">Modérer les chronos</a><a class="cta-btn btn-ghost" href="#/chat">Modérer le salon &amp; canaux</a></div></div></details><details class="adm-sec"><summary><span class="adm-t">Réponses toutes prêtes</span></summary><div class="adm-body"><p class="lap-meta">Elles apparaissent dans le menu « Réponse rapide » de la messagerie, pour répondre en un clic aux demandes fréquentes.</p><div id="canned-root"></div></div></details>
-    </section>
-    <section class="tab-panel" data-tab="catalogue" hidden>
-      <div class="admin-quick">
-        <button type="button" class="cta-btn fill-btn" data-action="admin-new-car">＋ Ajouter un véhicule</button>
-        <button type="button" class="cta-btn btn-ghost" data-action="admin-open-import">⇪ Importer (CSV / lien)</button>
-      </div>
-      <details class="adm-sec" open><summary><span class="adm-t">Véhicules ajoutés ou modifiés</span></summary><div class="adm-body"><div class="admin-list" id="admin-car-list"></div></div></details>
-      <p class="admin-note"><span class="mi-w">Astuce : en tant qu'administrateur, les boutons « Modifier » et « Supprimer » apparaissent aussi sur chaque carte du catalogue, et la corbeille <i class="mi mi-trash" data-e="🗑" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v6M13.5 11v6"/></svg><b class="mi-t">🗑</b></i> sur chaque message du salon.</span></p>
-    </section>
-    <section class="tab-panel" data-tab="jeu" hidden>
-      <div id="admin-game"><div class="empty-note">Chargement…</div></div>
-    </section>
-    <section class="tab-panel" data-tab="pro" hidden>
-      <div id="admin-pro"><div class="empty-note">Chargement…</div></div>
-    </section>
-    <section class="tab-panel" data-tab="erreurs" hidden>
-      <div class="adm-block-head"><h2>Erreurs du navigateur</h2><span>Ce qui plante chez les pilotes, regroupé par erreur</span></div>
-      <div id="errors-root"><div class="empty-note">Chargement…</div></div>
-    </section>
-    <section class="tab-panel" data-tab="journal" hidden>
-      <p class="admin-note">Les dernières actions des administrateurs (suppressions, grades, sourdines, décisions…).</p>
-      <div class="admin-list" id="admin-log-list"></div>
-    </section>
+    <div class="bo" data-no-i18n>
+      <nav id="bo-side" aria-label="Administration"></nav>
+      <div class="bo-main"><div id="bo-view"></div>
+        <section class="tab-panel" data-tab="pro" hidden><div id="admin-pro"></div></section></div>
+    </div>
   </div>
 </div>
 

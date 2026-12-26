@@ -51,52 +51,15 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 select:focus:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
 textarea:focus:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
 textarea:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { padding: .75rem .95rem; line-height: 1.45; }
-.comm-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.feed-item:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.panel:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.stat-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.dash-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.dash-card2:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.hub-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.pilot-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.event-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.listing-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.club-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.contest-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.telemetry-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.page-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.mini-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.rank-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.history-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.comments-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.chart-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.cost-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.circuit-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.admin-msg:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.err-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.todo-tile:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.dash-kpi:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-card); box-shadow: var(--h-shadow); transition: transform .25s var(--h-ease), box-shadow .25s var(--h-ease), border-color .25s; }
-a.feed-item:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.comm-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.club-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.listing-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.event-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.telemetry-row.clickable:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-a.rank-row:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-a.todo-tile:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-a.dash-kpi:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.mini-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { transform: translateY(-2px); box-shadow: var(--h-shadow-up); }
+.comm-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .feed-item:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .panel:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .stat-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .dash-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .hub-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .pilot-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .event-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .listing-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .club-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .contest-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .telemetry-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .page-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .mini-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .rank-row:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .history-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .comments-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .chart-box:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .cost-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .circuit-card:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-card); box-shadow: var(--h-shadow); transition: transform .25s var(--h-ease), box-shadow .25s var(--h-ease), border-color .25s; }
+a.feed-item:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .comm-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .club-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .listing-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .event-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .telemetry-row.clickable:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), a.rank-row:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .mini-card:hover:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { transform: translateY(-2px); box-shadow: var(--h-shadow-up); }
 .modal-dialog:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-modal); }
 .dialog-close-btn:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
 .cmt-del:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: 50%; }
 .toast:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
 .notif-panel:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
 .empty-note:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: 16px; }
-.status-tag-verified:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.msg-type:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.admin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.pin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
-.tcg-new-pill:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-pill); }
+.status-tag-verified:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .admin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .pin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .tcg-new-pill:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-pill); }
 
 /* ----- alignements : mêmes écarts et mêmes lignes de base partout */
 .page-head-actions, .admin-quick, .chip-row, .filter-row, .tcg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

@@ -26,7 +26,7 @@ ok("boutons occupés : MA.busy utilisé à la connexion, l'inscription, le conta
   assert(/button\.is-busy::after/.test(read("css/system.css")));
 });
 ok("plus de confirm() natif dans l'administration : tout passe par MA.confirm (UX-107)", () => {
-  for (const f of ["admin-extra", "admin-game"]) assert(!/[^.\w]confirm\(/.test(read("js/admin/" + f + ".js").replace(/MA\.confirm\(/g, "")), f);
+  for (const f of ["bo-core", "bo-inbox", "bo-pilots", "bo-cars", "bo-game", "bo-site", "bo-home"].map((x) => "admin/" + x).concat("pro-admin")) assert(!/[^.\w]confirm\(/.test(read("js/" + f + ".js").replace(/MA\.confirm\(/g, "")), f);
 });
 ok("changement de page annoncé aux lecteurs d'écran (UX-109)", () => { assert(/id = "ma-live"/.test(read("js/ux-polish.js")) && /ux-polish\.js/.test(read("index.src.html"))); });
 ok("traductions : les 4 fichiers restent valides", () => { for (const l of ["en", "es", "de", "it"]) { new Function("window", read("js/i18n/" + l + ".js"))({}); } });

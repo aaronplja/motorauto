@@ -29,7 +29,7 @@
     { name: "tag", re: /^\/tag\/([^/]+)\/?$/, keys: ["tag"] },
     { name: "garage", re: /^\/garage(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "voitures", "suivi"] },
     { name: "settings", re: /^\/reglages(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "profil", "ambiance", "notifications", "carte"] },
-    { name: "admin", re: /^\/admin(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["tableau", "moderation", "catalogue", "jeu", "pro", "journal", "erreurs"] },
+    { name: "admin", re: /^\/admin(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["tableau", "traiter", "pilotes", "catalogue", "chiffres", "cartes", "concours", "affiche", "raretes", "jeu", "annonce", "reponses", "pro", "saisons", "travaux", "equipe", "erreurs", "journal"] },
     { name: "pro", re: /^\/pro\/?$/, keys: [] },
     { name: "compare", re: /^\/comparer\/([^/]+)\/?$/, keys: ["ids"] },
     { name: "duel", re: /^\/duel(?:\/([^/]+)\/([^/]+))?\/?$/, keys: ["a", "b"] },
@@ -67,7 +67,7 @@
   };
   const DEFAULT_TAB = { settings: "apercu", community: "apercu", leaderboard: "apercu", garage: "apercu", admin: "tableau", play: "apercu" };
   // anciennes adresses (liens partagés, favoris) → adresse actuelle
-  const REDIRECTS = { "/communaute/fil": "/communaute", "/communaute/evenements": "/communaute", "/communaute/carte": "/communaute", "/pass": "/jouer/defis", "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/collection", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/traiter": "/admin/tableau" };
+  const REDIRECTS = { "/communaute/fil": "/communaute", "/communaute/evenements": "/communaute", "/communaute/carte": "/communaute", "/pass": "/jouer/defis", "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/collection", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/moderation": "/admin/traiter" };
   // anciennes adresses fusionnées dans l'Atelier / l'onglet Échanges : on garde la section voulue pour l'afficher à l'arrivée
   const HINTS = { "/marche": "market", "/souhaits": "wish", "/fusion": "fuse" };
   const handlers = {};
@@ -188,7 +188,7 @@
     community: { apercu: back("Communauté", "/"), pilotes: back("Membres", "/communaute"), voitures: back("Garages", "/communaute") },
     leaderboard: { apercu: back("Classement", "/communaute"), chronos: back("Chronos", "/classement"), circuits: back("Circuits", "/classement"), voitures: back("Modèles", "/classement"), pilotes: back("Pilotes", "/classement"), collection: back("Collectionneurs", "/classement") },
     settings: { apercu: back("Réglages", "/pilotes"), profil: back("Compte", "/reglages"), ambiance: back("Ambiance", "/reglages"), notifications: back("Notifications", "/reglages"), carte: back("Vie privée", "/reglages") },
-    admin: { tableau: back("Administration", "/pilotes"), moderation: back("Modération", "/admin"), catalogue: back("Catalogue", "/admin"), jeu: back("Jeu", "/admin"), pro: back("PRO", "/admin"), journal: back("Journal", "/admin"), erreurs: back("Erreurs", "/admin") }
+    admin: { tableau: back("Administration", "/pilotes"), traiter: back("À traiter", "/admin"), pilotes: back("Pilotes", "/admin"), catalogue: back("Voitures", "/admin"), chiffres: back("Chiffres", "/admin"), cartes: back("Cartes spéciales", "/admin"), concours: back("Concours photo", "/admin"), affiche: back("Voitures à l'affiche", "/admin"), raretes: back("Échelons des cartes", "/admin"), jeu: back("Réglages du jeu", "/admin"), annonce: back("Annonce", "/admin"), reponses: back("Réponses prêtes", "/admin"), pro: back("MOTORAUTO PRO", "/admin"), saisons: back("Saisons", "/admin"), travaux: back("Mode travaux", "/admin"), equipe: back("Équipe", "/admin"), erreurs: back("Erreurs du site", "/admin"), journal: back("Journal", "/admin") }
   };
   const me = () => { try { const c = window.MAApp && window.MAApp.ctx ? window.MAApp.ctx() : null; return c && c.user ? c.user.uid : ""; } catch (_) { return ""; } };
   function headOf(r) {

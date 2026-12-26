@@ -62,38 +62,15 @@
     try { if (localStorage.getItem("ma_cod_seen") === today) return; localStorage.setItem("ma_cod_seen", today); } catch (_) { return; }
     C.toast("Voiture du jour : " + nameOf(car), "ok");
   }
-  // ------------------------------------------------------------------ administration : forcer une fiche pour un jour donné
-  async function adminMount(ctx) {
-    C = C || ctx; const anchor = document.getElementById("feat-plan"); if (!anchor) return;
-    if (forced === null) await loadForced();
-    let box = document.getElementById("cod-admin");
-    if (!box) { box = document.createElement("div"); box.id = "cod-admin"; anchor.insertAdjacentElement("afterend", box); }
-    const esc = C.esc, label = (c) => [String(c.model || "").toLowerCase().startsWith(String(c.brand || "").toLowerCase() + " ") ? "" : c.brand, c.model].filter(Boolean).join(" ");
-    const rows = Array.from({ length: 7 }, (_, i) => { const k = keyOfNum(dayNum(G.dayKey()) + i), f = forced[k] && C.carsById.get(forced[k]), auto = pickFor(k);
-      return `<div class="feat-row"><div class="feat-wk"><b>${i === 0 ? "Aujourd'hui" : i === 1 ? "Demain" : k}</b><small>${esc(k)} · auto : ${esc(auto ? nameOf(auto) : "—")}</small></div>
-        <input type="text" list="cod-cars" data-cod-day="${esc(k)}" placeholder="Automatique" value="${f ? esc(label(f)) : ""}" autocomplete="off" aria-label="Voiture du jour ${esc(k)}"><button type="button" class="cta-btn btn-ghost compact-btn" data-cod-save="${esc(k)}">Enregistrer</button></div>`; }).join("");
-    box.innerHTML = `<div class="admin-sec-head"><h3 class="admin-h3 nomargin">Voiture du jour</h3></div><p class="admin-note">Tirage automatique (jamais deux fois la même voiture à moins de 60 jours). Choisis une fiche pour forcer un jour précis ; laisse vide pour revenir au tirage.</p>
-      <datalist id="cod-cars">${(C.cars || []).map((c) => `<option value="${esc(label(c))}"></option>`).join("")}</datalist>${rows}`;
-  }
-  async function saveDay(k) {
-    const input = document.querySelector(`[data-cod-day="${k}"]`); if (!input) return;
-    const v = input.value.trim().toLowerCase(), car = v ? (C.cars || []).find((c) => [c.brand, c.model].filter(Boolean).join(" ").toLowerCase() === v) : null;
-    if (v && !car) { C.toast("Choisis une voiture dans la liste proposée.", "err"); return; }
-    const days = Object.assign({}, forced || {}); if (car) days[k] = car.id; else delete days[k];
-    const keep = Object.keys(days).sort().slice(-60), out = {}; keep.forEach((x) => { out[x] = days[x]; });
-    try { await C.db.collection("site_settings").doc("carOfDay").set({ days: out }); forced = out; C.toast(car ? "Voiture du jour enregistrée." : "Retour au tirage automatique.", "ok"); paint(); }
-    catch (e) { C.toast("Enregistrement impossible : " + e.message, "err"); }
-  }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     ctx.Router.register("home", { enter: () => setTimeout(paint, 200) });
     setTimeout(paint, 1200);
     document.addEventListener("change", (e) => { if (e.target.id === "cod-notif") { try { localStorage.setItem(KEY, e.target.checked ? "1" : "0"); } catch (_) { /* ignoré */ } if (e.target.checked) C.toast("Rappel activé.", "ok"); } });
-    document.addEventListener("click", (e) => { const s = e.target.closest("[data-cod-save]"); if (s) saveDay(s.dataset.codSave); });
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-cod-like]"); if (b && window.MASocial) { e.preventDefault(); window.MASocial.like("cat", b.dataset.codLike, null); } });
     document.addEventListener("ma:social", syncHeart);
     document.addEventListener("ma:story", syncHeart);
     try { if (window.MASocial) window.MASocial.loadStats().then(syncHeart, () => {}); } catch (_) { /* ignoré */ }
   });
-  window.MACarOfDay = { adminMount, pickFor, today: () => pickFor(G.dayKey()), past, ready };
+  window.MACarOfDay = { setForced: (days) => { forced = days || {}; paint(); }, pickFor, today: () => pickFor(G.dayKey()), past, ready };
 })();

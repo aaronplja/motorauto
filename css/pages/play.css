@@ -130,24 +130,8 @@ html #garage-modal .follow-tabs .seg-btn { width: 100%; min-height: 44px; paddin
 html #garage-modal .follow-tabs .seg-btn.active { background: var(--accent) !important; color: var(--on-accent, #fff) !important; }
 
 /* ---- admin jeu ---- */
-.admin-sec-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
-.admin-sep { border: 0; border-top: 1px solid var(--stroke-line); margin: 1.6rem 0; }
-.admin-card-form { display: grid; gap: 1rem; padding: 1rem; margin: .8rem 0; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--accent); }
-.acf-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
-.acf-fields .wide, .admin-card-form .wide { grid-column: 1 / -1; }
-.acf-preview { display: grid; justify-items: center; gap: .4rem; } .acf-preview .tcg { width: 190px; }
-.acf-actions, .grant-actions, .acr-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.acf-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .inline-field { display: flex; gap: .5rem; align-items: center; } .inline-field input[type=text] { flex: 1; min-width: 0; }
-.admin-cards { display: grid; gap: .8rem; margin-top: .8rem; }
-.admin-card-row { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; padding: .9rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); }
-.admin-card-row.off { opacity: .6; } .acr-card .tcg { width: 120px; } .acr-main { display: grid; gap: .45rem; align-content: start; min-width: 0; } .acr-main small { color: var(--color-muted); }
-.grant-form { display: grid; grid-template-columns: 2fr 1fr; gap: .7rem; padding: .8rem; border-radius: 12px; background: var(--bg-elevated); }
-.grant-actions, .grant-form .form-error { grid-column: 1 / -1; }
-.contest-admin { display: grid; gap: .7rem; }
-.admin-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .8rem; }
-.admin-entry { display: grid; grid-template-columns: 96px 1fr; gap: .8rem; padding: .7rem; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--stroke-line); }
-.admin-entry img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; display: block; } .admin-entry div { display: grid; gap: .4rem; min-width: 0; } .admin-entry small { color: var(--color-muted); }
-@media (max-width: 560px) { .admin-card-row { grid-template-columns: 1fr; justify-items: center; } .acr-main { justify-items: center; text-align: center; } .grant-form { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {
   .tcg-skeleton > i, .tcg[class*="tcg-c-"] .tcg-foil, .tcg-overlay, .lightbox { animation: none; }

@@ -168,9 +168,7 @@ a.me-card { color: inherit; text-decoration: none; }
 .app-header { background: var(--bg-surface) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .app-header.scrolled { box-shadow: 0 10px 26px -20px rgba(0,0,0,.7) !important; }
 .mobile-touch-bar { background: var(--bg-surface) !important; }
-.page-box, .feed-item, .event-card, .rank-row, .circuit-card, .chart-box, .dash-card, .cost-card, .comments-box, .history-box, .mini-row,
-.mk-card, .mk-form, .club-new, .quiz-card, .play-tile, .game-card, .badge-tile, .streak-chip, .maint-row, .log-row, .cmp-col, .rating-box,
-.contest-box, .contest-hero, .chal-card, .hub-tile, .hall-card, .photo-card, .hub-card, .profile-card, .notif-panel, .mini-card, .gate-card {
+.page-box, .feed-item, .event-card, .rank-row, .circuit-card, .chart-box, .dash-card, .cost-card, .comments-box, .history-box, .mini-row, .mk-card, .mk-form, .club-new, .quiz-card, .play-tile, .game-card, .badge-tile, .streak-chip, .maint-row, .cmp-col, .rating-box, .contest-box, .contest-hero, .chal-card, .hub-tile, .hall-card, .photo-card, .hub-card, .profile-card, .notif-panel, .mini-card, .gate-card {
   background: var(--bg-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   border-color: var(--line) !important; box-shadow: var(--shadow-card) !important;
 }
@@ -271,8 +269,6 @@ body::before { position: absolute; inset: 0 0 auto 0; height: 70vh; max-height: 
 /* ===== Point rouge admin ===== */
 #user-profile-btn { position: relative; }
 body:not([data-admin-todo="0"])[data-admin-todo] #user-profile-btn::before { content: ""; position: absolute; top: 3px; right: 3px; z-index: 2; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px var(--bg-base, #0b0f19); }
-body:not([data-admin-todo="0"])[data-admin-todo] .page-tab[data-tab="tableau"] { position: relative; }
-body:not([data-admin-todo="0"])[data-admin-todo] .page-tab[data-tab="tableau"]::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: .4rem; border-radius: 50%; background: #ef4444; vertical-align: middle; }
 
 /* voiture liée à une fiche du catalogue */
 .comm-base { font-size: .82rem; color: var(--color-muted); margin: -.1rem 0 .4rem; }
@@ -427,14 +423,8 @@ body:not([data-admin-todo="0"])[data-admin-todo] .page-tab[data-tab="tableau"]::
 .feed-item.pinned { border-color: var(--accent) !important; }
 .pin-tag { font-style: normal; font-size: .75rem; font-weight: 800; color: var(--accent); }
 
-/* Tour 22 — statistiques admin */
-.admin-stats { margin-top: 1.5rem; }
 .stat-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: .8rem 0; }
 .stat-bars i { flex: 1; height: var(--h); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); opacity: .85; }
-.stat-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.stat-cols ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.stat-cols li { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem .6rem; border-radius: 12px; background: var(--bg-elevated); }
-.stat-cols h4 { margin: .2rem 0 .5rem; }
 
 /* Tour 22.4 — concours : la légende ne recouvre plus le nom de la voiture */
 .photo-card .photo-cap { position: static; background: none; color: var(--color-secondary); padding: 0 .9rem .7rem; font-size: .8rem; }

@@ -139,25 +139,6 @@
     });
   }
 
-  // ------------------------------------------------------------------ tableau de bord admin : corrections, recherches sans résultat, pages en erreur
-  async function adminPanel(host, ctx) {
-    C = C || ctx; if (!host) return;
-    let box = host.querySelector(".fp-admin"); if (!box) { box = document.createElement("div"); box.className = "fp-admin"; host.appendChild(box); }
-    box.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    const snap = async (q) => { try { return (await q.get()).docs.map((d) => Object.assign({ id: d.id }, d.data())); } catch (_) { return null; } };
-    const [reports, misses, errs] = await Promise.all([snap(C.db.collection("car_reports").where("status", "==", "open").limit(60)), snap(C.db.collection("search_misses").orderBy("n", "desc").limit(15)), snap(C.db.collection("client_errors").limit(200))]);
-    const pages = {}; (errs || []).filter((e) => !e.done).forEach((e) => { const p = String(e.page || "?").slice(0, 40); pages[p] = (pages[p] || 0) + (e.n || 1); });
-    const topPages = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    box.innerHTML = `<h3 class="admin-h3">🛠 Corrections demandées ${reports ? "(" + reports.length + ")" : ""}</h3>
-      ${reports === null ? `<p class="lap-meta">Règles Firestore à publier.</p>` : reports.length ? `<ul class="fp-rep-list">${reports.map((r) => `<li><div><b>${esc(r.carName || r.carId)}</b> · ${esc(r.field)}<small> par ${esc(r.pilot || "?")}</small><p>${esc(r.text)}</p></div><div class="fp-rep-btn"><a class="cta-btn btn-ghost compact-btn" href="#/voiture/${encodeURIComponent(r.carId)}">Fiche</a><button type="button" class="cta-btn fill-btn compact-btn" data-fp-done="${esc(r.id)}">Corrigé</button><button type="button" class="cta-btn btn-ghost compact-btn" data-fp-rej="${esc(r.id)}">Rejeter</button></div></li>`).join("")}</ul>` : `<p class="lap-meta">Aucune correction en attente.</p>`}
-      <h3 class="admin-h3">🔍 Recherches sans résultat</h3>${misses === null ? `<p class="lap-meta">Règles Firestore à publier.</p>` : misses.length ? `<ol class="fp-miss">${misses.map((m) => `<li><span>${esc(m.q)}</span><b>${m.n}</b></li>`).join("")}</ol>` : `<p class="lap-meta">Aucune recherche sans résultat pour l'instant.</p>`}
-      <h3 class="admin-h3">⚠ Pages qui plantent</h3>${topPages.length ? `<ol class="fp-miss">${topPages.map(([p, n]) => `<li><span>${esc(p)}</span><b>${n}</b></li>`).join("")}</ol><p class="lap-meta"><a href="#/admin/erreurs">Voir le détail des erreurs</a></p>` : `<p class="lap-meta">Aucune erreur non résolue.</p>`}`;
-  }
-  async function closeReport(id, status) {
-    try { await C.db.collection("car_reports").doc(id).update({ status, doneAt: C.FieldValue.serverTimestamp() }); C.toast(status === "done" ? "Marqué comme corrigé." : "Signalement rejeté.", "ok"); const h = document.getElementById("admin-stats"); if (h) adminPanel(h, C); }
-    catch (e) { C.toast(e.message, "err"); }
-  }
-
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     document.addEventListener("ma:car-rendered", (e) => inject(e.detail.car));
@@ -165,10 +146,8 @@
       const car = () => C.carsById.get(((location.hash.match(/#\/voiture\/([^/?#]+)/) || [])[1] && decodeURIComponent(location.hash.match(/#\/voiture\/([^/?#]+)/)[1])) || "");
       if (e.target.closest("[data-fp-ver]")) { const c = car(); if (c) versionsOverlay(c); }
       if (e.target.closest("[data-fp-report]")) { const c = car(); if (c) reportOverlay(c); }
-      const d = e.target.closest("[data-fp-done]"); if (d) closeReport(d.dataset.fpDone, "done");
-      const r = e.target.closest("[data-fp-rej]"); if (r) closeReport(r.dataset.fpRej, "rejected");
     });
     setTimeout(() => { watchMisses(); }, 1500);
   });
-  window.MAFichePlus = { adminPanel, rivals: (c) => rivals(c), lineage: (c) => lineage(c) };
+  window.MAFichePlus = { rivals: (c) => rivals(c), lineage: (c) => lineage(c) };
 })();

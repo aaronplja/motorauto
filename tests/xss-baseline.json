@@ -1,7 +1,19 @@
 [
  "a11y.js:label",
- "admin/admin-extra.js:label",
- "admin/admin-game.js:type || \"text\"",
+ "admin/bo-cars.js:label",
+ "admin/bo-core.js:title",
+ "admin/bo-core.js:v.lead || v.desc",
+ "admin/bo-game.js:COLORS.map(([k, l, x]) => `<label title=\"${l",
+ "admin/bo-game.js:M().RAR[auto].label",
+ "admin/bo-game.js:M().RAR[r].label",
+ "admin/bo-game.js:f(\"desc\", \"Description\", cur && cur.desc, \"Règles, ambiance…\")",
+ "admin/bo-game.js:t || \"text\"",
+ "admin/bo-game.js:title",
+ "admin/bo-home.js:label",
+ "admin/bo-pilots.js:DUR.map(([k, l], n) => `<label class=\"bo-rad\"><input type=\"radio\" name=\"d\" value=\"${k",
+ "admin/bo-pilots.js:[[\"bonus\", \"Packs\"], [\"dust\", \"Cristaux\"]].map(([k, l], n) => `<label class=\"bo-rad\"><input type=\"radio\" name=\"k\" value=\"${k",
+ "admin/bo-site.js:B.ico(\"reply\")",
+ "admin/bo-site.js:s.label",
  "app.js:R.label",
  "app.js:avatarImg(c.avatar, \"pilot-row-avatar\")",
  "app.js:ax.label",
@@ -51,6 +63,5 @@
  "social/profile-stats.js:title",
  "social/share-sheet.js:T(\"Ajouter un message…\")",
  "social/social.js:mentionHtml(c.text)",
- "social/stats.js:views.map((v, i) => { const o = Math.max(0, v - vi[i] - vo[i]), p = (n) => Math.round((n / max) * 100); return `<div title=\"${dl(days[i])",
  "social/story-maker.js:b(\"text\", \"text\", T(\"Texte\"), T(\"Sur un fond de couleur\"))"
 ]

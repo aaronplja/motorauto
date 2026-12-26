@@ -11,13 +11,12 @@
   const jobs = {};
   const SKEL = '<div class="skel-wrap lazy-skel" aria-hidden="true"><span class="skel skel-line w60"></span><span class="skel skel-block"></span><span class="skel skel-line w80"></span><span class="skel skel-block"></span></div>';
   let ctx = null, ran = null;   // ran : modules déjà lancés (chacun une seule fois, même si deux groupes se chargent en même temps)
-  const hostOf = { admin: () => document.querySelector("#admin-panel-modal .stage-shell"), quiz: () => document.getElementById("quizgame-root") };
+  const hostOf = { admin: () => document.getElementById("bo-view"), quiz: () => document.getElementById("quizgame-root") };
 
   function skel(name, on) {
     const host = hostOf[name] && hostOf[name](); if (!host) return;
     const old = host.querySelector(":scope > .lazy-skel");
     if (on && !old && !host.children.length) host.insertAdjacentHTML("beforeend", SKEL);
-    else if (on && !old && name === "admin") host.insertAdjacentHTML("beforeend", SKEL);
     else if (!on && old) old.remove();
   }
   /** charge un groupe une seule fois, lance ses modules (comme au démarrage) puis rejoue la page courante s'il le faut */

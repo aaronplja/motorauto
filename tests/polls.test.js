@@ -12,7 +12,7 @@ ok(/resource\.data\.type == 'poll' && resource\.data\.uid != request\.auth\.uid[
 ok(/resource\.data\.type != 'poll'\s+&& request\.resource\.data\.diff/.test(R), "question non modifiable après publication");
 ok(/match \/votes\/\{uid\}/.test(R) && /pollStep\(storyVote\(sid\)/.test(R), "votes des stories");
 ok(/"post_votes"/.test(rd("functions/delete-account.js")), "votes effacés avec le compte");
-for (const f of ["functions/index.js", "functions/game.js", "functions/game-core.js", "js/game/cards.js", "js/admin/admin-game.js", "css/components/cards.css"]) ok(!/openAdvent|adventHtml|adventToday|gs-advent|cg-advent/.test(rd(f)), "Avent retiré : " + f);
+for (const f of ["functions/index.js", "functions/game.js", "functions/game-core.js", "js/game/cards.js", "js/admin/bo-game.js", "css/components/cards.css"]) ok(!/openAdvent|adventHtml|adventToday|gs-advent|cg-advent/.test(rd(f)), "Avent retiré : " + f);
 const S = rd("js/game/shop-plus.js"); ok(/class="dc-win"|className = "dc-pop"/.test(S) && !/tcg-stage/.test(S), "carte du jour : fenêtre au centre");
 const cat = require("../functions/catalog-static.json"); ok(cat.some((c) => c.id === "peugeot-104" && c.power === 93), "Peugeot 104 au catalogue");
 const F = rd("css/pages/fiche.css"); ok(!/repeat\(\d+, 1fr\)|minmax\(\d+px/.test(F), "fiche : aucune colonne ne peut dépasser l'écran");

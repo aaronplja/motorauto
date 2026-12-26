@@ -2,7 +2,7 @@
  * MOTORAUTO — Quiz : mode « Survie » (3 vies, temps par question décroissant, corrigé par le serveur),
  * « Mes erreurs » (révision des questions ratées), questions proposées par les pilotes (validées par l'administration,
  * traduites en français, anglais, espagnol, allemand et italien) et jeu sur les questions de la communauté.
- * Les boutons s'ajoutent sous les onglets du quiz ; l'administration trouve « Questions proposées » à côté de « Voitures sans image ».
+ * Les boutons s'ajoutent sous les onglets du quiz ; les questions proposées se relisent dans Administration › À traiter.
  */
 (function () {
   "use strict";
@@ -12,7 +12,6 @@
   const T = (s) => (window.MAI18n && window.MAI18n.t ? window.MAI18n.t(s) : s);
   const lang = () => (window.MAI18n && window.MAI18n.lang ? window.MAI18n.lang() : "fr");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano" };
   const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* ignoré */ } } };
   const key = (n) => "ma_" + n + "_" + (C && C.user ? C.user.uid : "anon");
   const wrongs = () => store.get(key("wrongs"), []);
@@ -164,36 +163,6 @@
     };
   }
 
-  // ================================================================== ADMINISTRATION
-  async function adminOpen() {
-    if (!(C && C.isAdmin)) return;
-    const b = mount("❓ " + T("Questions proposées"), `<p class="mut">${T("Chargement…")}</p>`);
-    let docs = [];
-    try { docs = (await C.db.collection("quiz_proposals").where("status", "==", "pending").limit(60).get()).docs.map((d) => Object.assign({ id: d.id }, d.data())); }
-    catch (e) { b.innerHTML = `<div class="empty-note error">${esc(e.message)}</div>`; return; }
-    if (!docs.length) { b.innerHTML = `<div class="empty-note">${T("Aucune question en attente.")}</div>`; return; }
-    const card = (d) => `<form class="qp-card" data-id="${esc(d.id)}"><div class="qp-row"><span class="qp-tag">${esc(T(G.QCATS[d.cat] || d.cat))}</span><small>${esc(d.username || "")}</small></div>
-      <label>Question (fr)<input name="q" value="${esc(d.q)}" maxlength="200"></label>
-      ${[0, 1, 2, 3].map((i) => `<label>${i === 0 ? "Bonne réponse (fr)" : "Mauvaise réponse " + i + " (fr)"}<input name="o${i}" value="${esc(d.o[i])}" maxlength="120"></label>`).join("")}
-      ${d.note ? `<small>Explication proposée : ${esc(d.note)}</small>` : ""}
-      <details><summary>Traductions (en, es, de, it) — laisse vide pour garder le français</summary>${Object.keys(LANGS).map((k) => `<fieldset class="qp-card"><legend>${LANGS[k]}</legend><label>Question<input name="${k}-q" maxlength="200"></label>${[0, 1, 2, 3].map((i) => `<label>${i === 0 ? "Bonne réponse" : "Mauvaise " + i}<input name="${k}-o${i}" maxlength="120"></label>`).join("")}</fieldset>`).join("")}</details>
-      <div class="qp-row"><button type="submit" class="cta-btn fill-btn" data-act="ok">✓ Valider et publier</button><button type="button" class="cta-btn btn-ghost" data-act="no">Refuser</button></div><small class="qp-err"></small></form>`;
-    b.innerHTML = docs.map(card).join("");
-    const val = (f, n) => String((f.elements[n] || {}).value || "").trim();
-    b.addEventListener("click", async (e) => {
-      const no = e.target.closest('[data-act="no"]'); if (!no) return;
-      const f = no.closest("form"); try { await C.db.collection("quiz_proposals").doc(f.dataset.id).update({ status: "rejected", by: C.user.uid, reviewedAt: C.FieldValue.serverTimestamp() }); f.remove(); } catch (err) { f.querySelector(".qp-err").textContent = err.message; }
-    });
-    b.addEventListener("submit", async (e) => {
-      e.preventDefault(); const f = e.target, id = f.dataset.id, o = [0, 1, 2, 3].map((i) => val(f, "o" + i)), err = f.querySelector(".qp-err");
-      if (val(f, "q").length < 10 || o.some((x) => !x)) { err.textContent = "Question et 4 réponses obligatoires."; return; }
-      const tr = {};
-      Object.keys(LANGS).forEach((k) => { const q = val(f, k + "-q"), oo = [0, 1, 2, 3].map((i) => val(f, k + "-o" + i)); if (q && oo.every(Boolean)) tr[k] = { q: q.slice(0, 200), o: oo.map((x) => x.slice(0, 120)) }; });
-      try { await C.db.collection("quiz_proposals").doc(id).update({ q: val(f, "q"), o, status: "approved", tr, by: C.user.uid, reviewedAt: C.FieldValue.serverTimestamp() }); f.remove(); C.toast("Question publiée (" + (Object.keys(tr).length + 1) + " langue(s)).", "ok"); }
-      catch (er) { err.textContent = er.message; }
-    });
-  }
-
   // ================================================================== boutons
   function injectTabs() {
     const root = document.getElementById("quizgame-root"), tabs = root && root.querySelector(".qz-tabs:not(.small)");
@@ -212,11 +181,6 @@
     const o = opts.map((x) => x.textContent.replace(/^\s*✓/, "").trim()), a = opts.map((x, i) => (x.classList.contains("good") || x.classList.contains("miss") ? i : -1)).filter((i) => i >= 0);
     if (a.length) addWrong({ q: txt, o, a });
   }
-  function adminBtn() {
-    const host = document.getElementById("ani-btn") || document.getElementById("admin-tools-slot"); let b = document.getElementById("qzp-admin-btn");
-    if (!(C && C.isAdmin) || !host) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "qzp-admin-btn"; b.className = "cta-btn btn-ghost"; b.textContent = "❓ Questions proposées"; b.onclick = adminOpen; host.insertAdjacentElement("afterend", b); }
-  }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; let q = 0;
     // surveille uniquement l'écran du quiz (et seulement quand il existe) : surveiller tout le site coûtait de la fluidité
@@ -228,8 +192,6 @@
       injectTabs();
     };
     watch(); document.addEventListener("ma:route", () => setTimeout(watch, 0)); setTimeout(watch, 1500);
-    Promise.resolve(C.authReady).then(() => { adminBtn(); setTimeout(adminBtn, 900); });
-    document.addEventListener("ma:auth", () => setTimeout(adminBtn, 100)); document.addEventListener("ma:route", () => setTimeout(adminBtn, 250));
   });
-  window.MAQuizPlus = { survivalMenu, review, propose, communityPlay, adminOpen, wrongs };
+  window.MAQuizPlus = { survivalMenu, review, propose, communityPlay, wrongs };
 })();

@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — mode « travaux ».
- * L'administrateur (bouton dans Administration, ou pastille en bas à gauche) bloque le site aux visiteurs :
+ * L'administrateur (Administration › Mode travaux, ou pastille en bas à gauche) bloque le site aux visiteurs :
  * une page « Site en travaux » (image + message au choix) couvre tout, avec un seul bouton « Connexion administrateur ».
  * Réglage partagé dans Firestore : config/maintenance { on, message, image }.
  * La page de travaux couvre tout l'écran (barres comprises) : les visiteurs ne voient et ne touchent rien du site.
@@ -34,19 +34,7 @@
       #ma-maint .mm-note{font-size:.8rem;color:var(--color-muted)}
       #ma-maint-pill{position:fixed;left:12px;bottom:calc(var(--bar-h,64px) + 28px + env(safe-area-inset-bottom,0px));z-index:900;border:1px solid #f5a623;background:#111827;color:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:.78rem;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);max-width:calc(100vw - 24px)}
       #ma-maint-pill:hover{background:#1f2937}
-      @media (max-width:720px){#ma-maint-pill{display:none}}
-      #ma-maint-btn{background:#111827!important;color:#fff!important;border:1px solid #f5a623!important;font-weight:600}
-      #ma-maint-dlg{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);color-scheme:light}
-      #ma-maint-dlg .mm-card{width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-      #ma-maint-dlg h3{color:#111827}
-      #ma-maint-dlg label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:#111827}
-      #ma-maint-dlg textarea,#ma-maint-dlg input[type=url]{font:inherit;padding:10px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#111827}
-      #ma-maint-dlg textarea::placeholder,#ma-maint-dlg input::placeholder{color:#64748b}
-      #ma-maint-dlg .mm-note{color:#475569!important}
-      #ma-maint-dlg .mm-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-      #ma-maint-dlg .mm-row button{border-radius:999px;padding:9px 16px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;border:1px solid #cbd5e1;background:#f1f5f9!important;color:#111827!important}
-      #ma-maint-dlg .mm-row button[type=submit]{background:#0b6477!important;color:#fff!important;border-color:#0b6477}
-      #ma-maint-dlg .mm-sw{flex-direction:row;align-items:center;gap:10px;font-size:1rem}`;
+      @media (max-width:720px){#ma-maint-pill{display:none}}`;
     document.head.appendChild(s);
   }
 
@@ -77,7 +65,7 @@
   function pill() {
     let p = document.getElementById("ma-maint-pill");
     const want = !!(C && C.isAdmin && state.on);
-    if (want && !p) { css(); p = document.createElement("button"); p.type = "button"; p.id = "ma-maint-pill"; p.textContent = "🚧 Site en travaux (visiteurs bloqués) · Gérer"; p.onclick = openDialog; document.body.appendChild(p); }
+    if (want && !p) { css(); p = document.createElement("button"); p.type = "button"; p.id = "ma-maint-pill"; p.textContent = "Site fermé aux visiteurs · Gérer"; p.onclick = () => { location.hash = "#/admin/travaux"; }; document.body.appendChild(p); }
     else if (!want && p) p.remove();
   }
 
@@ -85,12 +73,12 @@
     try { localStorage.setItem(KEY, JSON.stringify({ on: !!state.on, message: state.message, image: state.image })); } catch (e) { /* stockage ou API indisponible : sans effet */ }
     const admin = !!(C && C.isAdmin);
     if (admin) setAdminHint(true); else if (authDone && C && !C.user) setAdminHint(false);
-    if (!authDone && state.on) { pill(); syncBtn(); return; } // on attend de savoir si le visiteur est admin (l'écran de travaux en cache reste affiché)
+    if (!authDone && state.on) { pill(); return; } // on attend de savoir si le visiteur est admin (l'écran de travaux en cache reste affiché)
     if (state.on && !admin) {
       showOverlay();
       const n = document.getElementById("ma-maint-note"); if (n) n.hidden = !(C && C.user);
     } else hideOverlay();
-    pill(); syncBtn();
+    pill();
   }
 
   async function save(patch) {
@@ -101,42 +89,7 @@
     apply();
   }
 
-  function openDialog() {
-    if (!C || !C.isAdmin) return;
-    css();
-    const d = document.createElement("div"); d.id = "ma-maint-dlg";
-    d.innerHTML = `<form class="mm-card" novalidate>
-      <h3 style="margin:0">🚧 Mode travaux</h3>
-      <label class="mm-sw"><input type="checkbox" id="mm-on" ${state.on ? "checked" : ""}> Bloquer le site aux visiteurs</label>
-      <label>Message affiché<textarea id="mm-msg" rows="3" maxlength="400" placeholder="${esc(DEFAULT_MSG)}">${esc(state.message)}</textarea></label>
-      <label>Image (lien https, facultatif)<input type="url" id="mm-img" placeholder="https://…/travaux.jpg" value="${esc(state.image)}"></label>
-      <p class="mm-note" style="margin:0;font-size:.8rem">Toi (administrateur connecté) tu continues de voir le site normalement. Les visiteurs et les comptes non administrateurs voient la page de travaux avec un bouton « Connexion administrateur ».</p>
-      <div class="mm-row"><button type="button" data-x>Fermer</button><button type="submit">Enregistrer</button></div>
-    </form>`;
-    document.body.appendChild(d);
-    const close = () => d.remove();
-    d.addEventListener("click", (e) => { if (e.target === d || e.target.hasAttribute("data-x")) close(); });
-    d.querySelector("form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const img = d.querySelector("#mm-img").value.trim();
-      if (img && !okUrl(img)) { C.toast("Le lien de l'image doit commencer par https://", "err"); return; }
-      try {
-        await save({ on: d.querySelector("#mm-on").checked, message: d.querySelector("#mm-msg").value.trim(), image: img });
-        C.toast(state.on ? "Site en travaux : les visiteurs sont bloqués." : "Site rouvert à tous.", "ok");
-        close();
-      } catch (ex) { C.toast("Enregistrement impossible : " + (ex.message || ex), "err"); }
-    });
-  }
-
-  // bouton dans la page Administration (outils)
-  function syncBtn() {
-    const host = document.getElementById("admin-tools-slot");
-    let b = document.getElementById("ma-maint-btn");
-    if (!host) return;
-    if (!(C && C.isAdmin)) { if (b) b.remove(); return; }
-    if (!b) { css(); b = document.createElement("button"); b.type = "button"; b.id = "ma-maint-btn"; b.className = "cta-btn btn-ghost"; b.onclick = openDialog; host.insertAdjacentElement("afterend", b); }
-    b.textContent = state.on ? "🚧 Mode travaux : ACTIVÉ" : "🚧 Mode travaux";
-  }
+  window.MAMaint = { state: () => Object.assign({}, state), save, DEFAULT: DEFAULT_MSG };
 
   // affichage immédiat depuis le dernier état connu (évite d'entrevoir le site avant la lecture Firestore)
   try { const c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.on) { state = { on: true, message: c.message || "", image: c.image || "" }; if (!knownAdmin()) { document.addEventListener("DOMContentLoaded", () => { if (state.on && !(C && C.isAdmin)) showOverlay(); }); if (document.readyState !== "loading" && document.body) showOverlay(); } } } catch (e) { /* stockage ou API indisponible : sans effet */ }
@@ -152,7 +105,6 @@
     }, () => apply());
     Promise.resolve(C.authReady).then(() => { authDone = true; apply(); }, () => { authDone = true; apply(); });
     document.addEventListener("ma:auth", () => { authDone = true; setTimeout(apply, 50); });
-    document.addEventListener("ma:route", () => setTimeout(syncBtn, 200));
     apply();
   });
 })();
