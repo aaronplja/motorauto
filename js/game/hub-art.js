@@ -93,7 +93,7 @@
   const GIFT = {
     dust: '<path d="M7 4h10l4.500 6L12 20.500 2.500 10zM2.500 10h19M8.700 10L12 20M15.300 10L12 20M8.700 10l1.800-6M15.300 10l-1.800-6"/>',
     pack: '<path d="M5 3h11l3 2.500V21H8l-3-2.500zM5 7h14M5 17h14M9.500 12h5"/>',
-    pts: '<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200-5.600-3-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',
+    cosm: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.800" r="2.800"/><path d="M6.600 18.600c.9-2.700 2.900-4 5.400-4s4.500 1.300 5.400 4"/>',
     freeze: '<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.300 4.300L12 7l2.700-2.700M9.300 19.700L12 17l2.700 2.700M4 11l3.700-1L6.700 6.300M20 13l-3.700 1 1 3.700M20 11l-3.700-1 1-3.700M4 13l3.700 1-1 3.700"/>',
     card: '<path d="M5 3h11l3 2.500V21H8l-3-2.500z"/><path d="M12 7.800l1.300 2.700 3 .4-2.200 2.100.6 3-2.700-1.500-2.700 1.500.6-3-2.200-2.100 3-.4z"/>'
   };
@@ -106,7 +106,7 @@
   };
   const PIN = '<path class="wh-pin" d="M0 -124C-5 -134 -14 -142 -14 -152A14 14 0 0 1 14 -152C14 -142 5 -134 0 -124Z"/><circle class="wh-eye" cy="-152" r="4.600"/>';
   art.PIN = PIN;
-  art.roue = () => `<svg class="hub-art hub-art-wheel wh-svg" viewBox="-152 -170 304 176" style="aspect-ratio:304/176" aria-hidden="true" focusable="false">${art.wheel(["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"])}<g>${PIN}</g></svg>`;
+  art.roue = () => `<svg class="hub-art hub-art-wheel wh-svg" viewBox="-152 -170 304 176" style="aspect-ratio:304/176" aria-hidden="true" focusable="false">${art.wheel(["dust", "pack", "dust", "cosm", "dust", "freeze", "dust", "pack", "cosm", "card"])}<g>${PIN}</g></svg>`;
   /** Carte du jour : une carte face cachée */
   art.carteJour = () => svg(card(66, 62, -12, 1.22, "light") + card(96, 60, 6, 1.36, "main", P("M-17 -26H12L17 -21V26H-12L-17 21Z", "n lp") + O(0, 0, 13, "a-hot lp") + P("M-4.500 -3.500A4.500 4.500 0 1 1 1 1C0 1.500 0 2.400 0 3.500M0 7.500V7.700", "n lp")));
   /** Gel de série : la flamme de la série gardée dans un glaçon */
@@ -114,7 +114,7 @@
   /** Historique des packs : un pack et l'horloge */
   art.historique = () => svg(pack(62, 62, -8, 1.24, "main") + O(108, 72, 28, "a-hot l") + O(108, 72, 20, "a-paper") + P("M108 60V72L116 78", "n l lw"));
   /** Roue du jour en tuile : la même roue, entière et plus petite */
-  art.roueJour = () => svg(`<g class="wh-svg" transform="translate(84 64) scale(.35)">${art.wheel(["dust", "pack", "dust", "pts", "dust", "freeze", "dust", "pack", "pts", "card"])}<g>${PIN}</g></g>`);
+  art.roueJour = () => svg(`<g class="wh-svg" transform="translate(84 64) scale(.35)">${art.wheel(["dust", "pack", "dust", "cosm", "dust", "freeze", "dust", "pack", "cosm", "card"])}<g>${PIN}</g></g>`);
   art.taux = () => svg(R(36, 70, 24, 36, 5, "a-light l") + R(68, 48, 24, 58, 5, "a-mid l") + R(100, 24, 24, 82, 5, "a-main l") + ground(106, 24, 138) + pill(52, 34, 20, "hot", O(-6, -5, 3.4, "n lp") + O(6, 6, 3.4, "n lp") + P("M6 -9L-6 10", "n lp")));
   /** Fusion : des doublons donnent une carte plus rare */
   art.fusion = () => svg(card(30, 50, -10, .74, "light") + card(46, 74, 6, .74, "main") + P("M72 62H88M82 55L90 62L82 69", "n l lw") + card(122, 60, 0, 1.12, "hot", star(0, 0, 17, "a-paper l")));

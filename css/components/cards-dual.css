@@ -58,10 +58,6 @@
 .gd-chip.ic-Z { background: linear-gradient(135deg, #bff3ff, #f4d9ff 50%, #b8ffe9) !important; color: #16231c; text-shadow: none; }
 .gd-t { display: flex; flex-direction: column; min-width: 0; }
 .gd-t small { font-size: 12px; opacity: .75; }
-.gd-pips { display: flex; gap: 4px; min-width: 38px; }
-.gd-pips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(127,127,127,.35); }
-.gd-pips i.on { background: #9ec9ac; }
-
 
 /* fondu de la photo : l'image reste pleine, ses bords se fondent dans sa couleur dominante (--pc) pour s'intégrer à la carte */
 .tcg-dual .tcg-art::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -72,21 +68,14 @@
 
 /* Fusion simplifiée : une ligne par échelon */
 .fz2 { max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
-.fz2-intro, .fz2-note { margin: 0; font-size: 14px; line-height: 1.45; opacity: .85; }
-.fz2-step { border: 1px solid var(--stroke-line, rgba(127,127,127,.3)); background: var(--bg-surface, transparent); border-radius: 28px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-.fz2-step.ready { border-color: var(--accent); }
-.fz2-head { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 700; }
-.fz2-arrow { color: var(--accent); }
+
 .fz2-meter { display: flex; align-items: center; gap: 12px; }
 .fz2-dots { display: flex; gap: 6px; }
 .fz2-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(127,127,127,.3); }
 .fz2-dots i.on { background: var(--accent); }
 .fz2-meter small { opacity: .75; }
-.fz2-act { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Échanges : parcours en 3 étapes, sections claires */
-.fz2-count { margin-left: auto; font-size: .8rem; font-weight: 600; opacity: .7; }
-.fz2-none, .fz2-need { margin: 0; font-size: .85rem; opacity: .7; }
 
 .rt-pity { display: flex; flex-direction: column; gap: 10px; }
 .gd.rt h2 + p + .dr-grid, .gd.rt .dr-grid { grid-template-columns: 1fr; }

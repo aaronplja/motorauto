@@ -116,10 +116,6 @@ small:where(:not(.app-header *, .dock *)) { font-size: max(12px, .8em); }
 /* UI-206 : l'aperçu d'avatar réserve sa place avant le chargement de l'image */
 img[id*="avatar"], .avatar-preview img { aspect-ratio: 1 / 1; }
 
-/* UX-204 : bouton « Annuler » dans le toast */
-.toast.undo { align-items: center; justify-content: space-between; }
-.toast-undo { flex: none; min-height: 36px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
-.toast-undo:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 /* UX-205 : bandeau hors connexion (nouvel élément, ne touche ni l'en-tête ni la barre du bas) */
 #ma-offline { position: fixed; z-index: var(--z-offline); left: 50%; transform: translateX(-50%); top: calc(var(--safe-top, 0px) + 64px); max-width: min(92vw, 420px); padding: .45rem 1rem; border-radius: 999px; background: var(--bg-elevated); color: var(--color-ink); border: 1px solid var(--stroke-line); box-shadow: var(--shadow-pop); font-size: .82rem; pointer-events: none; }

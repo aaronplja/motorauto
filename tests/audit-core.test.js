@@ -116,7 +116,7 @@ ok("barre du haut : plus de bouton Nouveautés (elles sont dans les notification
   assert(/chip-gear/.test(h) && /is-gear/.test(nv), "roue crantée sur le bouton du compte");
   ["#/admin", "#/reglages", "#/contact"].forEach((x) => assert(nv.indexOf(x) >= 0, "entrée " + x));
   assert(nv.includes("#/garage/suivi"), "Suivi de ma voiture dans le menu");
-  assert(/row\("#\/communaute", "people", "Communauté"\)/.test(nv) , "Communauté dans le menu, plus dans le chat");
+  assert(/tile\("#\/communaute", "people", "Communauté"\)/.test(nv) , "Communauté dans le menu, plus dans le chat");
   assert(!/row\("#\/pilotes"/.test(nv), "plus de « Pilote » dans le menu (il est dans la barre du bas)");
   assert(/pub-cadres-btn/.test(read("js/social/profile-menu.js")) && /id="pub-cadres-btn"/.test(h) && !/artTile\("cadres"/.test(read("js/game/play.js")), "Cadres et titres : dans la roue crantée du profil");
   assert(["maint", "costs", "journal"].every((k) => new RegExp('data-ft="' + k + '"').test(h)), "suivi en trois onglets");
@@ -216,7 +216,7 @@ ok("accueil : bulles « stories » (voiture du jour, série, concours photo) à 
 });
 ok("ordinateur : barre du haut avec Pilote et Communauté distincts, bulles en forme de rotor", () => {
   const h = read("index.src.html"), rt = read("js/router.js"), st = read("css/components/stories.css");
-  assert(/href="#\/communaute" data-nav="communaute"/.test(h) && /href="#\/pilotes" data-nav="pilotes"/.test(h) && /const COMMU = /.test(rt));
+  assert(!/data-nav="communaute"/.test(h) && /<span>Profil<\/span>/.test(h) && /href="#\/pilotes" data-nav="pilotes"/.test(h));
   assert(/css\/components\/desktop\.css/.test(h) && /--rotor-ring/.test(st) && /rotate\(-6\)/.test(st) && /class="st-camera"/.test(read("js/home-stories.js")));
 });
 ok("ambiance : clair ou sombre, bulles rondes de base ou rotor, grand titre sur les pages principales", () => {
@@ -228,7 +228,7 @@ ok("ambiance : clair ou sombre, bulles rondes de base ou rotor, grand titre sur 
 ok("écrans pleins au thème, cadres du profil visibles, fiches PRO listées", () => {
   const c = read("css/components/harmony.css"), p = read("js/pro.js");
   assert(/html \.tcg-overlay:not\(\.bat\)[^{]*\{[^}]*var\(--bg-core\)/.test(c) && !/\.sty\b[^{]*\{[^}]*--bg-core/.test(c));
-  ["duo", "tri", "swap", "dash", "dot"].forEach((x) => assert(new RegExp("#public-profile-modal \\.pv3 \\.pro-avatar\\.cosm-f[^{]*\\.cfx-" + x).test(c), x));
+  ["duo", "tri", "swap", "dash", "dot"].forEach((x) => assert(new RegExp("\\.pfl-av > \\.profile-avatar\\.cosm-f[^{]*\\.cfx-" + x).test(c), x));
   assert(/if \(!C\.isAdmin\) q = q\.where\("status", "==", "published"\);\s*const s = await q\.limit\(ALL_MAX\)/.test(p) && /data-mp-all/.test(p));
 });
 ok("PRO : éditeur simplifié — une fiche par écran, texte collé, plusieurs voitures, sans étape « relu »", () => {

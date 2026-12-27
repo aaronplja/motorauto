@@ -56,52 +56,54 @@
   const tally = () => { const m = new Map(); votes.forEach((v) => m.set(v.entry, (m.get(v.entry) || 0) + 1)); return m; };
   const myVote = () => (C.user ? (votes.find((v) => v.uid === C.user.uid) || {}).entry || "" : "");
 
+  const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; }, heart = (on) => `<svg viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S3.500 15.600 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.200-8.500 11.200z"/></svg>`;
+  const left = (c) => { const e = endDate(c), d = e ? Math.ceil((e - Date.now()) / 86400000) : 0; return c.status !== "open" ? T("Terminé") : d > 1 ? `${d} ${T("jours restants")}` : d === 1 ? T("Dernier jour") : e ? T("Se termine aujourd'hui") : T("En cours"); };
   function heroHtml() {
-    const esc = C.esc, open = contest && contest.status === "open";
-    if (!contest) return `<div class="contest-hero off"><span class="contest-kicker">${esc(G.monthLabel(G.monthKey()))}</span><h3>Pas de concours en ce moment</h3><p class="lap-meta">Un thème, une photo par pilote, un vote de la communauté.</p>
-      ${C.isAdmin ? `<button type="button" class="cta-btn fill-btn mt" data-contest-open>Lancer le concours du mois</button>` : ""}</div>`;
-    const kick = contest.custom ? "Concours photo" : "Concours photo · " + G.monthLabel(contest.id);
-    return `<div class="contest-hero"><span class="contest-kicker">${esc(kick)}</span><h3>« ${esc(contest.theme)} »</h3>
-      ${contest.desc ? `<p class="contest-desc">${esc(contest.desc)}</p>` : ""}
-      <p class="lap-meta">${entries.length} participant${entries.length > 1 ? "s" : ""} · ${votes.length} vote${votes.length > 1 ? "s" : ""} · ${esc(endText(contest))}</p>
-      <p class="contest-prize">🏆 ${contest.prize ? esc(contest.prize) : "Le gagnant reçoit le badge <b>Photographe du mois</b> et une <b>carte spéciale</b> unique ; 2ᵉ et 3ᵉ gagnent des cristaux."}</p></div>`;
+    const esc = C.esc;
+    if (!contest) return `<section class="bq-w pj-hero ct-h"><div class="bq-wt"><small>${T("Concours photo")}</small><h3>${T("Pas de concours en ce moment")}</h3><p>${T("Un thème, une photo par pilote, un vote de la communauté.")}</p>${C.isAdmin ? `<div class="bq-wa"><button type="button" data-contest-open>Lancer le concours du mois</button></div>` : ""}</div>${art("commu")}</section>`;
+    return `<section class="bq-w pj-hero ct-h"><div class="bq-wt"><small>${T("Le thème")}</small><h3>${esc(contest.theme)}</h3>${contest.desc ? `<p>${esc(contest.desc)}</p>` : ""}<p><b>${entries.length}</b> ${T(entries.length > 1 ? "participants" : "participant")} · <b>${votes.length}</b> ${T(votes.length > 1 ? "votes" : "vote")}</p>${joinHtml()}</div>${art("commu")}</section>
+      <p class="ct-prize">${window.MAEmoji ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.MAEmoji.icon("trophy")}</svg>` : ""}<span>${contest.prize ? esc(contest.prize) : T("Le gagnant reçoit le succès « Photographe du mois » et une carte spéciale unique. Les 2e et 3e gagnent des cristaux.")}</span></p>`;
+  }
+  /** bouton de l'en-tête : participer, ou rien si la photo est déjà envoyée (elle est montrée juste en dessous) */
+  function joinHtml() {
+    if (contest.status !== "open" || (C.user && mine && mine.status !== "rejected")) return "";
+    return `<div class="bq-wa"><button type="button" class="on" ${C.user ? "data-contest-form" : 'data-action="open-auth"'}>${T(C.user ? "Participer" : "Me connecter pour participer")}</button></div>`;
   }
   const photosOf = (e) => (Array.isArray(e.photos) && e.photos.length ? e.photos : e.photo ? [e.photo] : []).slice(0, 3);
   function participation() {
-    const esc = C.esc;
-    if (!contest || contest.status !== "open") return "";
-    if (!C.user) return `<div class="contest-box"><b>Participe !</b> <button type="button" class="cta-btn fill-btn compact-btn" data-action="open-auth">Me connecter</button></div>`;
-    if (mine) {
-      const st = { pending: ["⏳ Ta photo est en attente de validation par la modération.", "pending"], approved: ["✅ Ta photo participe au concours. Bonne chance !", "approved"], rejected: ["❌ Ta photo n'a pas été retenue. Tu peux en envoyer une autre.", "rejected"] }[mine.status] || ["", ""];
-      return `<div class="contest-box ${st[1]}"><span>${st[0]}</span>${photosOf(mine).map((u) => `<img class="contest-thumb" src="${esc(C.safeUrl(u) || "")}" alt="Ta photo">`).join("")}<button type="button" class="cta-btn btn-ghost compact-btn" data-contest-del>Retirer ma photo</button></div>`;
-    }
-    if (!formOpen) return `<div class="contest-box"><span><b>Envoie ta plus belle photo</b> sur le thème du concours.</span><button type="button" class="cta-btn fill-btn compact-btn" data-contest-form>📸 Participer</button></div>`;
-    return `<form class="contest-box contest-form" id="contest-form" novalidate><div class="input-stack"><label for="ct-photo">Photos (jusqu'à 3 par participation)</label><input type="file" id="ct-photo" accept="image/*" multiple required></div>
-      <div class="input-stack"><label for="ct-car">Voiture</label><input type="text" id="ct-car" maxlength="80" placeholder="Ex. Peugeot 106 S16" required></div>
-      <div class="input-stack"><label for="ct-cap">Légende (facultatif)</label><input type="text" id="ct-cap" maxlength="100" placeholder="Une phrase sur ta photo"></div>
-      <p class="form-error" id="ct-err" role="alert"></p><div class="contest-actions"><button type="submit" class="cta-btn fill-btn" id="ct-send">Envoyer mes photos</button><button type="button" class="cta-btn btn-ghost" data-contest-cancel>Annuler</button></div>
-      <small class="lap-meta">Tes photos sont publiées tout de suite. Une participation = plusieurs photos, un seul vote par participation.</small></form>`;
+    const esc = C.esc; if (!contest || !C.user || !mine) return "";
+    const st = { pending: "En attente de validation par la modération.", approved: "Elle participe au concours. Bonne chance !", rejected: "Elle n'a pas été retenue. Tu peux en envoyer une autre." }[mine.status] || "";
+    return `<div class="ct-me"><div class="ct-th">${photosOf(mine).map((u) => `<img src="${esc(C.safeUrl(u) || "")}" alt="">`).join("")}</div><span><b>${T("Ta photo")}</b><small>${T(st)}</small></span>${contest.status === "open" ? `<button type="button" class="fx-chip" data-contest-del>${T("Retirer")}</button>` : ""}</div>`;
+  }
+  const field = (l, h) => `<label class="cl-f"><span>${T(l)}</span>${h}</label>`;
+  let win = null;
+  /** fenêtre « Participer » : photos avec aperçu, voiture, légende */
+  function formWin() {
+    formOpen = false; if (!contest || contest.status !== "open" || !C.requireLogin()) return;
+    win = window.MAShop.pop(T("Participer au concours"), `<h2>${T("Participer")}</h2><p class="bq-ab">${T("Le thème")} : <b>${C.esc(contest.theme)}</b></p><form class="ct-f" id="contest-form" novalidate><label class="ct-drop"><input type="file" id="ct-photo" accept="image/*" multiple><span class="ct-pv"></span><b>${T("Choisir des photos")}</b><small>${T("Jusqu'à 3 photos")}</small></label>
+      ${field("Voiture", `<input type="text" id="ct-car" maxlength="80" placeholder="${T("Ex. Peugeot 106 S16")}">`)}${field("Légende (facultatif)", `<input type="text" id="ct-cap" maxlength="100" placeholder="${T("Une phrase sur ta photo")}">`)}
+      <p class="cl-err" id="ct-err" role="alert"></p><button type="submit" class="cta-btn fill-btn" id="ct-send">${T("Envoyer mes photos")}</button></form>`, "wide cl-pop");
+    win.querySelector("#ct-photo").addEventListener("change", (e) => { const l = Array.from(e.target.files || []).filter((x) => /^image\//.test(x.type)).slice(0, 3), pv = win.querySelector(".ct-pv"); pv.innerHTML = ""; l.forEach((f) => { const i = new Image(); i.alt = ""; i.src = URL.createObjectURL(f); i.onload = () => URL.revokeObjectURL(i.src); pv.appendChild(i); }); pv.parentNode.classList.toggle("has", l.length > 0); });
   }
   function gallery() {
-    const esc = C.esc, t = tally(), mv = myVote(), open = contest && contest.status === "open";
+    if (!contest) return ""; const esc = C.esc, t = tally(), mv = myVote(), open = contest.status === "open";
     const list = entries.slice().sort((a, b) => (t.get(b.id) || 0) - (t.get(a.id) || 0) || tsMs(a.createdAt) - tsMs(b.createdAt));
-    if (!list.length) return contest ? `<div class="empty-note">Aucune photo validée pour l'instant : sois le premier !</div>` : "";
-    return `<h3 class="sec-title">Les photos en lice</h3><div class="contest-grid">${list.map((e) => {
-      const n = t.get(e.id) || 0, own = C.user && e.uid === C.user.uid, voted = mv === e.id;
-      return `<article class="photo-card ${voted ? "voted" : ""}"><button type="button" class="photo-open" data-photo="${esc(photosOf(e).join("|"))}" data-cap="${esc(e.caption || e.carName || "")}" aria-label="Agrandir la photo de ${esc(e.name)}"><img src="${esc(C.safeUrl(photosOf(e)[0]) || "")}" alt="${esc(e.caption || "Photo de " + e.name)}" loading="lazy" data-fallback="car">${photosOf(e).length > 1 ? `<span class="photo-count">📷 ${photosOf(e).length}</span>` : ""}</button>
-        <div class="photo-meta"><div><a href="#/pilote/${encodeURIComponent(e.uid)}"><b>${esc(e.name)}</b></a><small>${esc(e.carName || "")}</small></div>
-        ${open ? (own ? `<span class="vote-pill own">${n} ♥</span>` : `<button type="button" class="vote-btn ${voted ? "on" : ""}" data-vote="${esc(e.id)}" aria-pressed="${voted}" aria-label="${voted ? "Retirer mon vote" : "Voter pour cette photo"}">♥ <b>${n}</b></button>`) : `<span class="vote-pill">${n} ♥</span>`}</div>${e.caption ? `<p class="photo-cap">${esc(e.caption)}</p>` : ""}${C.user && !own ? `<button type="button" class="photo-flag" data-report="${esc(e.id)}" aria-label="Signaler cette participation" title="Signaler">⚑</button>` : ""}</article>`;
+    if (!list.length) return `<div class="empty-note"><b>${T("Aucune photo pour l'instant")}</b><span>${T("Sois le premier à participer !")}</span></div>`;
+    return `<div class="ct-g">${list.map((e, i) => {
+      const n = t.get(e.id) || 0, own = C.user && e.uid === C.user.uid, on = mv === e.id, ph = photosOf(e);
+      return `<article class="ct-c${on ? " voted" : ""}"><button type="button" class="ct-i" data-photo="${esc(ph.join("|"))}" data-cap="${esc(e.caption || e.carName || "")}" aria-label="${T("Agrandir la photo de")} ${esc(e.name)}"><img src="${esc(C.safeUrl(ph[0]) || "")}" alt="${esc(e.caption || "")}" loading="lazy" data-fallback="car">${n && i < 3 ? `<em>${i + 1}</em>` : ""}${ph.length > 1 ? `<i>${ph.length} ${T("photos")}</i>` : ""}</button>
+        <div class="ct-m"><span><b data-no-i18n>${esc(e.carName || e.name)}</b><small>${T("par")} <a href="#/pilote/${encodeURIComponent(e.uid)}" data-no-i18n>${esc(e.name)}</a></small></span>${open && !own ? `<button type="button" class="ct-v${on ? " on" : ""}" data-vote="${esc(e.id)}" aria-pressed="${on}" aria-label="${T(on ? "Retirer mon vote" : "Voter pour cette photo")}">${heart(on)}<b>${n}</b></button>` : `<span class="ct-v off">${heart(false)}<b>${n}</b></span>`}</div>${e.caption ? `<p data-no-i18n>${esc(e.caption)}</p>` : ""}${C.user && !own ? `<button type="button" class="ct-flag" data-report="${esc(e.id)}">${T("Signaler")}</button>` : ""}</article>`;
     }).join("")}</div>`;
   }
   function hall() {
-    if (!past.length) return "";
-    const esc = C.esc;
-    return `<h3 class="sec-title">Palmarès</h3><div class="hall">${past.map((c) => { const w = (c.results || [])[0]; return `<article class="hall-card"><span class="contest-kicker">${esc(G.monthLabel(c.id))}</span>${w && w.photo ? `<button type="button" class="photo-open" data-photo="${esc(w.photo)}" data-cap="${esc(c.theme)}"><img src="${esc(C.safeUrl(w.photo) || "")}" alt="Photo gagnante de ${esc(G.monthLabel(c.id))}" loading="lazy" data-fallback="car"></button>` : ""}<b>${w ? "🏆 " + esc(w.name) : "Pas de participant"}</b><small>« ${esc(c.theme)} »${w ? " · " + w.votes + " ♥" : ""}</small></article>`; }).join("")}</div>`;
+    if (!past.length) return ""; const esc = C.esc;
+    return `<h3 class="ct-h3">${T("Palmarès")}</h3><div class="ct-p">${past.map((c) => { const w = (c.results || [])[0]; return `<article>${w && w.photo ? `<button type="button" data-photo="${esc(w.photo)}" data-cap="${esc(c.theme)}" aria-label="${T("Agrandir la photo de")} ${esc(w.name)}"><img src="${esc(C.safeUrl(w.photo) || "")}" alt="" loading="lazy" data-fallback="car"></button>` : `<span class="ct-no"></span>`}<b data-no-i18n>${w ? esc(w.name) : T("Pas de participant")}</b><small>${esc(G.monthLabel(c.id))} · ${esc(c.theme)}</small></article>`; }).join("")}</div>`;
   }
   function render() {
     const root = document.getElementById("contest-root"); if (!root) return;
     if (!loadedAt) { root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
-    root.innerHTML = (err ? `<p class="tcg-alert">⚠ ${C.esc(err)}</p>` : "") + heroHtml() + participation() + gallery() + hall();
+    root.innerHTML = `<section class="bq-s ct"><header class="bq-h"><h2>${T("Concours photo")}</h2>${contest ? `<span class="bq-clock"><b>${left(contest)}</b></span>` : ""}</header>${err ? `<p class="tcg-alert">${C.esc(err)}</p>` : ""}${heroHtml()}${participation()}${gallery()}${hall()}</section>`;
+    if (formOpen) formWin();
   }
 
   async function submit(e) {
@@ -121,7 +123,7 @@
       }
       const photo = photos[0], p = C.profile || {};
       await C.db.collection("contest_entries").doc(month + "_" + C.user.uid).set({ contest: month, uid: C.user.uid, name: C.pilotName ? C.pilotName() : p.username || "Pilote", avatar: p.avatar || "", photo, photos, carName: car, caption: cap, status: "approved", createdAt: C.FieldValue.serverTimestamp() });
-      formOpen = false; C.toast("Participation publiée dans le concours 📸", "ok");
+      if (win) win.close(); C.toast(T("Participation publiée dans le concours."), "ok");
       await load(true);
     } catch (ex) { errEl.textContent = "Envoi impossible : " + (ex.code === "storage/unauthorized" ? "photo refusée par les règles Storage." : ex.message); busy = false; btn.disabled = false; btn.textContent = "Envoyer mes photos"; return; }
     busy = false; render();
@@ -175,12 +177,11 @@
     document.addEventListener("submit", (e) => { if (e.target.id === "contest-form") submit(e); });
     document.addEventListener("click", async (e) => {
       const t = e.target;
-      if (t.closest("[data-contest-form]")) { if (C.requireLogin()) { formOpen = true; render(); const el = document.getElementById("ct-photo"); if (el) el.focus(); } return; }
-      if (t.closest("[data-contest-cancel]")) { formOpen = false; render(); return; }
+      if (t.closest("[data-contest-form]")) { formWin(); return; }
       const v = t.closest("[data-vote]"); if (v) { vote(v.dataset.vote); return; }
       const rb = t.closest("[data-report]");
       if (rb && rb.closest("#contest-root")) { reportEntry(rb.dataset.report); return; }
-      const ph = t.closest("[data-photo]"); if (ph && ph.closest("#contest-root")) { lightbox(ph.dataset.photo, ph.dataset.cap); return; }
+      const ph = t.closest("[data-photo]"); if (ph && ph.closest("#contest-root, #cc-root")) { lightbox(ph.dataset.photo, ph.dataset.cap); return; }
       if (t.closest("[data-contest-del]") && mine && await window.MA.confirm("Retirer ta photo du concours ?", { ok: "Retirer" })) { try { await C.db.collection("contest_entries").doc(mine.id).delete(); mine = null; await load(true); render(); } catch (ex) { C.toast("Suppression impossible : " + ex.message, "err"); } return; }
       if (t.closest("[data-contest-open]")) { try { await window.MAGameAPI.call("adminContest", { action: "open" }); C.toast("Concours lancé.", "ok"); await load(true); render(); } catch (ex) { C.toast(ex.message, "err"); } }
     });

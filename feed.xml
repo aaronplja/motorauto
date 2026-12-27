@@ -5,12 +5,12 @@
   <link>https://motorauto.fr/#/nouveautes</link>
   <description>Les nouveautés du site MOTORAUTO : voitures, cartes, jeux, communauté.</description>
   <language>fr</language>
-  <lastBuildDate>Sat, 26 Dec 2026 09:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 09:00:00 GMT</lastBuildDate>
   <item>
     <title>Le nouveau MOTORAUTO est là</title>
     <link>https://motorauto.fr/#/nouveautes</link>
     <guid isPermaLink="false">s-2026-12-23</guid>
-    <pubDate>Sat, 26 Dec 2026 09:00:00 GMT</pubDate>
+    <pubDate>Sun, 27 Dec 2026 09:00:00 GMT</pubDate>
     <description>Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.
 
 ## Accueil
@@ -20,7 +20,9 @@
 - Ajoute des # dans tes posts : touche un mot, ou tape-le dans la recherche, pour voir tous les posts qui le contiennent.
 - Nouveau post « Sortie » : une date, une heure et un point sur une vraie carte, à ouvrir dans Google Maps, Waze ou Apple Plans. Tu choisis jusqu'à quand il reste affiché.
 - Nouveau post « Sondage » : 2 à 4 réponses, une durée de 1 h à 7 jours, et les pourcentages dès que tu as voté.
-- Notifications : la photo de profil des pilotes et de vrais emojis.
+- Commentaires avec photo ou GIF, sur les posts comme sur les fiches voiture.
+- « Nouveau post » refait : tous les types de posts en un coup d'œil.
+- Notifications refaites : non lues à part, rangées par jour, avec la photo de profil des pilotes.
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
 - Les photos apparaissent en fondu, une fois prêtes.
@@ -46,6 +48,7 @@
 - Chat entièrement refait : plus rapide, réponse en glissant un message, ❤️ en le touchant deux fois.
 - De vraies bulles de messages, avec leur queue du côté de celui qui écrit.
 - Partage un post, une story ou le résultat d'un pack en privé ou dans un canal.
+- Salons plus légers : la photo avec son cadre et le nom du pilote, sans les titres.
 - Trois points s'affichent quand un pilote est en train d'écrire.
 - Un nouveau message s'annonce en haut de l'écran, sur tout le site.
 - Bouton « Envoyer un message » sur le profil des pilotes.
@@ -59,6 +62,8 @@
 ## Style
 - Bleu pétrole ou neutre noir et blanc, chacun en clair ou en sombre.
 - Deux thèmes Néon, sur fond noir pur ou blanc : violet, bleu, vert ou rouge, avec une lumière douce, forte ou animée.
+- Menu latéral et recherche refaits : raccourcis, recherches récentes et résultats rangés.
+- Les messages du site s'affichent en haut, comme l'arrivée d'un message.
 - Barre du bas en 5 boutons, menu en haut à droite et version ordinateur refaite.
 - Toutes les illustrations et toutes les icônes redessinées dans un seul et même style : à chaque page son dessin, aux couleurs de ton thème.
 - Mêmes tuiles, mêmes boutons et mêmes animations d'ouverture et de fermeture partout : entre Cartes, Boutique et Plus, sur les filtres, les onglets et les grandes fenêtres du jeu.
@@ -69,10 +74,16 @@
 - Cadres et titres, réglages et suivi de ma voiture rangés plus clairement.
 - Liste des membres avec la bannière de chacun.
 - Les boutons retour ramènent à la page d'avant.
-- Profil allégé : il ne reste que l'essentiel sous la bio, et le titre et le cadre sont dans la bannière et autour de la photo.
+- Page du profil refaite : la bannière entière, la photo et son cadre posés dessus, puis le nom, le titre et tes chiffres bien lisibles.
+- Sans bannière, c'est la photo de profil qui s'affiche à la place.
 - Le grand bouton du profil (pack, roue, défis) garde toujours la bonne forme.
 
+## Clubs
+- Pages des clubs refaites : photo de profil, bannière, description et règles à personnaliser, avec l'équipe, le fil et le classement.
+- Créer un club se fait dans une fenêtre, en quelques secondes.
+
 ## PRO
+- Page MOTORAUTO PRO refaite, avec une recherche par voiture.
 - Création des fiches simplifiée : une fiche par écran, texte collé, plusieurs voitures à la fois.
 - Les abonnés PRO peuvent proposer leurs fiches : l'équipe les relit, puis les publie à leur nom.
 
@@ -83,11 +94,15 @@
 - Duel entièrement refait : choix des voitures dans une fenêtre, feu de départ, course animée et comparaison barre par barre.
 - Devine la voiture : nouvelle barre de difficulté, et ton choix n'est plus oublié à la connexion.
 - Page « Cartes » refaite : ta collection, tes cristaux et tes doublons en un coup d'œil, puis tes plus belles cartes. Page « Plus » refaite aussi : tes albums en cours et chaque rareté.
+- Albums, raretés, vitrine, fusion et « Comprendre les cartes » refaits, chacun avec ses explications.
+- Défis communautaires refaits : le thème, les participations à voter et le palmarès.
+- Fin d'un pack : les cartes s'ouvrent en éventail, ou côte à côte si tu préfères (Réglages › Ambiance).
 - Boutique : la carte du jour obtenue s'affiche sur son bouton.
 - Les pastilles rouges des défis et des succès sont au bon endroit.
 - Boutique entièrement refaite : tes cristaux, ce qui est gratuit aujourd'hui, les offres, puis tous les packs à trier par thème ou par pays. Un pack s'ouvre d'abord dans une fenêtre, avec ce qu'il te restera.
 - Ouverture des packs plus fluide : les cartes Prestige et Apex ne clignotent plus.
-- Roue du jour redessinée aux couleurs du site.
+- Roue du jour redessinée, avec 8 cadres et 8 titres qu'elle seule peut donner, à la place des points de saison.
+- Recycler un doublon à la main rapporte moins de cristaux (de 1 à 35).
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
 - Les mini-jeux s'appellent maintenant Entraînement.
 - Invitations et recherche de bataille dans une fenêtre au centre.

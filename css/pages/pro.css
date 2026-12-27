@@ -172,12 +172,9 @@
 }
 
 /* ---- page PRO unique : bandeau d'abonnement (avec accès) ---- */
-.mp-acct-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; padding: .8rem 1rem; margin: 0 0 1.1rem; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }
-.mp-acct-bar p { margin: 0; flex: 1 1 260px; min-width: 0; line-height: 1.45; font-size: .92rem; color: var(--color-secondary); }
-.mp-acct-bar .mp-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
-@media (max-width: 520px) { .mp-acct-bar { padding: .75rem .85rem; } .mp-acct-bar .mp-acts { width: 100%; } .mp-acct-bar .mp-acts .cta-btn { flex: 1 1 auto; } }
+
 /* fiches proposées par les abonnés */
-.mp-offer-btn, .mp-props { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 76px; margin: 0 0 1.1rem; padding: .9rem 1.2rem; border: 1px solid var(--stroke-line); border-radius: 24px; background: var(--bg-surface); color: var(--color-ink); font: inherit; text-align: left; box-shadow: var(--st-shadow); } .mp-offer-btn { cursor: pointer; } .mp-props[hidden] { display: none; }
-.mp-offer-btn span, .mp-props span { display: grid; gap: .2rem; min-width: 0; } .mp-offer-btn b, .mp-props b { font: 400 1.05rem/1.25 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; } .mp-offer-btn small, .mp-props small { color: var(--color-secondary); } .mp-offer-btn i { font: 400 1.8rem/1 system-ui, sans-serif; color: var(--accent-ink, var(--accent)); } .mp-props .cta-btn { flex: none; }
+.mp-props { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 76px; margin: 0 0 1.1rem; padding: .9rem 1.2rem; border: 1px solid var(--stroke-line); border-radius: 24px; background: var(--bg-surface); color: var(--color-ink); font: inherit; text-align: left; box-shadow: var(--st-shadow); } .mp-props[hidden] { display: none; }
+.mp-props span { display: grid; gap: .2rem; min-width: 0; } .mp-props b { font: 400 1.05rem/1.25 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; } .mp-props small { color: var(--color-secondary); } .mp-props .cta-btn { flex: none; }
 .mpa-n.hot { background: #e5383b; color: #fff; } html .mpa .mpa-tab.on .mpa-n.hot { background: #fff; color: #b3122e; } .mpa-why { margin: 0; padding: .7rem .9rem; border-radius: 14px; background: var(--bg-elevated); } .mp-refused { background: #b3122e; color: #fff; } .mpa-prev[hidden] { display: none; } .mpa-copy textarea { width: 100%; }
 body[data-pro-todo]:not([data-pro-todo="0"]) .me-row[href="#/pro"] .me-badge { background: #e5383b; color: #fff; }

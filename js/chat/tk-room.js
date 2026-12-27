@@ -95,7 +95,7 @@
       if (el === ref) ref = ref.nextElementSibling; else p.inner.insertBefore(el, ref); next.set(k, { el, html });
     }
     p.blocks.forEach((o, k) => { if (!next.has(k)) o.el.remove(); }); p.blocks = next; p.painted = true;
-    if (window.MACosm) window.MACosm.decorate(p.inner); if (window.MATitles && window.MATitles.paint) window.MATitles.paint(p.inner);
+    if (window.MACosm) window.MACosm.decorate(p.inner);
     if (up && mark) { const e = p.blocks.get(mark); if (e) { const d = e.el.getBoundingClientRect().top - y; if (Math.abs(d) > 1) p.el.scrollTop += d; } }
     if (cur && !up && p.el.scrollTop && !first) p.el.scrollTop = 0;   // on lisait le bas : on y reste collé
     if (!cur) return; const m = lastId && r.msgs.get(lastId[0]);

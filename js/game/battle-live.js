@@ -308,9 +308,11 @@
     if (toastEl && toastId === id) return;
     hideToast(); toastId = id;
     const el = document.createElement("div"); el.className = "bl-toast"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Invitation à une bataille");
-    el.innerHTML = `<div class="bl-toast-t"><b>⚔️ ${C.esc(b.names.a)} te défie !</b><small>Bataille de cartes · <span class="bl-toast-c"></span></small></div>
-      <div class="bl-toast-a"><button type="button" class="cta-btn fill-btn compact-btn" data-bt-do="accept">Accepter</button><button type="button" class="cta-btn btn-ghost compact-btn" data-bt-do="decline">Refuser</button></div>
-      <button type="button" class="bl-toast-x" data-bt-do="mute" title="Ne plus afficher ces alertes">Ne plus afficher</button>`;
+    const y = window.MA.topGap(); if (y) el.style.top = y + "px";
+    el.innerHTML = `<div class="bl-toast-t">${C.avatarImg("", "nb-av")}<span class="nb-t"><b>${C.esc(b.names.a)} te défie</b><span>Bataille de cartes · <span class="bl-toast-c"></span></span></span></div>
+      <div class="bl-toast-a"><button type="button" class="cta-btn fill-btn" data-bt-do="accept">Accepter</button><button type="button" class="cta-btn btn-ghost" data-bt-do="decline">Refuser</button></div>
+      <button type="button" class="bl-toast-x" data-bt-do="mute">Ne plus afficher</button>`;
+    if (window.MANotifBanner) window.MANotifBanner.pic(b.a).then((u) => { const i = el.querySelector(".nb-av"); if (u && i && C.safeUrl(u)) i.src = C.safeUrl(u); });
     document.body.appendChild(el); toastEl = el; requestAnimationFrame(() => el.classList.add("on"));
     const c = $(".bl-toast-c", el), upd = () => { const left = b.expiresAt - Date.now(); if (left <= 0) { hideToast(); return; } c.textContent = fmtT(left); toastTimer = setTimeout(upd, 1000); };
     upd();

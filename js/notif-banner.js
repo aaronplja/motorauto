@@ -13,7 +13,6 @@
     pics.set(uid, u || ""); return u || "";
   }
   const useless = (n) => { const de = document.documentElement; return document.hidden || de.classList.contains("sty-on") || (n.type === "dm" && de.classList.contains("on-chat") && (!de.classList.contains("chat-conv") || matchMedia("(min-width: 1000px)").matches)); };
-  function top() { const h = document.querySelector(".app-header"), r = h && h.getBoundingClientRect(); return r && r.height && r.bottom > 20 && !document.documentElement.classList.contains("chat-conv") ? Math.round(r.bottom + 8) : 0; }
   function hide(way) { clearTimeout(timer); if (!el) return; const e = el; el = null; cur = ""; e.classList.add(way || "bye"); setTimeout(() => e.remove(), 320); }
   function arm() { clearTimeout(timer); timer = setTimeout(hide, LIFE); }
   async function show(n, label, go) {
@@ -21,7 +20,7 @@
     const dm = n.type === "dm", inner = `${sys ? `<span class="nb-av sys">${window.MA.LOGO}</span>` : C.avatarImg(src, "nb-av")}<span class="nb-t"><b${dm ? " data-no-i18n" : ""}>${esc(dm ? n.from || "Pilote" : label)}</b>${n.text ? `<span data-no-i18n>${esc(n.text)}</span>` : ""}</span>${dm ? `<em>${T("Répondre")}</em>` : ""}`;
     if (el && cur === n.type + n.fromUid) { el.querySelector(".nb-b").innerHTML = inner; el.classList.remove("again"); void el.offsetWidth; el.classList.add("again"); arm(); return; }
     if (el) { el.remove(); el = null; }
-    cur = n.type + n.fromUid; el = document.createElement("div"); el.className = "nb"; el.setAttribute("role", "status"); el.dataset.noIcons = ""; el.dataset.noicons = ""; const y = top(); if (y) el.style.top = y + "px"; else el.classList.add("edge");
+    cur = n.type + n.fromUid; el = document.createElement("div"); el.className = "nb"; el.setAttribute("role", "status"); el.dataset.noIcons = ""; el.dataset.noicons = ""; const y = window.MA.topGap(); if (y) el.style.top = y + "px"; else el.classList.add("edge");
     el.innerHTML = `<button type="button" class="nb-b">${inner}</button>`; document.body.appendChild(el); touch(el); arm();
   }
   function touch(e) {

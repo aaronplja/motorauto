@@ -57,7 +57,6 @@
   #mobile-touch-bar .touch-dot { position: absolute; top: 9px; right: calc(50% - 18px); }
   #mobile-touch-bar .touch-bar-item.active .touch-dot { transform: translateY(-6px); }
   @media (max-width: 350px) { #mobile-touch-bar .touch-bar-item { font-size: .54rem; letter-spacing: -.01em; } }
-  #toast-region { bottom: calc(var(--bar-h) + var(--safe-bottom, 0px) + 18px) !important; }
   .to-top { bottom: calc(var(--bar-h) + var(--safe-bottom, 0px) + 18px) !important; }
 }
 @media (min-width: 1000px) { #mobile-touch-bar { display: none !important; } }

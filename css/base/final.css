@@ -22,13 +22,11 @@
 @keyframes trDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 
 /* ---- transitions communes (boutons, cartes, onglets, tuiles, feuilles) ---- */
-.cta-btn,.chip,.seg-btn,.page-tab,.pro-tab,.hub-tile,.play-tile,.cg-album,.badge-tile,.ssn-tier,.mk-card,.comm-card,.club-card,.event-card{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s,color .2s,opacity .2s}
-.cta-btn:active,.chip:active,.hub-tile:active,.play-tile:active,.cg-album:active,.page-tab:active{transform:scale(.97)}
-@media (hover:hover){.hub-tile:hover,.play-tile:hover,.cg-album:hover{transform:translateY(-2px)}}
+.cta-btn,.chip,.seg-btn,.page-tab,.pro-tab,.hub-tile,.play-tile,.badge-tile,.ssn-tier,.mk-card,.comm-card,.club-card,.event-card {transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s,color .2s,opacity .2s}
+.cta-btn:active,.chip:active,.hub-tile:active,.play-tile:active,.page-tab:active {transform:scale(.97)}
+@media (hover:hover){.hub-tile:hover,.play-tile:hover {transform:translateY(-2px)}}
 .tab-panel:not([hidden]){animation:panelIn .28s cubic-bezier(.2,.8,.2,1) both}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.toast,.toast-item{animation:toastIn .3s cubic-bezier(.2,.8,.2,1) both}
-@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 .tcg-overlay.on{animation:ovin .25s cubic-bezier(.2,.8,.2,1) both}
 :focus-visible{outline:2px solid var(--accent,#ff4d2e);outline-offset:2px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -37,10 +35,7 @@
 .cg-bh{flex-direction:column;align-items:flex-start;gap:.2rem}
 .cg-bh .cta-btn{margin-left:0;align-self:flex-start}
 .cg-sub{flex:none;width:100%}
-.cg-seg{justify-self:stretch;display:flex;flex-wrap:wrap;gap:.45rem;width:100%}
-.cg-seg button{min-width:0;white-space:nowrap}
-.ab2 .ab-top b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2}
-.ab2 .ab-top{align-items:flex-start}
+
 @media (min-width:720px){.cg-bh{flex-direction:row;align-items:baseline}.cg-bh .cta-btn{margin-left:auto}.cg-sub{flex:1 1 160px;width:auto}}
 
 /* carte des sorties : onglet « Carte » = la carte seule, filtres compacts sur une ligne défilante */

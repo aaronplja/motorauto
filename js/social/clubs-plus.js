@@ -3,9 +3,8 @@
  */
 (function () {
   "use strict";
-  let C = null, busy = false, tab = "xp", timer = 0;
-  const ms = (t) => (t && t.toMillis ? t.toMillis() : Number(t) || 0);
-  const staff = (club) => !!C.user && (C.isAdmin || club.ownerUid === C.user.uid || club.viceUid === C.user.uid);
+  let C = null, busy = 0, tab = "xp";
+  const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x);
 
   async function rankRows(id) {
     const members = window.MAClubs.membersOf(id), uids = members.map((m) => m.uid), nameOf = new Map(members.map((m) => [m.uid, m.name]));
@@ -24,26 +23,17 @@
     mine.filter((l) => (l.trackKey || l.track) === top[0]).forEach((l) => { const c = best.get(l.pilotUid); if (!c || l.chronoMs < c.chronoMs) best.set(l.pilotUid, l); });
     return Array.from(best.values()).sort((a, b) => a.chronoMs - b.chronoMs).map((l) => ({ n: nameOf.get(l.pilotUid) || l.pilot, uid: l.pilotUid, v: l.chrono, u: l.track, raw: true }));
   }
+  const TABS = [["xp", "XP"], ["cards", "Cartes"], ["laps", "Chronos"]];
   async function render() {
-    const root = document.getElementById("club-root"), id = window.MAClubs && window.MAClubs.current(); if (!root || !id || document.getElementById("club-plus")) return;
-    const club = window.MAClubs.club(id); if (!club) return;
-    const box = document.createElement("section"); box.id = "club-plus"; box.className = "club-plus"; box.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
-    const head = root.querySelector(".club-head"); head ? head.insertAdjacentElement("afterend", box) : root.prepend(box);
-    const esc = C.esc, mem = window.MAClubs.isMemberOf(id);
-    const rows = await rankRows(id).catch(() => []);
-    const unit = { xp: "XP", cards: "cartes", laps: "" };
-    box.innerHTML = `<h3 class="panel-section-title">🏆 Classement du club</h3>
-      <div class="a11y-row seg-mini" role="tablist"><button type="button" data-cr="xp" aria-pressed="${tab === "xp"}">XP</button><button type="button" data-cr="cards" aria-pressed="${tab === "cards"}">Cartes</button><button type="button" data-cr="laps" aria-pressed="${tab === "laps"}">Chronos</button></div>
-      <ol class="club-rank">${rows.length ? rows.slice(0, 10).map((r, i) => `<li><span class="rk">${i + 1}</span><a href="#/pilote/${encodeURIComponent(r.uid)}">${esc(r.n || "Pilote")}</a><b>${esc(String(r.raw ? r.v : Number(r.v).toLocaleString("fr-FR")))}</b><small>${esc(r.raw ? r.u : unit[tab])}</small></li>`).join("") : `<li class="lap-meta">Pas encore de données.</li>`}</ol>`;
+    const box = document.getElementById("club-rankbox"), id = window.MAClubs && window.MAClubs.current(); if (!box || !id) return; const my = ++busy, esc = C.esc;
+    const rows = await rankRows(id).catch(() => []); if (my !== busy || !box.isConnected) return;
+    const av = new Map(window.MAClubs.membersOf(id).map((m) => [m.uid, m.avatar]));
+    box.innerHTML = `<section class="bq-s"><header class="bq-h"><h2>${T("Classement")}</h2></header><div class="fx-quick" role="group" aria-label="${T("Classement")}">${TABS.map(([k, l]) => `<button type="button" class="fx-chip${tab === k ? " on" : ""}" data-cr="${k}" aria-pressed="${tab === k}">${T(l)}</button>`).join("")}</div>
+      ${rows.length ? `<ol class="cl-card cl-rk">${rows.slice(0, 10).map((r, i) => `<li><a class="cl-m" href="#/pilote/${encodeURIComponent(r.uid)}"><i>${i + 1}</i>${C.avatarImg(av.get(r.uid), "cl-av")}<span><b data-no-i18n>${esc(r.n || "Pilote")}</b>${r.raw ? `<small data-no-i18n>${esc(r.u)}</small>` : ""}</span><em>${esc(r.raw ? r.v : Number(r.v).toLocaleString("fr-FR"))}${tab === "xp" ? " XP" : ""}</em></a></li>`).join("")}</ol>` : `<p class="pj-lead">${T("Pas encore de données.")}</p>`}</section>`;
   }
-  const refresh = () => { const b = document.getElementById("club-plus"); if (b) b.remove(); render(); };
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    const obs = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(render, 150); });
-    const watch = () => { const r = document.getElementById("club-root"); if (r && !r._plusObs) { r._plusObs = true; obs.observe(r, { childList: true }); } };
-    watch(); window.addEventListener("hashchange", () => setTimeout(watch, 200)); setInterval(() => { if (!document.hidden && /^clubs?$/.test(document.body.dataset.page || "")) watch(); }, 2000);
-    document.addEventListener("click", async (e) => {
-      const cr = e.target.closest("[data-cr]"); if (cr) { tab = cr.dataset.cr; refresh(); }
-    });
+    document.addEventListener("ma:club", render);
+    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-cr]"); if (b) { tab = b.dataset.cr; render(); } });
   });
 })();

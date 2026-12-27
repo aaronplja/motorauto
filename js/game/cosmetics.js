@@ -74,7 +74,7 @@
     const cosm = (doc && doc.cosm) || [], mine = get(uid);
     if (def.src === "level") return levelN(uid) >= def.v;
     if (def.src === "badge") { try { return window.MAGame.earned(uid).indexOf(def.v) >= 0; } catch (_) { return false; } }
-    if (def.src === "tier" || def.src === "quest" || def.src === "clash") return cosm.indexOf(kind + ":" + id) >= 0;
+    if (def.src === "tier" || def.src === "quest" || def.src === "clash" || def.src === "wheel") return cosm.indexOf(kind + ":" + id) >= 0;
     if (def.src === "mile") return !!window.MAMiles && window.MAMiles.val(def.fam, uid, doc) >= def.v;
     if (def.src === "top") return (Number(mine.top) || 99) <= def.v;
     const bt = (doc && doc.bt) || {};
@@ -86,6 +86,7 @@
   }
   function req(kind, id) {
     const d = (kind === "f" ? G.FRAMES : G.TITLES)[id];
+    if (d.src === "wheel") return "À gagner à la roue du jour";
     return d.src === "bwin" ? `${d.v} victoires en bataille contre l'IA` : d.src === "bflaw" ? "Gagner une bataille 5-0" : d.src === "bbest" ? `${d.v} victoires de suite en bataille` : d.src === "bgiant" ? "Battre une Épique ou une Légendaire avec une Commune" : d.src === "level" ? `Niveau ${d.v}` : d.src === "badge" ? `Succès « ${badgeName(d.v)} »` : d.src === "mile" && window.MAMiles ? window.MAMiles.ask(d.fam, d.v) : d.src === "tier" ? "Ancien palier du pass de saison (ne se gagne plus)" : d.src === "quest" ? "Terminer la chaîne de quêtes de saison" : d.src === "clash" ? "Faire gagner ton club au défi de la semaine" : `Top ${d.v} du classement des pilotes`;
   }
   /** progression vers un cosmétique : { cur, goal } quand elle se mesure, sinon null */

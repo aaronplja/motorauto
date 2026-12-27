@@ -148,12 +148,10 @@
     }
   }
 
-  const COMMU = ["community", "commcar", "club", "clubs", "leaderboard", "circuit", "market"];
   function setActiveNav(name, tab) {
     const key = name === "play" && tab === "cadres" ? "pilotes" : NAV_OF[name] || "";   // « Cadres et titres » s'ouvre depuis le profil
-    const top = COMMU.includes(name) ? "communaute" : key;   // barre du haut (ordinateur) : Communauté et Pilote sont deux entrées distinctes
     document.querySelectorAll(".desktop-navigation .nav-link").forEach((l) => {
-      const on = l.dataset.nav === top;
+      const on = l.dataset.nav === key;
       l.classList.toggle("active", on);
       if (on) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
     });
@@ -192,7 +190,7 @@
   };
   const me = () => { try { const c = window.MAApp && window.MAApp.ctx ? window.MAApp.ctx() : null; return c && c.user ? c.user.uid : ""; } catch (_) { return ""; } };
   function headOf(r) {
-    if (r.name === "pilot") return back("Pilote", r.params.uid && r.params.uid === me() ? "" : "/communaute/pilotes");
+    if (r.name === "pilot") return back("Profil", r.params.uid && r.params.uid === me() ? "" : "/communaute/pilotes");
     return (TAB_HEADS[r.name] && TAB_HEADS[r.name][r.params.tab]) || HEADS[r.name] || null;
   }
   function renderHead(pageEl, route) {

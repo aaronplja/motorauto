@@ -30,5 +30,5 @@ ok("images : la liste des fichiers présents (img-index) existe et les fiches g�
   assert(read("index.src.html").indexOf("js/data/img-index.js") < read("index.src.html").indexOf("js/data/data.js"), "la liste doit se charger avant les données");
 });
 ok("boucles : en onglet masqué, bannière, clubs et pack du jour ne travaillent plus (lot 1)", () => {
-  assert(/document\.hidden/.test(read("js/social/profile-banner.js")) && /!document\.hidden/.test(read("js/social/clubs-plus.js")) && /!document\.hidden/.test(read("js/game/fab-pack.js")));
+  assert(/document\.hidden/.test(read("js/social/profile-banner.js")) && !/setInterval/.test(read("js/social/clubs-plus.js")) && /!document\.hidden/.test(read("js/game/fab-pack.js")));
 });

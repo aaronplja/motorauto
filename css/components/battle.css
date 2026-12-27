@@ -153,7 +153,6 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bat .dk-t small { font-size: .7rem; color: var(--color-muted); }
 .bat .dk-t.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 /* notification d'invitation */
-.bl-toast { border-radius: 22px; }
 
 /* ---------- préparation (partie libre, défi du jour, deck, arène) ---------- */
 .bts { display: grid; gap: 18px; min-width: 0; padding-bottom: .4rem; color: var(--color-ink); text-align: left; }

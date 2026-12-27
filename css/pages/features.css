@@ -104,10 +104,7 @@
 .mini-list { display: grid; gap: .4rem; }
 /* clubs, annonces */
 .community-links { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; } .community-links .chip { text-decoration: none; }
-.club-ico { font-size: 1.3rem; } .clubs-rank { list-style: none; padding: 0; margin: 1rem 0; }
-.club-new { margin-top: 1.5rem; padding: 1rem; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line, transparent); } .club-new h3 { margin-top: 0; }
-.club-head { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; } .club-head .stats-ribbon { flex: 1 1 320px; }
-.club-cols { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); } @media (max-width: 800px) { .club-cols { grid-template-columns: 1fr; } }
+
 .club-post-form { display: grid; gap: .5rem; margin-bottom: .8rem; } .club-post-form textarea, .mk-form textarea { width: 100%; padding: .6rem .8rem; border-radius: 12px; border: 1px solid var(--stroke-line, rgba(255,255,255,.15)); background: var(--bg-surface); color: inherit; font: inherit; resize: vertical; }
 .club-cars { display: flex; gap: .4rem; flex-wrap: wrap; } .club-cars .chip { text-decoration: none; }
 .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .8rem; margin-top: 1rem; }
@@ -145,13 +142,7 @@
 .circ-edit { margin: 1rem 0; } .paste-import { margin: .8rem 0; } .paste-import textarea { width: 100%; margin: .5rem 0; padding: .6rem; border-radius: 12px; border: 1px solid var(--stroke-line, rgba(255,255,255,.15)); background: var(--bg-surface); color: inherit; font: .8rem monospace; }
 
 /* Clubs : annonces et règles */
-.club-info { display: grid; gap: .8rem; margin: 0 0 1rem; }
-@media (min-width: 800px) { .club-info:has(.club-ann) { grid-template-columns: 1fr 1fr; } }
-.club-ann, .club-rules { padding: .9rem 1rem; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }
-.club-ann { border-color: color-mix(in srgb, var(--accent) 45%, var(--stroke-line)); }
-.club-ann p { margin: .35rem 0; font-size: .9rem; } .club-rules-t { margin: .3rem 0 0; font-size: .9rem; line-height: 1.5; }
-.club-rules-edit { margin-top: .6rem; } .club-rules-edit summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--accent); min-height: 32px; }
-.club-rules-edit textarea { width: 100%; margin: .4rem 0; }
+
 
 .cmp-share { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 .8rem; }
 

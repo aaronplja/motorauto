@@ -69,7 +69,6 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 }
 
 /* texte discret : la couleur « muted » (relevée par thème) porte déjà la hiérarchie — on n'y ajoute pas d'opacité */
-.cg-album :is(small, .ab-foot) { opacity: 1; }
 
 /* ===== Mobile : les fenêtres sont des feuilles du bas (angles arrondis en haut seulement, collées au bord) ===== */
 @media (max-width: 720px) {
@@ -84,7 +83,7 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 
 /* ===== Mobile : cartes de jeu 2 par ligne (au lieu de 3) ===== */
 @media (max-width: 639px) {
-  .cg .tcg-grid, .cg-album-grid, .cg-pshow, .cg-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem .7rem; }
+  .cg .tcg-grid, .cg-album-grid, .cg-pshow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem .7rem; }
   .cg .tcg-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
   .tcg-flips { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.6rem .8rem !important; }
 }

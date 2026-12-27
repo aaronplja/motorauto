@@ -37,25 +37,26 @@
     const c = ctx(), user = c.user, p = c.profile || {};
     const unread = window.MA && MA.unread ? MA.unread.count() : 0;
     const av = window.MA && MA.safeUrl ? MA.safeUrl(p.avatar) : "";
+    const cover = window.MA && MA.safeUrl ? MA.safeUrl(p.carPhoto) || av : "", badge = (n) => (n ? `<span class="me-badge">${n}</span>` : "");
     const head = user
-      ? `<a class="me-card" href="#/pilotes" data-me="close-link" aria-label="Voir mon profil"><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Pilote connecté"}</small></div></a>`
-      : `<div class="me-card guest"><div class="me-who"><b>Bienvenue sur MOTORAUTO</b><small>Connecte-toi pour ton garage, tes cartes et le salon.</small></div><button type="button" class="cta-btn me-login" data-me="login">Connexion</button></div>`;
+      ? `<a class="me-card" href="#/pilotes" data-me="close-link" aria-label="Voir mon profil"><i class="me-cover" aria-hidden="true">${cover ? `<img src="${esc(cover)}" alt="">` : ""}</i><span class="me-avatar">${av ? `<img src="${esc(av)}" alt="" data-fallback="avatar">` : ico("user")}</span><div class="me-who"><b>${esc(p.username || user.displayName || "Pilote")}</b><small>${c.isAdmin ? "Administrateur" : "Voir mon profil"}</small></div></a>`
+      : `<div class="me-card guest"><i class="me-cover" aria-hidden="true"></i><div class="me-who"><b>Bienvenue sur MOTORAUTO</b><small>Connecte-toi pour ton garage, tes cartes et le chat.</small></div><button type="button" class="cta-btn me-login" data-me="login">Connexion</button></div>`;
+    const tile = (href, icon, label) => `<a class="me-row me-tile" href="${href}"><span class="me-ico">${ico(icon)}</span><span class="me-label">${label}</span></a>`, pro = c.isAdmin && Number(document.body.dataset.proTodo) ? Number(document.body.dataset.proTodo) : 0, g = $("guide-btn");
     const rows = [
-      row("#/pro", "star", "MOTORAUTO PRO", '<span class="me-badge">PRO' + (c.isAdmin && Number(document.body.dataset.proTodo) ? " · " + Number(document.body.dataset.proTodo) : "") + '</span>'),
-      user ? row("#/garage/suivi", "car", "Suivi de ma voiture") : "",
-      row("#/communaute", "people", "Communauté"),
-      c.isAdmin ? row("#/admin", "shield", "Administration", (window.MAAdminTodo && MAAdminTodo.count() ? `<span class="me-badge">${MAAdminTodo.count()}</span>` : "")) : "",
-      (() => { const g = $("guide-btn"); return g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : ""; })(),
+      c.isAdmin ? row("#/admin", "shield", "Administration", badge(window.MAAdminTodo && MAAdminTodo.count())) : "",
       user ? "" : btnRow("theme", "sun", "Ambiance visuelle"),   // connecté : dans Réglages (la page Réglages demande un compte)
       row("#/reglages", "cog", "Réglages", "", 'data-me-link'),
-      window.MADons && window.MADons.visible() ? row("#/dons", "heart", "Faire un don") : "",
-      row("#/contact", "mail", "Contact")
+      g && !g.hidden ? btnRow("guide", "help", "Aide de cette page") : "",
+      row("#/contact", "mail", "Contact"),
+      window.MADons && window.MADons.visible() ? row("#/dons", "heart", "Faire un don") : ""
     ].join("");
     return `
-      <div class="me-sheet" role="dialog" aria-modal="true" aria-label="Réglages et compte">
+      <div class="me-sheet" role="dialog" aria-modal="true" aria-label="Menu">
         <span class="me-grip" aria-hidden="true"></span>
         <button type="button" class="me-close" data-me="close" aria-label="Fermer">&times;</button>
         ${head}
+        <a class="me-row me-pro" href="#/pro"><span class="me-label"><b>MOTORAUTO PRO</b><small>Les modifications, voiture par voiture.</small></span><span class="me-badge">PRO${pro ? " · " + pro : ""}</span></a>
+        <div class="me-tiles">${tile("#/communaute", "people", "Communauté")}${tile("#/clubs", "shield", "Clubs")}${user ? tile("#/garage/suivi", "car", "Suivi de ma voiture") : tile("#/catalogue", "car", "Catalogue")}${tile("#/nouveautes", "news", "Nouveautés")}</div>
         <div class="me-group">${rows}</div>
       </div>`;
   }

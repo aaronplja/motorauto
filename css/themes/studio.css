@@ -55,7 +55,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .chip[aria-pressed="true"]:where(:not(.app-header *, .dock *)) { background: var(--color-ink); color: var(--bg-core); border-color: transparent; }
 .status-tag-verified:where(:not(.app-header *, .dock *)) { display: inline-block; padding: 0; margin-bottom: .55rem; background: none; border: 0; border-radius: 0; font-family: var(--font-sans); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .empty-note:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-md); background: var(--st-soft); border: 1px dashed var(--st-line-2); color: var(--color-secondary); }
-.toast:where(:not(.app-header *, .dock *)) { border-radius: 16px; border: 1px solid var(--st-line); background: color-mix(in srgb, var(--bg-elevated) 88%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--st-shadow-up); }
 /* ------------------------------------------------------------------ titres de pages et onglets */
 .page-head:where(:not(.app-header *, .dock *)) { margin-bottom: 1.4rem; align-items: flex-end; }
 .page-title:where(:not(.app-header *, .dock *)) { font-size: clamp(2.1rem, 6.4vw, 3.6rem); font-weight: 800; line-height: 1.04; letter-spacing: -.04em; margin: 0 0 .35rem; }
@@ -68,7 +67,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .page-wrap:where(:not(.app-header *, .dock *)) { padding-top: clamp(1.4rem, 4vw, 2.6rem); padding-bottom: 3rem; }
 /* ------------------------------------------------------------------ cartes de contenu */
 .comm-card:where(:not(.app-header *, .dock *)),
-.feed-item:where(:not(.app-header *, .dock *)),
 .panel:where(:not(.app-header *, .dock *)),
 .stat-card:where(:not(.app-header *, .dock *)),
 .dash-card:where(:not(.app-header *, .dock *)),
@@ -168,7 +166,7 @@ h3:where(:not(.app-header *, .dock *)),
 h4:where(:not(.app-header *, .dock *)) { text-transform: none !important; }
 
 /* Polices du style Studio : toutes les pages et fenêtres, jamais la barre haute ni la navigation */
-#page-main, .modal-layer, .site-footer, .toast { --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; --font-tech: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+#page-main, .modal-layer, .site-footer { --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; --font-tech: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
 #page-main, .modal-layer { font-family: var(--font-sans); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
 
 /* Liste des pilotes : même carte que la liste du fil */

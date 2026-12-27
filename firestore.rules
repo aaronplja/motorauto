@@ -617,11 +617,17 @@ service cloud.firestore {
       allow read, delete: if false;
     }
 
+    // --- Photo ou GIF d'un commentaire : adresse du stockage du site ; sans photo, le texte est obligatoire
+    function comImgOk(d) {
+      return 'img' in d
+        ? d.img is string && d.img.size() <= 600 && d.img.matches('https://firebasestorage.googleapis.com/.*')
+        : d.text.size() >= 1;
+    }
     // --- Commentaires sur les fiches et les voitures de pilotes
     match /comments/{cid} {
       allow read: if true;
       allow create: if signedIn() && notMuted()
-        && request.resource.data.keys().hasOnly(['kind', 'target', 'uid', 'pilot', 'avatar', 'text', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['kind', 'target', 'uid', 'pilot', 'avatar', 'text', 'createdAt', 'img'])
         && request.resource.data.kind in ['cat', 'com', 'feed']
         && (request.resource.data.kind == 'feed' ? feedRateOk() : rateOkS(3))
         && request.resource.data.uid == request.auth.uid
@@ -629,7 +635,7 @@ service cloud.firestore {
         && request.resource.data.pilot is string && request.resource.data.pilot.size() <= 40
         && request.resource.data.get('avatar', '').size() <= 500
         && request.resource.data.text is string
-        && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && request.resource.data.text.size() <= 500 && comImgOk(request.resource.data)
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
@@ -872,14 +878,14 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && notMuted() && rateOkS(5)
         && cid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'uid', 'name', 'avatar', 'text', 'createdAt', 'parent'])
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'uid', 'name', 'avatar', 'text', 'createdAt', 'parent', 'img'])
         && (!('parent' in request.resource.data)
           || (request.resource.data.parent is string && request.resource.data.parent.matches('^[0-9]{13}_[a-z0-9]{8}$')
             && get(comDoc(request.resource.data.parent)).data.post == request.resource.data.post))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.get('avatar', '') is string && request.resource.data.get('avatar', '').size() <= 500
-        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500 && comImgOk(request.resource.data)
         && request.resource.data.createdAt == request.time
         && request.resource.data.post is string
         && request.resource.data.owner == get(postDoc(request.resource.data.post)).data.uid
@@ -1394,7 +1400,7 @@ service cloud.firestore {
       // le président active le canal, nomme un modérateur (viceUid) et rédige les règles ; le modérateur ne peut modifier que les règles
       allow update: if signedIn()
         && ((resource.data.ownerUid == request.auth.uid
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chatEnabled', 'chatName', 'viceUid', 'viceName', 'rules', 'image', 'pins']))
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['chatEnabled', 'chatName', 'viceUid', 'viceName', 'rules', 'image', 'banner', 'desc', 'pins']))
             || (resource.data.get('viceUid', '') == request.auth.uid
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rules', 'pins'])))
         // messages épinglés du canal : 3 au maximum (président et modérateur du club)
@@ -1404,7 +1410,11 @@ service cloud.firestore {
         && request.resource.data.get('viceUid', '').size() <= 60
         && request.resource.data.get('rules', '').size() <= 600
         && request.resource.data.get('image', '').size() <= 600
-        && (request.resource.data.get('image', '') == '' || request.resource.data.image.matches('https://firebasestorage.googleapis.com/.*'));
+        && (request.resource.data.get('image', '') == '' || request.resource.data.image.matches('https://firebasestorage.googleapis.com/.*'))
+        // bannière et description : modifiables par le président
+        && request.resource.data.get('desc', '').size() <= 160
+        && request.resource.data.get('banner', '').size() <= 600
+        && (request.resource.data.get('banner', '') == '' || request.resource.data.banner.matches('https://firebasestorage.googleapis.com/.*'));
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
 
       // canal de discussion du club : membres + admins (modération)

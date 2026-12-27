@@ -4,34 +4,12 @@
 .r-common { --c: var(--rc-common); } .r-rare { --c: var(--rc-rare); } .r-epic { --c: var(--rc-epic); } .r-legendary { --c: var(--rc-legendary); }
 .r-shiny { --c: var(--rc-shiny); } .r-mythic { --c: var(--rc-mythic); } .r-special { --c: var(--rc-special); }
 
-/* ---- en-tête ---- */
-#public-profile-modal .pro-hero.pv2 { padding: 0 0 1.1rem; gap: .8rem; border-radius: 24px; overflow: hidden; }
-#public-profile-modal .pv2-cover { height: 118px; background: radial-gradient(120% 140% at 15% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--accent) 34%, var(--bg-elevated)), var(--bg-elevated)); border-bottom: 1px solid var(--stroke-line); }
-#public-profile-modal .pro-hero.pv2::before { display: none; }
-#public-profile-modal .pv2 > :not(.pv2-cover) { margin-inline: 1.2rem; }
-#public-profile-modal .pv2-id { margin-top: -52px; align-items: flex-end; gap: 1rem; }
-#public-profile-modal .pv2 .pro-avatar { width: 104px; height: 104px; border-radius: 28px; border: 4px solid var(--bg-surface); box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); }
-#public-profile-modal .pv2 .pro-id-text { padding-bottom: .1rem; }
-#public-profile-modal .pv2 .page-title { font-size: clamp(1.55rem, 5.6vw, 2.3rem); }
-#public-profile-modal .pv2-actions { gap: .5rem; }
-#public-profile-modal .pv2-actions .cta-btn { min-height: 42px; }
-#public-profile-modal .pv2-bio { margin-top: 0; line-height: 1.55; max-width: 62ch; }
-#public-profile-modal .pv2-stats { grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-#public-profile-modal .pv2-stats .pro-stat { padding: .8rem .3rem; border-radius: 16px; background: var(--bg-elevated); }
-#public-profile-modal .pv2-stats .pro-stat b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-@media (max-width: 420px) { #public-profile-modal .pv2-id { flex-direction: row; align-items: flex-end; } #public-profile-modal .pv2 .pro-avatar { width: 88px; height: 88px; } #public-profile-modal .pv2-stats { grid-template-columns: repeat(2, 1fr); } }
-
 /* niveau */
 .pv2-level { display: grid; grid-template-columns: auto 1fr; gap: .9rem 1rem; align-items: center; padding: .9rem 1rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
 .pv2-level[hidden] { display: none; }
 .pv2-lv-main h3 { margin: 0 0 .35rem; font-size: 1.05rem; } .pv2-lv-main small { color: var(--color-muted); }
 .pv2-facts { grid-column: 1 / -1; list-style: none; margin: 0; padding: .7rem 0 0; border-top: 1px solid var(--stroke-line); display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; text-align: center; }
 .pv2-facts b { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; } .pv2-facts span { font-size: .75rem; color: var(--color-muted); text-transform: uppercase; letter-spacing: .04em; }
-
-/* onglets */
-#public-profile-modal .pro-tabs { position: sticky; top: calc(var(--hdr-h, 64px) + 6px); transition: top .3s cubic-bezier(.22,.9,.3,1); z-index: 20; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); }
-html.hdr-hidden #public-profile-modal .pro-tabs { top: calc(var(--safe-top, 0px) + 8px); }
-#public-profile-modal .pro-tab { transition: background .2s, color .2s; }
 
 /* vitrine : anneau de collection + raretés */
 .pv2-coll { display: flex; gap: 1.1rem; align-items: center; padding: 1rem; margin-bottom: 1.1rem; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line); }
@@ -74,11 +52,3 @@ html.hdr-hidden #public-profile-modal .pro-tabs { top: calc(var(--safe-top, 0px)
 .pv2-facts span { font-size: .75rem; letter-spacing: 0; }
 @media (max-width: 460px) { .pv2-facts { grid-template-columns: repeat(2, 1fr); row-gap: .6rem; } .pv2-level { grid-template-columns: auto 1fr; } }
 
-/* bandeau plus bas : le pseudo ne passe plus sur le dégradé */
-#public-profile-modal .pv2-cover { height: 52px; }
-#public-profile-modal .pv2-id { margin-top: -34px; align-items: flex-start; gap: .9rem; }
-#public-profile-modal .pv2 .pro-avatar { width: 84px; height: 84px; border-radius: 24px; border-width: 3px; }
-#public-profile-modal .pv2 .pro-id-text { padding: 38px 0 0; }
-#public-profile-modal .pv2 .status-tag-verified { margin-bottom: .15rem; font-size: .75rem; }
-#public-profile-modal .pv2 .page-title { font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.1; }
-@media (max-width: 420px) { #public-profile-modal .pv2 .pro-avatar { width: 72px; height: 72px; } }

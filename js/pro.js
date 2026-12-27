@@ -73,11 +73,12 @@
 
   // ---------------------------------------------------------------- présentation
   const BENEFITS = [
-    ["🧑‍🔧", "Écrit et relu par l'équipe", "Aucune IA et aucune base externe : chaque modification est saisie, relue puis publiée par les administrateurs de MOTORAUTO."],
-    ["🚗", "Voiture par voiture", "Pour chaque modèle : freinage, châssis, suspensions, liaison au sol, aérodynamisme, refroidissement, moteur et swaps, échappement, boîte, allègement."],
-    ["📋", "Une fiche claire par modification", "Description, gain ou effet, difficulté, coût indicatif, compatibilité, risques et remarque d'homologation."],
-    ["⚠️", "Prudence avant tout", "Chaque fiche rappelle qu'il s'agit d'un conseil général à faire contrôler par un professionnel, avec les limites route / piste."]
+    ["check", "Écrit et relu par l'équipe", "Aucune IA et aucune base externe : chaque modification est saisie, relue puis publiée par les administrateurs de MOTORAUTO."],
+    ["car", "Voiture par voiture", "Pour chaque modèle : freinage, châssis, suspensions, liaison au sol, aérodynamisme, refroidissement, moteur et swaps, échappement, boîte, allègement."],
+    ["wrench", "Une fiche claire par modification", "Description, gain ou effet, difficulté, coût indicatif, compatibilité, risques et remarque d'homologation."],
+    ["key", "Prudence avant tout", "Chaque fiche rappelle qu'il s'agit d'un conseil général à faire contrôler par un professionnel, avec les limites route / piste."]
   ];
+  const line = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.MAEmoji ? window.MAEmoji.icon(k) : ""}</svg>`, art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const price = () => String(cfg.priceEur || 5).replace(".", ",") + " €";
   const trialMonths = () => Math.max(1, Math.round((Number(cfg.trialDays) || 90) / 30));
   function testBanner() { return cfg.live ? "" : `<p class="mp-test" role="note"><b>${T("Mode test")}</b> <span>${T("Aucun paiement réel n'est possible pour le moment.")}</span></p>`; }
@@ -93,23 +94,17 @@
     const root = $("pro-offer"); if (!root) return;
     const a = access(), esc = C.esc;
     root.innerHTML = `${pending ? `<p class="mp-test" role="status">${T("Activation de ton abonnement en cours…")}</p>` : ""}${testBanner()}${a.kind === "expired" && a.until ? `<p class="mp-test" role="note">${T("Ton accès PRO a pris fin le")} ${dateStr(a.until)}.</p>` : ""}
-      <section class="mp-hero">
-        <span class="mp-badge">PRO</span>
-        <h2>${T("Les modifications, voiture par voiture")}</h2>
-        <p>${T("Une base de données rédigée et relue par l'équipe MOTORAUTO pour préparer ta voiture : quoi modifier, pour quel gain, à quel coût et avec quels risques.")}</p>
-        <div class="mp-price"><b>${trialMonths()} ${T("mois offerts")}</b><span>${T("puis")} ${price()} / ${T("mois")}</span></div>
-        <div class="mp-cta">${ctaHtml(a)}</div>
-      </section>
-      <section class="mp-benefits">${BENEFITS.map((b) => `<article class="mp-benefit"><span aria-hidden="true">${b[0]}</span><h3>${T(b[1])}</h3><p>${T(b[2])}</p></article>`).join("")}</section>
-      <section class="cg-block"><header class="cg-bh"><h3>${T("Les rubriques")}</h3><span class="cg-sub">${T("La liste s'enrichit au fil du temps.")}</span></header>
-        <div class="mp-cats">${(cats || []).map((c) => `<span class="mp-cat"><i aria-hidden="true">${esc(c.icon || "🔧")}</i>${esc(c.label)}</span>`).join("")}</div></section>
-      <p class="mp-fine">${T("La base est en cours de constitution : de nouvelles modifications sont publiées après relecture. Les informations restent des conseils généraux et ne remplacent jamais l'avis d'un professionnel.")}</p>`;
+      <div class="bq pj"><section class="bq-w pj-hero mp-h"><div class="bq-wt"><small>MOTORAUTO PRO</small><h2>${T("Les modifications, voiture par voiture")}</h2><p>${T("Quoi modifier, pour quel gain, à quel coût et avec quels risques : une base rédigée et relue par l'équipe.")}</p></div>${art("moteurs")}</section>
+      <section class="mp-buy"><div><b>${trialMonths()} ${T("mois offerts")}</b><span>${T("puis")} ${price()} ${T("par mois")}</span></div><div class="mp-cta">${ctaHtml(a)}</div></section>
+      <section class="bq-s"><header class="bq-h"><h2>${T("Ce que tu y trouves")}</h2></header><div class="mp-bs">${BENEFITS.map((b) => `<article><i>${line(b[0])}</i><h3>${T(b[1])}</h3><p>${T(b[2])}</p></article>`).join("")}</div></section>
+      <section class="bq-s"><header class="bq-h"><h2>${T("Les rubriques")}</h2></header><div class="mp-cats">${(cats || []).map((c) => `<span class="mp-cat"><i aria-hidden="true">${esc(c.icon || "🔧")}</i>${esc(c.label)}</span>`).join("")}</div></section>
+      <p class="pj-lead">${T("La base est en cours de constitution : de nouvelles modifications sont publiées après relecture. Les informations restent des conseils généraux et ne remplacent jamais l'avis d'un professionnel.")}</p></div>`;
   }
 
   /** administrateur : combien de fiches proposées par les abonnés attendent une réponse */
   let nProps = 0;
   async function countProps() { if (!C.isAdmin) { nProps = 0; return; } try { nProps = (await C.db.collection("pro_proposals").where("status", "==", "pending").limit(200).get()).docs.length; } catch (_) { nProps = 0; } document.body.dataset.proTodo = String(nProps); paintProps(); }
-  function paintProps() { const b = $("mp-props"); if (!b) return; b.hidden = !nProps; b.innerHTML = nProps ? `<span><b>${nProps > 1 ? nProps + " fiches proposées" : "1 fiche proposée"}</b><small>par les abonnés PRO, à valider</small></span><button type="button" class="cta-btn fill-btn compact-btn" data-mp-props>Voir</button>` : ""; }
+  function paintProps() { const b = $("mp-props"); if (!b) return; b.hidden = !nProps; b.innerHTML = nProps ? `<span><b>${nProps > 1 ? nProps + " fiches proposées" : "1 fiche proposée"}</b><small>par les abonnés PRO, à valider</small></span><button type="button" class="cta-btn fill-btn" data-mp-props>Voir</button>` : ""; }
   document.addEventListener("ma:pro-todo", (e) => { nProps = e.detail.count; paintProps(); });
   /** administrateur : l'éditeur de fiches s'ouvre ici, dans la page PRO (plus besoin de passer par l'administration) */
   async function openEditor(opts) {
@@ -127,10 +122,11 @@
     let eng = null; try { const k = sessionStorage.getItem("ma_pro_engine"); if (k && window.MA) eng = window.MA.buildEngineIndex(C.cars).get(k) || null; } catch (_) { eng = null; }
     const engCars = []; if (eng) { const seen = new Set(); eng.cars.forEach((x) => { if (!seen.has(x.car.id)) { seen.add(x.car.id); engCars.push(x.car); } }); if (!selCar && engCars[0]) selCar = engCars[0].id; }
     const car = selCar && C.carsById.get(selCar);
-    const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="mp-eng-cars">${engCars.slice(0, 14).map((c) => `<button type="button" class="chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
-    root.innerHTML = (C.isAdmin ? `<div class="mp-props" id="mp-props" data-no-i18n hidden></div>` : `<button type="button" class="mp-offer-btn" data-mp-propose><span><b>${T("Faire des fiches à proposer")}</b><small>${T("Écris une fiche, l'équipe la relit puis la publie à ton nom.")}</small></span><i aria-hidden="true">›</i></button>`) + (C.isAdmin && !car ? `<div class="mp-admin-bar"><button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="">Éditeur de fiches PRO</button></div>` : "") + engHtml + `<div class="mp-pick"><label for="mp-q">${T("Choisis une voiture")}</label>
-      <input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"><div id="mp-res" class="mp-res" role="listbox"></div></div>
-      <div id="mp-mods"><div class="empty-note">${T("Chargement…")}</div></div>`;
+    const engHtml = eng ? `<div class="mp-eng"><small>${T("Moteur")} <b>${C.esc(eng.label)}</b> · ${T("choisis la voiture à modifier")}</small><div class="fx-quick">${engCars.slice(0, 14).map((c) => `<button type="button" class="fx-chip${c.id === selCar ? " on" : ""}" data-mp-car="${C.esc(c.id)}">${C.esc(carName(c))}</button>`).join("")}</div></div>` : "";
+    root.innerHTML = `<div class="bq pj">${C.isAdmin ? `<div class="pj-claim mp-props" id="mp-props" data-no-i18n hidden></div>` : ""}<section class="bq-s"><header class="bq-h"><h2>${T("Choisis une voiture")}</h2></header>
+        <div class="mp-pick"><label class="du-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.500 20.500 16 16"/></svg><input id="mp-q" type="search" autocomplete="off" placeholder="${T("Marque ou modèle…")}" aria-label="${T("Rechercher une voiture")}" value="${car ? C.esc(carName(car)) : ""}"></label><div id="mp-res" class="mp-res" role="listbox"></div></div>${engHtml}</section>
+      <div id="mp-mods"><div class="empty-note">${T("Chargement…")}</div></div>
+      ${C.isAdmin ? "" : `<button type="button" class="pj-claim mp-prop" data-mp-propose><span><b>${T("Propose ta fiche")}</b><small>${T("Écris une fiche, l'équipe la relit puis la publie à ton nom.")}</small></span><span class="cta-btn fill-btn">${T("Écrire")}</span></button>`}</div>`;
     if (car) showMods(car.id); else renderLibrary(); paintProps();
   }
   // toutes les fiches déjà écrites, regroupées par voiture (un abonné ne reçoit que les fiches publiées)
@@ -155,9 +151,9 @@
     const label = (id) => { const c = (cats || []).find((x) => x.id === id); return c ? c.label : id; };
     const rows = Array.from(by, ([id, mods]) => ({ car: C.carsById.get(id), mods })).sort((a, b) => carName(a.car).localeCompare(carName(b.car), "fr"));
     const n = rows.reduce((a, r) => a + r.mods.length, 0), word = (k) => (k > 1 ? T("fiches") : T("fiche"));
-    el.innerHTML = `<section class="mp-lib"><h3>${T("Fiches disponibles")}</h3><p>${n} ${word(n)} · ${rows.length} ${rows.length > 1 ? T("voitures") : T("voiture")}</p><div class="mp-lib-l">${rows.map((r) => {
+    el.innerHTML = `<section class="bq-s"><header class="bq-h"><h2>${T("Fiches disponibles")}</h2><span class="bq-clock"><b>${n}</b> ${word(n)}</span></header><div class="mp-g">${rows.map((r) => {
       const cs = Array.from(new Set(r.mods.map((m) => m.cat))).map(label).filter(Boolean), wait = C.isAdmin ? r.mods.filter((m) => m.status !== "published").length : 0;
-      return `<button type="button" class="mp-lc" data-mp-car="${C.esc(r.car.id)}"><b data-no-i18n>${C.esc(carName(r.car))}</b><em>${r.mods.length} ${word(r.mods.length)}</em><small data-no-i18n>${C.esc(cs.slice(0, 3).join(", "))}${cs.length > 3 ? " +" + (cs.length - 3) : ""}${wait ? ` · ${wait} ${T("non publiées")}` : ""}</small></button>`; }).join("")}</div></section>`;
+      return `<button type="button" class="mp-c" data-mp-car="${C.esc(r.car.id)}"><img src="${C.esc(C.safeUrl(r.car.image) || "")}" alt="" loading="lazy" data-fallback="car"><span><b data-no-i18n>${C.esc(carName(r.car))}</b><small data-no-i18n>${C.esc(cs.slice(0, 3).join(", "))}${cs.length > 3 ? " +" + (cs.length - 3) : ""}</small><em>${r.mods.length} ${word(r.mods.length)}${wait ? ` · ${wait} ${T("non publiées")}` : ""}</em></span></button>`; }).join("")}</div></section>`;
   }
   function suggest(q) {
     const res = $("mp-res"); if (!res) return;
@@ -204,12 +200,12 @@
     const byCat = new Map(); list.forEach((m) => { const k = m.cat || ""; (byCat.get(k) || byCat.set(k, []).get(k)).push(m); });
     const known = new Set((cats || []).map((c) => c.id));
     const order = (cats || []).filter((c) => byCat.has(c.id)).concat(Array.from(byCat.keys()).filter((k) => !known.has(k)).map((k) => ({ id: k, label: k, subs: [] })));
-    box.innerHTML = `<button type="button" class="cta-btn btn-ghost compact-btn mp-allbtn" data-mp-all>${T("Toutes les fiches")}</button><header class="mp-car"><h3 data-no-i18n>${C.esc(carName(car))}</h3><a class="link-more" href="#/voiture/${encodeURIComponent(car.id)}">${T("Fiche de la voiture")}&nbsp;➔</a>${C.isAdmin ? `<button type="button" class="cta-btn fill-btn compact-btn" data-mp-add="${C.esc(car.id)}">Ajouter une fiche</button>` : ""}</header>` +
+    box.innerHTML = `<section class="mp-car"><img src="${C.esc(C.safeUrl(car.image) || "")}" alt="" data-fallback="car"><div><small data-no-i18n>${C.esc(car.years || "")}</small><h2 data-no-i18n>${C.esc(carName(car))}</h2><p>${list.length} ${T(list.length > 1 ? "fiches" : "fiche")}</p><div class="mp-ca"><button type="button" class="fx-chip" data-mp-all>${T("Toutes les fiches")}</button><a class="fx-chip" href="#/voiture/${encodeURIComponent(car.id)}">${T("Voir la voiture")}</a>${C.isAdmin ? `<button type="button" class="fx-chip on" data-mp-add="${C.esc(car.id)}">Ajouter une fiche</button>` : ""}</div></div></section>` +
       (order.length ? order.map((c) => {
-        const mods = byCat.get(c.id).slice().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "fr"));
+        const mods = byCat.get(c.id).slice().sort((x, y) => (x.order || 0) - (y.order || 0) || String(x.title).localeCompare(String(y.title), "fr"));
         const subLabel = (id) => { const s = (c.subs || []).find((x) => x.id === id); return s ? s.label : ""; };
-        return `<details class="adm-sec mp-catblk" open><summary><span class="adm-t"><i aria-hidden="true">${C.esc(c.icon || "🔧")}</i> ${C.esc(c.label)} <small>(${mods.length})</small></span></summary><div class="adm-body">${mods.map((m) => modHtml(m, subLabel(m.sub))).join("")}</div></details>`;
-      }).join("") : `<div class="empty-note">${T("Aucune modification publiée pour cette voiture pour l'instant. La base se remplit au fil des semaines.")}</div>`);
+        return `<section class="bq-s mp-sec"><header class="bq-h"><h2><i aria-hidden="true">${C.esc(c.icon || "🔧")}</i> ${C.esc(c.label)}</h2><span class="bq-clock">${mods.length} ${T(mods.length > 1 ? "fiches" : "fiche")}</span></header><div class="mp-mods">${mods.map((m) => modHtml(m, subLabel(m.sub))).join("")}</div></section>`;
+      }).join("") : `<div class="empty-note"><b>${T("Aucune fiche pour cette voiture")}</b><span>${T("La base se remplit au fil des semaines.")}</span></div>`);
   }
 
   // ---------------------------------------------------------------- abonnement
@@ -220,10 +216,10 @@
     if (!a.ok) { root.innerHTML = ""; return; }
     let badge, line = "", actions = "";
     if (a.kind === "admin") { badge = ["mp-ok", "Administrateur"]; line = T("Tu as un accès gratuit et permanent en tant qu'administrateur."); }
-    else if (a.kind === "trial") { badge = ["mp-ok", "Essai gratuit"]; line = `${T("Ton essai gratuit se termine le")} ${dateStr(a.trialEnd)}. ${T("Sans carte enregistrée, l'accès s'arrête simplement à cette date.")}`; actions = `<button type="button" class="cta-btn btn-ghost compact-btn" data-mp="portal">${T("Gérer mon abonnement")}</button>`; }
-    else if (a.kind === "active") { badge = [a.late ? "mp-warn-b" : "mp-ok", a.late ? "Paiement en retard" : "Abonnement actif"]; line = a.late ? T("Le dernier paiement a échoué : mets à jour ta carte pour garder l'accès.") : a.cancel ? `${T("Résilié : l'accès reste ouvert jusqu'au")} ${dateStr(a.until)}.` : `${T("Prochain renouvellement le")} ${dateStr(a.until)}.`; actions = `<button type="button" class="cta-btn btn-ghost compact-btn" data-mp="portal">${T("Gérer mon abonnement")}</button>${a.cancel ? "" : `<button type="button" class="cta-btn btn-ghost compact-btn" data-mp="cancel">${T("Résilier")}</button>`}`; }
+    else if (a.kind === "trial") { badge = ["mp-ok", "Essai gratuit"]; line = `${T("Ton essai gratuit se termine le")} ${dateStr(a.trialEnd)}. ${T("Sans carte enregistrée, l'accès s'arrête simplement à cette date.")}`; actions = `<button type="button" data-mp="portal">${T("Gérer mon abonnement")}</button>`; }
+    else if (a.kind === "active") { badge = [a.late ? "mp-warn-b" : "mp-ok", a.late ? "Paiement en retard" : "Abonnement actif"]; line = a.late ? T("Le dernier paiement a échoué : mets à jour ta carte pour garder l'accès.") : a.cancel ? `${T("Résilié : l'accès reste ouvert jusqu'au")} ${dateStr(a.until)}.` : `${T("Prochain renouvellement le")} ${dateStr(a.until)}.`; actions = `<button type="button" data-mp="portal">${T("Gérer mon abonnement")}</button>${a.cancel ? "" : `<button type="button" data-mp="cancel">${T("Résilier")}</button>`}`; }
     else { badge = ["mp-ok", "Accès offert"]; line = `${T("L'équipe MOTORAUTO t'a offert l'accès à PRO jusqu'au")} ${dateStr(a.gift)}.`; }
-    root.innerHTML = `<section class="mp-acct-bar" aria-label="${T("Mon abonnement")}"><span class="mp-pill ${badge[0]}">${T(badge[1])}</span><p>${line}${a.gift && a.kind !== "gift" && a.kind !== "admin" ? ` ${T("En plus, l'équipe t'a offert l'accès jusqu'au")} ${dateStr(a.gift)}.` : ""}</p>${actions ? `<div class="mp-acts">${actions}</div>` : ""}</section>`;
+    root.innerHTML = `<section class="bq-w pj-hero mp-h mp-acct" aria-label="${T("Mon abonnement")}"><div class="bq-wt"><small>${T("Ton accès")}</small><h2>${T(badge[1])}</h2><p>${line}${a.gift && a.kind !== "gift" && a.kind !== "admin" ? ` ${T("En plus, l'équipe t'a offert l'accès jusqu'au")} ${dateStr(a.gift)}.` : ""}</p>${actions || C.isAdmin ? `<div class="bq-wa">${C.isAdmin ? `<button type="button" data-mp-add="">Éditeur de fiches</button>` : actions}</div>` : ""}</div>${art("moteurs")}</section>`;
   }
 
   async function act(kind) {

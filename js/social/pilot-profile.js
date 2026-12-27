@@ -12,7 +12,7 @@
 
   function setTab(name) {
     const nav = $("pub-tabs"); if (!nav) return;
-    nav.querySelectorAll(".pro-tab").forEach((b) => { const on = b.dataset.pt === name; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    nav.querySelectorAll(".pro-tab").forEach((b) => { const on = b.dataset.pt === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
     document.querySelectorAll("#public-profile-modal .pro-panel").forEach((p) => { p.hidden = p.dataset.pp !== name; });
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#pub-tabs .pro-tab"); if (b) setTab(b.dataset.pt); });
@@ -52,7 +52,7 @@
           lc.innerHTML = `<div class="lvl-ring" style="--p:${L.pct}%" data-lv-open="${s.xp}" role="button" tabindex="0" aria-label="Voir tous les niveaux"><b>${L.level.n}</b><small>NIV.</small></div>
             <div class="pv2-lv-main"><h3>${esc(L.level.name)}</h3><div class="xp-bar"><i style="width:${L.pct}%"></i></div>
               <small>${nf(s.xp)} XP${L.next ? " · encore " + nf(L.toNext) + " pour « " + esc(L.next.name) + " »" : " · niveau maximum"}</small></div>
-            <ul class="pv2-facts"><li><b>${rank ? "n° " + rank : "–"}</b><span>classement</span></li><li><b>${s.badges.length}</b><span>succès</span></li><li><b>${nf(s.laps)}</b><span>chronos</span></li><li><b>${nf(s.records)}</b><span>records</span></li></ul>`;
+            <ul class="pv2-facts"><li><b>${rank ? "n° " + rank : "–"}</b><span>classement</span></li><li><b>${s.badges.length}</b><span>succès</span></li><li><b>${nf(s.days)}</b><span>${s.days > 1 ? "jours de suite" : "jour de suite"}</span></li><li><b>${nf(s.laps)}</b><span>chronos</span></li><li><b>${nf(s.records)}</b><span>records</span></li><li><b>${nf(s.podiums)}</b><span>podiums</span></li></ul>`;
           lc.hidden = false;
           { const st = $("pub-profile-subtitle"); if (st) st.textContent = L.level.name; }
         }
@@ -69,7 +69,7 @@
     const dist = `<div class="pv2-coll"><div class="pv2-ring" style="--p:${pct}%"><b>${pct}%</b><small>collection</small></div>
       <div class="pv2-rar"><div class="pv2-rar-bar" role="img" aria-label="Répartition des raretés">${RAR.filter(([k]) => cnt[k]).map(([k]) => `<i class="r-${k}" style="flex:${cnt[k]}"></i>`).join("")}</div>
         <ul>${RAR.filter(([k]) => cnt[k]).map(([k, l]) => `<li><i class="r-${k}"></i>${l}<b>${cnt[k]}</b></li>`).join("")}</ul></div></div>`;
-    vit.innerHTML = dist + `<div class="pro-vitrine-head"><h3 class="sec-title nomargin">Ses plus belles cartes</h3><a class="pro-link" href="#/classement/collection">Classement des collectionneurs →</a></div>
+    vit.innerHTML = dist + `<header class="bq-h"><h2>Plus belles cartes</h2><a class="pfl-more" href="#/classement/collection">Classement</a></header>
       <div class="tcg-grid pro-vitrine-grid">${best.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join("")}</div>`;
     if (window.MAIcons) window.MAIcons.apply(vit);
   }

@@ -180,14 +180,15 @@
   }, true);
   document.addEventListener("click", (e) => { if (!e.target.closest(".cmt-form, .cmt-mention-pop")) hidePop(); });
 
-  async function addComment(kind, target, text, ctxInfo) {
+  async function addComment(kind, target, text, ctxInfo, pic) {
     text = String(text || "").trim().slice(0, 500);
-    if (!text || !guardWrite()) return false;
+    if ((!text && !(pic && pic.file)) || !guardWrite()) return false;
     const doc = {
       kind, target, uid: C.user.uid, pilot: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 400),
       text, createdAt: C.FieldValue.serverTimestamp()
     };
     try {
+      if (pic && pic.file) { doc.img = await window.MAComPic.upload(pic); window.MAComPic.clear(pic); }
       // anti-spam (TECH-204) : le commentaire part avec le tampon feed_rate ; la règle Firestore refuse un envoi trop rapproché
       const ref = C.db.collection("comments").doc(), batch = C.db.batch();
       batch.set(ref, doc); batch.set(C.db.collection("feed_rate").doc(C.user.uid), { at: C.FieldValue.serverTimestamp() });
@@ -200,19 +201,20 @@
       if (ctxInfo && ctxInfo.ownerUid) targets.add(ctxInfo.ownerUid);
       comments.get(k).forEach((c) => targets.add(c.uid));
       targets.delete(C.user.uid);
+      const said = text || "Photo";
       // @pseudo : le pilote mentionné est prévenu (une notification « mention » à la place du simple commentaire)
       const tagged = new Set();
       for (const m of text.matchAll(/(^|[\s(])@([A-Za-z0-9À-ÿ][A-Za-z0-9À-ÿ._-]{1,23})/g)) {
         try { const q = await C.db.collection("users").where("username", "==", m[2].replace(/[.,;:!?_-]+$/, "")).limit(1).get(); if (!q.empty && q.docs[0].id !== C.user.uid) tagged.add(q.docs[0].id); } catch (_) { /* hors ligne */ }
       }
-      tagged.forEach((uid) => { targets.delete(uid); C.MA.notif.send(uid, { type: "mention", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + text, link: ctxInfo && ctxInfo.link }, "mention_" + kind + "_" + target + "_" + C.user.uid); });
-      targets.forEach((uid) => C.MA.notif.send(uid, { type: "comment", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + text, link: ctxInfo && ctxInfo.link }, "comment_" + kind + "_" + target + "_" + C.user.uid));
+      tagged.forEach((uid) => { targets.delete(uid); C.MA.notif.send(uid, { type: "mention", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + said, link: ctxInfo && ctxInfo.link }, "mention_" + kind + "_" + target + "_" + C.user.uid); });
+      targets.forEach((uid) => C.MA.notif.send(uid, { type: "comment", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + said, link: ctxInfo && ctxInfo.link }, "comment_" + kind + "_" + target + "_" + C.user.uid));
       // pilotes tagués (@pseudo) : notification « mention », prioritaire sur la notification de commentaire
       try {
         const tagged = C.MA.parseMentions(text), all = tagged.length ? await loadPilots() : [];
         tagged.forEach((tok) => {
           const p = all.find((x) => C.MA.mentionToken(x.username).toLowerCase() === tok);
-          if (p && p.id !== C.user.uid) C.MA.notif.send(p.id, { type: "mention", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + text, link: ctxInfo && ctxInfo.link });
+          if (p && p.id !== C.user.uid) C.MA.notif.send(p.id, { type: "mention", from: C.pilotName(), text: (ctxInfo ? ctxInfo.title + " : " : "") + said, link: ctxInfo && ctxInfo.link });
         });
       } catch (_) { /* mention non envoyée */ }
       notify();
@@ -224,7 +226,7 @@
     if (!await window.MA.confirm("Supprimer ce commentaire ?", { ok: "Supprimer" })) return;
     try {
       await C.db.collection("comments").doc(id).delete();
-      const k = key(kind, target);
+      const k = key(kind, target); if (window.MAComPic) window.MAComPic.drop((comments.get(k) || []).find((c) => c.id === id));
       comments.set(k, (comments.get(k) || []).filter((c) => c.id !== id));
       if (C.isAdmin && window.MALog) window.MALog.log("comment-delete", { target: kind + ":" + target, detail: "commentaire supprimé" });
       notify();
@@ -268,7 +270,7 @@
           <div class="cmt"><img src="${esc(C.safeUrl(c.avatar) || "")}" alt="" data-fallback="avatar">
             <div class="cmt-body"><b data-soc="profile" data-uid="${esc(c.uid)}">${esc(c.pilot || "Pilote")}</b>${C.MA.admins ? C.MA.admins.tag(c.uid) : ""}<small>${ago(tsMs(c.createdAt))}</small>
               ${(C.user && (C.user.uid === c.uid || C.isAdmin)) ? `<button type="button" class="cmt-del" data-soc="del" data-id="${esc(c.id)}" aria-label="Supprimer le commentaire" title="Supprimer">🗑</button>` : ""}
-              <div>${mentionHtml(c.text)}</div></div></div>`).join("") : `<div class="empty-note small">Aucun commentaire. Sois le premier !</div>`}</div>
+              <div>${mentionHtml(c.text)}</div>${window.MAComPic ? window.MAComPic.html(c.img) : ""}</div></div>`).join("") : `<div class="empty-note small">Aucun commentaire. Sois le premier !</div>`}</div>
         <form class="cmt-form" data-soc="form">
           <input type="text" maxlength="500" placeholder="${C.user ? "Écris un commentaire…" : "Connecte-toi pour commenter"}" aria-label="Ton commentaire" ${C.user ? "" : "disabled"}>
           <button type="submit" class="cta-btn fill-btn compact-btn">${C.user ? "Publier" : "Connexion"}</button>
@@ -283,9 +285,10 @@
     const draw = () => {
       if (!document.body.contains(el)) { document.removeEventListener("ma:social", draw); return; }
       const active = document.activeElement;
-      const typing = active && el.contains(active) && active.matches(".cmt-form input") ? active.value : null;
+      const typing = active && el.contains(active) && active.matches(".cmt-form input[type=text]") ? active.value : null;
       el.innerHTML = socialHtml(kind, target);
-      if (typing != null) { const i = el.querySelector(".cmt-form input"); i.value = typing; i.focus(); }
+      if (window.MAComPic) window.MAComPic.mount(el.querySelector(".cmt-form"), (el._pic = el._pic || {}));
+      if (typing != null) { const i = el.querySelector(".cmt-form input[type=text]"); i.value = typing; i.focus(); }
     };
     if (el._socDraw) document.removeEventListener("ma:social", el._socDraw);
     el._socDraw = draw;
@@ -309,9 +312,9 @@
         if (!f) return;
         e.preventDefault();
         if (!C.user) { C.requireLogin(); return; }
-        const input = f.querySelector("input"), { kind, target, info } = el._soc;
-        const ok = await addComment(kind, target, input.value, info);
-        if (ok) input.value = "";
+        const input = f.querySelector("input[type=text]"), btn = f.querySelector("[type=submit]"), { kind, target, info } = el._soc; if (btn.disabled) return; btn.disabled = true;
+        const ok = await addComment(kind, target, input.value, info, el._pic); btn.disabled = false;
+        if (ok) { input.value = ""; const n = el.querySelector(".cmt-form input[type=text]"); if (n) n.value = ""; }
       });
     }
   }

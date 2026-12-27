@@ -43,6 +43,8 @@
     const cards = Array.from(root.children).filter((e) => e.matches && e.matches("section.set-card.col"));
     cards.forEach((c, i) => wrap([c], "set-not-", titleOf(c), "", i === 0, "n" + i));
   }
+  // le choix affiché sous le titre du menu suit ce qu'on vient de toucher
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest(".set-acc .theme-tile"); if (!t) return; setTimeout(() => { const d = t.closest(".set-acc"), on = d && d.querySelector(".theme-tile.active .tile-title"), s = d && d.querySelector("summary small"); if (on && s) s.textContent = clean(on.textContent); }, 60); });
   let q = 0;
   const run = () => { q = 0; try { theme(); notifs(); } catch (_) { /* ignoré */ } };
   const later = () => { if (!q) q = requestAnimationFrame(run); };

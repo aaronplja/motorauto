@@ -9,11 +9,10 @@
 (function () {
   "use strict";
   const G = window.MAGameCore;
-  let C = null, month = "", closed = null, entries = [], votes = [], mine = null, past = [], loadedAt = 0, busy = false, err = "", formOpen = false;
+  let C = null, month = "", closed = null, entries = [], votes = [], mine = null, past = [], loadedAt = 0, busy = false, err = "";
   const tsMs = (t) => (t && t.toMillis ? t.toMillis() : Number(t) || 0);
   const tally = () => { const m = new Map(); votes.forEach((v) => m.set(v.entry, (m.get(v.entry) || 0) + 1)); return m; };
   const myVote = () => (C.user ? (votes.find((v) => v.uid === C.user.uid) || {}).entry || "" : "");
-  const endText = () => { const [y, m] = month.split("-").map(Number), e = new Date(y, m, 0, 23, 59, 59), d = Math.ceil((e - Date.now()) / 86400000); return "jusqu'au " + e.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + (d <= 1 ? " · dernier jour" : " · fin dans " + d + " jours"); };
 
   async function load(force) {
     if (!force && loadedAt && Date.now() - loadedAt < 15000) return;
@@ -35,49 +34,43 @@
   }
 
   const stats = (e) => `${Number(e.power) || 0} ch · ${Number(e.speed) || 0} km/h · ${Number(e.zero) || 0} s`;
+  const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; }, heart = (on) => `<svg viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S3.500 15.600 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.300-8.500 11.200-8.500 11.200z"/></svg>`;
+  const left = () => { const [y, m] = month.split("-").map(Number), d = Math.ceil((new Date(y, m, 0, 23, 59, 59) - Date.now()) / 86400000); return closed ? T("Terminé") : d > 1 ? `${d} ${T("jours restants")}` : T("Dernier jour"); };
   function hero() {
-    const esc = C.esc;
-    return `<div class="contest-hero"><span class="contest-kicker">Défi de cartes · ${esc(G.monthLabel(month))}</span><h3>« ${esc(G.ccTheme(month))} »</h3>
-      <p class="lap-meta">${entries.length} carte${entries.length > 1 ? "s" : ""} · ${votes.length} vote${votes.length > 1 ? "s" : ""} · ${closed ? "défi terminé" : esc(endText())}</p>
-      <p class="contest-prize">🏆 La carte la plus votée <b>entre dans les packs</b> et son créateur en reçoit un exemplaire + 300 cristaux ; 2ᵉ et 3ᵉ gagnent des cristaux.</p></div>`;
+    return `<section class="bq-w pj-hero ct-h"><div class="bq-wt"><small>${T("Le thème")}</small><h3>${C.esc(G.ccTheme(month))}</h3><p><b>${entries.length}</b> ${T(entries.length > 1 ? "cartes" : "carte")} · <b>${votes.length}</b> ${T(votes.length > 1 ? "votes" : "vote")}</p>${closed || (C.user && mine) ? "" : `<div class="bq-wa"><button type="button" class="on" ${C.user ? "data-cc-form" : 'data-action="open-auth"'}>${T(C.user ? "Créer ma carte" : "Me connecter pour participer")}</button></div>`}</div>${art("carteJour")}</section>
+      <p class="ct-prize">${window.MAEmoji ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.MAEmoji.icon("trophy")}</svg>` : ""}<span>${T("La carte la plus votée entre dans les packs. Son créateur en reçoit un exemplaire et 300 cristaux ; les 2e et 3e gagnent des cristaux.")}</span></p>`;
   }
   function participation() {
-    const esc = C.esc;
-    if (closed) return "";
-    if (!C.user) return `<div class="contest-box"><b>Crée ta carte !</b> <button type="button" class="cta-btn fill-btn compact-btn" data-action="open-auth">Me connecter</button></div>`;
-    if (mine) return `<div class="contest-box approved"><span>✅ Ta carte participe : <b>${esc(mine.brand)} ${esc(mine.model)}</b> (${esc(stats(mine))}).</span><button type="button" class="cta-btn btn-ghost compact-btn" data-cc-del>Retirer ma carte</button></div>`;
-    if (!formOpen) return `<div class="contest-box"><span><b>Crée une carte</b> sur le thème du mois : photo, marque, modèle et trois chiffres.</span><button type="button" class="cta-btn fill-btn compact-btn" data-cc-form>🎴 Créer ma carte</button></div>`;
-    return `<form class="contest-box contest-form" id="cc-form" novalidate>
-      <div class="input-stack"><label for="cc-photo">Photo de la voiture</label><input type="file" id="cc-photo" accept="image/*" required></div>
-      <div class="input-stack"><label for="cc-brand">Marque</label><input type="text" id="cc-brand" maxlength="30" placeholder="Ex. Peugeot" required></div>
-      <div class="input-stack"><label for="cc-model">Modèle</label><input type="text" id="cc-model" maxlength="40" placeholder="Ex. 205 Turbo 16" required></div>
-      <div class="input-stack"><label for="cc-power">Puissance (ch)</label><input type="number" id="cc-power" min="20" max="2500" inputmode="numeric" required></div>
-      <div class="input-stack"><label for="cc-speed">Vitesse max (km/h)</label><input type="number" id="cc-speed" min="60" max="500" inputmode="numeric" required></div>
-      <div class="input-stack"><label for="cc-zero">0 à 100 km/h (s)</label><input type="number" id="cc-zero" min="1.5" max="30" step="0.1" inputmode="decimal" required></div>
-      <div class="input-stack"><label for="cc-desc">Une phrase (facultatif)</label><input type="text" id="cc-desc" maxlength="140" placeholder="Pourquoi cette carte ?"></div>
-      <p class="form-error" id="cc-err" role="alert"></p><div class="contest-actions"><button type="submit" class="cta-btn fill-btn" id="cc-send">Envoyer ma carte</button><button type="button" class="cta-btn btn-ghost" data-cc-cancel>Annuler</button></div>
-      <small class="lap-meta">Une carte par mois. Les chiffres doivent rester réalistes : la modération peut retirer une carte.</small></form>`;
+    if (closed || !C.user || !mine) return "";
+    return `<div class="ct-me"><div class="ct-th"><img src="${C.esc(C.safeUrl(mine.image) || "")}" alt=""></div><span><b data-no-i18n>${C.esc(mine.brand)} ${C.esc(mine.model)}</b><small>${T("Ta carte participe.")} ${C.esc(stats(mine))}</small></span><button type="button" class="fx-chip" data-cc-del>${T("Retirer")}</button></div>`;
+  }
+  const field = (l, h) => `<label class="cl-f"><span>${T(l)}</span>${h}</label>`, num = (id, min, max, step) => `<input type="number" id="${id}" min="${min}" max="${max}" ${step ? `step="${step}" inputmode="decimal"` : 'inputmode="numeric"'}>`;
+  let win = null;
+  function formWin() {
+    if (closed || !C.requireLogin()) return;
+    win = window.MAShop.pop(T("Créer ma carte"), `<h2>${T("Créer ma carte")}</h2><p class="bq-ab">${T("Le thème")} : <b>${C.esc(G.ccTheme(month))}</b></p><form class="ct-f" id="cc-form" novalidate><label class="ct-drop"><input type="file" id="cc-photo" accept="image/*"><span class="ct-pv"></span><b>${T("Choisir une photo")}</b></label>
+      <div class="ct-2">${field("Marque", `<input type="text" id="cc-brand" maxlength="30" placeholder="Peugeot">`)}${field("Modèle", `<input type="text" id="cc-model" maxlength="40" placeholder="205 Turbo 16">`)}</div>
+      <div class="ct-3">${field("Puissance (ch)", num("cc-power", 20, 2500))}${field("Vitesse (km/h)", num("cc-speed", 60, 500))}${field("0 à 100 (s)", num("cc-zero", 1.5, 30, .1))}</div>
+      ${field("Une phrase (facultatif)", `<input type="text" id="cc-desc" maxlength="140" placeholder="${T("Pourquoi cette carte ?")}">`)}<p class="bq-nt">${T("Une carte par mois, avec des chiffres réalistes : la modération peut retirer une carte.")}</p><p class="cl-err" id="cc-err" role="alert"></p><button type="submit" class="cta-btn fill-btn" id="cc-send">${T("Envoyer ma carte")}</button></form>`, "wide cl-pop");
+    win.querySelector("#cc-photo").addEventListener("change", (e) => { const f = (e.target.files || [])[0], pv = win.querySelector(".ct-pv"); pv.innerHTML = ""; const ok = !!f && /^image\//.test(f.type); if (ok) { const i = new Image(); i.alt = ""; i.src = URL.createObjectURL(f); i.onload = () => URL.revokeObjectURL(i.src); pv.appendChild(i); } pv.parentNode.classList.toggle("has", ok); });
   }
   function gallery() {
-    const esc = C.esc, t = tally(), mv = myVote();
-    const list = entries.slice().sort((a, b) => (t.get(b.id) || 0) - (t.get(a.id) || 0) || tsMs(a.createdAt) - tsMs(b.createdAt));
-    if (!list.length) return `<div class="empty-note">Aucune carte pour l'instant : sois le premier !</div>`;
-    return `<h3 class="sec-title">Les cartes en lice</h3><div class="contest-grid">${list.map((e) => {
-      const n = t.get(e.id) || 0, own = C.user && e.uid === C.user.uid, voted = mv === e.id;
-      return `<article class="photo-card ${voted ? "voted" : ""}"><button type="button" class="photo-open" data-photo="${esc(e.image)}" data-cap="${esc(e.brand + " " + e.model)}" aria-label="Agrandir la carte"><img src="${esc(C.safeUrl(e.image) || "")}" alt="${esc(e.brand + " " + e.model)}" loading="lazy"></button>
-        <div class="photo-meta"><div><b>${esc(e.brand)} ${esc(e.model)}</b><small>${esc(stats(e))} · par <a href="#/pilote/${encodeURIComponent(e.uid)}">${esc(e.name)}</a></small>${e.desc ? `<small>${esc(e.desc)}</small>` : ""}</div>
-        ${closed ? `<span class="vote-pill own">${n} ♥</span>` : own ? `<span class="vote-pill own">${n} ♥</span>` : `<button type="button" class="vote-btn ${voted ? "on" : ""}" data-cc-vote="${esc(e.id)}" aria-pressed="${voted}" aria-label="${voted ? "Retirer mon vote" : "Voter pour cette carte"}">♥ ${n}</button>`}</div></article>`;
+    const esc = C.esc, t = tally(), mv = myVote(), list = entries.slice().sort((a, b) => (t.get(b.id) || 0) - (t.get(a.id) || 0) || tsMs(a.createdAt) - tsMs(b.createdAt));
+    if (!list.length) return `<div class="empty-note"><b>${T("Aucune carte pour l'instant")}</b><span>${T("Sois le premier à participer !")}</span></div>`;
+    return `<div class="ct-g">${list.map((e, i) => {
+      const n = t.get(e.id) || 0, own = C.user && e.uid === C.user.uid, on = mv === e.id;
+      return `<article class="ct-c${on ? " voted" : ""}"><button type="button" class="ct-i" data-photo="${esc(e.image)}" data-cap="${esc(e.brand + " " + e.model)}" aria-label="${T("Agrandir la carte")}"><img src="${esc(C.safeUrl(e.image) || "")}" alt="" loading="lazy" data-fallback="car">${n && i < 3 ? `<em>${i + 1}</em>` : ""}</button>
+        <div class="ct-m"><span><b data-no-i18n>${esc(e.brand)} ${esc(e.model)}</b><small>${T("par")} <a href="#/pilote/${encodeURIComponent(e.uid)}" data-no-i18n>${esc(e.name)}</a></small></span>${closed || own ? `<span class="ct-v off">${heart(false)}<b>${n}</b></span>` : `<button type="button" class="ct-v${on ? " on" : ""}" data-cc-vote="${esc(e.id)}" aria-pressed="${on}" aria-label="${T(on ? "Retirer mon vote" : "Voter pour cette carte")}">${heart(on)}<b>${n}</b></button>`}</div><p>${esc(stats(e))}${e.desc ? `<br><span data-no-i18n>${esc(e.desc)}</span>` : ""}</p></article>`;
     }).join("")}</div>`;
   }
   function hall() {
-    if (!past.length) return "";
-    const esc = C.esc;
-    return `<h3 class="sec-title">Palmarès des cartes</h3><div class="hall">${past.map((c) => { const w = (c.results || [])[0]; return `<article class="hall-card"><span class="contest-kicker">${esc(G.monthLabel(c.id))}</span>${w && w.image ? `<img src="${esc(C.safeUrl(w.image) || "")}" alt="" loading="lazy">` : ""}<b>${w ? esc(w.brand + " " + w.model) : "Pas de gagnant"}</b>${w ? `<small>par ${esc(w.name)} · ${w.votes} ♥</small>` : ""}</article>`; }).join("")}</div>`;
+    if (!past.length) return ""; const esc = C.esc;
+    return `<h3 class="ct-h3">${T("Palmarès des cartes")}</h3><div class="ct-p">${past.map((c) => { const w = (c.results || [])[0]; return `<article>${w && w.image ? `<img src="${esc(C.safeUrl(w.image) || "")}" alt="" loading="lazy" data-fallback="car">` : `<span class="ct-no"></span>`}<b data-no-i18n>${w ? esc(w.brand + " " + w.model) : T("Pas de gagnant")}</b><small>${esc(G.monthLabel(c.id))}${w ? ` · ${T("par")} ${esc(w.name)}` : ""}</small></article>`; }).join("")}</div>`;
   }
   function render() {
     const root = document.getElementById("cc-root"); if (!root) return;
     if (!loadedAt) { root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
-    root.innerHTML = `<h2 class="sec-title">Défi de cartes</h2>` + (err ? `<p class="tcg-alert">⚠ ${C.esc(err)}</p>` : "") + hero() + participation() + gallery() + hall();
+    root.innerHTML = `<section class="bq-s ct"><header class="bq-h"><h2>${T("Défi de cartes")}</h2><span class="bq-clock"><b>${left()}</b></span></header>${err ? `<p class="tcg-alert">${C.esc(err)}</p>` : ""}${hero()}${participation()}${gallery()}${hall()}</section>`;
   }
 
   async function submit(e) {
@@ -95,7 +88,7 @@
       await ref.put(blob, { contentType: "image/jpeg" });
       const image = await ref.getDownloadURL(), p = C.profile || {};
       await C.db.collection("cc_entries").doc(month + "_" + C.user.uid).set({ month, uid: C.user.uid, name: C.pilotName ? C.pilotName() : p.username || "Pilote", avatar: p.avatar || "", image, brand, model, power, speed, zero, desc, createdAt: C.FieldValue.serverTimestamp() });
-      formOpen = false; C.toast("Ta carte participe au défi 🎴", "ok");
+      if (win) win.close(); C.toast(T("Ta carte participe au défi."), "ok");
       await load(true);
     } catch (ex) { errEl.textContent = "Envoi impossible : " + (ex.code === "storage/unauthorized" ? "photo refusée par les règles Storage." : ex.message); busy = false; btn.disabled = false; btn.textContent = "Envoyer ma carte"; return; }
     busy = false; render();
@@ -124,8 +117,7 @@
     document.addEventListener("submit", (e) => { if (e.target.id === "cc-form") submit(e); });
     document.addEventListener("click", async (e) => {
       const t = e.target; if (!t.closest("#cc-root")) return;
-      if (t.closest("[data-cc-form]")) { if (C.requireLogin()) { formOpen = true; render(); const el = document.getElementById("cc-photo"); if (el) el.focus(); } return; }
-      if (t.closest("[data-cc-cancel]")) { formOpen = false; render(); return; }
+      if (t.closest("[data-cc-form]")) { formWin(); return; }
       const v = t.closest("[data-cc-vote]"); if (v) { vote(v.dataset.ccVote); return; }
       if (t.closest("[data-cc-del]") && mine && await window.MA.confirm("Retirer ta carte du défi ?", { ok: "Retirer" })) { try { await C.db.collection("cc_entries").doc(mine.id).delete(); mine = null; await load(true); } catch (ex) { C.toast(ex.message, "err"); } render(); }
     });

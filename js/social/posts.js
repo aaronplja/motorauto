@@ -268,11 +268,11 @@
   }
 
   // ------------------------------------------------------------------ commentaires : fils à un niveau (réponses sous le commentaire), j'aime, mentions
-  const comHtml = (c, p, on) => `<li data-c="${esc(c.id)}"><a href="#/pilote/${encodeURIComponent(c.uid)}">${C.avatarImg(c.avatar, "po-av s")}</a><div><p><b>${esc(c.name || T("Pilote"))}</b> <span class="po-cm">${esc(c.text)}</span></p><small>${esc(ago(tsMs(c.createdAt)))} · <button type="button" class="b" data-c-re>${T("Répondre")}</button>${c.uid === me() || p.uid === me() || C.isAdmin ? ` · <button type="button" data-c-del>${T("Supprimer")}</button>` : ""}${c.uid !== me() ? ` · <button type="button" data-c-rep>${T("Signaler")}</button>` : ""}</small></div><button type="button" class="po-cl${on ? " on" : ""}" data-c-like aria-pressed="${on}" aria-label="${T("J'aime")}">${svg("heart")}<span data-no-i18n>${c.nLikes > 0 ? short(c.nLikes) : ""}</span></button></li>`;
+  const comHtml = (c, p, on) => `<li data-c="${esc(c.id)}"><a href="#/pilote/${encodeURIComponent(c.uid)}">${C.avatarImg(c.avatar, "po-av s")}</a><div><p><b>${esc(c.name || T("Pilote"))}</b> <span class="po-cm">${esc(c.text)}</span></p>${window.MAComPic ? window.MAComPic.html(c.img) : ""}<small>${esc(ago(tsMs(c.createdAt)))} · <button type="button" class="b" data-c-re>${T("Répondre")}</button>${c.uid === me() || p.uid === me() || C.isAdmin ? ` · <button type="button" data-c-del>${T("Supprimer")}</button>` : ""}${c.uid !== me() ? ` · <button type="button" data-c-rep>${T("Signaler")}</button>` : ""}</small></div><button type="button" class="po-cl${on ? " on" : ""}" data-c-like aria-pressed="${on}" aria-label="${T("J'aime")}">${svg("heart")}<span data-no-i18n>${c.nLikes > 0 ? short(c.nLikes) : ""}</span></button></li>`;
   async function comments(id) {
     const p = posts.get(id); if (!p) return; let list = [], to = null; const mineC = new Set(), open = new Set(), wait = new Set();
     const l = sheet(T("Commentaires"), `<ul class="po-coms" aria-live="polite"><li class="po-wait"><span class="po-spin"></span></li></ul>${C.user ? `<div class="po-re" hidden><span></span><button type="button" data-c-unre aria-label="${T("Annuler la réponse")}">×</button></div><form class="po-cform">${C.avatarImg(C.profile && C.profile.avatar, "po-av s")}<input type="text" maxlength="500" autocomplete="off" enterkeyhint="send" data-at data-mention-ok placeholder="${T("Ajouter un commentaire…")}" aria-label="${T("Ton commentaire")}"><button type="submit" class="cta-btn fill-btn compact-btn">${T("Publier")}</button></form>` : `<div class="po-cform"><button type="button" class="cta-btn fill-btn w-100" data-c-login>${T("Se connecter pour commenter")}</button></div>`}`, "po-csheet");
-    const ul = l.querySelector("ul"), f = l.querySelector("form"), bar = l.querySelector(".po-re"), inp = f && f.querySelector("input");
+    const ul = l.querySelector("ul"), f = l.querySelector("form"), bar = l.querySelector(".po-re"), inp = f && f.querySelector("input[type=text]"), pic = {}; if (f && window.MAComPic) window.MAComPic.mount(f, pic);
     const draw = () => {
       const ids = new Set(list.map((c) => c.id)), kids = new Map(), tops = []; list.forEach((c) => { if (c.parent && ids.has(c.parent)) { if (!kids.has(c.parent)) kids.set(c.parent, []); kids.get(c.parent).unshift(c); } else tops.push(c); });   // réponse dont le commentaire a été supprimé : remonte au premier niveau
       const one = (c) => comHtml(c, p, mineC.has(c.id));
@@ -282,7 +282,7 @@
     async function likeC(c) {
       if (!guard() || wait.has(c.id)) return; wait.add(c.id); const had = mineC.has(c.id), set = (on) => { if (on) mineC.add(c.id); else mineC.delete(c.id); c.nLikes = Math.max(0, (c.nLikes | 0) + (on ? 1 : -1)); const b = ul.querySelector(`[data-c="${c.id}"] [data-c-like]`); if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.lastElementChild.textContent = c.nLikes > 0 ? short(c.nLikes) : ""; } };
       set(!had);
-      try { const b = C.db.batch(), r = C.db.collection("comment_likes").doc(c.id + "_" + C.user.uid); if (had) b.delete(r); else b.set(r, { c: c.id, post: id, uid: C.user.uid, createdAt: C.FieldValue.serverTimestamp() }); b.update(C.db.collection("post_comments").doc(c.id), { nLikes: C.FieldValue.increment(had ? -1 : 1) }); await b.commit(); if (!had) tell(c.uid, p, "like", c.text.slice(0, 80), "cl" + c.id.slice(0, 13), true); }
+      try { const b = C.db.batch(), r = C.db.collection("comment_likes").doc(c.id + "_" + C.user.uid); if (had) b.delete(r); else b.set(r, { c: c.id, post: id, uid: C.user.uid, createdAt: C.FieldValue.serverTimestamp() }); b.update(C.db.collection("post_comments").doc(c.id), { nLikes: C.FieldValue.increment(had ? -1 : 1) }); await b.commit(); if (!had) tell(c.uid, p, "like", (c.text || T("Photo")).slice(0, 80), "cl" + c.id.slice(0, 13), true); }
       catch (e) { set(had); C.toast(T("Action refusée : réessaie dans un instant."), "err"); console.warn("J'aime du commentaire :", e && e.message); }
       wait.delete(c.id);
     }
@@ -291,16 +291,17 @@
       const m = t.closest("[data-c-more]"); if (m) { open.add(m.dataset.cMore); draw(); return; }
       const li = t.closest("[data-c]"), c = li && list.find((x) => x.id === li.dataset.c); if (!c) return;
       if (t.closest("[data-c-like]")) likeC(c); else if (t.closest("[data-c-re]")) { if (C.user) answer(c); else { closeSheet(); C.requireLogin(); } }
-      else if (t.closest("[data-c-rep]")) report({ path: "post_comments/" + c.id, id: c.id, uid: c.uid, name: c.name, text: c.text });
-      else if (t.closest("[data-c-del]")) delComment(c.id, id).then(() => { list = list.filter((x) => x !== c); if (to === c) answer(null); if (layer === l) draw(); }).catch((er) => C.toast(T("Suppression refusée : ") + (er && er.message), "err"));
+      else if (t.closest("[data-c-rep]")) report({ path: "post_comments/" + c.id, id: c.id, uid: c.uid, name: c.name, text: c.text || T("Photo") });
+      else if (t.closest("[data-c-del]")) delComment(c.id, id).then(() => { if (window.MAComPic) window.MAComPic.drop(c); list = list.filter((x) => x !== c); if (to === c) answer(null); if (layer === l) draw(); }).catch((er) => C.toast(T("Suppression refusée : ") + (er && er.message), "err"));
     });
     if (f) f.addEventListener("submit", async (e) => {
-      e.preventDefault(); const b = f.querySelector("button"), text = inp.value.trim().slice(0, 500), re = to && list.includes(to) ? to : null; if (!text || b.disabled || !guard()) return; b.disabled = true;
+      e.preventDefault(); const b = f.querySelector("[type=submit]"), text = inp.value.trim().slice(0, 500), say = text ? text.slice(0, 80) : T("Photo"), re = to && list.includes(to) ? to : null; if ((!text && !pic.file) || b.disabled || !guard()) return; b.disabled = true;
       const top = re ? (re.parent && list.some((x) => x.id === re.parent) ? re.parent : re.id) : "", cid = newId(), doc = Object.assign({ post: id, owner: p.uid, uid: C.user.uid, name: C.pilotName().slice(0, 40), avatar: String((C.profile && C.profile.avatar) || "").slice(0, 500), text, createdAt: C.FieldValue.serverTimestamp() }, top ? { parent: top } : {});
       try {
+        const img = pic.file ? await window.MAComPic.upload(pic) : ""; if (img) doc.img = img;
         const w = C.db.batch(); w.set(C.db.collection("post_comments").doc(cid), doc); w.update(C.db.collection("posts").doc(id), { nCom: C.FieldValue.increment(1), lastCom: cid }); w.set(C.db.collection("feed_rate").doc(C.user.uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();
-        inp.value = ""; answer(null); if (top) open.add(top); list.unshift(Object.assign({ id: cid }, doc, { createdAt: Date.now() })); p.nCom = (p.nCom | 0) + 1; if (layer === l) { draw(); if (!top) ul.scrollTop = 0; else { const n = ul.querySelector(`[data-c="${cid}"]`); if (n) n.scrollIntoView({ block: "nearest" }); } } repaint(id);
-        const tag = cid.slice(0, 13); if (re) tell(re.uid, p, "reply", text.slice(0, 80), "r" + tag, true); if (!re || re.uid !== p.uid) ping(p, "comment", text.slice(0, 80), "c" + tag); mentions(p, text, tag, true, [p.uid, re && re.uid]);
+        inp.value = ""; if (window.MAComPic) window.MAComPic.clear(pic); answer(null); if (top) open.add(top); list.unshift(Object.assign({ id: cid }, doc, { createdAt: Date.now() })); p.nCom = (p.nCom | 0) + 1; if (layer === l) { draw(); if (!top) ul.scrollTop = 0; else { const n = ul.querySelector(`[data-c="${cid}"]`); if (n) n.scrollIntoView({ block: "nearest" }); } } repaint(id);
+        const tag = cid.slice(0, 13); if (re) tell(re.uid, p, "reply", say, "r" + tag, true); if (!re || re.uid !== p.uid) ping(p, "comment", say, "c" + tag); mentions(p, text, tag, true, [p.uid, re && re.uid]);
       } catch (er) { C.toast(er && er.code === "permission-denied" ? T("Doucement : attends quelques secondes avant de recommencer.") : T("Commentaire non envoyé."), "err"); }
       b.disabled = false;
     });

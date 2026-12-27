@@ -148,38 +148,31 @@
     Object.keys(window).forEach((k) => { if (/^MA[A-Z][A-Za-z0-9]*$/.test(k) && k !== "MA" && o[k.slice(2)] === undefined) { try { o[k.slice(2)] = window[k]; } catch (_) { /* ignoré */ } } });
     return o;
   } });
-  MA.toast = function (message, type) {
-    let region = document.getElementById("toast-region");
-    if (!region) {
-      region = document.createElement("div");
-      region.id = "toast-region";
-      region.setAttribute("role", "status");
-      region.setAttribute("aria-live", "polite");
-      document.body.appendChild(region);
-    }
-    const t = document.createElement("div");
-    t.className = "toast " + (type || "");
-    t.textContent = message;
-    region.appendChild(t);
-    const close = () => { t.classList.add("out"); setTimeout(() => t.remove(), 320); };
-    setTimeout(close, type === "err" ? 6000 : 3600);
-    t.addEventListener("click", close);
+  /** place d'une bannière : sous la barre du haut si on la voit, sinon tout en haut (fenêtre ouverte : la croix reste libre) */
+  MA.topGap = function () {
+    const h = document.querySelector(".app-header"), r = h && h.getBoundingClientRect(); if (!r || !r.height || r.bottom < 20 || document.documentElement.classList.contains("chat-conv")) return 0;
+    const at = document.elementFromPoint(innerWidth / 2, r.top + r.height / 2); return at && (h.contains(at) || !at.closest(".tcg-overlay, .modal-layer, .po-layer, [role=dialog], [aria-modal=true]")) ? Math.round(r.bottom + 8) : 0;
   };
-
-  /** UX-204 : toast avec bouton « Annuler ». MA.toastUndo("Dépense supprimée", () => restaurer(), 7000). Renvoie une fonction de fermeture. */
-  MA.toastUndo = function (message, onUndo, ms) {
+  /** message du site (« Vitrine enregistrée. ») : même bannière que l'arrivée d'un message de chat (js/notif-banner.js) */
+  const MSG_IC = { ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', err: '<path d="M12 6.500v7M12 17.300v.2"/>' };
+  function msg(message, type, life, undo) {
     let region = document.getElementById("toast-region");
-    if (!region) { MA.toast(message); region = document.getElementById("toast-region"); if (region && region.lastChild) region.lastChild.remove(); }
-    const t = document.createElement("div");
-    t.className = "toast undo";
-    const span = document.createElement("span"); span.textContent = message;
-    const b = document.createElement("button"); b.type = "button"; b.className = "toast-undo"; b.textContent = "Annuler";
-    t.append(span, b); region.appendChild(t);
-    const close = () => { clearTimeout(tm); t.classList.add("out"); setTimeout(() => t.remove(), 320); };
-    const tm = setTimeout(close, ms || 7000);
-    b.addEventListener("click", (e) => { e.stopPropagation(); close(); try { onUndo(); } catch (_) { /* ignoré */ } });
+    if (!region) { region = document.createElement("div"); region.id = "toast-region"; region.setAttribute("role", "status"); region.setAttribute("aria-live", "polite"); document.body.appendChild(region); }
+    const y = MA.topGap(); region.style.top = y ? y + "px" : "";
+    region.querySelectorAll(".tm:not(.undo)").forEach((x) => x.remove());   // un seul message à la fois ; ceux qu'on peut annuler restent
+    const t = document.createElement("div"); t.className = "nb-b tm " + (undo ? "undo" : type || "");
+    t.innerHTML = `<span class="nb-av sys">${MSG_IC[type] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MSG_IC[type]}</svg>` : MA.LOGO}</span><span class="nb-t"><span></span></span>`;
+    t.querySelector(".nb-t > span").textContent = message; region.appendChild(t);
+    let tm = 0, p = null; const close = () => { clearTimeout(tm); t.classList.add("bye"); setTimeout(() => t.remove(), 280); }, arm = () => { clearTimeout(tm); tm = setTimeout(close, life); }; arm();
+    t.addEventListener("pointerdown", (e) => { p = { x: e.clientX, y: e.clientY }; }); t.addEventListener("pointerup", (e) => { if (p && (Math.abs(e.clientX - p.x) > 60 || e.clientY - p.y < -24)) close(); p = null; });
+    t.addEventListener("mouseenter", () => clearTimeout(tm)); t.addEventListener("mouseleave", () => { if (!t.classList.contains("bye")) arm(); });
+    if (undo) { const b = document.createElement("button"); b.type = "button"; b.className = "tm-undo"; b.textContent = "Annuler"; t.appendChild(b); b.addEventListener("click", (e) => { e.stopPropagation(); close(); try { undo(); } catch (_) { /* ignoré */ } }); }
+    else t.addEventListener("click", close);
     return close;
-  };
+  }
+  MA.toast = function (message, type) { msg(message, type, Math.max(type === "err" ? 6000 : 3600, Math.min(9000, 1800 + String(message).length * 55))); };
+  /** UX-204 : message avec bouton « Annuler ». MA.toastUndo("Dépense supprimée", () => restaurer(), 7000). Renvoie une fonction de fermeture. */
+  MA.toastUndo = (message, onUndo, ms) => msg(message, "", ms || 7000, onUndo);
   /** Suppression annulable : on retire tout de suite de l'écran, on laisse 7 s pour annuler, puis on supprime pour de bon.
    *  MA.undoable({ label, hide(), restore(), commit() -> Promise }). Si l'onglet se ferme pendant le délai, la suppression est confirmée. */
   const pendingUndo = new Set();
@@ -317,7 +310,7 @@
       return n.from || "MOTORAUTO";
     };
     // pastille de la notification : émoji classique
-    const EMOJI = { reply: "💬", mention: "📣", dm: "✉️", suggestion: "✅", follow: "👋", role: "🛡️", like: "❤️", comment: "💬", event: "📍", maint: "🔧", mute: "🔇", game: "🎮" };
+    const EMOJI = { reply: "💬", mention: "📣", dm: "✉️", suggestion: "✅", follow: "👋", role: "🛡️", like: "❤️", comment: "💬", event: "📍", maint: "🔧", mute: "🔇", game: "🎁" };
     function ago(ms) {
       const s = Math.max(1, Math.round((Date.now() - ms) / 1000));
       if (s < 60) return "à l'instant";
@@ -495,22 +488,24 @@
       const names = f.slice(0, 2).map((x) => "<b>" + MA.esc(x) + "</b>"), rest = n._ids.length - names.length;
       return names.join(", ") + (rest > 0 ? " et " + rest + " autre" + (rest > 1 ? "s" : "") : "") + " " + verb;
     }
+    let only = "all";   // filtre du panneau : tout, ou seulement ce qui n'est pas lu
+    const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
     function renderPanel() {
-      const trash = window.MAIcons ? window.MAIcons.svg("trash", 17) : "×";
-      let lastDay = "";
-      const list = items.length ? grouped().map((n) => {
-        const ms = n.createdAt && n.createdAt.toMillis ? n.createdAt.toMillis() : Date.now();
-        const day = dayLabel(ms), head = day !== lastDay ? `<div class="notif-day">${MA.esc(day)}</div>` : ""; lastDay = day;
-        return `${head}<div class="notif-row ${n.read ? "" : "unread"}">
+      const trash = window.MAIcons ? window.MAIcons.svg("trash", 18) : "×", nu = unreadCount(), all = grouped(), rows = only === "new" ? all.filter((n) => !n.read) : all, days = [];
+      rows.forEach((n) => { const ms = msOf(n), d = dayLabel(ms); if (!days.length || days[days.length - 1].d !== d) days.push({ d, l: [] }); days[days.length - 1].l.push(n); });
+      const row = (n) => `<div class="notif-row ${n.read ? "" : "unread"}">
           <button type="button" class="notif-item ${n.read ? "" : "unread"}" data-nid="${MA.esc(n.id)}" data-ids="${n._ids.map(MA.esc).join(",")}">
             ${avatarOf(n)}
-            <span class="notif-body"><small class="notif-app">MOTORAUTO</small><span class="notif-line">${groupHead(n) || headline(n)}</span>${n.text && n._ids.length < 2 ? `<span class="notif-text">« ${MA.esc(n.text)} »</span>` : ""}
-              <time>${n.createdAt && n.createdAt.toMillis ? ago(ms) : ""}</time></span>
+            <span class="notif-body"><span class="notif-line">${groupHead(n) || headline(n)}</span>${n.text && n._ids.length < 2 ? `<span class="notif-text">${MA.esc(n.text)}</span>` : ""}
+              <time>${n.createdAt && n.createdAt.toMillis ? ago(msOf(n)) : ""}</time></span>
           </button>
-          <button type="button" class="notif-del" data-del="${MA.esc(n.id)}" data-ids="${n._ids.map(MA.esc).join(",")}" aria-label="Supprimer cette notification" title="Supprimer">${trash}</button>
+          <button type="button" class="notif-del" data-del="${MA.esc(n.id)}" data-ids="${n._ids.map(MA.esc).join(",")}" aria-label="Supprimer cette notification" title="Supprimer">${X}</button>
         </div>`;
-      }).join("") : (extra.html ? "" : `<div class="notif-empty">Rien pour l'instant.<br><small>Tu seras prévenu ici quand quelqu'un te répond, te mentionne ou t'écrit.</small></div>`);
-      panel.innerHTML = `<div class="notif-head"><b>Notifications</b><span class="notif-actions"><button type="button" class="notif-all" ${unreadCount() ? "" : "disabled"}>Tout lire</button><button type="button" class="notif-clear" ${items.length ? "" : "disabled"} aria-label="Tout effacer" title="Tout effacer">${trash}</button></span></div>${extra.html}<div class="notif-list">${list}</div><a class="notif-foot" href="${/(^|\/)(index\.html)?$/.test(location.pathname) ? "" : "index.html"}#/nouveautes">Toutes les nouveautés</a>${undoBuf ? `<div class="notif-undo" role="status"><span>${undoBuf.length > 1 ? undoBuf.length + " notifications supprimées" : "Notification supprimée"}</span><button type="button" class="notif-undo-btn">Annuler</button></div>` : ""}`;
+      const empty = only === "new" ? `<div class="notif-empty"><b>Tout est lu</b><small>Aucune notification en attente.</small></div>` : extra.html ? "" : `<div class="notif-empty"><b>Rien pour l'instant</b><small>Tu seras prévenu ici quand quelqu'un te répond, te mentionne ou t'écrit.</small></div>`;
+      panel.innerHTML = `<div class="notif-head"><h2>Notifications</h2><button type="button" class="notif-clear" ${items.length ? "" : "disabled"} aria-label="Tout effacer" title="Tout effacer">${trash}</button></div>
+        <div class="notif-tools"><button type="button" class="fx-chip${only === "all" ? " on" : ""}" data-notif-f="all" aria-pressed="${only === "all"}">Toutes</button><button type="button" class="fx-chip${only === "new" ? " on" : ""}" data-notif-f="new" aria-pressed="${only === "new"}">Non lues${nu ? ` <em>${nu}</em>` : ""}</button><button type="button" class="notif-all" ${nu ? "" : "disabled"}>Tout lire</button></div>
+        <div class="notif-list">${only === "all" ? extra.html : ""}${days.map((g) => `<section><h3 class="notif-day">${MA.esc(g.d)}</h3><div class="notif-card">${g.l.map(row).join("")}</div></section>`).join("") || empty}</div>
+        <a class="notif-foot" href="${/(^|\/)(index\.html)?$/.test(location.pathname) ? "" : "index.html"}#/nouveautes">Toutes les nouveautés</a>${undoBuf ? `<div class="notif-undo" role="status"><span>${undoBuf.length > 1 ? undoBuf.length + " notifications supprimées" : "Notification supprimée"}</span><button type="button" class="notif-undo-btn">Annuler</button></div>` : ""}`;
       pictures();
     }
     function placePanel() {
@@ -520,7 +515,7 @@
       panel.style.right = narrow ? "0.6rem" : Math.max(8, Math.round(window.innerWidth - r.right - 4)) + "px";
       panel.style.left = narrow ? "0.6rem" : "auto";
     }
-    function openPanel() { renderPanel(); placePanel(); panel.hidden = false; anchor.setAttribute("aria-expanded", "true"); }
+    function openPanel() { only = "all"; renderPanel(); placePanel(); panel.hidden = false; anchor.setAttribute("aria-expanded", "true"); }
     function closePanel() { if (panel) panel.hidden = true; if (anchor) anchor.setAttribute("aria-expanded", "false"); }
 
     function mount(btn) {
@@ -533,6 +528,7 @@
       btn.addEventListener("click", (e) => { e.stopPropagation(); panel.hidden ? openPanel() : closePanel(); });
       panel.addEventListener("click", (e) => {
         e.stopPropagation();
+        const nf = e.target.closest("[data-notif-f]"); if (nf) { only = nf.dataset.notifF; renderPanel(); return; }
         if (e.target.closest(".notif-all")) { markAllRead(); return; }
         if (e.target.closest(".notif-clear")) { removeAll(); return; }
         if (e.target.closest(".notif-undo-btn")) { undo(); return; }

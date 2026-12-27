@@ -70,10 +70,9 @@ ok("démarrage rapide : comparateurs réutilisés, recherche calculée à la dem
   assert.ok(/\$\{lazy \? 'loading="lazy" decoding="async"' : ""\}/.test(a), "images des cartes du catalogue différées");
   assert.ok(/requestAnimationFrame\(\(\) => \{ gliderRaf = 0; placeGlider\(gliderTarget\); \}\)/.test(a), "mesures de la navigation regroupées");
 });
-ok("pack ouvert sur mobile : les boutons de fin prennent la case libre de la grille (plus de chevauchement avec le récapitulatif)", () => {
-  const j = read("js/game/cards.js"), c = read("css/base/polish.css");
-  assert.ok(/endBox\.classList\.add\("in-grid"\); grid\.appendChild\(endBox\)/.test(j) && /results\.length % cols !== 0/.test(j), "déplacement dans la grille quand la dernière ligne n'est pas pleine");
-  assert.ok(/\.pk3 \.tcg-flips > #tcg-end\.in-grid \{ position: static;/.test(c), "boutons empilés, hors position collante");
+ok("pack ouvert : les boutons de fin sont sous les cartes, jamais collés par-dessus", () => {
+  const j = read("js/game/cards.js"), c = read("css/components/pages-cartes.css");
+  assert.ok(/class="pk-end-b" id="tcg-end"/.test(j) && /\.pk3 \.pk-end-b \{ position: static !important;/.test(c), "boutons empilés, hors position collante");
 });
 ok("quiz : le serveur rejoue les mêmes questions que le site (même catalogue de jeu pour les voitures de Firestore, ordre et contenu)", () => {
   const vm = require("vm"), fs2 = require("fs"), G = require("../js/game-core.js"), MA = require("../js/utils.js");
@@ -152,8 +151,8 @@ ok("points de quiz comptés dans l'XP (site et serveur), barre du profil public 
   assert.ok(/s\.quizPts = Number\(x\.quizPts\) \|\| 0/.test(read("js/game/gamify.js")), "le site lit les points de quiz");
   const g = read("functions/game.js");
   assert.ok(/col\("gstats"\)\.doc\(uid\)\.get\(\)/.test(g) && /s\.quizPts = Number\(x\.quizPts\) \|\| 0/.test(g), "le serveur lit aussi les compteurs de jeu pour l'XP");
-  const v = read("css/components/profile-v2.css");
-  assert.ok(/#public-profile-modal \.pro-tabs \{ position: sticky; top: calc\(var\(--hdr-h, 64px\) \+ 6px\)/.test(v) && /html\.hdr-hidden #public-profile-modal \.pro-tabs \{ top: calc\(var\(--safe-top, 0px\) \+ 8px\); \}/.test(v), "onglets du profil sous la barre du haut, remontent quand elle se cache");
+  const v = read("css/components/pages-profil.css");
+  assert.ok(/\.pfl-tabs \{ position: sticky; top: calc\(var\(--hdr-h, 64px\) \+ 6px\)/.test(v) && /html\.hdr-hidden \.pfl-tabs \{ top: calc\(var\(--safe-top, 0px\) \+ 8px\); \}/.test(v), "onglets du profil sous la barre du haut, remontent quand elle se cache");
   const t = read("css/themes/themefix.css");
   assert.ok(/\.cod-notif input\[type="checkbox"\] \{ appearance: none;/.test(t) && /\.cod-notif input\[type="checkbox"\]:checked::after/.test(t), "case de rappel quotidien stylée");
   const r = read("css/base/reveal.css"), s = read("index.src.html");
@@ -198,7 +197,7 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
   assert.ok(/js\/timers\.js/.test(idx) && idx.indexOf("js/timers.js") < idx.indexOf("js/firebase-init.js"), "minuteries chargées en premier");
   assert.ok(/ms <= 5000/.test(t) && /document\.hidden/.test(t), "pause des répétitions rapides en arrière-plan");
   assert.ok(/un seul dessin par image/.test(read("js/chat/tk-room.js")) && /requestAnimationFrame\(flush\)/.test(read("js/chat/tk-room.js")), "chat : un seul passage par image");
-  assert.ok(/\^clubs\?\$/.test(read("js/social/clubs-plus.js")), "interrogations limitées à leur page");
+  assert.ok(!/setInterval|onSnapshot/.test(read("js/social/clubs-plus.js")), "classement des clubs : lu à l'ouverture de la page, sans interrogation répétée");
   assert.ok(/watching/.test(read("js/game/seasonal.js")), "un seul écouteur des saisons");
   const c = read("js/common.js");
   assert.ok(/MA\.confirm = function/.test(c) && /role", "alertdialog"/.test(c) && /e\.key === "Escape"/.test(c), "confirmation accessible (Échap, focus)");
@@ -250,7 +249,7 @@ ok("structure : Pilotes = Mon espace / Communauté / Classement, libellés uniqu
   assert.ok(!/id="home-feed-sec"|id="home-community"/.test(idx) && idx.indexOf('id="brand-marquee"') > idx.indexOf('id="cathub-root"'), "accueil allégé, bandeau des marques dans le catalogue");
   assert.ok(/hub-grid \{ grid-template-columns: repeat\(2/.test(read("css/system.css")), "tuiles de Jouer en deux colonnes");
   assert.ok(!/<div class="empty-note">Chargement/.test(read("js/app.js")) && /skel-wrap/.test(read("js/app.js")), "squelettes à la place des « Chargement… »");
-  assert.ok(idx.indexOf('id="pub-social"') < idx.indexOf('class="pv3-actions"'), "profil : chiffres clés avant les actions");
+  assert.ok(idx.indexOf('id="pub-social"') < idx.indexOf('class="pfl-a"'), "profil : chiffres clés avant les actions");
 });
 ok("allègement : feuilles réunies, registre de modules figé, parcours navigateur, documentation", () => {
   const fs = require("fs"), path = require("path"), idx = read("index.src.html");

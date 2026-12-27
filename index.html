@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=82a200a015","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=0ccc277fef"};</script>
-  <script defer src="js/bundle1.min.js?v=d2278ed38c"></script>
-  <script defer src="js/bundle2.min.js?v=bdbe06aed9"></script>
-  <script defer src="js/bundle3.min.js?v=1f80c5a6d6"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
+  <script defer src="js/bundle1.min.js?v=8a790ee751"></script>
+  <script defer src="js/bundle2.min.js?v=145201a69c"></script>
+  <script defer src="js/bundle3.min.js?v=8b60916781"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=c8ad91f92b">
+  <link rel="stylesheet" href="css/bundle.min.css?v=fac1729066">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -91,8 +91,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <a class="nav-link" href="#/catalogue" data-nav="catalog" title="Catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>Catalogue</span></a>
         <a class="nav-link" href="#/jouer" data-nav="play" title="Jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><path d="M9 3.5h8a2 2 0 0 1 2 2V17"/><path d="m7.5 12.5 2 2 3.5-4"/></svg><span>Jeux</span></a>
         <a class="nav-link" href="#/chat" data-nav="chat" title="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><span id="header-chat-badge" class="unread-dot-indicator" style="display:none"></span></a>
-        <a class="nav-link" href="#/communaute" data-nav="communaute" title="Communauté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/></svg><span>Communauté</span></a>
-        <a class="nav-link" href="#/pilotes" data-nav="pilotes" title="Pilote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span>Pilote</span></a>
+        <a class="nav-link" href="#/pilotes" data-nav="pilotes" title="Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><span>Profil</span></a>
       </nav>
 
       <div class="header-actions">
@@ -355,33 +354,32 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <div class="page page-layer" id="public-profile-modal" data-page="pilot">
   <div class="stage-shell page-wrap">
-    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Pilote</h1></header>
-    <section class="pro-hero pv3" aria-labelledby="pub-profile-name">
-      <div class="pv3-banner">
-        <div class="pv3-cover" id="pub-cover" aria-hidden="true"></div>
-        <div class="pv3-av"><img id="pub-profile-avatar" src="" alt="Avatar du pilote" class="profile-avatar pro-avatar" data-fallback="avatar"></div>
-        <div class="pv3-who">
-          <h2 class="pv3-name" id="pub-profile-name">Pilote</h2>
-          <span class="pv3-tag" id="pub-profile-subtitle">Pilote</span>
-          <p class="pv3-car" id="pub-profile-car">Projet : -</p>
-          <p class="presence-line" id="pub-presence" hidden></p>
+    <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Profil</h1></header>
+    <section class="pfl" aria-labelledby="pub-profile-name">
+      <div class="pfl-ban" id="pub-cover" aria-hidden="true"></div>
+      <button type="button" class="pfl-gear" id="pub-menu-btn" aria-haspopup="dialog" aria-label="Options du profil" title="Options du profil"><span class="pg-own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="pg-visit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span></button>
+      <div class="pfl-hb">
+        <div class="pfl-av"><img id="pub-profile-avatar" src="" alt="Avatar du pilote" class="profile-avatar" data-fallback="avatar"></div>
+        <div class="pfl-id">
+          <h2 id="pub-profile-name">Pilote</h2>
+          <p class="pfl-l"><span id="pub-profile-subtitle">Pilote</span><span id="pub-profile-car"></span><span class="presence-line" id="pub-presence" hidden></span></p>
         </div>
-        <button type="button" class="pv3-gear" id="pub-menu-btn" aria-haspopup="dialog" aria-label="Options du profil" title="Options du profil"><span class="pg-own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="pg-visit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span></button>
       </div>
-      <div class="pro-stats pv3-stats" id="pub-social">
-        <button type="button" class="pro-stat social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>
-        <button type="button" class="pro-stat social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>abonnements</span></button>
-        <div class="pro-stat" id="pub-stat-cards"><b>–</b><span>cartes</span></div>
-        <div class="pro-stat" id="pub-stat-level"><b>–</b><span>niveau</span></div>
-      </div>
-      <div class="pv3-actions" id="pub-actions">
-        <button type="button" class="cta-btn fill-btn compact-btn follow-btn" data-action="toggle-follow" hidden>Suivre</button>
-        <a class="cta-btn btn-ghost compact-btn" id="pub-msg-btn" href="#/chat" hidden>Envoyer un message</a>
-        <button type="button" class="cta-btn btn-ghost compact-btn" id="pub-battle-btn" data-battle-challenge hidden>Défier en bataille</button>
-      </div>
-      <p id="pub-profile-bio" class="profile-bio pv3-bio"></p>
+      <p id="pub-profile-bio" class="profile-bio pfl-bio"></p>
       <div id="pub-socials"></div>
-      <a class="pub-posts" id="pub-posts-btn" href="#/posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Posts du pilote</span></a>
+      <div class="pfl-st" id="pub-social">
+        <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>
+        <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>abonnements</span></button>
+        <div id="pub-stat-cards"><b>–</b><span>cartes</span></div>
+        <div id="pub-stat-level"><b>–</b><span>niveau</span></div>
+      </div>
+      <div class="pfl-a" id="pub-actions">
+        <button type="button" class="cta-btn fill-btn follow-btn" data-action="toggle-follow" hidden>Suivre</button>
+        <button type="button" class="cta-btn fill-btn pfl-mine" data-pfl-edit>Modifier le profil</button>
+        <a class="cta-btn btn-ghost" id="pub-msg-btn" href="#/chat" hidden>Message</a>
+        <a class="cta-btn btn-ghost" id="pub-posts-btn" href="#/posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Posts</span></a>
+        <button type="button" class="cta-btn btn-ghost" id="pub-battle-btn" data-battle-challenge hidden>Défier en bataille</button>
+      </div>
       <!-- boutons d'origine, déclenchés par le menu du profil (js/social/profile-menu.js) -->
       <div id="pub-src" hidden>
         <a id="pub-settings-btn" href="#/reglages" hidden>Réglages</a>
@@ -395,23 +393,24 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </section>
     <!-- tableau de bord personnel (venu de l'accueil) : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
-    <section class="pv3-more" aria-label="Niveau">
-      <div class="pv2-level pv3-level" id="pub-level-card" hidden></div>
+    <section class="pfl-lvl" aria-label="Niveau">
+      <div class="pv2-level" id="pub-level-card" hidden></div>
     </section>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none"><span class="mi-w"><i class="mi mi-lock" data-e="🔒" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z" fill="currentColor" fill-opacity=".16"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M10.6 15.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0z" fill="currentColor" stroke="none"/></svg><b class="mi-t">🔒</b></i> Ce pilote garde son garage privé.</span></div>
-    <nav class="pro-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">
-      <button type="button" role="tab" class="pro-tab active" data-pt="vitrine" aria-selected="true">Vitrine</button>
-      <button type="button" role="tab" class="pro-tab" data-pt="badges" aria-selected="false">Badges</button>
-      <button type="button" role="tab" class="pro-tab" data-pt="garage" aria-selected="false">Garage</button>
-      <button type="button" role="tab" class="pro-tab" data-pt="chronos" aria-selected="false">Chronos</button>
-      <button type="button" role="tab" class="pro-tab" data-pt="ecurie" aria-selected="false">Écurie</button>
+    <nav class="fx-quick pfl-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">
+      <button type="button" role="tab" class="fx-chip pro-tab on" data-pt="vitrine" aria-selected="true">Vitrine</button>
+      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="badges" aria-selected="false">Badges</button>
+      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="garage" aria-selected="false">Garage</button>
+      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="chronos" aria-selected="false">Chronos</button>
+      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="ecurie" aria-selected="false">Écurie</button>
     </nav>
     <div class="page-body">
       <section class="pro-panel" data-pp="vitrine"><div id="pub-vitrine"></div></section>
       <section class="pro-panel" data-pp="badges" hidden><div id="pub-badges-slot"></div></section>
-      <section class="pro-panel" data-pp="garage" hidden>
+      <section class="pro-panel pfl-g" data-pp="garage" hidden>
         <div class="car-showcase" id="pub-profile-carcard" hidden></div>
         <div id="pub-profile-cars" hidden></div>
+        <div class="empty-note pfl-no">Aucune voiture dans ce garage.</div>
       </section>
       <div id="pub-profile-public-content">
         <section class="pro-panel" data-pp="chronos" hidden>
@@ -501,7 +500,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <section class="tab-panel" data-tab="communaute" hidden><div id="play-hub-communaute"></div></section>
     <section class="tab-panel" data-tab="defis" hidden><div id="challenges-root"></div><div id="season-quests-root"></div></section>
     <section class="tab-panel" data-tab="cadres" hidden><p class="page-sub">Appuie sur le « ? » d’un cadre ou d’un titre pour voir comment le débloquer.</p><div id="cosm-root"></div></section>
-    <section class="tab-panel" data-tab="concours communautaires" hidden><h2 class="sec-title">Concours photo</h2><div id="contest-root"></div><div id="cc-root"></div></section>
+    <section class="tab-panel" data-tab="concours communautaires" hidden><div id="contest-root"></div><div id="cc-root"></div></section>
   </div>
   </div>
 
@@ -732,7 +731,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-club" data-page="club">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/clubs" data-back="#/clubs" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Club</h1></header>
-    <p class="hd-sub page-sub"></p>
     <div id="club-root"></div>
   </div>
   </div>
@@ -748,7 +746,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-fusion" data-page="fusion">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/jouer/cartes" data-back="#/jouer/cartes" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Fusion</h1></header>
-    <div class="play-sec-head"><h2 class="play-sec-title">Fusion de cartes</h2><p class="play-sec-sub">5 doublons du même échelon = 1 carte de l'échelon au-dessus.</p></div>
     <div id="fusion-root"></div>
   </div>
   </div>
@@ -958,6 +955,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <div class="theme-palette-grid">
           <button type="button" class="theme-tile" data-set-bulles="rond" aria-pressed="false"><span class="hs-r hs-mini" data-forme="rond" aria-hidden="true"><span class="hs-i"></span></span><span class="tile-meta"><span class="tile-title">Ronde</span><span class="tile-sub">La forme de base</span></span></button>
           <button type="button" class="theme-tile" data-set-bulles="rotor" aria-pressed="false"><span class="hs-r hs-mini" data-forme="rotor" aria-hidden="true"><span class="hs-i"></span></span><span class="tile-meta"><span class="tile-title">Rotor</span><span class="tile-sub">Comme le logo MOTORAUTO</span></span></button>
+        </div>
+        <div class="theme-family-title" id="amb-pack">Fin d'ouverture d'un pack</div>
+        <div class="theme-palette-grid">
+          <button type="button" class="theme-tile" data-set-packend="fan" aria-pressed="false"><span class="pe-ic fan" aria-hidden="true"><i></i><i></i><i></i></span><span class="tile-meta"><span class="tile-title">Éventail</span><span class="tile-sub">Les cartes se recouvrent, touche pour agrandir</span></span></button>
+          <button type="button" class="theme-tile" data-set-packend="row" aria-pressed="false"><span class="pe-ic" aria-hidden="true"><i></i><i></i><i></i></span><span class="tile-meta"><span class="tile-title">Côte à côte</span><span class="tile-sub">Toutes les cartes entières, sur une ligne</span></span></button>
         </div>
       </div>
     </div>

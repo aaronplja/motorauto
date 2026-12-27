@@ -51,7 +51,7 @@
     layer.remove(); layer = null; document.body.style.overflow = "";
     if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (_) { /* rien */ }
   }
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#pub-menu-btn")) open(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest) return; if (e.target.closest("#pub-menu-btn")) open(); else if (e.target.closest("[data-pfl-edit]")) $("pub-edit-btn").click(); });
   document.addEventListener("keydown", (e) => {
     if (!layer) return;
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }

@@ -22,10 +22,9 @@
     const old = document.getElementById("pub-extra"); if (old) old.remove();
     const d = await get(uid);
     if (document.getElementById("pub-extra") || !(d.dreamCar || d.firstCar || d.city)) return;
-    const rows = [["🌟", "Voiture de rêve", d.dreamCar], ["🔑", "Première voiture", d.firstCar], ["📍", "Ville", d.city]].filter((r) => r[2]);
+    const rows = [["", "Voiture de rêve", d.dreamCar], ["", "Première voiture", d.firstCar], ["", "Ville", d.city]].filter((r) => r[2]);
     const el = document.createElement("dl"); el.id = "pub-extra"; el.className = "pub-extra";
-    el.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0;padding:0";
-    el.innerHTML = rows.map((r) => `<div style="background:var(--bg-elevated);border:1px solid var(--stroke-line);border-radius:12px;padding:8px 10px"><dt style="font-size:.75rem;color:var(--color-secondary)">${r[0]} ${T(r[1])}</dt><dd style="margin:2px 0 0;font-weight:600">${esc(d[r[1] === "Voiture de rêve" ? "dreamCar" : r[1] === "Première voiture" ? "firstCar" : "city"])}</dd></div>`).join("");
+    el.innerHTML = rows.map((r) => `<div><dt>${T(r[1])}</dt><dd>${esc(r[2])}</dd></div>`).join("");
     bio.insertAdjacentElement("afterend", el);
   }
   // ---- édition

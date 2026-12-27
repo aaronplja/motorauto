@@ -21,28 +21,26 @@
 
   // ====================================================================== FUSION
   const FZ_ORDER = ["common", "rare", "epic"];
-  let fz = { doc: null, r: "", ids: [], busy: false, open: "", tab: "" };
+  let fz = { doc: null, r: "", ids: [], busy: false, tab: "" };
   function fzDups(doc, r) {
     const sp = spareMap(doc);
     return Object.keys(sp).filter((id) => rarOf(id) === r).map((id) => ({ id, spare: sp[id] })).sort((a, b) => b.spare - a.spare || (a.id < b.id ? -1 : 1));
   }
-  const FZ_STEPS = [["common", "rare"], ["rare", "epic"], ["epic", "legendary"]];
   function fzRender() {
     const root = rootOf("fusion"); if (!root) return;
     if (!C.user) { root.innerHTML = loginNote(T("fusionner tes doublons")); return; }
     if (!fz.doc) { root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
-    const RAR = MC().RAR;
-    root.innerHTML = `<div class="fz2"><p class="fz2-intro">${T("Seuls tes doublons apparaissent ici. Choisis")} <b>${G.FUSE_COUNT}</b> ${T("cartes d'un même échelon, ou lance la fusion au hasard : tu obtiens une carte de l'échelon au-dessus.")}</p>` +
-      (() => { if (!fz.tab) fz.tab = FZ_ORDER.find((r) => fzDups(fz.doc, r).reduce((t, d) => t + d.spare, 0) >= G.FUSE_COUNT) || FZ_ORDER[0];
-        return `<div class="x-seg fz2-tabs" role="tablist" aria-label="${T("Échelon")}">${FZ_ORDER.map((r) => { const n = fzDups(fz.doc, r).reduce((t, d) => t + d.spare, 0); return `<button type="button" role="tab" class="${fz.tab === r ? "on" : ""}" aria-selected="${fz.tab === r}" data-fz-tab="${r}">${RAR[r].label}${n ? `<i>${n}</i>` : ""}</button>`; }).join("")}</div>`; })() +
-      FZ_ORDER.filter((r) => r === fz.tab).map((r) => {
-        const dups = fzDups(fz.doc, r), total = dups.reduce((t, d) => t + d.spare, 0), mine = fz.r === r ? fz.ids : [];
-        const next = G.FUSE_NEXT[r], can = total >= G.FUSE_COUNT, picked = mine.length;
-        return `<section class="fz2-step${can ? " ready" : ""}" data-r="${r}">
-          <div class="fz2-head"><span class="fz2-from">${RAR[r].label}</span><span class="fz2-arrow" aria-hidden="true">→</span><span class="fz2-to">${RAR[next].label}</span><small class="fz2-count">${picked ? picked + " / " + G.FUSE_COUNT + " choisies" : total + " " + T(total > 1 ? "doublons" : "doublon")}</small></div>
-          ${dups.length ? `<div class="fz-grid">${dups.map((d) => { const n = mine.filter((x) => x === d.id).length; return `<button type="button" class="fz-pick${n ? " on" : ""}" data-fz-pick="${C.esc(d.id)}" data-r="${r}" aria-pressed="${n ? "true" : "false"}" aria-label="${C.esc(label(d.id))}">${mini(d.id)}<span class="fz-x">×${d.spare}</span>${n ? `<span class="fz-sel">${n}</span>` : ""}</button>`; }).join("")}</div>` : `<p class="fz2-none">${T("Aucun doublon dans cet échelon.")}</p>`}
-          <div class="fz2-act">${picked === G.FUSE_COUNT ? `<button type="button" class="cta-btn fill-btn" data-fz-go="${r}" ${fz.busy ? "disabled" : ""}>${T("Fusionner la sélection")}</button>` : `<button type="button" class="cta-btn fill-btn" data-fz-go="${r}" ${can && !fz.busy && !picked ? "" : "disabled"}>${T("Fusion aléatoire")}</button>`}${picked ? `<button type="button" class="cta-btn btn-ghost" data-fz-reset>${T("Vider la sélection")}</button>` : ""}${!can ? `<small class="fz2-need">${T("Il en faut")} ${G.FUSE_COUNT}</small>` : ""}</div></section>`;
-      }).join("") + `<p class="fz2-note">${T("Tu gardes toujours un exemplaire de chaque carte. Les échelons Apex et Héritage ne se fusionnent pas : ils se gagnent en packs et en albums.")}</p></div>`;
+    const RAR = MC().RAR, N = G.FUSE_COUNT, A = window.MAEmoji && window.MAEmoji.hubArt, tot = (r) => fzDups(fz.doc, r).reduce((t, d) => t + d.spare, 0), chip = (r) => `<span class="tcg-rar-chip ${r}">${T(RAR[r].label)}</span>`;
+    if (!fz.tab) fz.tab = FZ_ORDER.find((r) => tot(r) >= N) || FZ_ORDER[0];
+    const r = fz.tab, next = G.FUSE_NEXT[r], dups = fzDups(fz.doc, r), total = tot(r), ids = fz.r === r ? fz.ids : [], full = ids.length === N, can = total >= N, all = FZ_ORDER.reduce((t, x) => t + tot(x), 0), ready = FZ_ORDER.reduce((t, x) => t + Math.floor(tot(x) / N), 0);
+    root.innerHTML = `<div class="bq pj fz2"><section class="bq-w pj-hero"><div class="bq-wt"><small>${T("Tes doublons")}</small><b>${all}</b><p>${ready ? `${T("De quoi faire")} <b>${ready}</b> ${T(ready > 1 ? "fusions" : "fusion")}` : T("5 doublons de la même rareté donnent 1 carte de la rareté au-dessus.")}</p></div>${A && A.fusion ? A.fusion() : ""}</section>
+      <section class="bq-s"><header class="bq-h"><h2>${T("Atelier")}</h2></header><div class="fx-quick" role="group" aria-label="${T("Rareté")}">${FZ_ORDER.map((x) => `<button type="button" class="fx-chip${x === r ? " on" : ""}" aria-pressed="${x === r}" data-fz-tab="${x}">${T(RAR[x].label)} <em>${tot(x)}</em></button>`).join("")}</div>
+        <div class="fu-w"><div class="fu-top">${chip(r)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>${chip(next)}<b>${ids.length} / ${N}</b></div>
+          <div class="fu-s">${Array.from({ length: N }, (_, i) => (ids[i] ? `<button type="button" data-fz-out="${i}" aria-label="${T("Retirer")} ${C.esc(label(ids[i]))}">${mini(ids[i])}</button>` : `<i aria-hidden="true">${i + 1}</i>`)).join("")}</div>
+          <div class="fu-a">${full ? `<button type="button" class="cta-btn fill-btn" data-fz-go="${r}" ${fz.busy ? "disabled" : ""}>${T("Fusionner")}</button>` : `<button type="button" class="cta-btn fill-btn" data-fz-go="${r}" ${can && !fz.busy && !ids.length ? "" : "disabled"}>${T(!can ? "Pas assez de doublons" : ids.length ? "Choisis encore des cartes" : "Fusionner au hasard")}</button>`}${ids.length ? `<button type="button" class="cta-btn btn-ghost" data-fz-reset>${T("Vider")}</button>` : ""}</div></div></section>
+      <section class="bq-s"><header class="bq-h"><h2>${T("Tes doublons")} ${T(RAR[r].label)}</h2><span class="bq-clock"><b>${total}</b></span></header>
+        ${dups.length ? `<div class="fz-grid">${dups.map((d) => { const n = ids.filter((x) => x === d.id).length; return `<button type="button" class="fz-pick${n ? " on" : ""}" data-fz-pick="${C.esc(d.id)}" data-r="${r}" aria-pressed="${n > 0}" aria-label="${C.esc(label(d.id))}">${mini(d.id)}<span class="fz-x">×${d.spare}</span>${n ? `<span class="fz-sel">${n}</span>` : ""}</button>`; }).join("")}</div>` : `<div class="empty-note"><b>${T("Aucun doublon ici")}</b><span>${T("Ouvre des packs : chaque carte en double arrive dans cet atelier.")}</span></div>`}
+        <p class="pj-lead">${T("Tu gardes toujours un exemplaire de chaque carte. Les cartes Apex et Héritage ne se fusionnent pas : elles se gagnent en packs et en albums.")}</p></section></div>`;
   }
   function fzOverlay(res, usedIds) {
     return new Promise((resolve) => {
@@ -93,7 +91,7 @@
         fzRender(); return;
       }
       b = t.closest("[data-fz-tab]"); if (b) { fz.tab = b.dataset.fzTab; fz.ids = []; fz.r = ""; fzRender(); return; }
-      b = t.closest("[data-fz-open]"); if (b) { fz.open = fz.open === b.dataset.fzOpen ? "" : b.dataset.fzOpen; fzRender(); return; }
+      b = t.closest("[data-fz-out]"); if (b) { fz.ids.splice(Number(b.dataset.fzOut), 1); fzRender(); return; }
       if (t.closest("[data-fz-reset]")) { fz.ids = []; fz.r = ""; fzRender(); return; }
       b = t.closest("[data-fz-go]"); if (b) { fzGo(b.dataset.fzGo); return; }
     });

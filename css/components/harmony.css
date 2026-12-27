@@ -1,10 +1,10 @@
 /* Homogénéité du site : dernière feuille chargée. Tout ce qui sortait du thème (clair ou sombre, bleu pétrole) reprend les mêmes surfaces, les mêmes boutons choisis et les mêmes titres. */
 /* 1. un choix actif se voit partout de la même façon : bleu pétrole plein */
-html :is(.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, .qz-tabs button.on, .page-tabs .page-tab.active, .cp-lv button.on, .cp-lv [aria-pressed="true"]) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #fff) !important; box-shadow: none !important; }
-html :is(.seg-btn.active, .chip.active, .filter-pill.active, .pro-tab.active) :is(svg, i, small, span):not(.ac-n):not([class*="logo"]) { color: inherit; }
+html :is(.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .qz-tabs button.on, .page-tabs .page-tab.active, .cp-lv button.on, .cp-lv [aria-pressed="true"]) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #fff) !important; box-shadow: none !important; }
+html :is(.seg-btn.active, .chip.active, .filter-pill.active) :is(svg, i, small, span):not(.ac-n):not([class*="logo"]) { color: inherit; }
 /* 2. tuiles et boutons illustrés : même surface claire, même ombre, mêmes titres */
-html :is(.cg-free .cg-gift.cg-gift-art, .cg-free .cg-gift.cg-gift-art.ready, .cg-album, .salon-btn, .pub-posts) { background: var(--bg-surface); box-shadow: var(--st-shadow); }
-html :is(.cg-free .cg-gift, .cg-album, .hub-tile, .cg-block) { border-radius: 24px; }
+html :is(.cg-free .cg-gift.cg-gift-art, .cg-free .cg-gift.cg-gift-art.ready, .salon-btn) { background: var(--bg-surface); box-shadow: var(--st-shadow); }
+html :is(.cg-free .cg-gift, .hub-tile, .cg-block) { border-radius: 24px; }
 html .hub-tile .hub-txt b{ font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.12; overflow-wrap: break-word; } html .hub-tile .hub-txt b { font-size: clamp(1.02rem, 4.6vw, 1.45rem); } html .hub-tile.hub-full .hub-txt b { font-size: clamp(1.2rem, 5.6vw, 1.6rem); }
 /* 3. pages vides : même carte que le fil de l'accueil */
 html :is(.empty-note, .empty-state, .mkt-empty):not(.small):not(.todo-clear):not(.tcg-empty) { padding: 2.2rem 1.3rem; border: 1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent); border-radius: 24px; background: var(--bg-surface); color: var(--color-secondary); font-size: 1rem; line-height: 1.5; } html :is(.empty-note .empty-note, .empty-state .empty-note) { padding: 0; border: 0; background: none; }
@@ -21,7 +21,7 @@ html .tcg-overlay { background: radial-gradient(ellipse at 50% 20%, #12414e, #07
 /* 8. boutique : gel, prix manquant */
 
  html .cta-btn.lack, html .cta-btn.lack:disabled { color: var(--color-muted) !important; border-color: var(--stroke-line) !important; background: var(--bg-elevated) !important; } html .tcg-overlay .cta-btn.lack { color: #d8e3e6 !important; background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .2) !important; }
-html .ab-leg { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink, var(--accent)); } html .ab-leg.got { background: var(--accent); color: var(--on-accent, #fff); } html .cg-album.done .ab-foot { color: var(--accent-ink, var(--accent)); } html .cg-gauge.full i { background: var(--accent); }
+html .cg-gauge.full i { background: var(--accent); }
 /* 9. profil, réglages */
 html .gh-alert { border-color: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface)); }
 html #page-settings .settings-box { padding: 0; border: 0; background: none; box-shadow: none; }
@@ -45,7 +45,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
 .ma-ghost, .ma-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }
 @keyframes maPop { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } } @keyframes maBeat { 40% { transform: scale(1.28); } }
 /* 13. derniers fonds beiges : même surface partout */
-html :is(.pv2-level, .pv3-level, .sx-kpi, .qz-tabs button:not(.on), .qz-lv, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
+html :is(.pv2-level, .sx-kpi, .qz-tabs button:not(.on), .qz-lv, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
 html #page-settings .acc .theme-tile, html .ob .input-stack input { background: var(--bg-core); }
 
 html #side-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); box-shadow: none; }
@@ -63,30 +63,29 @@ html .tcg-overlay .cta-btn.lack, html .tcg-overlay .cta-btn.lack:disabled { colo
 html .pic-gal .pg-bar { background: color-mix(in srgb, var(--color-ink) 12%, transparent); } html .pic-gal .pg-bar > i:first-child { background: var(--accent); } html .pic-gal .pg-th { background: var(--bg-elevated); } html .pic-gal .pg-th.lock { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 0 6px, color-mix(in srgb, var(--color-ink) 11%, transparent) 6px 12px); }
 html[data-tone="light"] .tcg-3d-face:not(.rev):not(:has(.tcg-rare, .tcg-epic, .tcg-legendary, .tcg-special, .tcg-mythic, .tcg-shiny)) { filter: drop-shadow(0 16px 18px rgba(20, 50, 60, .3)); } html[data-tone="light"] .pkw { filter: drop-shadow(0 12px 14px rgba(20, 50, 60, .34)); }
 /* comprendre les cartes, taux de drop */
-html .tcg-overlay .gd, html .tcg-overlay .gd * { color: var(--color-ink); } html .tcg-overlay .gd section { background: var(--bg-surface); border-color: var(--stroke-line); box-shadow: var(--st-shadow); } html .tcg-overlay .gd h3 { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.05rem; letter-spacing: -.01em; } html .gd-pips i.on { background: var(--accent); } html .tcg-overlay :is(.gd-chip, .dr-chip):not(.ic-Z) { color: #fff; } html .tcg-overlay :is(.gd-chip, .dr-chip).ic-Z { color: #16231c; } html .tcg-overlay .gd .btn-ghost { color: var(--color-ink); } html .tcg-overlay .gd .fill-btn { color: var(--on-accent, #fff); } html .tcg-overlay .dr-grid section { background: var(--bg-surface) !important; border-color: var(--stroke-line) !important; }
+html .tcg-overlay .gd, html .tcg-overlay .gd * { color: var(--color-ink); } html .tcg-overlay .gd section { background: var(--bg-surface); border-color: var(--stroke-line); box-shadow: var(--st-shadow); } html .tcg-overlay .gd h3 { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.05rem; letter-spacing: -.01em; } html .tcg-overlay :is(.gd-chip, .dr-chip):not(.ic-Z) { color: #fff; } html .tcg-overlay :is(.gd-chip, .dr-chip).ic-Z { color: #16231c; } html .tcg-overlay .gd .btn-ghost { color: var(--color-ink); } html .tcg-overlay .gd .fill-btn { color: var(--on-accent, #fff); } html .tcg-overlay .dr-grid section { background: var(--bg-surface) !important; border-color: var(--stroke-line) !important; }
 /* ouverture de pack, récompense */
-html .pk3-sum span { background: var(--bg-surface); border: 1px solid var(--stroke-line); color: var(--color-ink); } html .pk3-best { color: var(--accent-ink, var(--accent)); } html .tcg-overlay .tcg-tag, html .fz-overlay .tcg-tag { color: var(--color-ink); } html .tcg-overlay .tcg-tag.new { color: var(--accent-ink, var(--accent)); } html .tcg-overlay .tcg-tag.dup { color: var(--color-muted); }
+html .pk3-sum span { background: var(--bg-surface); border: 1px solid var(--stroke-line); color: var(--color-ink); } html .tcg-overlay .tcg-tag, html .fz-overlay .tcg-tag { color: var(--color-ink); } html .tcg-overlay .tcg-tag.new { color: var(--accent-ink, var(--accent)); } html .tcg-overlay .tcg-tag.dup { color: var(--color-muted); }
 /* album */
-html .ab3-bar { background: linear-gradient(180deg, var(--bg-core) 70%, transparent); } html .ab3-dock { background: linear-gradient(0deg, var(--bg-core) 70%, transparent); } html .ab3-hero { background: var(--bg-surface); border-color: var(--stroke-line); box-shadow: var(--st-shadow); }
-html .ab3-back { background: var(--bg-surface); color: var(--accent); border-color: var(--stroke-line); } html .ab3-back:hover { background: var(--bg-elevated); } html .ab3-ring { background: conic-gradient(var(--accent) var(--p), color-mix(in srgb, var(--color-ink) 12%, transparent) 0); } html .ab3-ring::before { background: var(--bg-surface); }
-html .ab3-state.ok, html .ab3-state.ready { color: var(--accent-ink, var(--accent)); } html .ab3-meter { background: color-mix(in srgb, var(--color-ink) 12%, transparent); } html .ab3-meter u { background: var(--accent); } html .ab3-meter i { background: color-mix(in srgb, var(--color-ink) 25%, transparent); } html .ab3-rw { background: color-mix(in srgb, var(--accent) 12%, transparent); } html .ab3-rw.leg { background: var(--accent); color: var(--on-accent, #fff); }
-html .ab3-rar { background: var(--bg-surface); border-color: var(--stroke-line); color: var(--color-ink); } html .ab3-filt { background: var(--bg-surface); border: 1px solid var(--stroke-line); } html .ab3-filt button { color: var(--color-secondary); } html .ab3-filt button.on { background: var(--accent); color: var(--on-accent, #fff); } html .ab3-more { background: var(--bg-surface); border-color: var(--stroke-line); color: var(--color-ink); }
-html .ab3-legend { background: var(--bg-surface); border-color: var(--stroke-line); } html .ab3-legend h3 { color: var(--color-ink); }
-html .tcg-overlay[data-kind="album"] { background: var(--bg-core); } html .ab3-filt button.on, html .vt-chip.on { background: var(--accent) !important; color: var(--on-accent, #fff) !important; border-color: var(--accent) !important; box-shadow: none !important; }
+html .ab3-bar { background: linear-gradient(180deg, var(--bg-core) 70%, transparent); } html .ab3-dock { background: linear-gradient(0deg, var(--bg-core) 70%, transparent); } 
+html .ab3-back { background: var(--bg-surface); color: var(--accent); border-color: var(--stroke-line); } html .ab3-back:hover { background: var(--bg-elevated); } 
+
+html .ab3-more { background: var(--bg-surface); border-color: var(--stroke-line); color: var(--color-ink); }
+
+html .tcg-overlay[data-kind="album"] { background: var(--bg-core); } 
 /* choix de la vitrine : une seule croix, emplacements vides clairs */
-html .vt-top .vt-x { display: none !important; } html .vt-slot:not(.on) { background: color-mix(in srgb, var(--color-ink) 5%, transparent); border-color: color-mix(in srgb, var(--color-ink) 22%, transparent); } html .vt-slot:not(.on)::after { display: none; } html .vt-slot:not(.on) .vt-n { background: var(--bg-elevated); color: var(--color-secondary); }
+html .vt-top .vt-x { display: none !important; } 
 /* fusion, visionneuse photo, choix d'une carte */
 html .fz-result, html .lightbox, html .ssn-pick-box h3 { color: var(--color-ink); } html .ssn-pick-card:hover, html .ssn-pick-card:focus-visible { border-color: var(--accent); } html .lightbox img { box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .5); }
 /* voile derrière les fenêtres : léger et teinté de pétrole en clair */
 html[data-tone="light"] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .cp-run, .ma-confirm, .ma-year-ov, .tr-sending, #spotlight, #report-sheet, .ui-more-back) { background-color: rgba(12, 52, 62, .3) !important; }
 /* 14. cadre autour de la photo, sur la page d'un pilote : les anneaux (double, triple, pointillés…) passaient sous l'ombre de la photo */
-html #public-profile-modal .pv3 .pro-avatar.cosm-f { border-color: var(--bg-surface); box-shadow: 0 0 0 4px var(--cf), 0 0 14px 5px color-mix(in srgb, var(--cf) 45%, transparent); }
-html #public-profile-modal .pv3 .pro-avatar.cosm-f:is(.cfx-duo, .cfx-swap) { box-shadow: 0 0 0 4px var(--cf), 0 0 0 7px var(--cf2, var(--cf)), 0 0 16px 8px color-mix(in srgb, var(--cf) 45%, transparent); }
-html #public-profile-modal .pv3 .pro-avatar.cosm-f.cfx-tri { box-shadow: 0 0 0 3px var(--cf), 0 0 0 5px var(--bg-surface), 0 0 0 8px var(--cf2, var(--cf)), 0 0 16px 9px color-mix(in srgb, var(--cf) 45%, transparent); }
-html #public-profile-modal .pv3 .pro-avatar.cosm-f:is(.cfx-dash, .cfx-dot) { outline-width: 4px; outline-offset: 3px; box-shadow: 0 0 0 2px var(--cf2, var(--bg-surface)); }
+html .pfl-av > .profile-avatar.cosm-f { border-color: var(--bg-surface); box-shadow: 0 0 0 4px var(--cf), 0 0 14px 5px color-mix(in srgb, var(--cf) 45%, transparent); }
+html .pfl-av > .profile-avatar.cosm-f:is(.cfx-duo, .cfx-swap) { box-shadow: 0 0 0 4px var(--cf), 0 0 0 7px var(--cf2, var(--cf)), 0 0 16px 8px color-mix(in srgb, var(--cf) 45%, transparent); }
+html .pfl-av > .profile-avatar.cosm-f.cfx-tri { box-shadow: 0 0 0 3px var(--cf), 0 0 0 5px var(--bg-surface), 0 0 0 8px var(--cf2, var(--cf)), 0 0 16px 9px color-mix(in srgb, var(--cf) 45%, transparent); }
+html .pfl-av > .profile-avatar.cosm-f:is(.cfx-dash, .cfx-dot) { outline-width: 4px; outline-offset: 3px; box-shadow: 0 0 0 2px var(--cf2, var(--bg-surface)); }
 /* 15. MOTORAUTO PRO : liste des voitures qui ont des fiches */
 .mp-lib { margin-top: 1.4rem; } .mp-lib > h3 { margin: 0 0 .2rem; font: 400 1.25rem/1.2 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; } .mp-lib > p { margin: 0 0 .9rem; color: var(--color-muted); font-size: .9rem; }
-.mp-lib-l { display: grid; gap: .7rem; } @media (min-width: 760px) { .mp-lib-l { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mp-lc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem .8rem; width: 100%; min-height: 76px; padding: .95rem 1.1rem; border: 1px solid var(--stroke-line); border-radius: 22px; background: var(--bg-surface); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--st-shadow); transition: border-color .2s, transform .2s; }
 .mp-lc:hover, .mp-lc:focus-visible { border-color: var(--accent); } .mp-lc:active { transform: scale(.985); } .mp-lc b { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .mp-lc small { grid-column: 1; color: var(--color-muted); font-size: .82rem; line-height: 1.35; } .mp-lc em { grid-column: 2; grid-row: 1 / span 2; padding: .3rem .7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink, var(--accent)); font: 700 .8rem/1.2 var(--font-sans, system-ui, sans-serif); white-space: nowrap; }
 .mp-allbtn { margin: 0 0 .9rem; }
@@ -103,7 +102,7 @@ html .mpa .mpa-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none
 .mpa-form :is(.mpa-sil, .mpa-adv) > summary::after { content: ""; width: 8px; height: 8px; margin: -3px 0 0 .7rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; } .mpa-form :is(.mpa-sil, .mpa-adv)[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
 /* 17. ambiance « Neutre » : noir et blanc ; ce qui était bleu pétrole en dur devient gris, les visuels colorés s'adoucissent */
 :root[data-theme^="neutre"] { --pt-1: #5a5a61; --pt-2: #2b2b30; --pt-3: #45454b; --pt-4: #26262a; --pt-5: #0e0e10; }
-:root[data-theme^="neutre"] .pv3-cover:not(.has-photo) { background: radial-gradient(120% 150% at 88% 0%, #55555c, transparent 60%), linear-gradient(120deg, #1b1b1e, #36363b); }
+:root[data-theme^="neutre"] .pfl-ban:not(.has-photo) { background: radial-gradient(120% 150% at 88% 0%, #55555c, transparent 60%), linear-gradient(120deg, #1b1b1e, #36363b); }
 :root[data-theme^="neutre"] .st-camera .c4 { fill: #b9b9c0; }
 /* 18. membres : la bannière du pilote, floutée, derrière sa ligne */
 html #pilots-registry-list .telemetry-row { position: relative; isolation: isolate; overflow: hidden; min-height: 78px; border-radius: 22px; background: var(--bg-surface); content-visibility: auto; contain-intrinsic-size: auto 82px; }

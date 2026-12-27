@@ -12,9 +12,9 @@
   const me = () => { try { const u = window.MAApp && window.MAApp.ctx().user; return u ? u.uid : ""; } catch (_) { return ""; } };
   function ready(el, uid, t, pg) {
     const head = pg.dataset.puid === uid;
-    if (el.classList.contains("pro-hero")) { const h = $("pub-honors"); return t > HERO_MAX || (head && (t > HONORS_MAX || (!!h && h.dataset.uid === uid))); }
+    if (el.classList.contains("pfl")) { const h = $("pub-honors"); return t > HERO_MAX || (head && (t > HONORS_MAX || (!!h && h.dataset.uid === uid))); }
     if (el.id === "pilot-garage") return t > BLOCK_MAX || (head && uid !== me()) || (!el.hidden && !!el.innerHTML);
-    if (el.classList.contains("pv3-more")) { const c = $("pub-level-card"); return t > BLOCK_MAX || (!!c && !c.hidden); }
+    if (el.classList.contains("pfl-lvl")) { const c = $("pub-level-card"); return t > BLOCK_MAX || (!!c && !c.hidden); }
     return true;
   }
   document.addEventListener("ma:route", (e) => {

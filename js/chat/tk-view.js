@@ -52,7 +52,7 @@
     const rx = Object.entries(m.reactions || {}).filter(([, u]) => Array.isArray(u) && u.length), meta = `<time>${t}${mine && m.wait ? '<i class="tk-wait"></i>' : ""}</time>`;
     return `<article class="tk-m ${mine ? "me" : "them"}${o.first ? " first" : ""}${o.last ? " last" : ""}${group && !mine ? " g" : ""}" data-id="${esc(m.id)}">
       ${group && !mine ? (o.last ? `<img class="tk-av" src="${esc(K.avatar(m.uid, m.avatar))}" alt="" loading="lazy" decoding="async" data-fallback="avatar" data-uid="${esc(m.uid)}" data-tk="pilot">` : "<i></i>") : ""}
-      <div class="tk-c">${group && !mine && o.first ? `<header><button type="button" class="msg-author" data-no-i18n data-tk="pilot" data-uid="${esc(m.uid)}">${esc(m.pilot || "Pilote")}</button>${MA.admins.tag(m.uid)}${window.MATitles ? window.MATitles.slot(m.uid) : ""}</header>` : ""}
+      <div class="tk-c">${group && !mine && o.first ? `<header><button type="button" class="msg-author" data-no-i18n data-tk="pilot" data-uid="${esc(m.uid)}">${esc(m.pilot || "Pilote")}</button></header>` : ""}
         <div class="tk-b${img ? " pic" : ""}${img && !txt && !m.replyTo ? " bare" : ""}${big ? " big" : ""}">${m.replyTo ? quote(m.replyTo) : ""}${img ? photo(img, "", 1) : ""}${attach(m, group ? "" : o.peer)}${voice(m)}${txt ? `<p class="tk-txt" data-no-i18n>${linkify(txt)}&#8203;</p>` : ""}${meta}</div>
         ${rx.length ? `<div class="tk-rx">${rx.map(([e, u]) => `<button type="button" class="${u.includes(K.me()) ? "on" : ""}" data-tk="react" data-emo="${esc(e)}" aria-label="${esc(e)} ${u.length}">${esc(e)}<span>${u.length}</span></button>`).join("")}</div>` : ""}</div>
       <button type="button" class="tk-dots" data-tk="menu" aria-label="${T("Actions sur le message")}">${K.ic.more}</button></article>`;

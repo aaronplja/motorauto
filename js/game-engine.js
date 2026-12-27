@@ -436,7 +436,11 @@
         if (res.k === "dust") dustMove(d, res.n, "Roue du jour");
         else if (res.k === "pack") d.bonus = (d.bonus || 0) + 1;
         else if (res.k === "freeze") { if (!(await giveFreezeTx(tx, uid, ss))) { fell = 50; dustMove(d, fell, "Roue du jour"); text = "50 cristaux (stock de gels plein)"; } }
-        else if (res.k === "pts") core.seasonAdd(d, res.n, null, now(), true);
+        else if (res.k === "cosm") {   // cadre ou titre réservé à la roue ; 100 cristaux quand il les a tous
+          const c = core.wheelCosm(d.cosm, rng);
+          if (c) { d.cosm.push(c); res.cosm = c; const id = c.slice(2); text = c[0] === "f" ? "cadre « " + core.FRAMES[id].name + " »" : "titre « " + core.TITLES[id].name + " »"; }
+          else { dustMove(d, 100, "Roue du jour"); text = "100 cristaux (tu as déjà tous les cadres et titres de la roue)"; }
+        }
         else {
           const all = pool.ids.filter((id) => pool.rar.get(id) === res.rarity).sort(), fresh = all.filter((id) => !(d.owned[id] > 0)), from = fresh.length ? fresh : all;
           if (from.length) { cardId = from[Math.floor(rng() * from.length) % from.length]; d.owned[cardId] = (d.owned[cardId] || 0) + 1; core.histAdd(d, cardId, "wheel", now()); }
@@ -1017,7 +1021,7 @@
           return res;
         });
       }
-      if (["bonus", "dust", "resetDaily", "resetCollection", "unlockAll"].indexOf(action) < 0) fail("invalid-argument", "Action inconnue.");
+      if (["bonus", "dust", "resetDaily", "resetWheel", "resetDayCard", "resetCollection", "unlockAll"].indexOf(action) < 0) fail("invalid-argument", "Action inconnue.");
       if (!(await nameOf(uid))) fail("not-found", "Pilote introuvable.");
       const pool = await getPool();
       return db.runTransaction(async (tx) => {
@@ -1025,6 +1029,8 @@
         if (action === "bonus") d.bonus = Math.min(1000, d.bonus + Math.min(qty, 100));
         else if (action === "dust") d.dust = Math.min(1000000, d.dust + qty);
         else if (action === "resetDaily") d.lastPack = "";
+        else if (action === "resetWheel") d.wheelDay = "";
+        else if (action === "resetDayCard") d.dcDay = "";
         else if (action === "unlockAll") pool.ids.forEach((id) => { if (!d.owned[id]) d.owned[id] = 1; });
         else if (action === "resetCollection") { const b = core.blankCollection(); Object.keys(b).forEach((k) => { d[k] = b[k]; }); d.bonus = 0; }
         core.recount(d); writeCol(tx, uid, d);
@@ -1265,7 +1271,7 @@
           const spare = Math.max(0, (d.owned[it.id] || 0) - 1);
           if (it.n > spare) fail("failed-precondition", "Tu n'as pas autant de doublons de cette carte.");
           const rar = pool.rar.get(it.id);
-          d.owned[it.id] -= it.n; gain += core.dupDust(rar, miss) * it.n; count += it.n;
+          d.owned[it.id] -= it.n; gain += core.recycleDust(rar, miss) * it.n; count += it.n;
         });
         dustMove(d, gain, "Recyclage de " + count + " doublon" + (count > 1 ? "s" : ""));
         writeCol(tx, uid, d);

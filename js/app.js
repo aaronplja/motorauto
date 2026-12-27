@@ -1161,7 +1161,7 @@
         const canGrade = isSuper && currentUser && p.id !== currentUser.uid;
         return `
           <div class="telemetry-row clickable" data-action="open-profile" data-uid="${esc(p.id)}" role="button" tabindex="0">
-            <span class="mb-ban" aria-hidden="true">${safeUrl(p.carPhoto) ? `<img src="${esc(safeUrl(p.carPhoto))}" alt="" loading="lazy" decoding="async">` : ""}</span>
+            <span class="mb-ban" aria-hidden="true">${safeUrl(p.carPhoto) || safeUrl(p.avatar) ? `<img src="${esc(safeUrl(p.carPhoto) || safeUrl(p.avatar))}" alt="" loading="lazy" decoding="async">` : ""}</span>
             <div class="pilot-row-left">
               ${avatarImg(p.avatar, "pilot-row-avatar")}
               <div class="pilot-row-text">
@@ -1586,8 +1586,9 @@
     const paintHead = (d) => {
       pubName = d.username || "Pilote"; pubAvatar = d.avatar || "";
       $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
-      $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? "🚗 " + d.currentCar : "🚗 Voiture non renseignée";
-      const cv = $("pub-cover"), cu = safeUrl(d.carPhoto); if (cv) { cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); }
+      $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? d.currentCar : "";
+      const cv = $("pub-cover"), cu = safeUrl(d.carPhoto) || safeUrl(d.avatar); if (cv) {   // sans bannière : sa photo de profil
+        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
       $("pub-profile-bio").textContent = d.bio || "";
       page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher

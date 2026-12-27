@@ -272,6 +272,10 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
   await G.adminGameTool(ADM, { action: "bonus", uid: "u1", qty: 7 }); ok(db.raw("collections", "u1").bonus === 7, "packs bonus donnés");
   await G.adminGameTool(ADM, { action: "dust", uid: "u1", qty: 300 }); ok(db.raw("collections", "u1").dust === 300, "poussière donnée");
   await G.adminGameTool(ADM, { action: "resetDaily", uid: "u1" }); ok(db.raw("collections", "u1").lastPack === "", "pack du jour réarmé");
+  await G.adminGameTool(ADM, { action: "resetWheel", uid: "u1" }); await G.adminGameTool(ADM, { action: "resetDayCard", uid: "u1" }); ok(db.raw("collections", "u1").wheelDay === "" && db.raw("collections", "u1").dcDay === "", "roue et carte du jour réarmées");
+  await rejects(G.adminGameTool(U2, { action: "resetWheel", uid: "u2" }), "permission-denied", "réarmer : réservé aux administrateurs");
+  { const all = []; let c; while ((c = core.wheelCosm(all, () => 0.5))) all.push(c); ok(all.length === 16 && new Set(all).size === 16 && all.every((x) => (x[0] === "f" ? core.FRAMES : core.TITLES)[x.slice(2)].src === "wheel"), "roue : 8 cadres et 8 titres, chacun une seule fois"); }
+  ok(!core.WHEEL.some((x) => x.k === "pts"), "roue : plus de points de saison");
   await G.adminGameTool(ADM, { action: "unlockAll", uid: "u1" }); ok(db.raw("collections", "u1").count > 100, "toutes les cartes débloquées");
   await G.adminGameTool(ADM, { action: "resetCollection", uid: "u1" }); ok(db.raw("collections", "u1").count === 0 && db.raw("collections", "u1").bonus === 0, "collection remise à zéro");
   await rejects(G.adminGameTool(ADM, { action: "nuke", uid: "u1" }), "invalid-argument", "action inconnue refusée");
@@ -368,7 +372,7 @@ const U1 = { uid: "u1" }, U2 = { uid: "u2" }, U3 = { uid: "u3" }, ADM = { uid: "
     await rejects(G.recycleCards(W, { items: [{ id: ids[1], n: 1 }] }), null, "recyclage d'une carte verrouillée refusé");
     await rejects(G.recycleCards(W, { items: [{ id: ids[0], n: 4 }] }), null, "on garde toujours 1 exemplaire");
     r = await G.recycleCards(W, { items: [{ id: ids[0], n: 3 }] });
-    ok(r.gain === core.RAR.common.dust * 3 && r.doc.owned[ids[0]] === 1 && r.doc.dust === 10 + r.gain, "recyclage : gain " + r.gain);
+    ok(r.gain === core.RECYCLE_DUST.common * 3 && core.RECYCLE_DUST.common * 3 < core.RAR.common.dust * 3 && r.doc.owned[ids[0]] === 1 && r.doc.dust === 10 + r.gain, "recyclage : gain " + r.gain);
     await rejects(G.proposeTrade(W, { give: ids[1], want: ids[3], to: "u2" }), null, "échange d'une carte verrouillée refusé");
     // garantie légendaire
     const dd = db.raw("collections", "w1"); dd.pity = core.PITY.legend - 1; dd.lastPack = ""; db.seed("collections", "w1", dd);

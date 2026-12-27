@@ -32,16 +32,16 @@
     if (!uid) return; await Promise.all(["users", "mutes", "admins"].map((k) => B.load(k).catch(() => {})));
     let u = users().find((x) => x.id === uid); if (!u) { const s = await db().collection("users").doc(uid).get().catch(() => null); u = s && s.exists ? Object.assign({ id: uid, name: s.data().username || "Pilote" }, s.data()) : null; }
     if (!u) { C().toast("Ce profil n'existe plus.", "err"); return; }
-    let col = null, pro = null; const c = C(), me = uid === c.user.uid, name = u.name, dm = "#/chat/dm/" + encodeURIComponent(uid);
+    let col = null, pro = null, serie = {}; const c = C(), me = uid === c.user.uid, name = u.name, dm = "#/chat/dm/" + encodeURIComponent(uid);
     const w = B.pop(name, B.skel(2), { wide: true, head: `<div class="bo-ph">${av(u, "bo-av big")}<div><h2>${esc(name)} ${tags(u)}</h2><small>${esc(car(u) || "Voiture non renseignée")}${B.ms(u.createdAt) ? " · inscrit " + B.when(u.createdAt) : ""}</small></div></div>`, click, submit });
-    const read = async () => { const [a, b] = await Promise.all([db().collection("collections").doc(uid).get().catch(() => null), db().collection("pro_grants").doc(uid).get().catch(() => null)]); col = a && a.exists ? a.data() : {}; pro = b && b.exists ? b.data() : null; };
+    const read = async () => { const [a, b, s] = await Promise.all([db().collection("collections").doc(uid).get().catch(() => null), db().collection("pro_grants").doc(uid).get().catch(() => null), db().collection("streaks").doc(uid).get().catch(() => null)]); serie = s && s.exists ? s.data() : {}; col = a && a.exists ? a.data() : {}; pro = b && b.exists ? b.data() : null; };
     const tile = (n, l) => `<div><b>${B.nf(n)}</b><small>${l}</small></div>`, big = (a, i, t, s, cls) => `<button type="button" class="bo-act ${cls || ""}" data-a="${a}">${B.ico(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span></button>`;
     function draw() {
-      if (!w.isConnected) return; const m = muted(uid), live = pro && B.ms(pro.until) > Date.now(), leg = Object.keys(col.owned || {}).filter((id) => (G.LEGEND_IDS || Object.values(G.LEGENDS || {})).includes(id) && col.owned[id] > 0);
+      if (!w.isConnected) return; const today = G.dayKey(), m = muted(uid), live = pro && B.ms(pro.until) > Date.now(), leg = Object.keys(col.owned || {}).filter((id) => (G.LEGEND_IDS || Object.values(G.LEGENDS || {})).includes(id) && col.owned[id] > 0);
       w.querySelector(".bo-in").innerHTML = `<div class="bo-stats">${tile(col.count || 0, "cartes")}${tile(col.dust || 0, "cristaux")}${tile(col.opened || 0, "packs ouverts")}${tile(col.bonus || 0, "packs en attente")}</div>
         <div class="bo-links"><a class="cta-btn btn-ghost" href="#/pilote/${encodeURIComponent(uid)}">Voir le profil</a>${me ? "" : `<a class="cta-btn btn-ghost" href="${dm}">Écrire</a>`}</div>
         <h3>Offrir</h3><form class="bo-gift" data-gift><div class="bo-chips" role="group" aria-label="Cadeau">${[["bonus", "Packs"], ["dust", "Cristaux"]].map(([k, l], n) => `<label class="bo-rad"><input type="radio" name="k" value="${k}" ${n ? "" : "checked"}><span>${l}</span></label>`).join("")}</div><div class="bo-line"><input type="number" name="n" min="1" max="100000" value="3" inputmode="numeric" aria-label="Quantité"><button type="submit" class="cta-btn fill-btn">Offrir</button></div></form>
-        <div class="bo-acts">${big("card", "cards", "Donner ou retirer une carte", "Toutes les cartes, spéciales comprises")}${big("reset", "gift", "Rendre le pack du jour", "Il pourra l'ouvrir de nouveau")}${big("pro", "pro", live ? "Accès PRO offert" : "Offrir l'accès PRO", live ? "Jusqu'au " + new Date(B.ms(pro.until)).toLocaleDateString("fr-FR") : "Choisir la durée")}</div>
+        <div class="bo-acts">${big("card", "cards", "Donner ou retirer une carte", "Toutes les cartes, spéciales comprises")}${big("reset", "gift", "Rendre le pack du jour", "Il pourra l'ouvrir de nouveau")}${big("wheel", "star", "Réarmer la roue du jour", today === col.wheelDay ? "Déjà tournée aujourd'hui" : "Pas encore tournée aujourd'hui")}${big("daycard", "cards", "Réarmer la carte du jour", today === col.dcDay ? "Déjà récupérée aujourd'hui" : "Pas encore récupérée aujourd'hui")}${big("serie", "star", "Redonner une série de jours", serieTxt(serie))}${big("pro", "pro", live ? "Accès PRO offert" : "Offrir l'accès PRO", live ? "Jusqu'au " + new Date(B.ms(pro.until)).toLocaleDateString("fr-FR") : "Choisir la durée")}</div>
         ${me ? "" : `<h3>Modération</h3><div class="bo-acts">${m ? big("unmute", "mute", "Lever la sourdine", (m.perma ? "Définitive" : "Jusqu'au " + new Date(m.untilMs).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })) + (m.reason ? " · " + esc(m.reason) : "")) : isAdm(uid) ? "" : big("mute", "mute", "Mettre en sourdine", "Il lit, mais ne publie plus")}${c.isSuper ? big("adm", "shield", isAdm(uid) ? "Retirer le grade d'administrateur" : "Nommer administrateur", "") : ""}</div>`}
         <details class="bo-det danger"><summary>Actions définitives</summary><div class="bo-acts">${leg.length ? big("legend", "star", "Retirer une carte Héritage", B.pl(leg.length, "carte") + " Héritage", "red") : ""}${big("all", "layers", "Tout débloquer", "Une copie de chaque carte", "red")}${big("zero", "trash", "Remettre la collection à zéro", "Cartes, cristaux et packs", "red")}${me || isAdm(uid) ? "" : big("del", "trash", "Supprimer le profil", "Le compte de connexion reste actif", "red")}</div></details>`;
     }
@@ -54,7 +54,9 @@
       const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
       if (a === "card") return giveCard(u);
       if (a === "pro") { B.closePop(); location.hash = "#/admin/pro"; if (window.MAPro && window.MAPro.admin && window.MAPro.admin.section) window.MAPro.admin.section("access", uid, name); return; }
+      if (a === "serie") return streak(u);
       if (a === "reset") { if (await B.run(b, () => B.tool("resetDaily", { uid }), "Pack du jour rendu.")) { note("resetDaily"); redo(); } return; }
+      if (a === "wheel" || a === "daycard") { const k = a === "wheel" ? "resetWheel" : "resetDayCard"; if (await B.run(b, () => B.tool(k, { uid }), a === "wheel" ? "Roue du jour réarmée." : "Carte du jour réarmée.")) { note(k); redo(); } return; }
       if (a === "mute") return mute(uid, name);
       if (a === "unmute") { if (await B.run(b, () => db().collection("mutes").doc(uid).delete(), "Sourdine levée.")) { B.log("unmute", { target: uid, targetName: name }); await B.load("mutes", true); draw(); list(); } return; }
       if (a === "adm") { await window.MAApp.toggleAdmin(uid, name); B.drop("admins"); await B.load("admins", true).catch(() => {}); draw(); list(); return; }
@@ -68,6 +70,22 @@
       }
     }
     await read(); draw();
+  }
+  // ------------------------------------------------------------------ série de jours (streaks/{uid} : écriture permise aux administrateurs par les règles)
+  const daysAgo = (d) => Math.round((Date.parse(G.dayKey() + "T12:00:00Z") - Date.parse(String(d) + "T12:00:00Z")) / 864e5);
+  /** série encore en cours ? (venu hier ou aujourd'hui, ou assez de gels pour couvrir l'absence) */
+  const alive = (s) => !!s.last && daysAgo(s.last) - 1 <= (Number(s.freezes) || 0);
+  const serieTxt = (s) => (!s.last ? "Aucune série pour l'instant" : `${alive(s) ? "En cours" : "Perdue"} : ${B.pl(Number(s.days) || 0, "jour")} · record ${Number(s.best) || 0}`);
+  async function streak(u) {
+    const ref = db().collection("streaks").doc(u.id), snap = await ref.get().catch(() => null), s = snap && snap.exists ? snap.data() : {}, top = Math.max(Number(s.best) || 0, Number(s.days) || 0, 1);
+    B.pop(`Série de ${u.name}`, `<form id="bo-se"><p>${serieTxt(s)}.</p><label class="bo-f"><span>Nombre de jours</span><input type="number" name="n" min="1" max="3650" value="${top}" inputmode="numeric" required></label><p>La série repart d'aujourd'hui : elle continue dès sa prochaine visite, demain au plus tard.</p></form>`, { foot: `<button type="button" class="cta-btn btn-ghost" data-bo-x>Annuler</button><button type="submit" form="bo-se" class="cta-btn fill-btn">Enregistrer</button>`,
+      submit: async (e, w) => {
+        const c = C(), n = Math.floor(Number(e.target.elements.n.value)); if (!(n >= 1 && n <= 3650)) { c.toast("Indique un nombre de jours, de 1 à 3650.", "err"); return; }
+        const r = await B.run(w.querySelector("[type=submit]"), () => ref.set({ days: n, best: Math.max(Number(s.best) || 0, n), last: G.dayKey(), freezes: Number(s.freezes) || 0, fzMonth: s.fzMonth || "", updatedAt: c.FieldValue.serverTimestamp() }), `Série de ${u.name} : ${B.pl(n, "jour")}.`);
+        if (!r) return; B.log("game-tool", { target: u.id, targetName: u.name, detail: `série : ${Number(s.days) || 0} → ${n} jours` });
+        if (u.id !== c.user.uid) c.MA.notif.send(u.id, { type: "game", from: "MOTORAUTO", text: `Ta série de jours est de nouveau à ${B.pl(n, "jour")}.`, link: "index.html#/pilotes" });
+        pilot(u.id);
+      } });
   }
   /** donner ou retirer n'importe quelle carte, avec un aperçu */
   async function giveCard(u, preset) {

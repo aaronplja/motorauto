@@ -152,8 +152,8 @@
     const tile = (href, ico, title, sub, badge, cls) => `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${title}</b><small>${sub}</small>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`;
     const draw = (st) => {
       const html = group === "apercu" ? `<div class="hub-grid hub-grid-main">
-        ${artTile("cartes", "#/jouer/cartes", T("Cartes"), T("Ta collection."), "", "hub-full")}
         ${artTile("globe", "#/campagne", T("Histoire"), T("Avance pays par pays."), "")}
+        ${artTile("cartes", "#/jouer/cartes", T("Cartes"), T("Ta collection."), "", "hub-full")}
         ${artTile("defisBig", "#/jouer/communaute", T("Défis"), T("Objectifs, concours, succès."), st.chalBadge, "hub-full")}
       </div>` : group === "cartes" ? `<div class="hub-grid">
         ${tile("#/jouer/collection", "🎴", T("Collection"), T("Albums et vitrine."), "", "hub-feature")}

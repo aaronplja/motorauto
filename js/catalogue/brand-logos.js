@@ -54,7 +54,7 @@
     return null;
   }
   async function one(el) {
-    const host = el.closest(".car-brand-name, .bs-chip, .bs-item, button, a") || el.parentElement; if (!host) return;
+    const host = el.closest("[data-brand]") || el.closest(".car-brand-name, .bs-chip, .bs-item, button, a") || el.parentElement; if (!host) return;
     const own = el.textContent;
     const brand = host.dataset.brand || host.dataset.b || host.textContent.replace(own, "");
     const f = await nameFor(brand);

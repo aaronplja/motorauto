@@ -27,8 +27,8 @@
     }).join("")}<li class="final ${qs.done ? "done" : ""}"><i aria-hidden="true">★</i><div class="sq-t"><b>${T("Récompense finale exclusive")}</b><small>${T("Cadre « Quête de saison » et titre « Briseur de quêtes »")}${rk > 1 ? " (" + G.romanOf(rk) + ")" : ""}</small></div><span class="bq-price">+${G.SEASON_QUEST_FINAL.dust}${window.MA.dustIcon(15)}</span></li></ol>`;
   }
   // ------------------------------------------------------------------ cadres et titres, rangés par catégorie avec les conditions
-  const CATS = ["Niveau", "Série de connexion", "Jours sur le site", "Packs ouverts", "Cartes", "Campagne", "Défis", "Échanges", "Batailles", "Chrono et circuits", "Classement et clubs", "Saison", "Marques", "Autres succès"];
-  const CAT_ICON = { "Niveau": "⭐", "Série de connexion": "🔥", "Jours sur le site": "📅", "Packs ouverts": "🎁", "Cartes": "🃏", "Campagne": "🗺️", "Défis": "🎯", "Échanges": "🔄", "Batailles": "⚔️", "Chrono et circuits": "⏱️", "Classement et clubs": "🏆", "Saison": "🌟", "Marques": "🚗", "Autres succès": "🎖️" };
+  const CATS = ["Niveau", "Série de connexion", "Jours sur le site", "Packs ouverts", "Cartes", "Campagne", "Défis", "Échanges", "Batailles", "Chrono et circuits", "Classement et clubs", "Saison", "Roue du jour", "Marques", "Autres succès"];
+  const CAT_ICON = { "Niveau": "⭐", "Série de connexion": "🔥", "Jours sur le site": "📅", "Packs ouverts": "🎁", "Cartes": "🃏", "Campagne": "🗺️", "Défis": "🎯", "Échanges": "🔄", "Batailles": "⚔️", "Chrono et circuits": "⏱️", "Classement et clubs": "🏆", "Saison": "🌟", "Roue du jour": "🎡", "Marques": "🚗", "Autres succès": "🎖️" };
   const HIDDEN_BADGES = /^(event1|rsvp3|r-soc4|mentor1|mentor5|r-soc2)$/;
   let openCats = new Set(["Niveau", "Série de connexion"]);
   function catOf(def) {
@@ -37,6 +37,7 @@
     if (def.src === "bwin" || def.src === "bflaw" || def.src === "bbest" || def.src === "bgiant") return "Batailles";
     if (def.src === "top" || def.src === "clash") return "Classement et clubs";
     if (def.src === "quest" || def.src === "tier") return "Saison";
+    if (def.src === "wheel") return "Roue du jour";
     if (def.src === "badge") {
       const v = String(def.v);
       if (/^streak/.test(v)) return "Série de connexion";
@@ -80,7 +81,8 @@
     };
     const order = (ids, tbl) => ids.slice().sort((a, b) => sortKey(tbl[a]) - sortKey(tbl[b]));
     const note = (c) => c === "Série de connexion" ? `<p class="cos-note">❄️ ${T("Un gel de série protège ta série : 1 gel offert chaque mois, ou à acheter en boutique")} (${G.FREEZE_COST} ${T("cristaux")}). <a href="#/jouer/boutique">${T("Aller à la boutique")}</a></p>`
-      : c === "Saison" ? `<p class="cos-note">${T("Se gagnent avec les défis de saison (page Défis personnels).")}</p>` : "";
+      : c === "Saison" ? `<p class="cos-note">${T("Se gagnent avec les défis de saison (page Défis personnels).")}</p>`
+      : c === "Roue du jour" ? `<p class="cos-note">${T("Seule la roue du jour les donne : un tour gratuit chaque jour.")} <a href="#/jouer/boutique">${T("Aller à la boutique")}</a></p>` : "";
     const cats = CATS.filter((c) => groups[c]).map((c) => {
       const g = groups[c], all = g.f.length + g.t.length, got = g.f.filter((id) => ok("f", id)).length + g.t.filter((id) => ok("t", id)).length;
       return `<details class="cos-cat" data-cat="${c}" ${openCats.has(c) ? "open" : ""}><summary><span class="cos-ci" aria-hidden="true">${CAT_ICON[c] || ""}</span><b>${T(c)}</b><span class="cos-count">${got} / ${all}</span></summary>

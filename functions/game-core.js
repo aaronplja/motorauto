@@ -533,8 +533,8 @@
   // ------------------------------------------------------------------ historique des cartes et verrou
 
   // ------------------------------------------------------------------ roue quotidienne
-  /** roue : 55 % cristaux, 20 % pack bonus, 10 % gel, 12 % points de saison, 3 % carte rare ou épique */
-  const WHEEL = [{ k: "dust", p: 55 }, { k: "pack", p: 20 }, { k: "freeze", p: 10 }, { k: "pts", p: 12 }, { k: "card", p: 3 }];
+  /** roue : 55 % cristaux, 20 % pack bonus, 10 % gel, 12 % cadre ou titre réservé à la roue, 3 % carte rare ou épique */
+  const WHEEL = [{ k: "dust", p: 55 }, { k: "pack", p: 20 }, { k: "freeze", p: 10 }, { k: "cosm", p: 12 }, { k: "card", p: 3 }];
   const WHEEL_DUST = [[10, 40], [20, 30], [30, 18], [50, 9], [100, 3]];
   function wheelDraw(rng) {
     let x = rng() * 100, k = "dust";
@@ -542,10 +542,10 @@
     if (k === "dust") { let y = rng() * 100, n = 10; for (const [v, p] of WHEEL_DUST) { if (y < p) { n = v; break; } y -= p; } return { k, n }; }
     if (k === "pack") return { k, n: 1 };
     if (k === "freeze") return { k, n: 1 };
-    if (k === "pts") return { k, n: rng() < 0.7 ? 20 : 40 };
+    if (k === "cosm") return { k, n: 1 };
     return { k, rarity: rng() < 0.7 ? "rare" : "epic" };
   }
-  const wheelLabel = (r) => (r.k === "dust" ? r.n + " cristaux" : r.k === "pack" ? "1 pack bonus" : r.k === "freeze" ? "1 gel de série" : r.k === "pts" ? r.n + " points de saison" : "une carte " + (r.rarity === "epic" ? "épique" : "rare"));
+  const wheelLabel = (r) => (r.k === "dust" ? r.n + " cristaux" : r.k === "pack" ? "1 pack bonus" : r.k === "freeze" ? "1 gel de série" : r.k === "cosm" ? "un cadre ou un titre" : "une carte " + (r.rarity === "epic" ? "épique" : "rare"));
   /** objectif d'équipe d'un club : 30 cartes ouvertes par membre dans la semaine, au moins 60, arrondi à la dizaine */
   const clubGoalTarget = (members) => Math.max(60, Math.round((Number(members) || 0) * 30 / 10) * 10);
   const HIST_MAX = 6;
@@ -749,6 +749,9 @@
   /** facteur de gain des doublons selon les cartes qu'il te manque : 0 si la collection est complète, 10 % s'il t'en manque une, 100 % à partir de 15 manquantes */
   const dupFactor = (missing) => missing <= 0 ? 0 : Math.max(DUP_FLOOR, Math.min(1, missing / DUP_FULL_AT));
   /** cristaux d'un doublon de rareté « rar » : au plus 90 (Apex), dégressifs quand la collection est presque complète (anti-farm) */
+  /** recyclage à la main d'un doublon : bien moins que le doublon tiré d'un pack (qui a déjà rapporté ses cristaux à l'ouverture) */
+  const RECYCLE_DUST = { common: 1, rare: 3, epic: 8, legendary: 18, shiny: 35, mythic: 35 };
+  const recycleDust = (rar, missing) => (missing > 0 ? Math.max(1, Math.round((RECYCLE_DUST[rar] || 1) * dupFactor(missing))) : 0);
   const dupDust = (rar, missing) => Math.round(((RAR[rar] || RAR.common).dust || 0) * dupFactor(missing));
   /** fragments gagnés dans un pack : 1, 2 ou 3 selon le nombre de doublons qu'il contient */
   const dupFrags = (n) => Math.max(0, Math.min(FRAG_PER_PACK_MAX, n | 0));
@@ -1008,6 +1011,15 @@
     ["x_peu", "Lionceau", "badge", "b-Peugeot"], ["x_ren", "Losangé", "badge", "b-Renault"], ["x_bmw", "Hélicoïdal", "badge", "b-BMW"], ["x_mer", "Étoilé", "badge", "b-Mercedes"], ["x_aud", "Quatre anneaux", "badge", "b-Audi"], ["x_alf", "Biscione", "badge", "b-Alfa Romeo"],
     ["x_toy", "Soleil levant", "badge", "b-Toyota"], ["x_nis", "Samouraï", "badge", "b-Nissan"], ["x_for", "Ovale bleu", "badge", "b-Ford"], ["x_por", "Cap sur Stuttgart", "badge", "b-Porsche"], ["x_cit", "Chevronné", "badge", "b-Citroën"]
   ].forEach((r) => { TITLES[r[0]] = { name: r[1], src: r[2], v: r[3] }; });
+  // cadres et titres qui ne se gagnent qu'à la roue du jour
+  [["w_tour", "Tour de roue", "#38bdf8", "#f472b6", "swap"], ["w_jante", "Jante d'or", "#f4c542", "#7a5a10", "tri"], ["w_trefle", "Trèfle", "#22c55e", "#bbf7d0", "duo"], ["w_derapage", "Dérapage", "#94a3b8", "#f97316", "swap"],
+    ["w_etoile", "Bonne étoile", "#a78bfa", "#fde68a", "tri"], ["w_damier", "Drapeau à damier", "#111827", "#f8fafc", "dash"], ["w_velours", "Velours rouge", "#be123c", "#fecdd3", "duo"], ["w_jackpot", "Jackpot", "#facc15", "#ef4444", "swap"]
+  ].forEach((r) => { FRAMES[r[0]] = { name: r[1], src: "wheel", v: 1, color: r[2], c2: r[3], fx: r[4] }; });
+  [["w_main", "Main heureuse"], ["w_chance", "Enfant de la chance"], ["w_case", "Sur la bonne case"], ["w_tourne", "Tourne-roue"], ["w_flair", "Coup de chance"], ["w_destin", "Pilote du destin"], ["w_roi", "Roi de la roue"], ["w_jackpot", "Jackpot"]
+  ].forEach((r) => { TITLES[r[0]] = { name: r[1], src: "wheel", v: 1 }; });
+  /** cadre ou titre de la roue pas encore gagné ("f:id" ou "t:id"), "" quand tout est obtenu */
+  const WHEEL_COSM = Object.keys(FRAMES).filter((k) => FRAMES[k].src === "wheel").map((k) => "f:" + k).concat(Object.keys(TITLES).filter((k) => TITLES[k].src === "wheel").map((k) => "t:" + k));
+  function wheelCosm(have, rng) { const left = WHEEL_COSM.filter((x) => (have || []).indexOf(x) < 0); return left.length ? left[Math.floor(rng() * left.length) % left.length] : ""; }
   /** classes CSS et variables d'un cadre d'avatar (utilisé partout où un cadre est dessiné) */
   const frameCls = (id) => { const f = FRAMES[id]; return f ? "cosm-f cf-" + id + (f.base ? " cf-" + f.base : "") + (f.fx ? " cfx-" + f.fx : "") : ""; };
   const frameVars = (id) => { const f = FRAMES[id]; return f ? "--cf:" + f.color + (f.c2 ? ";--cf2:" + f.c2 : "") : ""; };
@@ -1960,9 +1972,9 @@ Le Cheval cabré|Ferrari|2
   }
   return {
     TZ, dayKey, monthKey, weekKey, weekStart, weekEnd, parisMidnight, monthLabel,
-    brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, DUP_FULL_AT, dupFactor, dupDust, dupFrags, missingOf, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
+    brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, DUP_FULL_AT, dupFactor, dupDust, RECYCLE_DUST, recycleDust, dupFrags, missingOf, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
     LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish, badgeReward, hashStr, CC_THEMES, ccTheme,
-    ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, wheelDraw, wheelLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
+    ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, WHEEL_COSM, wheelCosm, wheelDraw, wheelLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
     ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
     DROP_IC, DROP_IP, dropTable, IP_LEVELS, IC_LEVELS, ECH_NAMES, ECH_RAR, indexOf, ipOf, icOf, echOf, SHINY, CARD_WEIGHT, oddsOf, dropRates, PIN_EPIC, PIN_LEGENDARY, PRESTIGE_PACK_RX, isPrestige, CHALLENGES, DAILY, FEATURED, CARD_CHALS, CARD_GOALS, cardChalCars, featuredItems, autoFeatured, weekChallenges, dailyChallenge, PERFECT_WEEK_BONUS, THEMES
   };

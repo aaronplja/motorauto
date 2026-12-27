@@ -1,47 +1,4 @@
 /* MOTORAUTO — page « Pilote » : bannière (photo, nom, menu), chiffres, tableau de bord personnel, niveau, onglets. Mobile d'abord. */
-#public-profile-modal .pro-hero.pv3{display:flex;flex-direction:column;padding:0 0 1rem;gap:.8rem;border-radius:26px;overflow:hidden;position:relative;background:var(--bg-surface);border:1px solid var(--stroke-line);box-shadow:0 18px 40px -26px rgba(0,0,0,.7)}
-#public-profile-modal .pro-hero.pv3::before{display:none}
-#public-profile-modal .pv3>:not(.pv3-banner){margin-inline:1rem;position:relative}
-/* bannière : rien n'est posé en « absolu » à part l'image de fond, donc un nom long passe à la ligne et agrandit la bannière sans rien recouvrir */
-.pv3-banner{position:relative;isolation:isolate;display:flex;align-items:center;gap:.9rem;min-height:150px;padding:1.1rem 1rem;color:#fff}
-.pv3-cover{position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 150% at 88% 0%,color-mix(in srgb,var(--accent) 78%,#fff 6%),transparent 60%),linear-gradient(120deg,color-mix(in srgb,var(--accent) 42%,#0a0f12),color-mix(in srgb,var(--accent) 66%,#0a0f12));background-size:cover;background-position:center}
-.pv3-cover.has-photo{background-size:cover}
-.pv3-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,12,.34),rgba(6,10,12,.12))}
-.pv3-cover.has-photo::after{background:linear-gradient(90deg,rgba(6,10,12,.8),rgba(6,10,12,.56) 60%,rgba(6,10,12,.42))}
-.pv3-av{position:relative;flex:none}
-/* pas d'effet de zoom : sur iPhone, une photo ronde qui bouge (transform) perd son arrondi et déborde en carré */
-#public-profile-modal .pv3 .pro-avatar{width:clamp(76px,22vw,92px);height:clamp(76px,22vw,92px);border-radius:50%;border:3px solid #fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.8);object-fit:cover;display:block;background:var(--bg-elevated)}
-.pv3-who{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;text-align:left;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-#public-profile-modal .pv3 .pv3-name{margin:0;max-width:100%;color:inherit;font:400 clamp(1.1rem,5.4vw,1.6rem)/1.18 var(--font-serif,'Unbounded','Arial Black',sans-serif);overflow-wrap:anywhere;hyphens:manual;text-wrap:balance}
-/* nom long : il rétrécit un peu, puis passe à la ligne */
-#public-profile-modal .pv3 .pv3-name.mid{font-size:clamp(.98rem,4.5vw,1.45rem)}
-#public-profile-modal .pv3 .pv3-name.long{font-size:clamp(.84rem,3.7vw,1.25rem);line-height:1.25}
-#public-profile-modal .pv3-who .cosm-title,#public-profile-modal .pv3-who .ttl{display:inline-flex;align-items:center;gap:.35em;max-width:100%;margin:.25rem 0 .1rem;padding:.32em .7em;border-radius:12px;border:1px solid #ffd76a;background:rgba(8,10,12,.82);color:#ffe08a;font:700 .75rem/1.25 var(--font-sans,system-ui,sans-serif);letter-spacing:.02em;white-space:normal;text-shadow:none;box-shadow:0 4px 12px -4px rgba(0,0,0,.7)}
-#public-profile-modal .pv3-who .cosm-title::before{content:"★";font-size:.95em;line-height:1}
-.pv3-tag{margin:0;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff!important;opacity:1}
-.pv3-car{margin:0;font-size:.82rem;line-height:1.3;color:#fff;opacity:.92;overflow-wrap:anywhere}
-.pv3-who .presence-line{color:#fff;opacity:.92;margin:0;font-size:.78rem}
-.pv3-gear{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(0,0,0,.6)}
-.pv3-gear:active{transform:scale(.93)}
-.pv3-gear:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.pv3-gear svg{width:21px;height:21px;display:block}
-.pv3-gear .pg-own,.is-own .pv3-gear .pg-visit{display:none}
-.is-own .pv3-gear .pg-own{display:block}
-/* chiffres : une seule ligne de quatre, séparés par un trait */
-#public-profile-modal .pv3-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important}
-#public-profile-modal .pv3-stats .pro-stat{min-width:0;padding:.35rem .1rem;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.15rem}
-#public-profile-modal .pv3-stats .pro-stat+.pro-stat{border-left:1px solid var(--stroke-line)}
-#public-profile-modal .pv3-stats .pro-stat b{font-size:clamp(1.1rem,5vw,1.4rem);line-height:1.1;font-variant-numeric:tabular-nums}
-#public-profile-modal .pv3-stats .pro-stat span{max-width:100%;white-space:nowrap;text-transform:none;letter-spacing:-.01em;font-size:clamp(.64rem,2.95vw,.8rem);line-height:1.2}
-/* actions (profil visité) */
-.pv3-actions{display:flex;flex-wrap:wrap;gap:.5rem}
-.pv3-actions>[hidden]{display:none!important}
-.pv3-actions:not(:has(>:not([hidden]))),.is-own .pv3-actions{display:none}
-.pv3-actions .cta-btn{flex:1 1 calc(50% - .5rem);min-width:0;width:auto;min-height:44px;margin:0;justify-content:center}
-.pv3-actions .follow-btn{flex-basis:100%}
-.pv3-bio{margin:0;line-height:1.5;text-align:left;max-width:68ch;color:var(--color-secondary,inherit)}
-#pub-socials{display:flex;justify-content:flex-start}
-#pub-socials:empty{display:none}
 #pub-src{display:none!important}
 .ph-honors,.ph-honors .ph-badges{align-items:flex-start;justify-content:flex-start}
 /* tableau de bord personnel */
@@ -56,11 +13,6 @@ html.ma-garage #pilot-garage .gh-tile{min-height:6.4rem;padding:.8rem .9rem}
 html.ma-garage #pilot-garage .gh-tile .gh-art{width:clamp(4rem,46cqw,6rem)}
 html.ma-garage #pilot-garage .gh-tile .gh-num{font-size:clamp(1.35rem,6.4vw,1.8rem)}
 html.ma-garage #pilot-garage .gh-tile .gh-txt{font-size:clamp(.86rem,3.8vw,1.1rem);line-height:1.2;white-space:normal;max-width:62%}
-/* niveau et badges */
-.pv3-more{display:flex;flex-direction:column;gap:.7rem;margin:.7rem 0 1.1rem}
-.pv3-more .pv3-level{padding:1rem;margin:0}
-.pv3-more .badge-row{justify-content:flex-start;margin:0}
-.pv3-more .badge-row:empty{display:none}
 /* menu du profil */
 .pm-layer .pm-sheet{position:relative;transform:none;inset:auto;height:auto;max-width:none;padding:0;width:min(560px,100%);border-radius:26px 26px 0 0}
 .pm-grip{display:block;flex:none;width:42px;height:5px;margin:.6rem auto 0;border-radius:9px;background:color-mix(in srgb,var(--color-ink) 22%,transparent)}
@@ -68,23 +20,9 @@ html.ma-garage #pilot-garage .gh-tile .gh-txt{font-size:clamp(.86rem,3.8vw,1.1re
 .pm-sheet .pe-head h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pm-list{display:grid;gap:.5rem;padding:.2rem 1.1rem calc(1.3rem + var(--safe-bottom,0px))}
 @media (min-width:720px){.pm-layer .pm-sheet{border-radius:26px}.pm-grip{display:none}}
-/* onglets du profil : défilement doux, pas de coupure */
-#public-profile-modal .pro-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-#public-profile-modal .pro-tabs::-webkit-scrollbar{display:none}
-#public-profile-modal .pro-tab{scroll-snap-align:center;flex:1 0 auto}
-@media (max-width:560px){#public-profile-modal .pro-tabs{gap:.15rem}#public-profile-modal .pro-tab{flex:1 1 auto;min-width:0;padding-inline:.3rem;font-size:clamp(.68rem,3.1vw,.82rem)}}
 #public-profile-modal .pro-panel{animation:pvIn .35s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (min-width:720px){
-  .pv3-banner{min-height:210px;gap:1.4rem;padding:1.6rem}
-  #public-profile-modal .pv3 .pro-avatar{width:128px;height:128px;border-width:4px}
-  #public-profile-modal .pv3 .pv3-name{font-size:clamp(1.7rem,3vw,2.5rem)}#public-profile-modal .pv3 .pv3-name.mid{font-size:clamp(1.5rem,2.6vw,2.1rem)}#public-profile-modal .pv3 .pv3-name.long{font-size:clamp(1.25rem,2.1vw,1.7rem)}
-  .pv3-who{gap:.4rem}.pv3-tag{font-size:.78rem}.pv3-car{font-size:.95rem}
-  .pv3-gear{width:50px;height:50px}
-  #public-profile-modal .pv3>:not(.pv3-banner){margin-inline:1.6rem}
-  #public-profile-modal .pv3-stats .pro-stat b{font-size:1.7rem}
-  #public-profile-modal .pv3-stats .pro-stat span{font-size:.85rem}
-  .pv3-actions .cta-btn,.pv3-actions .follow-btn{flex:0 1 auto;min-width:180px}
   html.ma-garage #pilot-garage .gh-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* panneau « Personnaliser le profil » */
