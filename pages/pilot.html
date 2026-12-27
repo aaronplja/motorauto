@@ -15,7 +15,7 @@
       <div id="pub-socials"></div>
       <div class="pfl-st" id="pub-social">
         <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>
-        <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>abonnements</span></button>
+        <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>suivis</span></button>
         <div id="pub-stat-cards"><b>–</b><span>cartes</span></div>
         <div id="pub-stat-level"><b>–</b><span>niveau</span></div>
       </div>
@@ -32,39 +32,41 @@
         <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
         <button type="button" id="pub-banner-btn">Modifier ma bannière</button>
         <a id="pub-cadres-btn" href="#/jouer/cadres">Cadres et titres</a>
-        <button type="button" id="pub-stats-btn" data-action="show-stats">Caractéristiques</button>
+        <button type="button" id="pub-stats-btn" data-action="show-stats">Toutes les statistiques</button>
         <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
         <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
       </div>
     </section>
     <!-- tableau de bord personnel (venu de l'accueil) : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
-    <section class="pfl-lvl" aria-label="Niveau">
-      <div class="pv2-level" id="pub-level-card" hidden></div>
+    <!-- tout le détail du pilote (niveau, collection, badges, chronos, écurie) est dans la fenêtre « Caractéristiques » -->
+    <section class="pfl-lvl" aria-label="Caractéristiques">
+      <button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau"><span class="pfl-cbt"><b>Caractéristiques</b><small id="pub-carac-sub">Niveau, badges, chronos et écurie</small><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i></span><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b><small>niveau</small></span></button>
     </section>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none">🔒 Ce pilote garde son garage privé.</div>
     <nav class="fx-quick pfl-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">
       <button type="button" role="tab" class="fx-chip pro-tab on" data-pt="vitrine" aria-selected="true">Vitrine</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="badges" aria-selected="false">Badges</button>
       <button type="button" role="tab" class="fx-chip pro-tab" data-pt="garage" aria-selected="false">Garage</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="chronos" aria-selected="false">Chronos</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="ecurie" aria-selected="false">Écurie</button>
     </nav>
-    <div class="page-body">
-      <section class="pro-panel" data-pp="vitrine"><div id="pub-vitrine"></div></section>
-      <section class="pro-panel" data-pp="badges" hidden><div id="pub-badges-slot"></div></section>
-      <section class="pro-panel pfl-g" data-pp="garage" hidden>
+    <div class="pfl-sl" id="pub-slider">
+      <section class="pro-panel" data-pp="vitrine" aria-label="Vitrine"><div id="pub-vitrine"></div></section>
+      <section class="pro-panel pfl-g" data-pp="garage" aria-label="Garage">
         <div class="car-showcase" id="pub-profile-carcard" hidden></div>
         <div id="pub-profile-cars" hidden></div>
         <div class="empty-note pfl-no">Aucune voiture dans ce garage.</div>
       </section>
-      <div id="pub-profile-public-content">
-        <section class="pro-panel" data-pp="chronos" hidden>
-          <div class="telemetry-stack scroll-box" id="pub-profile-telemetry"></div>
-        </section>
-        <section class="pro-panel" data-pp="ecurie" hidden>
-          <div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div>
-        </section>
-      </div>
     </div>
+    <div id="pub-carac-home" hidden><div class="pfc" id="pub-carac">
+      <section class="pfc-p" data-cp="niveau">
+        <div class="pv2-level" id="pub-level-card" hidden></div>
+        <div class="gh gh-rest pfc-own" id="pub-own-tiles"></div>
+        <div id="pub-coll"></div>
+        <button type="button" class="cta-btn btn-ghost w-100" data-action="show-stats">Toutes les statistiques</button>
+      </section>
+      <section class="pfc-p" data-cp="badges" hidden><div id="pub-badges-slot"></div></section>
+      <div id="pub-profile-public-content">
+        <section class="pfc-p" data-cp="chronos" hidden><div class="telemetry-stack" id="pub-profile-telemetry"></div></section>
+        <section class="pfc-p" data-cp="ecurie" hidden><div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div></section>
+      </div>
+    </div></div>
   </div>

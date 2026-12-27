@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — partager un post, une story ou le résultat d'un pack : copier le lien, envoyer en privé ou dans un canal (plusieurs à la fois), ou passer par une autre application.
- *   MAShareSheet.open({ kind: "post" | "story" | "pack", id, name, text, img, cards })   pack : dans le chat seulement, les cartes (identifiants) voyagent dans « i »
+ *   MAShareSheet.open({ kind: "post" | "story" | "pack", id, name, text, img, cards, share })   share : ce qui sera posé dans une story (js/social/story-share.js) ; pack : dans le chat seulement, les cartes (identifiants) voyagent dans « i »
  * Dans le chat, le message porte share = { k, id, n, x, i } ; il s'affiche comme une carte à toucher (js/chat/tk-view.js).
  */
 (function () {
@@ -25,7 +25,7 @@
     const only = o.kind === "pack", url = only ? "" : linkOf(o), say = T(o.kind === "story" ? "La story de" : "Le post de") + " " + (o.name || "MOTORAUTO") + " " + T("sur MOTORAUTO"), picks = new Map(); let K = null, q = "", busy = false;
     const app = (k, l, c, ic, tag) => `<${tag || `button type="button"`} class="sh-a" data-sh-app="${k}"><i style="--c:${c}">${svg(ic)}</i><small>${l}</small></${tag ? "a" : "button"}>`;
     const L = window.MAPosts.sheet(T(only ? "Envoyer dans un chat" : "Partager"), `<div class="sh">
-      ${only ? "" : `<div class="sh-apps">${app("copy", T("Copier le lien"), "var(--accent)", '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>')}${APPS.map((a) => app(a[0], a[1], a[2], a[3], `a target="_blank" rel="noopener noreferrer" href="${esc(a[4](url, say))}"`)).join("")}${navigator.share ? app("more", T("Autres applis"), "#6d7378", '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>') : ""}</div>`}
+      ${o.share && only ? `<button type="button" class="cta-btn btn-ghost w-100" data-sh-app="story">${T("Dans ma story")}</button>` : ""}${only ? "" : `<div class="sh-apps">${o.share ? app("story", T("Ma story"), "var(--accent)", '<circle cx="12" cy="12" r="8.500" stroke-dasharray="4.200 2.600"/><path d="M12 8.500v7M8.500 12h7"/>') : ""}${app("copy", T("Copier le lien"), "var(--accent)", '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>')}${APPS.map((a) => app(a[0], a[1], a[2], a[3], `a target="_blank" rel="noopener noreferrer" href="${esc(a[4](url, say))}"`)).join("")}${navigator.share ? app("more", T("Autres applis"), "#6d7378", '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>') : ""}</div>`}
       ${C.user ? `${only ? "" : `<h3>${T("Envoyer dans le chat")}</h3>`}<input type="search" class="sh-q" placeholder="${T("Chercher un pilote ou un canal")}" aria-label="${T("Chercher un pilote ou un canal")}" autocomplete="off"><div class="sh-list" aria-live="polite"><span class="ma-load" aria-hidden="true"></span></div>` : ""}</div>
       ${C.user ? `<div class="sh-foot" hidden><input type="text" class="sh-note" maxlength="300" placeholder="${T("Ajouter un message…")}" aria-label="${T("Ajouter un message…")}" autocomplete="off"><button type="button" class="cta-btn fill-btn" data-sh-send>${T("Envoyer")}</button></div>` : ""}`, "sh-sheet");
     const $ = (s) => L.querySelector(s), key = (c) => c.type + ":" + c.id;
@@ -54,7 +54,8 @@
     }
     L.addEventListener("click", async (ev) => {
       const t = ev.target, a = t.closest("[data-sh-app]"), to = t.closest("[data-sh-to]");
-      if (a && a.dataset.shApp === "copy") { try { await navigator.clipboard.writeText(url); counted(); C.toast(T("Lien copié."), "ok"); window.MAPosts.closeSheet(); } catch (_) { C.toast(url, "ok"); } }
+      if (a && a.dataset.shApp === "story") { counted(); window.MAStoryShare.start(o.share); }
+      else if (a && a.dataset.shApp === "copy") { try { await navigator.clipboard.writeText(url); counted(); C.toast(T("Lien copié."), "ok"); window.MAPosts.closeSheet(); } catch (_) { C.toast(url, "ok"); } }
       else if (a && a.dataset.shApp === "more") { try { await navigator.share({ title: say, text: say, url }); counted(); window.MAPosts.closeSheet(); } catch (_) { /* annulé */ } }
       else if (a) counted();
       else if (to) { const k = to.dataset.shTo; if (picks.has(k)) picks.delete(k); else if (picks.size < 10) picks.set(k, to.__c); else C.toast(T("10 conversations maximum à la fois."), "err"); draw(); }

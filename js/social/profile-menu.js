@@ -26,7 +26,7 @@
   /** [icône, élément d'origine, libellé, danger] ; une ligne n'apparaît que si son bouton d'origine est disponible */
   function items() {
     const ok = (el) => (el && !el.hidden ? el : null), txt = (el) => (el ? el.textContent.trim() : "");
-    const st = $("pub-stats-btn");
+    const st = $("pub-carac-btn");
     if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Caractéristiques")]];
     const bl = ok($("pub-block-btn")), ad = ok($("pub-admin-btn")), mu = ok($("pub-mute-btn"));
     return [["bar", st, T("Caractéristiques")], ["swap", document.querySelector("#pub-challenge [data-trade-with]"), T("Proposer un échange")], ["ban", bl, txt(bl), 1], ["mute", mu, txt(mu), 1], ["shield", ad, txt(ad)]].filter((x) => x[1]);

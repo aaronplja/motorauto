@@ -10,23 +10,48 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function setTab(name) {
-    const nav = $("pub-tabs"); if (!nav) return;
-    nav.querySelectorAll(".pro-tab").forEach((b) => { const on = b.dataset.pt === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
-    document.querySelectorAll("#public-profile-modal .pro-panel").forEach((p) => { p.hidden = p.dataset.pp !== name; });
+  const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ---------------------------------------------------------------- Vitrine et Garage : deux pages côte à côte, à faire glisser
+  const pages = () => Array.from(document.querySelectorAll("#pub-slider > .pro-panel")); let tab = "vitrine";
+  function mark(name) {
+    tab = name; const nav = $("pub-tabs"); if (nav) nav.querySelectorAll(".pro-tab").forEach((b) => { const on = b.dataset.pt === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    pages().forEach((p) => { p.inert = p.dataset.pp !== name; }); size();
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#pub-tabs .pro-tab"); if (b) setTab(b.dataset.pt); });
+  /** la hauteur suit la page affichée : pas de grand vide sous la plus courte */
+  function size() { const sl = $("pub-slider"), p = pages().find((x) => x.dataset.pp === tab); if (sl && p && p.offsetHeight) sl.style.height = p.offsetHeight + "px"; }
+  function setTab(name, quick) {
+    if (name !== "vitrine" && name !== "garage") return carac(name);
+    const sl = $("pub-slider"), i = pages().findIndex((x) => x.dataset.pp === name); mark(name); if (sl && i >= 0) sl.scrollTo({ left: i * sl.clientWidth, behavior: quick || calm() ? "instant" : "smooth" });
+  }
+  function slider() {
+    const sl = $("pub-slider"); if (!sl || sl.dataset.on) return; sl.dataset.on = "1"; let t = 0;
+    sl.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const p = pages()[Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth))]; if (p && p.dataset.pp !== tab) mark(p.dataset.pp); }, 70); }, { passive: true });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(size); pages().forEach((p) => ro.observe(p)); }
+    addEventListener("resize", () => { const i = pages().findIndex((x) => x.dataset.pp === tab); sl.scrollLeft = i * sl.clientWidth; size(); });
+  }
+  // ---------------------------------------------------------------- fenêtre « Caractéristiques » : niveau, badges, chronos, écurie
+  const CT = [["niveau", "Niveau"], ["badges", "Badges"], ["chronos", "Chronos"], ["ecurie", "Écurie"]];
+  function carac(name) {
+    const body = $("pub-carac"), home = $("pub-carac-home"); if (!body || !home || !window.MAShop) return;
+    const shut = $("pub-profile-public-content").style.display === "none", list = CT.filter((x) => !shut || x[0] === "niveau" || x[0] === "badges"), go = (k) => { w.querySelectorAll("[data-ct]").forEach((b) => { const on = b.dataset.ct === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }); body.querySelectorAll(".pfc-p").forEach((p) => { p.hidden = p.dataset.cp !== k; }); const box = w.querySelector(".pfc-slot"); if (box) box.scrollTop = 0; };
+    const w = window.MAShop.pop(T("Caractéristiques"), `<h2>${T("Caractéristiques")}</h2><div class="fx-quick pfc-tabs" role="tablist" aria-label="${T("Caractéristiques")}">${list.map((x) => `<button type="button" role="tab" class="fx-chip" data-ct="${x[0]}">${T(x[1])}</button>`).join("")}</div><div class="pfc-slot"></div>`, "pfc-pop"), close = w.close;
+    w.querySelector(".pfc-slot").appendChild(body); w.close = () => { home.appendChild(body); close(); };   // les blocs reviennent dans la page : app.js et les jeux continuent de les remplir
+    w.addEventListener("click", (e) => { const b = e.target.closest("[data-ct]"); if (b) go(b.dataset.ct); else if (e.target.closest('[data-action="show-stats"], [data-lv-open]')) w.close(); });
+    go(list.some((x) => x[0] === name) ? name : "niveau");
+  }
+  document.addEventListener("click", (e) => { if (!e.target.closest) return; const b = e.target.closest("#pub-tabs .pro-tab"), c = e.target.closest("[data-carac]"); if (b) setTab(b.dataset.pt); else if (c) carac(c.dataset.carac); });
 
   function ctx() { return window.MAApp && window.MAApp.ctx ? window.MAApp.ctx() : null; }
 
   async function render(uid, data) {
     const my = ++token, same = shown === uid; shown = "";   // même pilote : la page reste affichée pendant l'actualisation
-    if (!same) setTab("vitrine");
+    slider(); if (!same) setTab("vitrine", true);
     { const pr = $("pub-presence"); if (pr) { if (!same) pr.hidden = true; if (window.MAPresence) window.MAPresence.get(uid).then((v) => { if (my !== token || !v) return; pr.textContent = v.text; pr.className = "presence-line" + (v.online ? " on" : ""); pr.hidden = false; }); } }
     const soc = $("pub-socials"); if (soc) soc.innerHTML = window.MANets ? window.MANets.html(data, esc) : "";
     if (window.MAIcons) window.MAIcons.apply($("public-profile-modal"));
-    const vit = $("pub-vitrine"), sc = $("pub-stat-cards"), sl = $("pub-stat-level"), lc = $("pub-level-card");
+    const coll = $("pub-coll"), ring = $("pub-carac-ring"), vit = $("pub-vitrine"), sc = $("pub-stat-cards"), sl = $("pub-stat-level"), lc = $("pub-level-card");
     if (lc && !same) { lc.hidden = true; lc.innerHTML = ""; }
+    if (!same) { if (coll) coll.innerHTML = ""; if (ring) { ring.style.setProperty("--p", "0%"); ring.querySelector("b").textContent = "–"; } }
     if (sc && !same) sc.querySelector("b").textContent = "–";
     if (sl && !same) sl.querySelector("b").textContent = "–";
     if (vit && !same) vit.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
@@ -54,13 +79,14 @@
               <small>${nf(s.xp)} XP${L.next ? " · encore " + nf(L.toNext) + " pour « " + esc(L.next.name) + " »" : " · niveau maximum"}</small></div>
             <ul class="pv2-facts"><li><b>${rank ? "n° " + rank : "–"}</b><span>classement</span></li><li><b>${s.badges.length}</b><span>succès</span></li><li><b>${nf(s.days)}</b><span>${s.days > 1 ? "jours de suite" : "jour de suite"}</span></li><li><b>${nf(s.laps)}</b><span>chronos</span></li><li><b>${nf(s.records)}</b><span>records</span></li><li><b>${nf(s.podiums)}</b><span>podiums</span></li></ul>`;
           lc.hidden = false;
+          if (ring) { ring.style.setProperty("--p", L.pct + "%"); ring.querySelector("b").textContent = String(L.level.n); $("pub-carac-sub").textContent = L.level.name + (rank ? " · n° " + rank + " " + T("au classement") : ""); $("pub-carac-bar").style.width = Math.max(3, L.pct) + "%"; }
           { const st = $("pub-profile-subtitle"); if (st) st.textContent = L.level.name; }
         }
       }
     } catch (_) { /* niveau indisponible */ }
     if (my !== token) return;
     shown = uid;
-    if (!ids.length) { vit.innerHTML = `<div class="empty-note">Ce pilote n'a pas encore ouvert de pack.</div>`; return; }
+    if (!ids.length) { if (coll) coll.innerHTML = ""; vit.innerHTML = `<div class="empty-note">Ce pilote n'a pas encore ouvert de pack.</div>`; return; }
     ids.sort((a, b) => (WEIGHT[window.MACards.rarityOf(b)] - WEIGHT[window.MACards.rarityOf(a)]) || ((b.stats && b.stats.power) || 0) - ((a.stats && a.stats.power) || 0));
     const best = ids.slice(0, 6);
     const RAR = [["mythic", "Héritage"], ["special", "Édition limitée"], ["shiny", "Apex"], ["legendary", "Prestige"], ["epic", "Élite"], ["rare", "Sport"], ["common", "Série"]], cnt = {};
@@ -69,7 +95,7 @@
     const dist = `<div class="pv2-coll"><div class="pv2-ring" style="--p:${pct}%"><b>${pct}%</b><small>collection</small></div>
       <div class="pv2-rar"><div class="pv2-rar-bar" role="img" aria-label="Répartition des raretés">${RAR.filter(([k]) => cnt[k]).map(([k]) => `<i class="r-${k}" style="flex:${cnt[k]}"></i>`).join("")}</div>
         <ul>${RAR.filter(([k]) => cnt[k]).map(([k, l]) => `<li><i class="r-${k}"></i>${l}<b>${cnt[k]}</b></li>`).join("")}</ul></div></div>`;
-    vit.innerHTML = dist + `<header class="bq-h"><h2>Plus belles cartes</h2><a class="pfl-more" href="#/classement/collection">Classement</a></header>
+    if (coll) coll.innerHTML = dist; vit.innerHTML = `<header class="bq-h"><h2>Plus belles cartes</h2><a class="pfl-more" href="#/classement/collection">Classement</a></header>
       <div class="tcg-grid pro-vitrine-grid">${best.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join("")}</div>`;
     if (window.MAIcons) window.MAIcons.apply(vit);
   }
@@ -109,5 +135,5 @@
     }).join("") : `<li class="empty-note">Personne n'a encore de cartes : ouvre ton premier pack dans l'onglet Jouer.</li>`;
   }
   if (window.Router) window.Router.register("leaderboard", { enter(params) { if (params.tab === "collection") renderCollectors(); } });
-  window.MAPilot = { render, setTab, renderCollectors };
+  window.MAPilot = { render, setTab, carac, renderCollectors };
 })();

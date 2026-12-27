@@ -23,6 +23,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 ## Stories des pilotes
 - Photo, vidéo, grille de 2 à 6 photos ou texte, avec le bouton « + ».
 - Textes et images à placer au doigt, taille du texte réglable.
+- Partage dans ta story un post, une fiche voiture, une carte, un pack, un chrono ou la story d'un autre pilote : un geste et on ouvre l'original.
 - Pose un sondage sur ta story : les pilotes votent d'un geste et voient les pourcentages.
 - Pour 12 h, 24 h ou 2 jours, puis elles sont effacées pour de bon.
 - Pour tous les pilotes ou seulement tes abonnés.
@@ -33,6 +34,8 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 ## Catalogue
 - Fiches voiture entièrement refaites : photo en grand, chiffres clés, moteurs et rivales bien rangés, avec le logo de la marque, sur téléphone, tablette et ordinateur.
 - Recherche plus fine : « porsche gt3 », « 911gt3 », « golf 7 » ou un mot mal écrit trouvent la bonne voiture, la plus proche en premier.
+- Catalogues des voitures et des magazines au nouveau style, avec un bouton pour ouvrir une voiture au hasard.
+- Catalogue des moteurs refait : recherche par moteur, marque, architecture ou puissance, et une page par moteur avec ses chiffres et ses voitures.
 - Nouvelle fiche : Peugeot 104.
 - Liste des véhicules refaite : vue en grille ou en grand, avec le logo de la marque et l'échelon de la carte.
 - Nouveaux filtres, les mêmes partout (catalogue, cartes, marché, échanges, frise) : marque par logo, époque, puissance, et les filtres en cours affichés en un coup d'œil.
@@ -68,6 +71,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Liste des membres avec la bannière de chacun.
 - Les boutons retour ramènent à la page d'avant.
 - Page du profil refaite : la bannière entière, la photo et son cadre posés dessus, puis le nom, le titre et tes chiffres bien lisibles.
+- Profil plus simple : Vitrine et Garage à faire glisser, et tout le reste (niveau, cristaux, série, collection, badges, chronos, écurie) dans « Caractéristiques ».
 - Sans bannière, c'est la photo de profil qui s'affiche à la place.
 - Le grand bouton du profil (pack, roue, défis) garde toujours la bonne forme.
 

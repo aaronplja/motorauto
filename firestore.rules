@@ -769,11 +769,20 @@ service cloud.firestore {
     //     aud = 'moto' : story MOTORAUTO, réservée aux administrateurs, de 1 à 31 jours, lisible sans compte.
     function storyDoc(sid) { return /databases/$(database)/documents/stories/$(sid); }
     function storyUrl(u) { return u is string && u.size() <= 800 && u.matches('https://firebasestorage.googleapis.com/.*'); }
+    // partage posé sur une story (post, voiture, carte, pack, chrono, autre story) : textes courts, image du stockage du site
+    function storyShare(s) {
+      return s is map && s.keys().hasOnly(['k', 'id', 'n', 'a', 't', 'x', 'i', 'c', 'v', 'y'])
+        && s.k in ['post', 'car', 'pcar', 'card', 'pack', 'lap', 'story'] && s.id is string && s.id.size() >= 1 && s.id.size() <= 120
+        && s.get('n', '') is string && s.get('n', '').size() <= 40 && s.get('a', '') is string && s.get('a', '').size() <= 500
+        && s.get('t', '') is string && s.get('t', '').size() <= 120 && s.get('x', '') is string && s.get('x', '').size() <= 200
+        && (!('i' in s) || storyUrl(s.i)) && s.get('v', '') is string && s.get('v', '').size() <= 80
+        && s.get('c', []) is list && s.get('c', []).size() <= 12 && s.y is number && s.y >= 0 && s.y <= 100;
+    }
     match /stories/{sid} {
       allow read: if resource.data.aud == 'moto' || signedIn() && (resource.data.aud == 'all' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.to || isAdmin());
       allow create: if signedIn() && notMuted() && rateOkS(10)
         && sid.matches('^[0-9]{13}_[a-z0-9]{8}$')
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt', 'poll'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt', 'poll', 'share'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'avatar', 'kind', 'u', 'p', 'o', 'fit', 'bg', 'dur', 'alt', 'hours', 'aud', 'to', 'createdAt', 'expiresAt'])
         && request.resource.data.to is list
         && ((request.resource.data.aud == 'all' && request.resource.data.to.size() == 0)
@@ -796,6 +805,7 @@ service cloud.firestore {
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(request.resource.data.hours * 60 + 10, 'm')
+        && (!('share' in request.resource.data) || storyShare(request.resource.data.share))
         && (!('poll' in request.resource.data) || (request.resource.data.poll is map && request.resource.data.poll.keys().hasOnly(['q', 'o', 'y'])
           && request.resource.data.poll.q is string && request.resource.data.poll.q.size() >= 1 && request.resource.data.poll.q.size() <= 80
           && request.resource.data.poll.y is number && request.resource.data.poll.y >= 0 && request.resource.data.poll.y <= 100

@@ -29,36 +29,58 @@
   // ---- moteurs
   const best = (it) => it.variants.slice().sort((a, b) => b.power - a.power)[0];
   const TAGS = [[/\bV ?(\d{1,2})\b/i, (m) => "V" + m[1]], [/\bW ?(12|16)\b/i, (m) => "W" + m[1]], [/boxer|flat[- ]?(\d)/i, () => "Boxer"], [/bi-?turbo|twin-?turbo/i, () => "Bi-turbo"], [/turbo/i, () => "Turbo"], [/compresseur|supercharg/i, () => "Compresseur"], [/diesel|tdi|hdi|dci|cdi/i, () => "Diesel"], [/hybrid|hybride/i, () => "Hybride"], [/électrique|electric|\bev\b|kwh/i, () => "Électrique"], [/rotatif|wankel/i, () => "Rotatif"]];
-  const tagsOf = (it) => { const s = [it.label, it.code].concat(it.variants.map((v) => v.name)).join(" "), out = []; TAGS.forEach(([re, f]) => { const m = s.match(re); if (m) { const t = f(m); if (out.indexOf(t) < 0) out.push(t); } }); return out; };
+  const tagsOf = (it) => { const s = [it.label, it.code].concat(it.variants.map((v) => v.name)).join(" "), out = []; TAGS.forEach(([re, f]) => { const m = s.match(re); if (m) { const t = f(m); if (out.indexOf(t) < 0 && !(t === "Turbo" && out.indexOf("Bi-turbo") >= 0)) out.push(t); } }); return out; };
   const dispOf = (it) => { const m = String(it.label).match(/(\d)[.,](\d)\s*(?:l\b|L\b|litres?|\s|$)/); return m ? m[1] + "," + m[2] + " L" : ""; };
   let enginesAll = null, enginesFor = null;
   function engineList() {
     if (!enginesAll || enginesFor !== C.cars) {
       enginesFor = C.cars;
-      enginesAll = Array.from(window.MA.buildEngineIndex(C.cars).values()).map((it) => { const ids = new Set(it.cars.map((x) => x.car.id)), b = best(it) || {}; return { it, n: ids.size, p: b.power || 0, tags: tagsOf(it), disp: dispOf(it), hay: C.normalize([it.label, it.code, it.variants.map((v) => v.name).join(" "), tagsOf(it).join(" ")].join(" ")) }; });
+      enginesAll = Array.from(window.MA.buildEngineIndex(C.cars).values()).map((it) => { const cars = Array.from(new Map(it.cars.map((x) => [x.car.id, x.car])).values()), b = best(it) || {}, top = it.cars.slice().sort((x, y) => (Number(y.engine.power) || 0) - (Number(x.engine.power) || 0)).map((x) => x.car).find((c) => C.safeUrl(c.image || "")) || cars[0]; return { it, n: cars.length, top, brands: Array.from(new Set(cars.map((c) => window.MA.brandGroup ? window.MA.brandGroup(c.brand) : c.brand))).filter(Boolean), p: b.power || 0, tags: tagsOf(it), disp: dispOf(it), hay: C.normalize([it.label, it.code, it.variants.map((v) => v.name).join(" "), tagsOf(it).join(" "), Array.from(new Set(cars.map((c) => c.brand))).join(" ")].join(" ")) }; });
       enginesAll.sort((a, b) => b.n - a.n || b.p - a.p || a.it.label.localeCompare(b.it.label, "fr"));
     }
     return enginesAll;
   }
+  const st = { q: "", arch: "all", brand: "all", pw: "all", sort: "n", max: 24 }, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), nf = (n) => Number(n || 0).toLocaleString("fr-FR");
+  const ARCH = ["V6", "V8", "V10", "V12", "W12", "W16", "Boxer", "Turbo", "Bi-turbo", "Compresseur", "Diesel", "Hybride", "Électrique", "Rotatif"], PW = [["150", "Moins de 150 ch", 0, 150], ["300", "150 à 299 ch", 150, 300], ["500", "300 à 499 ch", 300, 500], ["max", "500 ch et plus", 500, 1e9]];
+  const SORT = { n: (a, b) => b.n - a.n || b.p - a.p, p: (a, b) => b.p - a.p || b.n - a.n, az: () => 0 };
+  let fx = null, found = 0;
+  function engineRows() {
+    const words = C.normalize(st.q).trim().split(/\s+/).filter(Boolean), p = PW.find((x) => x[0] === st.pw);
+    return engineList().filter((e) => words.every((w) => e.hay.indexOf(w) >= 0) && (st.arch === "all" || e.tags.indexOf(st.arch) >= 0) && (st.brand === "all" || e.brands.indexOf(st.brand) >= 0) && (!p || (e.p >= p[2] && e.p < p[3])))
+      .sort((a, b) => SORT[st.sort](a, b) || a.it.label.localeCompare(b.it.label, "fr"));
+  }
+  /** catalogue des moteurs : résumé, filtres du site, puis une tuile par moteur avec la voiture la plus puissante qui l'utilise */
   function engines() {
-    const root = $("engines-root"); if (!root) return;
-    const q = C.normalize(($("engines-q") || {}).value || "").trim(), words = q.split(/\s+/).filter(Boolean), esc = C.esc;
-    const all = engineList(), list = all.filter((e) => words.every((w) => e.hay.indexOf(w) >= 0));
-    const sub = $("engines-sub"); if (sub) sub.textContent = list.length + (q ? " moteur" + (list.length > 1 ? "s" : "") + " trouvé" + (list.length > 1 ? "s" : "") : " moteurs dans le catalogue") + ", avec les voitures qui les partagent.";
-    root.innerHTML = list.length ? `<div class="eng-grid">${list.slice(0, 120).map((e) => `<a class="eng-card" href="#/moteur/${encodeURIComponent(e.it.key)}"><b>${esc(e.it.label)}</b><small>${e.p ? e.p + " ch" : "—"}${e.disp ? " · " + esc(e.disp) : ""}${e.it.code ? " · " + esc(e.it.code) : ""}</small><span class="eng-tags">${e.tags.map((t) => `<i>${esc(t)}</i>`).join("")}</span><em>${e.n} voiture${e.n > 1 ? "s" : ""}</em></a>`).join("")}</div>${list.length > 120 ? `<p class="lap-meta">Seuls les 120 premiers sont affichés : précise ta recherche.</p>` : ""}` : `<div class="empty-note">Aucun moteur ne correspond.</div>`;
+    const root = $("engines-root"); if (!root) return; const all = engineList(), strong = all.reduce((m, e) => (e.p > m.p ? e : m), { p: 0 }), HA = window.MAEmoji && window.MAEmoji.hubArt, esc = C.esc;
+    root.innerHTML = `<div class="bq en"><section class="bq-w pj-hero"><div class="bq-wt"><small>${T("Moteurs du catalogue")}</small><b>${nf(all.length)}</b><p>${T("Touche un moteur pour voir ses chiffres et les voitures qui le partagent.")}</p>${strong.it ? `<div class="bq-wa"><a href="#/moteur/${encodeURIComponent(strong.it.key)}">${T("Record")} : ${nf(strong.p)} ch</a></div>` : ""}</div>${HA && HA.moteurs ? HA.moteurs() : ""}</section><section class="bq-s"><div id="en-fx"></div><div id="en-list"></div></section></div>`;
+    const have = new Set(all.flatMap((e) => e.tags)), brands = Array.from(new Set(all.flatMap((e) => e.brands))).sort((a, b) => a.localeCompare(b, "fr"));
+    fx = window.MAFilters.mount($("en-fx"), {
+      search: { id: "engines-q", key: "q", ph: "Un moteur, un code…", label: "Rechercher un moteur" }, quick: "arch", noun: ["moteur", "moteurs"], count: () => found, def: { sort: "n" },
+      get: () => st, set: (k, v, quiet) => { st[k] = v; st.max = 24; if (!quiet) list(); }, apply: () => list(),
+      groups: [{ key: "arch", label: "Architecture", opts: [["all", "Tous"]].concat(ARCH.filter((x) => have.has(x)).map((x) => [x, x])) }, { key: "pw", label: "Puissance", opts: [["all", "Toutes"]].concat(PW.map((x) => [x[0], x[1]])) }, { key: "brand", label: "Marque", type: "logos", opts: [["all", "Toutes"]].concat(brands.map((x) => [x, x])) }],
+      sort: { key: "sort", opts: [["n", "Les plus partagés"], ["p", "Les plus puissants"], ["az", "Nom (A-Z)"]] }
+    });
+    list();
+  }
+  function list() {
+    const box = $("en-list"); if (!box) return; const l = engineRows(), esc = C.esc; found = l.length;
+    box.innerHTML = l.length ? `<div class="en-g">${l.slice(0, st.max).map((e) => `<a class="en-c" href="#/moteur/${encodeURIComponent(e.it.key)}"><span class="en-p"><img src="${esc(C.safeUrl(e.top && e.top.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${e.p ? `<em>${nf(e.p)} ch</em>` : ""}</span><span class="en-t"><b>${esc(e.it.label)}</b><small>${esc([e.it.code, e.disp].filter(Boolean).concat(e.tags).filter((x, i, a) => a.indexOf(x) === i && (x === e.it.code || C.normalize(e.it.label).indexOf(C.normalize(x)) < 0)).slice(0, 3).join(" · ") || e.brands.slice(0, 2).join(", "))}</small><span class="en-n">${e.n} ${T(e.n > 1 ? "voitures" : "voiture")}</span></span></a>`).join("")}</div>${l.length > st.max ? `<button type="button" class="cta-btn btn-ghost en-more" data-en-more>${T("Voir plus")}</button>` : ""}` : `<div class="empty-note">${T("Aucun moteur ne correspond.")}</div>`;
+    if (fx) fx.paint();
   }
   // ---- magazines
   function magazines() {
     const root = $("magazines-root"); if (!root) return;
     const esc = C.esc;
-    root.innerHTML = MAGAZINES.length ? `<div class="mag-grid">${MAGAZINES.map((m) => { const img = C.safeUrl(m.cover || ""); const inner = `${img ? `<img src="${esc(img)}" alt="" loading="lazy" data-fallback="car">` : `<span class="mag-ph" aria-hidden="true">${ICO.mag}</span>`}<b>${esc(m.title)}</b><small>${esc([m.issue, m.date].filter(Boolean).join(" · "))}</small>${m.note ? `<em>${esc(m.note)}</em>` : ""}`; const u = m.url && C.safeUrl(m.url); return u ? `<a class="mag-card" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="mag-card">${inner}</div>`; }).join("")}</div>` : `<div class="empty-note"><b>Les magazines arrivent.</b><br>On y retrouvera des numéros d'époque : essais, comparatifs et publicités d'origine.</div>`;
+const HA = window.MAEmoji && window.MAEmoji.hubArt, n = MAGAZINES.length;
+    root.innerHTML = `<div class="bq en"><section class="bq-w pj-hero"><div class="bq-wt"><small>${T("Magazines")}</small>${n ? `<b>${nf(n)}</b><p>${T("Essais, comparatifs et publicités d'époque.")}</p>` : `<b class="mg-soon">${T("Bientôt")}</b><p>${T("On y retrouvera des numéros d'époque : essais, comparatifs et publicités d'origine.")}</p>`}</div>${HA && HA.magazines ? HA.magazines() : ""}</section>${n ? `<div class="en-g mg-g">${MAGAZINES.map((m) => { const img = C.safeUrl(m.cover || ""), u = m.url && C.safeUrl(m.url), tag = u ? "a" : "div"; return `<${tag} class="en-c"${u ? ` href="${esc(u)}" target="_blank" rel="noopener noreferrer"` : ""}><span class="en-p">${img ? `<img src="${esc(img)}" alt="" loading="lazy" data-fallback="car">` : `<span class="mg-ph" aria-hidden="true">${HA && HA.magazines ? HA.magazines() : ""}</span>`}${m.date ? `<em>${esc(String(m.date).slice(0, 4))}</em>` : ""}</span><span class="en-t"><b>${esc(m.title)}</b><small>${esc([m.issue, m.date].filter(Boolean).join(" · "))}</small>${m.note ? `<span class="mg-n">${esc(m.note)}</span>` : ""}</span></${tag}>`; }).join("")}</div>`
+      : `<section class="bq-s"><header class="bq-h"><h2>${T("En attendant")}</h2></header><div class="hub-grid mg-l">${[["#/catalogue/vehicules", "Véhicules", "Toutes les voitures.", "vehicules"], ["#/frise", "Frise chronologique", "Les voitures rangées par année.", "historique"]].map((x) => `<a class="hub-tile hub-art-tile" href="${x[0]}">${HA && HA[x[3]] ? HA[x[3]]() : ""}<div class="hub-txt"><b>${T(x[1])}</b><small>${T(x[2])}</small></div></a>`).join("")}</div></section>`}</div>`;
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     const after = (fn) => (p) => { ctx.catReady.then(fn).catch(fn); };
     ctx.Router.register("cathub", { enter: after(hub) });
-    ctx.Router.register("engines", { enter: after(() => { const q = $("engines-q"); if (q) q.value = ""; engines(); }) });
+    ctx.Router.register("engines", { enter: after(() => { if ($("en-list") && enginesFor === C.cars) list(); else engines(); }) });
     ctx.Router.register("magazines", { enter: magazines });
-    document.addEventListener("input", (e) => { if (e.target.id === "engines-q") engines(); });
+    document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-en-more]")) { st.max += 24; list(); } });
   });
 })();

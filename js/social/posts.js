@@ -209,7 +209,7 @@
   const linkOf = (id) => location.origin + "/#/post/" + id;
   function share(id) {
     const p = posts.get(id); if (!p) return; const car = p.type === "car" && p.data ? C.carsById.get(p.data.car) : null;
-    window.MAShareSheet.open({ kind: "post", id, name: p.name, text: p.text || T(label[p.type] || ""), img: p.type === "photo" ? med(p.media && p.media[0] && p.media[0].u) : p.type === "video" ? med(p.video && p.video.p) : car ? C.safeUrl(car.image) || "" : "" });
+    window.MAShareSheet.open({ kind: "post", id, share: window.MAStoryShare.of.post(p), name: p.name, text: p.text || T(label[p.type] || ""), img: p.type === "photo" ? med(p.media && p.media[0] && p.media[0].u) : p.type === "video" ? med(p.video && p.video.p) : car ? C.safeUrl(car.image) || "" : "" });
   }
   function drop(id) { posts.delete(id); feed.ids = feed.ids.filter((x) => x !== id); document.querySelectorAll(`[data-post="${id}"], [data-po-tile="${id}"]`).forEach((e) => e.remove()); }
   async function remove(id) {

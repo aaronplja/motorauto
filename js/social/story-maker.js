@@ -11,7 +11,7 @@
   const FONTS = [["Moderne", "700", "Inter, system-ui, sans-serif"], ["Titre", "400", "Unbounded, 'Arial Black', sans-serif"], ["Élégant", "italic 700", "Georgia, 'Times New Roman', serif"], ["Machine", "700", "ui-monospace, Menlo, Consolas, monospace"]];
   const GRIDS = [[[0, 0, 1, .5], [0, .5, 1, .5]], [[0, 0, .5, 1], [.5, 0, .5, 1]], [[0, 0, 1, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, 1, 1 / 3], [0, 1 / 3, 1, 1 / 3], [0, 2 / 3, 1, 1 / 3]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, .5, 1 / 3], [.5, 0, .5, 1 / 3], [0, 1 / 3, .5, 1 / 3], [.5, 1 / 3, .5, 1 / 3], [0, 2 / 3, .5, 1 / 3], [.5, 2 / 3, .5, 1 / 3]]];
   const LIFE = [[12, "12 h"], [24, "24 h"], [48, "2 jours"]];
-  const P = { cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.600"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>', text: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>', poll: '<path d="M4 6h9M4 12h16M4 18h6" stroke-width="3.400"/>', bg: '<path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', flip: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', less: '<path d="M5 12h14"/>', more: '<path d="M12 5v14M5 12h14"/>', turn: '<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 4v4.500h-4.500"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>', on: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM16 9.500l5 5M21 9.500l-5 5"/>' };
+  const P = { cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.600"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>', text: '<path d="M5 6V5h14v1M12 5v14M9 19h6"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5a1.500 1.500 0 0 0-1.500 1.500v6A1.500 1.500 0 0 0 5 20.500h14a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500h-1"/>', poll: '<path d="M4 6h9M4 12h16M4 18h6" stroke-width="3.400"/>', bg: '<path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', flip: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', less: '<path d="M5 12h14"/>', more: '<path d="M12 5v14M5 12h14"/>', turn: '<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 4v4.500h-4.500"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>', on: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4zM16 9.500l5 5M21 9.500l-5 5"/>' };
   let C = null, S = null, R = null, back = null;
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), esc = (s) => C.esc(String(s == null ? "" : s));
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
@@ -20,13 +20,13 @@
   const toBlob = (c, type, k) => new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("image"))), type, k));
 
   // ------------------------------------------------------------------ ouverture, étapes, fermeture
-  function open() {
+  function open(o) {
     if (R) shut(); back = document.activeElement;
     S = { step: "", bg: null, layers: [], pal: 0, auto: null, hours: 24, aud: savedAud(), moto: { name: "MOTORAUTO", days: 7, blob: null, src: "" }, sel: null, busy: false, cells: [], grid: 0, n: 0 };
     R = document.createElement("div"); R.className = "sm"; R.setAttribute("role", "dialog"); R.setAttribute("aria-modal", "true"); R.setAttribute("aria-label", T("Nouvelle story"));
     R.innerHTML = `<div class="sm-stage" tabindex="-1"></div><div class="sm-bar"></div><input type="file" data-smf="any" accept="image/*,video/*" hidden><input type="file" data-smf="layer" accept="image/*" hidden><input type="file" data-smf="cell" accept="image/*" multiple hidden><input type="file" data-smf="shot" accept="image/*" capture="environment" hidden><input type="file" data-smf="film" accept="video/*" capture="environment" hidden>`;
     document.body.appendChild(R); document.documentElement.classList.add("sty-on");
-    R.addEventListener("click", click); R.addEventListener("change", picked); gestures(q(".sm-stage")); start(); q(".sm-stage").focus({ preventScroll: true });
+    R.addEventListener("click", click); R.addEventListener("change", picked); gestures(q(".sm-stage")); start(); if (o && o.share) { S.share = Object.assign({ y: 46 }, o.share); edit(); } q(".sm-stage").focus({ preventScroll: true });
   }
   const savedAud = () => { try { return localStorage.getItem("ma_story_aud") === "fol" ? "fol" : "all"; } catch (_) { return "all"; } };
   function shut() {
@@ -37,9 +37,9 @@
   async function leave() { if (!S || S.busy) return; if (S.step === "edit" || S.cells.some((c) => c && c.cv)) { const r = R; if (!(await C.MA.confirm(T("Abandonner cette story ?"), { ok: T("Abandonner"), danger: true })) || R !== r) return; } shut(); }
   const top = (k, a) => `<button type="button" class="sm-ic" data-sm="${k}" aria-label="${a}">${svg(k === "close" ? "x" : "back")}</button>`;
   function start() {
-    stopCam(); q(".sm-bar").inert = false; S.step = "start"; S.cells = []; if (S.bg) drop(S.bg); S.bg = null; S.layers = []; S.poll = null; S.sel = null;
+    stopCam(); q(".sm-bar").inert = false; S.step = "start"; S.cells = []; if (S.bg) drop(S.bg); S.bg = null; S.layers = []; S.poll = null; S.share = null; S.sel = null;
     const b = (k, ic, t, d) => `<button type="button" data-sm="${k}"><i>${svg(ic)}</i><b>${t}</b><small>${d}</small></button>`;
-    q(".sm-stage").innerHTML = `<div class="sm-top">${top("close", T("Fermer"))}</div><div class="sm-start"><h2>${T("Nouvelle story")}</h2><div class="sm-pick">${b("cam", "cam", T("Appareil photo"), T("Photo ou vidéo, tout de suite"))}${b("gal", "pic", T("Galerie"), T("Une photo ou une vidéo"))}${b("grid", "grid", T("Grille"), T("2 à 6 photos ensemble"))}${b("text", "text", T("Texte"), T("Sur un fond de couleur"))}</div></div>`;
+    q(".sm-stage").innerHTML = `<div class="sm-top">${top("close", T("Fermer"))}</div><div class="sm-start"><h2>${T("Nouvelle story")}</h2><div class="sm-pick">${b("cam", "cam", T("Appareil photo"), T("Photo ou vidéo, tout de suite"))}${b("gal", "pic", T("Galerie"), T("Une photo ou une vidéo"))}${b("grid", "grid", T("Grille"), T("2 à 6 photos ensemble"))}${b("text", "text", T("Texte"), T("Sur un fond de couleur"))}${b("newshare", "share", T("Partager"), T("Carte, voiture, pack, chrono ou post"))}</div></div>`;
     q(".sm-bar").innerHTML = "";
   }
 
@@ -147,11 +147,11 @@
   function edit() {
     S.step = "edit"; q(".sm-bar").inert = false; const st = q(".sm-stage"), b = S.bg; st.classList.remove("wait");
     st.innerHTML = `<div class="sm-art"></div><i class="sm-gx" hidden></i><i class="sm-gy" hidden></i><div class="sm-top">${top("close", T("Fermer"))}</div>
-      <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["poll", "poll", "Sondage"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
+      <div class="sm-tools">${[["addtext", "text", "Texte"], ["addpic", "pic", "Image"], ["poll", "poll", "Sondage"], ["share", "share", "Partager"], ["bg", "bg", "Fond"]].concat(b && b.kind === "vid" ? [["snd", b.snd ? "on" : "off", "Son"]] : []).map((t) => `<button type="button" data-sm="${t[0]}"><i>${svg(t[1])}</i><small>${T(t[2])}</small></button>`).join("")}</div><div class="sm-sel" hidden></div>`;
     const art = q(".sm-art"), m = b && (b.kind === "vid" ? b.el : b.cv); if (m) { m.className = "sm-m"; m.removeAttribute("style"); art.appendChild(m); if (b.kind === "vid") { b.el.muted = !b.snd; b.el.currentTime = 0; b.el.play().catch(() => { b.el.muted = true; b.el.play().catch(() => {}); }); } }
-    S.layers.forEach((l) => art.appendChild(l.cv)); paint(); pollBox();
+    S.layers.forEach((l) => art.appendChild(l.cv)); paint(); pollBox(); shareBox();
     R.classList.toggle("adm", !!C.isAdmin); bar();
-    if (!b && !S.layers.length) typeText(null);
+    if (!b && !S.layers.length && !S.share) typeText(null);
   }
   const LOGO = "assets/icon-petrole-192.png", days = (n) => n + " " + T(n > 1 ? "jours" : "jour");
   /** durée + public ; un administrateur a un troisième choix, MOTORAUTO : le nom, l'image et la durée remplacent alors 12 h / 24 h / 2 jours */
@@ -193,6 +193,48 @@
     o.done = (y) => out(y && M.valid(ask.value, P.o) ? { q: ask.value.trim(), o: M.clean(P.o), y: P.y } : was);
     o.addEventListener("click", (e) => { const b = e.target.closest("[data-mo]"); if (b) { if (b.dataset.mo === "del") out(null); else o.done(b.dataset.mo === "ok"); } });
     o.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.target.tagName !== "INPUT") return; e.preventDefault(); const l = Array.from(o.querySelectorAll("input")), n = l[l.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur(); });
+  }
+  /** partage posé sur la story : un seul, à faire glisser de haut en bas ; toucher pour en choisir un autre ou le retirer */
+  function shareBox() {
+    const st = q(".sm-stage"), old = st && st.querySelector(".sm-share"); if (old) old.remove(); const P = S && S.share; if (!P || !st) return;
+    const b = document.createElement("div"); b.className = "sm-share"; b.innerHTML = window.MAStoryShare.html(P); st.appendChild(b); const x = b.querySelector(".ss"); if (!x) { b.remove(); return; }
+    x.tabIndex = 0; x.setAttribute("role", "button"); x.setAttribute("aria-label", T("Modifier le partage"));
+    const lim = () => { const h = x.offsetHeight / Math.max(1, st.clientHeight) * 50; return h > 40 ? [46, 46] : [Math.max(20, 7 + h), Math.min(75, 93 - h)]; }, set = (v) => { const l = lim(); P.y = clamp(v, l[0], l[1]); x.style.top = P.y + "%"; };
+    let d = null; x.addEventListener("pointerdown", (e) => { e.stopPropagation(); d = { y: e.clientY, t: P.y, m: false }; x.setPointerCapture(e.pointerId); });
+    x.addEventListener("pointermove", (e) => { if (!d) return; if (Math.abs(e.clientY - d.y) > 5) d.m = true; if (d.m) set(d.t + (e.clientY - d.y) * 100 / st.clientHeight); });
+    const end = () => { if (d) x.dataset.m = d.m ? "1" : ""; d = null; }; x.addEventListener("pointerup", end); x.addEventListener("pointercancel", end);
+    const tap = () => { if (S && !S.busy) shareSheet(); };
+    x.addEventListener("click", (e) => { e.stopPropagation(); if (x.dataset.m) { x.dataset.m = ""; return; } tap(); });
+    x.addEventListener("keydown", (e) => { const k = { ArrowUp: -2, ArrowDown: 2 }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); set(P.y + k); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); tap(); } });
+  }
+  /** choix de ce qu'on partage ; first : depuis l'écran de départ */
+  function shareSheet(first) {
+    const M = window.MAStoryShare, A = window.MAPosts, my = S, o = document.createElement("div"), was = S.share, uid = C.user && C.user.uid; let k = "card", s = "", laps = null, posts = null; o.className = "sm-type sm-moto"; if (S.bg && S.bg.kind === "vid") S.bg.el.pause();
+    const KS = [["card", "Carte"], ["car", "Voiture"], ["pack", "Pack"], ["lap", "Chrono"], ["post", "Post"]], none = (t) => `<p class="ss-no">${T(t)}</p>`, wait = `<p class="ss-no"><span class="po-spin"></span></p>`;
+    o.innerHTML = `<div class="sm-tt"><button type="button" class="sm-tx" data-mo="no">${T("Annuler")}</button>${was ? `<button type="button" class="sm-tx" data-mo="del">${T("Retirer")}</button>` : ""}</div><div class="sm-mf ss-pk"><h2>${T("Partager dans ta story")}</h2><div class="sm-seg" role="group" aria-label="${T("Que partager ?")}">${KS.map((x) => `<button type="button" data-ssk="${x[0]}">${T(x[1])}</button>`).join("")}</div><input type="search" class="pl-ask" autocomplete="off"><div class="ss-res"></div></div>`;
+    R.appendChild(o); const inp = o.querySelector("input"), res = o.querySelector(".ss-res"), stage = q(".sm-stage"); stage.style.height = stage.offsetHeight + "px";
+    const lastPack = () => { try { const p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); return p && p.uid === uid && Array.isArray(p.cards) && p.cards.length ? p : null; } catch (_) { return null; } };
+    const row = (id, img, a, b) => `<button type="button" class="ss-row" data-ssp="${esc(id)}">${img || ""}<span><b>${esc(a)}</b><small>${esc(b || "")}</small></span></button>`, hit = (t) => { const n = C.normalize(t); return C.normalize(s).split(/\s+/).every((w) => n.includes(w)); };
+    function list() {
+      if (k === "card") {
+        const d = window.MACards && window.MACards.mine(); if (!d) { window.MACards.load(false).then(() => { if (o.isConnected && k === "card" && window.MACards.mine()) draw(); }).catch(() => {}); return wait; }
+        const O = window.MAGameCore.ORDER || [], l = Object.keys(d.owned || {}).filter((id) => d.owned[id] > 0).map((id) => window.MACards.cardObj(id)).filter((c) => c && hit((c.brand || "") + " " + (c.model || ""))).sort((a, b) => O.indexOf(window.MACards.rarityOf(a)) - O.indexOf(window.MACards.rarityOf(b))).slice(0, 24);
+        return l.length ? `<div class="ss-cards">${l.map((c) => `<button type="button" data-ssp="${esc(c.id)}" aria-label="${esc(A.nameOf(c))}">${A.cardEl(c.id)}</button>`).join("")}</div>` : none(s ? "Aucun résultat." : "Tu n'as pas encore de carte à partager.");
+      }
+      if (k === "car") return (s.trim() ? window.MA.searchCars(C.cars, s, 20) : C.cars.filter((c) => c.image).slice(0, 12)).map((c) => row(c.id, `<img src="${esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car">`, A.nameOf(c), c.years)).join("") || none("Aucun résultat.");
+      if (k === "pack") { const p = lastPack(); return p ? row("pack", "", p.label || T("Pack"), T("Le dernier pack que tu as ouvert sur cet appareil.")) : none("Ouvre d'abord un pack : son résultat apparaîtra ici."); }
+      if (k === "lap") { if (!laps) { window.MAApp.getLaps().then((l) => { laps = l.filter((x) => x.pilotUid === uid).sort((a, b) => a.chronoMs - b.chronoMs).slice(0, 60); }, () => { laps = []; }).then(() => { if (o.isConnected && k === "lap") draw(); }); return wait; } return laps.map((l) => row(l.docId, "", l.chrono + " · " + l.track, l.carName)).join("") || none("Tu n'as pas encore de chrono. Enregistre-en un depuis une fiche voiture."); }
+      if (!posts) { C.db.collection("posts").where("uid", "==", uid).limit(60).get().then((r) => { posts = r.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.id < b.id ? 1 : -1)); }, () => { posts = []; }).then(() => { if (o.isConnected && k === "post") draw(); }); return wait; }
+      return posts.map((p) => { const x = M.of.post(p), c = x.v && C.carsById.get(x.v), u = x.i || (c && C.safeUrl(c.image)) || ""; return row(p.id, u ? `<img src="${esc(u)}" alt="" loading="lazy">` : "", x.t || x.x || (c ? A.nameOf(c) : x.c ? T(x.c.length > 1 ? "Pack" : "Carte") : T("Post")), new Date(Number(String(p.id).slice(0, 13))).toLocaleDateString()); }).join("") || none("Tu n'as pas encore de post.");
+    }
+    function draw() {
+      o.querySelectorAll("[data-ssk]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ssk === k))); inp.hidden = k !== "card" && k !== "car"; inp.placeholder = T(k === "card" ? "Chercher dans mes cartes" : "Chercher une voiture"); inp.setAttribute("aria-label", inp.placeholder); res.innerHTML = list();
+    }
+    const out = (v) => { if (!o.isConnected || S !== my) return; if (v && S.poll) { v.y = 34; S.poll.y = 68; } S.share = v; o.remove(); setTimeout(() => { if (R && !q(".sm-type")) stage.style.height = ""; }, 700); if (S.bg && S.bg.kind === "vid") S.bg.el.play().catch(() => {}); if (first && v) edit(); else if (S.step === "edit") { pollBox(); shareBox(); } };
+    o.done = () => out(was || null);
+    const get = (id) => (k === "card" ? M.of.card(id) : k === "car" ? M.of.car(id) : k === "pack" ? M.of.pack(lastPack().cards, lastPack().label) : k === "lap" ? M.of.lap(laps.find((l) => l.docId === id)) : M.of.post(posts.find((p) => p.id === id)));
+    o.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ssk) { k = b.dataset.ssk; s = inp.value = ""; draw(); } else if (b.dataset.ssp) out(Object.assign({ y: was ? was.y : 46 }, get(b.dataset.ssp))); else if (b.dataset.mo === "del") out(null); else if (b.dataset.mo) o.done(); });
+    inp.addEventListener("input", () => { s = inp.value; res.innerHTML = list(); }); draw();
   }
   const css = (el, o) => { el.style.width = (o.w / W) * 100 + "%"; el.style.left = (o.x / W) * 100 + "%"; el.style.top = (o.y / H) * 100 + "%"; el.style.transform = `translate(-50%,-50%) rotate(${o.r}deg) scale(${o.s})`; };
   function paint() {
@@ -268,7 +310,7 @@
     const up = (e) => {
       if (cell && e.pointerId === cell.id) { st.dataset.drag = cell.moved ? "1" : ""; cell = null; return; }
       if (!pts.delete(e.pointerId) || !g) return; if (pts.size) { if (g.o) base(); return; }
-      const k = g; g = null; if (S && S.step === "edit") { guides(false, false); if (!k.moved && e.type === "pointerup") { if (k.l) { if (k.was === k.l && k.l.kind === "text") typeText(k.l); } else if (S.sel) { S.sel = null; paint(); } else if (!S.bg && !S.poll) typeText(null); } }
+      const k = g; g = null; if (S && S.step === "edit") { guides(false, false); if (!k.moved && e.type === "pointerup") { if (k.l) { if (k.was === k.l && k.l.kind === "text") typeText(k.l); } else if (S.sel) { S.sel = null; paint(); } else if (!S.bg && !S.poll && !S.share) typeText(null); } }
     };
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
     st.addEventListener("wheel", (e) => { if (!S || S.step !== "edit" || S.busy) return; const o = S.sel || S.bg; if (!o) return; e.preventDefault(); o.s = clamp(o.s * Math.exp(-e.deltaY * .0015), .2, 6); paint(); }, { passive: false });
@@ -287,7 +329,7 @@
     else if (k === "addtext") typeText(null); else if (k === "addpic") q('[data-smf="layer"]').click();
     else if (k === "bg") { S.pal++; if (S.pal >= PAL.length) S.pal = S.auto ? -1 : 0; paint(); }
     else if (k === "snd") { S.bg.snd = !S.bg.snd; S.bg.el.muted = !S.bg.snd; b.querySelector("i").innerHTML = svg(S.bg.snd ? "on" : "off"); b.setAttribute("aria-label", T(S.bg.snd ? "Couper le son" : "Activer le son")); }
-    else if (k === "poll") pollSheet(); else if (k === "moto") motoSheet(); else if (k === "send") send();
+    else if (k === "poll") pollSheet(); else if (k === "share") shareSheet(); else if (k === "newshare") { S.pal = 0; S.auto = null; shareSheet(true); } else if (k === "moto") motoSheet(); else if (k === "send") send();
   }
 
   // ------------------------------------------------------------------ publication
@@ -297,7 +339,7 @@
     S.layers.forEach(put); return c;
   }
   async function send() {
-    if (!S.bg && !S.layers.length && !S.poll) { err("Ajoute d'abord un texte ou une image."); return; }
+    if (!S.bg && !S.layers.length && !S.poll && !S.share) { err("Ajoute d'abord un texte ou une image."); return; }
     const my = S, uid = C.user && C.user.uid, id = window.MAPosts.newId(), b = my.bg, vid = b && b.kind === "vid", done = []; if (!uid) return; if (!C.storage) { err("Publication impossible : vérifie ta connexion."); return; }
     S.busy = true; S.sel = null; paint(); if (vid) b.el.pause(); const btn = q('[data-sm="send"]'), life = Array.from(R.querySelectorAll(".sm-seg, .sm-mb")), off = my.aud === "moto", hours = off ? my.moto.days * 24 : my.hours; btn.disabled = true; life.forEach((x) => { x.inert = true; }); q(".sm-stage").inert = true;
     const show = (x) => { if (R && S === my) { btn.style.setProperty("--p", Math.round(x * 100) + "%"); btn.textContent = T("Envoi") + " " + Math.round(x * 100) + " %"; } }; show(0);
@@ -314,6 +356,7 @@
         doc.u = await put("v." + (/quicktime/.test(type) ? "mov" : /webm/.test(type) ? "webm" : "mp4"), b.file, type, tot ? show : null);
       } else doc.u = await put("i.jpg", await toBlob(compose(false), "image/jpeg", .88), "image/jpeg", show);
       if (my.poll) { doc.poll = my.poll; if (!doc.alt) doc.alt = (T("Sondage :") + " " + my.poll.q).slice(0, 300); }
+      if (my.share) { doc.share = Object.assign({}, my.share, { y: Math.round(my.share.y) }); if (!doc.alt) doc.alt = window.MAStoryShare.alt(my.share).slice(0, 300); }
       doc.expiresAt = new Date((await now) + hours * 3600000);
       const w = C.db.batch(); w.set(C.db.collection("stories").doc(id), Object.assign({ createdAt: C.FieldValue.serverTimestamp() }, doc)); w.set(C.db.collection("feed_rate").doc(uid), { at: C.FieldValue.serverTimestamp() }); await w.commit();
       if (S === my) shut(); window.MAPilotStories.published(Object.assign({ id }, doc)); C.toast(off ? T("Story MOTORAUTO publiée pour") + " " + days(my.moto.days) + " !" : T(my.hours === 48 ? "Story publiée pour 2 jours !" : my.hours === 12 ? "Story publiée pour 12 h !" : "Story publiée pour 24 h !"), "ok");

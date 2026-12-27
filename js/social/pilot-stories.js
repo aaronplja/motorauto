@@ -3,6 +3,7 @@
  *   stories/{id}              { uid, name, avatar, kind: "img" | "vid", u, p, o, fit, bg: [c1, c2], dur, alt, hours, aud, to, createdAt, expiresAt }
  *     aud « all » : tous les pilotes connectés ; « fol » : seulement les abonnés du pilote au moment de la publication (leurs identifiants sont dans « to »)
  *     aud « moto » : story MOTORAUTO, publiée par un administrateur ; name et avatar sont ceux choisis pour la bulle, durée de 1 à 31 jours, visible aussi sans compte
+ *     share (facultatif) : post, voiture, carte, pack, chrono ou story posé dessus, à toucher pour l'ouvrir (js/social/story-share.js)
  *     poll (facultatif) { q, o, y } : sondage posé sur la story, votes dans stories/{id}/votes/{uid} (js/social/polls.js)
  *   stories/{id}/views/{uid}  { uid, name, avatar, at }   lisible seulement par l'auteur de la story
  * Photo : une seule image 1080 × 1920 déjà composée. Vidéo : le fichier + son aperçu (p) + un calque transparent (o) pour les textes et images ; « fit » donne sa place.
@@ -77,8 +78,8 @@
       : `<div data-noicons data-no-icons class="sp-emo${react.has(s.id) ? " done" : ""}" role="group" aria-label="${T("Réagir à la story")}">${EMO.map((e) => `<button type="button" data-ps-emo="${e}" data-id="${esc(s.id)}" aria-label="${T("Réagir avec")} ${e}"${react.get(s.id) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>
         <form class="sp-say" data-ps-say="${esc(s.id)}"><input type="text" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="${T("Répondre à")} ${esc(s.name || T("Pilote"))}" aria-label="${T("Répondre à la story")}"><button type="submit" class="sp-ic sp-go" aria-label="${T("Envoyer")}">${plane}</button><!--s-->${C.isAdmin ? `<button type="button" class="sp-ic" data-ps-del="${esc(s.id)}" aria-label="${T("Supprimer cette story")}">${bin}</button>` : ""}<button type="button" class="sp-ic" data-ps-flag="${esc(s.id)}" aria-label="${T("Signaler cette story")}">${flag}</button></form>`;
     const send = s.aud === "fol" && !own ? "" : `<button type="button" class="sp-ic" data-ps-share="${esc(s.id)}" aria-label="${T("Partager cette story")}">${plane}</button>`;
-    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : pl ? 10000 : 6000, sub: (moto(s) && !own ? "" : span(now() - s.t)) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : moto(s) && own ? " · MOTORAUTO" : ""),
-      on: () => { mark(s); if (own) readViews(s); if (pl && !own) window.MAPolls.load("story", s.id); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}${pl ? window.MAPolls.html("story", s.id, pl) : ""}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own || moto(s) ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
+    return { cls: "sp", wait: true, img: s.kind === "vid" ? med(s.p) : u, ms: s.kind === "vid" ? num(s.dur, 1, 61, 15) * 1000 : pl ? 10000 : s.share ? 8000 : 6000, sub: (moto(s) && !own ? "" : span(now() - s.t)) + (own ? " · " + T("encore") + " " + span(s.end - now()) : "") + (s.aud === "fol" ? " · " + T("Abonnés") : moto(s) && own ? " · MOTORAUTO" : ""),
+      on: () => { mark(s); if (own) readViews(s); if (pl && !own) window.MAPolls.load("story", s.id); }, html: `<div class="sp-box" style="background:linear-gradient(170deg,${c1},${c2})">${inner}${window.MAStoryShare.html(s.share, s.id)}${pl ? window.MAPolls.html("story", s.id, pl) : ""}<span class="ld sp-ld" aria-hidden="true"><svg viewBox="-105 -105 210 210"><use href="#ma-rotor-p"/></svg></span></div><div class="sp-low${own || moto(s) ? "" : " rep"}">${low.replace("<!--s-->", send)}</div>` };
   }
   /** réponse ou réaction : un message privé à l'auteur, avec la story en vignette (affichée par js/chat/tk-view.js) */
   async function answer(id, text) {
@@ -136,7 +137,7 @@
   async function openOne(id) {
     try { const d = await C.db.collection("stories").doc(id).get(); const s = d.exists ? keep(d) : null; if (!s || s.end < now()) { C.toast(T("Cette story n'existe plus."), "err"); return; } if (!all.some((x) => x.id === id)) all.push(s); window.MAStories.open([{ id: "p:" + gk(s), href: moto(s) ? "" : "#/pilote/" + encodeURIComponent(s.uid), title: s.name || T("Pilote"), thumb: C.avatarImg(s.avatar, "hs-av"), slides: async () => [slide(s)] }], 0); } catch (_) { C.toast(T("Cette story n'existe plus, ou elle est réservée aux abonnés."), "err"); }
   }
-  function share(id) { const s = all.find((x) => x.id === id); window.MAStories.close(); if (s) window.MAShareSheet.open({ kind: "story", id: s.id, name: s.name, text: s.alt, img: s.aud === "fol" ? "" : med(s.kind === "vid" ? s.p : s.u) }); }
+  function share(id) { const s = all.find((x) => x.id === id); window.MAStories.close(); if (s) window.MAShareSheet.open({ kind: "story", id: s.id, name: s.name, text: s.alt, img: s.aud === "fol" ? "" : med(s.kind === "vid" ? s.p : s.u), share: s.aud === "fol" ? null : window.MAStoryShare.of.story(s) }); }
 
   // ------------------------------------------------------------------ bouton « + » : story ou post
   const IC = { story: '<circle cx="12" cy="12" r="8.500" stroke-dasharray="4.200 2.600"/><path d="M12 8.500v7M8.500 12h7"/>', post: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M7 16l3.500-3.500 2.500 2.500 2-2 2.500 3"/><circle cx="9" cy="8.800" r="1.300"/>' };
@@ -145,7 +146,7 @@
     if (C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return; }
     if (window.MALazy) window.MALazy.load("story");
     const big = (attr, ic, t, d) => `<button type="button" class="add-c" ${attr}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></i><span><b>${t}</b><small>${d}</small></span></button>`;
-    window.MAPosts.sheet(T("Ajouter"), `<div class="add-l">${big("data-story-new", IC.story, T("Story"), T("Photo, vidéo, grille ou texte. Disparaît après 12 h, 24 h ou 2 jours."))}${big("data-post-new", IC.post, T("Post"), T("Photos, vidéo, pensée, carte, chrono… Reste dans le fil."))}</div>`);
+    window.MAPosts.sheet(T("Ajouter"), `<div class="add-l">${big("data-story-new", IC.story, T("Story"), T("Photo, vidéo, texte, carte, voiture… Disparaît après 12 h, 24 h ou 2 jours."))}${big("data-post-new", IC.post, T("Post"), T("Photos, vidéo, pensée, carte, chrono… Reste dans le fil."))}</div>`);
   }
   async function create() {
     window.MAPosts.closeSheet(); if (!C.user) { C.requireLogin(); return; }
@@ -155,7 +156,7 @@
   function published(s) { all.push(Object.assign(s, { t: now(), end: ms(s.expiresAt) })); fire(); if (C.Router.is("home")) window.scrollTo({ top: 0, behavior: "smooth" }); else C.Router.go("/");
     setTimeout(() => { const b = Array.from(document.querySelectorAll(".hs-b")).find((x) => x.dataset.story === "p:" + gk(s)), h = b && b.parentElement; if (h) h.scrollTo({ left: b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); }, 350); }
 
-  window.MA.register("PilotStories", { load, items, official, published, clock, removeById });
+  window.MA.register("PilotStories", { load, items, official, published, clock, removeById, openOne });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const one = (id) => all.find((x) => x.id === id), col = () => C.db.collection("stories");
     window.MAPolls.source("story", { get: (id) => pollOf(one(id)), ref: (id) => col().doc(id), vote: (id, u) => col().doc(id).collection("votes").doc(u), step: (id, i, n) => { const s = one(id); if (s) s["v" + i] = Math.max(0, (Number(s["v" + i]) | 0) + n); } });

@@ -44,6 +44,12 @@
     // les échelons modifiés par l'administrateur arrivent de la base : le tri ou le filtre est refait dès qu'ils sont là
     if ((/^(rarity|ic|ip)$/.test(k) || (k === "sort" && /^(rarity|ic|ip)-/.test(v))) && window.MACards && window.MACards.loadRarOv) window.MACards.loadRarOv().then(() => renderCatalog()).catch(() => {});
   }
+  /** résumé en tête du catalogue, comme sur les autres pages */
+  function catHero() {
+    const h = $("cat-hero"), n = CATALOGUE.length, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x); if (!h || h.dataset.n === String(n)) return; h.dataset.n = n; const A = window.MAEmoji && window.MAEmoji.hubArt;
+    h.innerHTML = `<div class="bq-wt"><small>${T("Voitures du catalogue")}</small><b>${n.toLocaleString("fr-FR")}</b><p>${new Set(CATALOGUE.map((c) => c.group)).size} ${T("marques, des ancêtres aux hypercars.")}</p><div class="bq-wa"><button type="button" data-cat-rnd>${T("Au hasard")}</button><a href="#/frise">${T("Frise")}</a></div></div>${A && A.vehicules ? A.vehicules() : ""}`;
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-cat-rnd]") && CATALOGUE.length) Router.go("/voiture/" + encodeURIComponent(CATALOGUE[Math.floor(Math.random() * CATALOGUE.length)].id)); });
   function mountCatFilters() {
     const host = $("cat-filters"); if (!host || catUi) return;
     const all = (l, list) => [["all", l]].concat(list), G = window.MAGameCore || {};
@@ -340,9 +346,9 @@
     const logo = `<span class="vc-lg" data-brand="${esc(car.brand)}"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i></span>`;
     const name = `<h3><a href="${href}">${esc(car.model)}</a></h3>`;
     const stat = (v, u, l) => `<div><b>${v ? String(v).replace(".", ",") : "—"}${v ? `<i>${u}</i>` : ""}</b><small>${l}</small></div>`;
-    const admin = isAdmin ? `<div class="vc-adm"><button type="button" class="cta-btn fill-btn compact-btn" data-action="edit-car" data-id="${id}">Modifier</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo" data-id="${id}" title="Ajouter une photo sans ouvrir l'éditeur">+ Photo</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo-url" data-id="${id}" title="Ajouter une photo par lien">+ Lien</button><button type="button" class="secondary-destructive-btn" data-action="delete-car" data-id="${id}">Supprimer</button></div>` : "";
-    const soc = window.MASocial ? window.MASocial.badge("cat", car.id) : "", photo = `<div class="vc-ph" data-action="open-car" data-id="${id}">${slidesHtml(car, true)}${vcRar(car)}${big ? "" : `<span class="vc-as">${acts}</span>`}</div>`;
-    if (!big) return `<article class="vc">${photo}<div class="vc-b"><div class="vc-t">${logo}<small>${esc(car.brand)}</small></div>${name}<p>${s.power ? `<b>${s.power} ch</b>` : ""}<span>${esc(car.years)}</span></p>${soc}</div>${admin}</article>`;
+    const admin = isAdmin ? `<details class="vc-adm"><summary>Gérer</summary><div><button type="button" class="cta-btn fill-btn compact-btn" data-action="edit-car" data-id="${id}">Modifier</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo" data-id="${id}" title="Ajouter une photo sans ouvrir l'éditeur">+ Photo</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo-url" data-id="${id}" title="Ajouter une photo par lien">+ Lien</button><button type="button" class="secondary-destructive-btn" data-action="delete-car" data-id="${id}">Supprimer</button></div></details>` : "";
+    const soc = window.MASocial ? window.MASocial.badge("cat", car.id) : "", photo = `<div class="vc-ph" data-action="open-car" data-id="${id}">${slidesHtml(car, true)}${vcRar(car)}${!big && s.power ? `<em class="vc-pw">${s.power} ch</em>` : ""}${big ? "" : `<span class="vc-as">${acts}</span>`}</div>`;
+    if (!big) return `<article class="vc">${photo}<div class="vc-b"><div class="vc-t">${logo}<small>${esc(car.brand)}</small></div>${name}<p><span>${esc(car.years)}</span></p>${soc}</div>${admin}</article>`;
     return `<article class="vc big"><header class="vc-h">${logo}<div>${name}<small>${esc(car.brand)} · ${esc(car.years)}</small></div></header>${photo}
       <div class="vc-b"><div class="vc-row">${acts}<a class="vc-see" href="${href}">Voir la fiche</a></div>
         <div class="vc-st">${stat(s.power, "ch", "Puissance")}${stat(s.speed, "km/h", "Vitesse maxi")}${stat(s.zero, "s", "0 à 100")}</div>${car.description ? `<p class="vc-d">${esc(car.description)}</p>` : ""}${soc}</div>${admin}</article>`;
@@ -354,7 +360,7 @@
     const grid = $("vehicles-grid");
     if (!grid) return;
     if (!catalogShown() && !(opts && opts.force)) return;   // la grille n'est dessinée que sur le catalogue
-    mountCatFilters();
+    mountCatFilters(); catHero();
     const result = getFilteredCars(), totalPages = Math.max(1, Math.ceil(result.length / ITEMS_PER_PAGE)), big = catView === "big";
     catCount = result.length;
     if (filters.page > totalPages) filters.page = totalPages;
@@ -485,7 +491,7 @@
           </div>
           <div class="sheet-section-head">Plus d'actions</div>
           <div class="fv-more">
-            ${row("Copier le lien", 'data-action="share-car"')}${row("Envoyer dans le chat", 'data-action="share-car-chat"')}
+            ${row("Copier le lien", 'data-action="share-car"')}${row("Envoyer dans le chat", 'data-action="share-car-chat"')}${row("Dans ma story", 'data-story-car="' + esc(car.id) + '"')}
             <button type="button" class="fv-more-b" data-follow="brand" data-val="" aria-pressed="false">Suivre la marque</button>
             <a class="fv-more-b" id="sheet-duel-btn" href="#/duel">Lancer un duel</a>
             ${car.archives.length || isAdmin ? row("Archives" + (car.archives.length ? " (" + car.archives.length + ")" : ""), 'data-action="open-archives"') : ""}
@@ -1545,7 +1551,7 @@
   }
 
   async function showFollowList(uid, kind) {
-    $("follow-title").textContent = kind === "followers" ? "Abonnés" : "Abonnements";
+    $("follow-title").textContent = kind === "followers" ? "Abonnés" : "Suivis";
     $("follow-sub").textContent = kind === "followers" ? "Les pilotes qui suivent ce profil" : "Les pilotes que ce profil suit";
     const list = $("follow-list");
     list.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;

@@ -554,37 +554,40 @@
           else if (rr === "legendary" || rr === "shiny" || rr === "special" || rr === "mythic") { sparks(el, rr === "shiny" || rr === "mythic" ? 40 : 28); buzz([30, 40, 60, 40, 90]); if (CINE[rr] && !calm()) { el.classList.add("slam"); setTimeout(() => el.classList.remove("slam"), 1000); banner(rr, el); } }
           if (BURST[rr] && rr !== "rare") { { const bx = G.indexOf(results[+(el && el.dataset ? el.dataset.i : 0)] ? results[+(el.dataset.i)].car.id : ""); o.style.setProperty("--burst", bx && IC_COL[bx.ic] ? IC_COL[bx.ic] : BURST[rr]); } o.classList.remove("flash"); void o.offsetWidth; o.classList.add("flash"); }
         }, 320);
-        if (shown === results.length) { if (stackOn) setTimeout(() => { if (overlay === o) { endStack(); finish(); } }, CINE[rr] && !calm() ? 1700 : 1100); else finish(); }
+        if (shown === results.length) { if (stackOn) setTimeout(() => { if (overlay === o) { stackOn = false; noRays(); finish(); } }, CINE[rr] && !calm() ? 1700 : 1100); else finish(); }
         else if (stackOn) { const h = o.querySelector("#tcg-hint"); if (h) h.textContent = "Touche la carte pour passer à la suivante"; }
       };
       const finish = () => {
-        fan(); o.classList.add("pk-end");
+        const box = stackEl.getBoundingClientRect(); o.classList.add("pk-end");
         const news = results.filter((r) => r.fresh).length, pics = results.filter((r) => r.newPic).length, dups = results.length - news - pics, gem = window.MA.dustIcon(15), end = o.querySelector("#tcg-end"), sum = o.querySelector("#tcg-sum");
         sum.innerHTML = `<span><b>${news}</b> ${tt(news > 1 ? "nouvelles" : "nouvelle")}</span>${pics ? `<span><b>${pics}</b> ${tt(pics > 1 ? "nouvelles images" : "nouvelle image")}</span>` : ""}${dups ? `<span><b>${dups}</b> ${tt(dups > 1 ? "doublons" : "doublon")}</span>` : ""}${bonus + dust ? `<span><b>+${(bonus || 0) + (dust || 0)}</b> ${gem}</span>` : ""}`;
         const again = kind === "shop" ? "" : doc && (doc.lastPack !== day() ? "daily" : doc.bonus > 0 ? "bonus" : ""), rebuy = kind === "shop" && doc && shopId && G.PACKS[shopId] && doc.dust >= G.PACKS[shopId].cost ? shopId : "";
         end.innerHTML = `${again || rebuy ? `<button type="button" class="cta-btn fill-btn" id="tcg-again">${again ? tt("Ouvrir un autre pack") : `${tt("Racheter ce pack")} · ${G.PACKS[rebuy].cost} ${gem}`}</button>` : ""}<button type="button" class="cta-btn ${again || rebuy ? "btn-ghost" : "fill-btn"}" id="tcg-done">${tt("Terminer")}</button>
-          ${window.MAComposer ? `<div class="pk-sh"><button type="button" class="fx-chip" id="tcg-feed">${tt("Partager dans le fil")}</button>${window.MAShareSheet ? `<button type="button" class="fx-chip" id="tcg-chat">${tt("Envoyer dans un chat")}</button>` : ""}</div>` : ""}`;
+          ${window.MAComposer ? `<div class="pk-sh"><button type="button" class="fx-chip" id="tcg-feed">${tt("Dans le fil")}</button><button type="button" class="fx-chip" id="tcg-story">${tt("Dans ma story")}</button>${window.MAShareSheet ? `<button type="button" class="fx-chip" id="tcg-chat">${tt("Dans un chat")}</button>` : ""}</div>` : ""}`;
         sum.hidden = false; end.hidden = false; o.querySelector("#tcg-all").parentNode.hidden = true;
         o.querySelector("#pk3 > h2").textContent = rank(rarityOf(best.car)) > 1 ? (best.car.brand + " " + String(best.car.model).replace(best.car.brand + " ", "")).replace(/\s*\(.*$/, "") : tt("Tes cartes");
         o.querySelector("#tcg-hint").textContent = rank(rarityOf(best.car)) > 1 ? `${tt("Meilleure carte")} · ${tt(RAR[rarityOf(best.car)].label)}` : packEnd() === "row" ? "" : tt("Touche une carte pour la voir de près.");
         const on = (id, fn) => { const x = o.querySelector(id); if (x) x.addEventListener("click", fn); }, later = (fn) => { closeOverlay(); setTimeout(fn, 220); };
         on("#tcg-done", closeOverlay); on("#tcg-again", () => later(() => (again ? openPack(again) : openPack("shop", rebuy)))); on("#tcg-feed", () => later(() => window.MAComposer.open({ type: "pack" })));
-        on("#tcg-chat", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à envoyer */ } if (p && p.cards) later(() => window.MAShareSheet.open({ kind: "pack", id: window.MAPosts.newId(), name: C.pilotName(), text: p.label || "Pack", cards: p.cards })); });
-        o.querySelector("#tcg-done").focus();
+        on("#tcg-chat", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à envoyer */ } if (p && p.cards) later(() => window.MAShareSheet.open({ kind: "pack", id: window.MAPosts.newId(), name: C.pilotName(), text: p.label || "Pack", cards: p.cards, share: window.MAStoryShare.of.pack(p.cards, p.label) })); });
+        on("#tcg-story", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à partager */ } if (p && p.cards) later(() => window.MAStoryShare.start(window.MAStoryShare.of.pack(p.cards, p.label))); });
+        fan(box); o.querySelector("#tcg-done").focus({ preventScroll: true });
       };
       // cartes empilées (packs illustrés) : on révèle la carte du dessus, puis un toucher la fait passer à la suivante ; elles s'ouvrent en éventail à la fin
       const flips = [...o.querySelectorAll(".flip")], stackEl = o.querySelector("#tcg-stack");
       let stackOn = !!(stackEl && stackEl.classList.contains("stack")), act = 0;
       const setDepth = () => flips.forEach((f, i) => { f.classList.toggle("act", stackOn && i === act); f.style.setProperty("--d", Math.max(0, i - act)); if (stackOn) f.tabIndex = i === act ? 0 : -1; });
-      function endStack() { if (!stackOn) return; stackOn = false; noRays(); fan(); }
       /** les cartes s'ouvrent en éventail : chacune part de l'endroit où elle est et rejoint sa place */
-      function fan() {
-        if (stackEl.classList.contains("fan") || stackEl.classList.contains("row")) return; const row = packEnd() === "row"; const n = flips.length, from = flips.map((f) => { const r = f.getBoundingClientRect(), gone = f.classList.contains("out"); return gone ? null : r; }), mid = stackEl.getBoundingClientRect();
-        stackEl.classList.remove("stack", "enter"); stackEl.classList.add(row ? "row" : "fan"); stackEl.style.setProperty("--n", n);
+      function fan(box) {
+        if (stackEl.classList.contains("fan") || stackEl.classList.contains("row")) return; const row = packEnd() === "row"; const n = flips.length, from = flips.map((f) => { const r = f.getBoundingClientRect(), gone = f.classList.contains("out"); return gone ? null : r; }), mid = box || stackEl.getBoundingClientRect();
+        const piled = stackEl.classList.contains("stack"); stackEl.classList.remove("stack", "enter"); stackEl.classList.add(row ? "row" : "fan"); stackEl.style.setProperty("--n", n);
         flips.forEach((f, i) => { const k = i - (n - 1) / 2; f.classList.remove("out", "act", "fwd", "slam", "deal"); f.style.removeProperty("--d"); f.style.setProperty("--k", k); f.style.setProperty("--k2", k * k); f.tabIndex = 0; f.setAttribute("aria-label", `${results[i].car.brand} ${results[i].car.model}`); });
-        if (calm() || !flips[0].animate) return;
-        flips.forEach((f, i) => { const end = getComputedStyle(f).transform, W = f.offsetWidth, H = f.offsetHeight, p = f.offsetParent.getBoundingClientRect(), cx = p.left + f.offsetLeft + W / 2, cy = p.top + f.offsetTop + H / 2, r = from[i] || { left: mid.left + mid.width / 2 - W / 2, top: mid.top + mid.height / 2 - H / 2, width: W, height: H };
-          f.animate([{ transform: `translate(${r.left + r.width / 2 - cx}px, ${r.top + r.height / 2 - cy}px) scale(${Math.min(1.8, r.height / H)})`, opacity: from[i] ? 1 : 0 }, { transform: end === "none" ? "translate(0, 0) scale(1)" : end, opacity: 1 }], { duration: 620, delay: i * 45, easing: "cubic-bezier(.2, .9, .25, 1)", fill: "backwards" }); });
+        if (piled) stackEl.style.setProperty("--fs", (1.45 * flips[0].offsetWidth / mid.width).toFixed(3)); if (calm() || !flips[0].animate) return;
+        // tout part du même paquet, au centre : la dernière carte révélée devant, les autres glissent de derrière elle
+        const T0 = "cubic-bezier(.22, .9, .3, 1)", x = mid.left + mid.width / 2, yy = mid.top + mid.height / 2; stackEl.classList.add("go");
+        const runs = flips.map((f, i) => { const p = stackEl.getBoundingClientRect(), cx = p.left + f.offsetLeft + f.offsetWidth / 2, cy = p.top + f.offsetTop + f.offsetHeight / 2, k = Math.min(3.2, mid.height / f.offsetHeight), on = !!from[i], end = getComputedStyle(f).getPropertyValue("--tf").trim() || "translate(0px, 0px) rotate(0deg) scale(1)", start = `translate(${x - cx}px, ${yy - cy}px) rotate(0deg) scale(${on ? k : k * .96})`;
+          return f.animate(on ? [{ transform: start }, { transform: end }] : [{ transform: start, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: end, opacity: 1 }], { duration: 760, easing: T0, fill: "backwards" }); });
+        Promise.all(runs.map((r) => r.finished)).catch(() => {}).then(() => stackEl.classList.remove("go"));
       }
       let auto = false;
       const dismiss = (f, fwd) => {
@@ -690,7 +693,7 @@
     if (n > 0 && !peek && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-lock aria-pressed="${isLk(id)}">${isLk(id) ? "🔓 Déverrouiller" : "🔒 Verrouiller"}</button>`);
     if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-share>↗ Partager</button>`);
     if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-chatshare>💬 Dans un chat</button>`);
-    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-feedshare>Dans le fil</button>`);
+    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-feedshare>Dans le fil</button>`, `<button type="button" class="cta-btn btn-ghost" data-storyshare>Dans ma story</button>`);
     if (n === 0 && !sp && R.craft > 0) actions.push(`<button type="button" class="cta-btn fill-btn${doc && doc.dust < R.craft ? " lack" : ""}" data-craft ${doc && doc.dust >= R.craft ? "" : "disabled"}><span>Fabriquer (${R.craft} ${window.MA.dustIcon(14)})${doc && doc.dust < R.craft ? ` · il manque ${R.craft - doc.dust}` : ""}</span></button>`);
     if (n === 0 && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-wish aria-pressed="${inWish}">${inWish ? "★ Dans ma wishlist" : "☆ Wishlist"}</button>`);
     const i = navIds.indexOf(id), nav = i >= 0 && navIds.length > 1 ? `<div class="tcg-nav"><button type="button" data-nav="-1" aria-label="Carte précédente" ${i > 0 ? "" : "disabled"}>‹</button><span class="tcg-hint">${i + 1} / ${navIds.length}</span><button type="button" data-nav="1" aria-label="Carte suivante" ${i < navIds.length - 1 ? "" : "disabled"}>›</button></div>` : "";
@@ -720,6 +723,7 @@
       else if (e.target.closest("[data-swap]")) { closeOverlay(); if (window.MATrades) window.MATrades.prefill(id); C.Router.go("/jouer/echanges"); }
       else if (e.target.closest("[data-chatshare]") && window.MAShareCar) { closeOverlay(); window.MAShareCar.open(id, { card: car, rarity: RAR[rarityOf(car)].label }); }
       else if (e.target.closest("[data-feedshare]") && window.MAComposer) { closeOverlay(); window.MAComposer.open({ type: "card", card: id }); }
+      else if (e.target.closest("[data-storyshare]")) { closeOverlay(); window.MAStoryShare.start(window.MAStoryShare.of.card(id)); }
       else if (e.target.closest("[data-share]") && window.MAShare) window.MAShare.shareCard(car, RAR[rarityOf(car)].label, numberOf(car));
     });
     const first = o.querySelector(".cta-btn"); if (first) first.focus({ preventScroll: true });

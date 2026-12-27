@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1bc4da804c","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=8a790ee751"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
+  <script defer src="js/bundle1.min.js?v=a697439dd3"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=8b60916781"></script>
+  <script defer src="js/bundle3.min.js?v=3f57e3c323"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=fac1729066">
+  <link rel="stylesheet" href="css/bundle.min.css?v=8e318b4c6b">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -133,6 +133,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page" id="page-catalog" data-page="catalog">
   <main class="stage-shell page-wrap" id="main-catalog-view">
     <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title" id="catalog-title">Véhicules</h1></header>
+    <section class="bq-w pj-hero cat-hero" id="cat-hero"></section>
     <div id="cat-filters"></div>
     <div class="vc-grid" id="vehicles-grid"></div>
     <nav class="pagination-bar" id="pagination-container" aria-label="Pagination du catalogue"></nav>
@@ -142,8 +143,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-engines" data-page="engines">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Moteurs</h1></header>
-    <p class="hd-sub" id="engines-sub"></p>
-    <label class="fx-search fx-solo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="engines-q" class="search-input" placeholder="Rechercher un moteur, un code, une architecture…" aria-label="Rechercher un moteur" autocomplete="off"></label>
     <div id="engines-root"></div>
   </div>
   </div>
@@ -369,7 +368,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <div id="pub-socials"></div>
       <div class="pfl-st" id="pub-social">
         <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>
-        <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>abonnements</span></button>
+        <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b><span>suivis</span></button>
         <div id="pub-stat-cards"><b>–</b><span>cartes</span></div>
         <div id="pub-stat-level"><b>–</b><span>niveau</span></div>
       </div>
@@ -386,41 +385,43 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
         <button type="button" id="pub-banner-btn">Modifier ma bannière</button>
         <a id="pub-cadres-btn" href="#/jouer/cadres">Cadres et titres</a>
-        <button type="button" id="pub-stats-btn" data-action="show-stats">Caractéristiques</button>
+        <button type="button" id="pub-stats-btn" data-action="show-stats">Toutes les statistiques</button>
         <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
         <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
       </div>
     </section>
     <!-- tableau de bord personnel (venu de l'accueil) : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
-    <section class="pfl-lvl" aria-label="Niveau">
-      <div class="pv2-level" id="pub-level-card" hidden></div>
+    <!-- tout le détail du pilote (niveau, collection, badges, chronos, écurie) est dans la fenêtre « Caractéristiques » -->
+    <section class="pfl-lvl" aria-label="Caractéristiques">
+      <button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau"><span class="pfl-cbt"><b>Caractéristiques</b><small id="pub-carac-sub">Niveau, badges, chronos et écurie</small><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i></span><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b><small>niveau</small></span></button>
     </section>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none"><span class="mi-w"><i class="mi mi-lock" data-e="🔒" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z" fill="currentColor" fill-opacity=".16"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M10.6 15.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0z" fill="currentColor" stroke="none"/></svg><b class="mi-t">🔒</b></i> Ce pilote garde son garage privé.</span></div>
     <nav class="fx-quick pfl-tabs" id="pub-tabs" role="tablist" aria-label="Sections du profil">
       <button type="button" role="tab" class="fx-chip pro-tab on" data-pt="vitrine" aria-selected="true">Vitrine</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="badges" aria-selected="false">Badges</button>
       <button type="button" role="tab" class="fx-chip pro-tab" data-pt="garage" aria-selected="false">Garage</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="chronos" aria-selected="false">Chronos</button>
-      <button type="button" role="tab" class="fx-chip pro-tab" data-pt="ecurie" aria-selected="false">Écurie</button>
     </nav>
-    <div class="page-body">
-      <section class="pro-panel" data-pp="vitrine"><div id="pub-vitrine"></div></section>
-      <section class="pro-panel" data-pp="badges" hidden><div id="pub-badges-slot"></div></section>
-      <section class="pro-panel pfl-g" data-pp="garage" hidden>
+    <div class="pfl-sl" id="pub-slider">
+      <section class="pro-panel" data-pp="vitrine" aria-label="Vitrine"><div id="pub-vitrine"></div></section>
+      <section class="pro-panel pfl-g" data-pp="garage" aria-label="Garage">
         <div class="car-showcase" id="pub-profile-carcard" hidden></div>
         <div id="pub-profile-cars" hidden></div>
         <div class="empty-note pfl-no">Aucune voiture dans ce garage.</div>
       </section>
-      <div id="pub-profile-public-content">
-        <section class="pro-panel" data-pp="chronos" hidden>
-          <div class="telemetry-stack scroll-box" id="pub-profile-telemetry"></div>
-        </section>
-        <section class="pro-panel" data-pp="ecurie" hidden>
-          <div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div>
-        </section>
-      </div>
     </div>
+    <div id="pub-carac-home" hidden><div class="pfc" id="pub-carac">
+      <section class="pfc-p" data-cp="niveau">
+        <div class="pv2-level" id="pub-level-card" hidden></div>
+        <div class="gh gh-rest pfc-own" id="pub-own-tiles"></div>
+        <div id="pub-coll"></div>
+        <button type="button" class="cta-btn btn-ghost w-100" data-action="show-stats">Toutes les statistiques</button>
+      </section>
+      <section class="pfc-p" data-cp="badges" hidden><div id="pub-badges-slot"></div></section>
+      <div id="pub-profile-public-content">
+        <section class="pfc-p" data-cp="chronos" hidden><div class="telemetry-stack" id="pub-profile-telemetry"></div></section>
+        <section class="pfc-p" data-cp="ecurie" hidden><div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div></section>
+      </div>
+    </div></div>
   </div>
 </div>
 
@@ -442,7 +443,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <section class="tab-panel" data-tab="apercu" hidden>
       <div class="social-row" id="garage-social">
           <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b> abonnés</button>
-          <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b> abonnements</button>
+          <button type="button" class="social-count" data-action="show-follow-list" data-kind="following"><b data-sc="following">–</b> suivis</button>
         </div>
       <div class="stats-ribbon">
           <div class="ribbon-card"><span class="ribbon-value" id="stat-chronos-count">0</span><span class="ribbon-key">Chronos</span></div>

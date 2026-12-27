@@ -90,7 +90,6 @@ textarea:where(:not(.app-header *, .dock *)) { border-radius: 22px; }
 
 /* ---------- fiche voiture : grand titre et chiffres clés en serif ---------- */
 .sheet-big-title:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.03em; text-transform: none; line-height: .95; }
-.sheet-kpis b:where(:not(.app-header *, .dock *)),
 .sheet-stat b:where(:not(.app-header *, .dock *)),
 [class*="big-stat"] b:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; }
 
@@ -158,7 +157,6 @@ html:not(.ma-garage) #page-home .hero-copy { order: 1 !important; }
 .sheet-big-title:where(:not(.app-header *, .dock *)),
 .cod-txt b:where(:not(.app-header *, .dock *)),
 .section-title:where(:not(.app-header *, .dock *)),
-.sheet-kpis b:where(:not(.app-header *, .dock *)),
 .hero-stats dd:where(:not(.app-header *, .dock *)),
 [data-page="contact"] h2:where(:not(.app-header *, .dock *)),
 .cta-copy h2:where(:not(.app-header *, .dock *)) {
@@ -282,7 +280,7 @@ html:not(.ma-garage) #home-feed-sec{display:none}
 
 /* ===== Typographie à trois voix, cartes, mouvements (tous thèmes) ===== */
 :root { --font-tech: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; }
-:where(.spec-val, .sheet-kpis b, .telemetry-row b, .gh-num, .sh-proof b, .sh-rec b, .pro-stat b, .stat-tile b, td) { font-variant-numeric: tabular-nums lining-nums; }
+:where(.spec-val, .telemetry-row b, .gh-num, .sh-proof b, .sh-rec b, .pro-stat b, .stat-tile b, td) { font-variant-numeric: tabular-nums lining-nums; }
 /* texte long : 65 caractères, lettrine, citations */
 :where(.sheet-blurb, .page-sub, .profile-bio, .legal-text p, .prose p) { max-width: 65ch; }
 .sheet-blurb:where(:not(.app-header *, .dock *))::first-letter { float: left; font: 400 3.6em/.82 'Unbounded', 'Arial Black', sans-serif; padding: .08em .1em 0 0; color: var(--accent-ink, var(--accent)); }

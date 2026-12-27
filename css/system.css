@@ -34,8 +34,6 @@
 .empty-note a { display: inline-flex; align-items: center; min-height: var(--btn-h-sm); padding: 0 .9rem; margin-top: .4rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--accent); font-weight: 700; text-decoration: none; }
 
 /* ---- UI-15 : fiche voiture, six essentiels (3 chiffres clés + production, catégorie, motorisations) */
-.sheet-kpis > div:nth-child(n+4) { border-top: 1px solid var(--stroke-line); }
-.sheet-kpis > div:nth-child(n+4) b { font-size: 1.2rem; line-height: 1.2; white-space: nowrap; }
 
 /* ---- UX-09 : un seul bouton retour (pilule), identique partout */
 .back-link, .play-back { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--btn-h-sm); padding: .35rem 1rem; border-radius: 999px; font-weight: 700; font-size: .88rem; text-decoration: none; color: var(--accent); background: var(--bg-surface); border: 1px solid var(--stroke-line); width: fit-content; }
@@ -115,7 +113,6 @@ small:where(:not(.app-header *, .dock *)) { font-size: max(12px, .8em); }
 
 /* UI-206 : l'aperçu d'avatar réserve sa place avant le chargement de l'image */
 img[id*="avatar"], .avatar-preview img { aspect-ratio: 1 / 1; }
-
 
 /* UX-205 : bandeau hors connexion (nouvel élément, ne touche ni l'en-tête ni la barre du bas) */
 #ma-offline { position: fixed; z-index: var(--z-offline); left: 50%; transform: translateX(-50%); top: calc(var(--safe-top, 0px) + 64px); max-width: min(92vw, 420px); padding: .45rem 1rem; border-radius: 999px; background: var(--bg-elevated); color: var(--color-ink); border: 1px solid var(--stroke-line); box-shadow: var(--shadow-pop); font-size: .82rem; pointer-events: none; }

@@ -244,7 +244,7 @@ body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var
 .dv-ans img { width: 120px; max-width: 40%; border-radius: 16px; }
 
 /* ---- fiche voiture : bloc « fiche technique » sous les chiffres clés ---- */
-.sheet-kpis.sheet-specs { margin-top: 10px; }
+
 #genre-filter-chips { margin-top: 6px; }
 
 /* Devine la voiture : ligne marque + ligne modèle */

@@ -393,7 +393,7 @@
         ${meta ? `<p class="fv-blurb">${meta}</p>` : ""}
         ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
         <button type="button" class="comm-owner" data-action="open-profile" data-uid="${esc(car.uid)}">${C.avatarImg(car.avatar, "pilot-row-avatar")}<span>${esc(car.pilot || "Pilote")}${C.MA.admins.tag(car.uid)}</span></button>
-        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">🛠 Modifier (admin)</button>` : ""}</div>
+        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pcar-story>Dans ma story</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">🛠 Modifier (admin)</button>` : ""}</div>
       </div>
       <div class="sheet-core-body">
         ${mods.length ? `<div class="sheet-section-head">Modifications</div><ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
@@ -406,6 +406,7 @@
       box.querySelector("ul").innerHTML = hs.docs.map((d) => { const x = d.data(); return `<li><b>${esc(fmt(x.at))}</b> · ${esc(x.by || "Pilote")} : ${(x.changes || []).map(esc).join(", ")}</li>`; }).join("");
       box.hidden = false;
     }).catch(() => { /* historique indisponible */ });
+    root.querySelector("[data-pcar-story]").addEventListener("click", () => window.MAStoryShare.start(window.MAStoryShare.of.pcar(Object.assign({}, car, { id }))));
     root.querySelector('[data-action="copy-link"]').addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(location.origin + location.pathname + "#/voiture-pilote/" + id); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(location.href); }
     });

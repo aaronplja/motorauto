@@ -67,6 +67,6 @@
       render(p.uid);
     } });
     document.addEventListener("ma:profile-ready", (e) => render(e.detail.uid));
-    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-pt-go]"); if (b) { const t = document.querySelector('#pub-tabs .pro-tab[data-pt="' + b.dataset.ptGo + '"]'); if (t) { t.click(); t.scrollIntoView({ block: "center", behavior: "smooth" }); } } });
+    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-pt-go]"); if (b && window.MAPilot) window.MAPilot.setTab(b.dataset.ptGo); });
   });
 })();

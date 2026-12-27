@@ -10,7 +10,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 small, .lap-meta, .tcg-brand, .tcg-stats, .badge-tile small { font-size: max(.72rem, 11px); }
 input, select, textarea { font-size: max(16px, 1rem); }
 @media (min-width: 900px) { input, select, textarea { font-size: .95rem; } }
-input[type="search"], .search-input, .tcg-tools input { min-height: 44px; }
+input[type="search"], .tcg-tools input { min-height: 44px; }
 .cta-btn, .chip, .icon-btn { min-height: 40px; }
 .compact-btn { min-height: 38px; }
 
@@ -202,9 +202,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 /* moteurs, archives, histoire, anecdotes */
 .eng-link{display:block;text-decoration:none;color:inherit}
 .eng-link:hover{color:var(--accent)}
-.engine-variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.6rem;margin-bottom:1rem}
-.engine-variant{display:flex;flex-direction:column;gap:.2rem;padding:.7rem .9rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-surface) 70%,transparent)}
-.engine-variant span{font-size:.85rem;color:var(--color-muted)}
+
 .engine-cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem}
 .engine-car{display:flex;gap:.8rem;align-items:center;padding:.6rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-surface) 70%,transparent);text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
 .engine-car:hover{transform:translateY(-2px);border-color:var(--accent)}

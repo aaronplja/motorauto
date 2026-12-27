@@ -21,7 +21,7 @@
   function dress() {
     const own = onOwn(), pg = document.getElementById("public-profile-modal"), box = document.getElementById("pilot-garage");
     if (pg) pg.classList.toggle("is-own", own);
-    if (box && !own) { box.hidden = true; box.innerHTML = ""; last = ""; }
+    if (box && !own) { box.hidden = true; box.innerHTML = ""; last = ""; const t = document.getElementById("pub-own-tiles"); if (t) t.innerHTML = ""; }
     return own;
   }
   /** menus de l'accueil : fermés par défaut pour le pilote connecté (sauf choix déjà fait), toujours ouverts pour un visiteur */
@@ -113,8 +113,8 @@
     const nd = st.days || 0, pct = total ? Math.min(100, Math.round((doc.count / total) * 100)) : 0;
     const left = nextMidnight() - Date.now(), alertTxt = canDaily && left > 0 && left <= 6 * 3600000
       ? T("Plus que") + " " + (left < 3600000 ? Math.max(1, Math.ceil(left / 60000)) + " min" : Math.ceil(left / 3600000) + " h") : "";
-    box.innerHTML = `<a class="gh-cta gh-cta2 dyn-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true">${HA(CTA_ART[cta.k])}</span><span class="gh-cta-t"><small>${alertTxt || cta.lab}</small><b>${cta.t}</b></span></a>
-      <div class="gh-grid">
+    box.innerHTML = `<a class="gh-cta gh-cta2 dyn-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true">${HA(CTA_ART[cta.k])}</span><span class="gh-cta-t"><small>${alertTxt || cta.lab}</small><b>${cta.t}</b></span></a>`;
+    const tiles = document.getElementById("pub-own-tiles"); if (tiles) tiles.innerHTML = `<div class="gh-grid">
         <a class="gh-tile" href="#/jouer/boutique">${artOf("cristaux")}<span class="gh-lab">${T("Cristaux")}</span><b class="gh-num">${nf(doc.dust)}</b></a>
         <a class="gh-tile" href="#/jouer/cadres">${artOf("serie")}<span class="gh-lab">${T("Série")}</span><b class="gh-num">${nf(nd)}<i>${T(nd > 1 ? "jours" : "jour")}</i></b></a>
         <a class="gh-tile" href="#/jouer/collection">${artOf("albums")}<span class="gh-lab">${T("Collection")}</span><b class="gh-num">${pct}<i>%</i></b><small>${nf(doc.count)} / ${nf(total)}</small></a>
