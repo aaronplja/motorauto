@@ -40,6 +40,10 @@
   art.duel = () => svg(Array.from({ length: 20 }, (_, i) => R(20 + (i % 2) * 8, 20 + Math.floor(i / 2) * 8, 8, 8, 0, (i + Math.floor(i / 2)) % 2 ? "a-main" : "a-paper")).join("") + R(20, 20, 16, 80, 2, "n l") + car(38, 1, .165, "a-paper", "a-light") + car(52, 44, .165, "a-main", "a-mid") + P("M136 34H150M140 44H150M20 108H146", "n lm"));
   /** Bataille : deux cartes et l'éclair */
   art.bataille = () => svg(card(52, 62, -12, 1.2, "paper") + card(116, 62, 12, 1.2, "main") + P("M90 26L70 64H83L77 96L99 54H86Z", "a-hot lp"));
+  /** Quiz : la feuille aux quatre réponses, l'une est cochée */
+  art.quiz = () => svg(R(28, 16, 88, 90, 10, "a-paper l") + R(40, 28, 46, 7, 3.5, "a-main") + [0, 1, 2, 3].map((i) => R(40 + (i % 2) * 34, 48 + Math.floor(i / 2) * 25, 29, 19, 6, i === 1 ? "a-main l" : "a-light l")).join("") + check(82.500, 58.500, "lp lw") + pill(120, 34, 22, "hot", P("M-6.500 -5A6.500 6.500 0 1 1 1.500 1.400C0 2.200 0 3.500 0 5M0 11V11.200", "n lp lw")));
+  /** Plus ou moins : deux cartes, une flèche qui monte et une qui descend */
+  art.plusmoins = () => svg(card(50, 60, -6, 1.35, "paper") + card(118, 60, 6, 1.35, "main") + pill(84, 40, 17, "hot", P("M0 8V-7M-6.500 -1L0 -7.500L6.500 -1", "n lp lw")) + pill(84, 82, 17, "main", P("M0 -8V7M-6.500 1L0 7.500L6.500 1", "n lp lw")));
   /** Défis : une cible, la flèche au centre */
   const target = (x, y, s) => at(x, y, 0, s, O(0, 0, 44, "a-paper l") + O(0, 0, 31, "a-main") + O(0, 0, 19, "a-paper") + O(0, 0, 8, "a-hot") + P("M0 0L40 -40", "n l lw") + P("M34 -34L36 -46L46 -54L47 -45L56 -44L48 -36Z", "a-main l"));
   art.defis = () => svg(target(78, 66, 1)); art.defisBig = art.defis;

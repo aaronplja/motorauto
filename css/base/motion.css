@@ -19,8 +19,7 @@ html.nav-back .page.page-on { animation: none; }
 .notif-panel:not([hidden]) { animation: popIn .35s var(--m-spring) both; transform-origin: top right; }
 @keyframes popIn { from { opacity: 0; transform: translate3d(0, -8px, 0) scale(.96); } to { opacity: 1; transform: none; } }
 
-/* retour tactile : tout ce qui se touche réagit */
-.cta-btn, .filter-pill, .page-tab, .seg-btn, .quick-chip, .theme-tile, .hub-tile, .play-tile, .icon-btn { transition: transform .3s var(--m-spring), background-color .2s linear, color .2s linear, border-color .2s linear, box-shadow .3s linear, opacity .2s linear; }
+/* retour tactile : tout ce qui se touche réagit */.cta-btn, .filter-pill, .page-tab, .seg-btn, .quick-chip, .hub-tile, .play-tile, .icon-btn { transition: transform .3s var(--m-spring), background-color .2s linear, color .2s linear, border-color .2s linear, box-shadow .3s linear, opacity .2s linear; }
 .cta-btn:active, .filter-pill:active, .page-tab:active, .seg-btn:active, .quick-chip:active, .icon-btn:active, .hub-tile:active, .play-tile:active { transform: scale(.96); }
 @media (hover: hover) { .cta-btn:hover, .hub-tile:hover, .play-tile:hover { transform: translate3d(0, -1px, 0); } }
 

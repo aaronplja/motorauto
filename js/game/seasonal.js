@@ -82,47 +82,17 @@
     try {
       unsubSeasons = fb.db.collection("site_settings").doc("seasons").onSnapshot((d) => {
         if (d.exists) Object.assign(state.flags, d.data());
-        apply(); renderPanel();
+        apply();
       }, () => { /* lecture refusée / hors ligne : valeurs par défaut */ });
     } catch (_) { /* ignoré */ }
   }
 
-  // ---- panneau de réglage dans la fenêtre « ambiances »
-  let isAdmin = false;
-  function renderPanel() {
-    const box = document.getElementById("season-box");
-    if (!box) return;
-    const k = T.seasonNow(), name = k ? T.SEASONS[k].label : "aucune en ce moment";
-    const adminRows = isAdmin ? `<div class="season-admin"><small>Visible par tous les pilotes (admin)</small>${Object.keys(T.SEASONS).map((id) =>
-      `<label class="sw"><input type="checkbox" data-season-flag="${id}" ${state.flags[id] !== false ? "checked" : ""}><span>${T.SEASONS[id].label}</span></label>`).join("")}</div>` : "";
-    box.innerHTML = `<div class="theme-family-title">✨ Ambiance de saison</div>
-      <p class="ct-note">Saison actuelle : <b>${name}</b>. Un liseré et de petites particules s'ajoutent à ton thème, sans changer tes couleurs.</p>
-      <label class="sw"><input type="checkbox" id="season-on" ${store.get(OFF) === "1" ? "" : "checked"}><span>Afficher les ambiances de saison</span></label>
-      <label class="sw"><input type="checkbox" id="eco-on" ${store.get(ECO) === "1" ? "checked" : ""}><span>Mode économie (sans animations de fond)</span></label>${adminRows}`;
-  }
-  document.addEventListener("change", (e) => {
-    const t = e.target;
-    if (t.id === "season-on") { store.set(OFF, t.checked ? "0" : "1"); apply(); }
-    else if (t.id === "eco-on") { store.set(ECO, t.checked ? "1" : "0"); root.classList.toggle("eco", t.checked); apply(); }
-    else if (t.dataset && t.dataset.seasonFlag && isAdmin) {
-      state.flags[t.dataset.seasonFlag] = t.checked;
-      try { MAFB.db.collection("site_settings").doc("seasons").set({ [t.dataset.seasonFlag]: t.checked }, { merge: true }); } catch (_) { /* ignoré */ }
-      apply();
-    }
-  });
-
-  function mountPanel() {
-    const body = document.querySelector(".settings-theme-body, #theme-modal .dialog-body");
-    if (!body || document.getElementById("season-box")) return;
-    const box = document.createElement("section"); box.id = "season-box"; box.className = "ct-box";
-    body.appendChild(box); renderPanel();
-  }
+  // ---- réglages : Apparence (saison) et Langue et confort (mode économie) ; les saisons visibles par tous se gèrent dans Administration › Site
+  window.MA.season = { on: () => store.get(OFF) !== "1", show: (v) => { store.set(OFF, v ? "0" : "1"); apply(); }, isEco: () => store.get(ECO) === "1", eco: (v) => { store.set(ECO, v ? "1" : "0"); root.classList.toggle("eco", v); apply(); } };
   root.classList.toggle("eco", store.get(ECO) === "1");
 
   function boot() {
-    mountPanel(); apply(); watch();
-    const fb = window.MAFB;
-    if (fb && fb.auth && window.MA && MA.checkAdmin) fb.auth.onAuthStateChanged(async (u) => { isAdmin = u ? await MA.checkAdmin(u).catch(() => false) : false; renderPanel(); });
+    apply(); watch();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

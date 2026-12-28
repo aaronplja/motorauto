@@ -214,11 +214,11 @@ ok("fiabilité : minuteries en pause en arrière-plan, observateurs limités, co
 ok("compte : mot de passe oublié, vérification d'e-mail, suppression, page 404, confidentialité groupée, notifications groupées", () => {
   const idx = read("index.src.html"), acc = read("js/account.js"), rt = read("js/router.js"), cm = read("js/common.js"), app = read("js/app.js");
   assert.ok(/id="forgot-password-btn"/.test(idx) && /sendPasswordResetEmail/.test(acc) && /Si un compte existe avec cette adresse/.test(acc), "mot de passe oublié, réponse neutre");
-  assert.ok(/sendEmailVerification/.test(app) && /sendEmailVerification/.test(acc) && /id="verify-banner"/.test(idx) && /providerId === "password"/.test(acc), "vérification d'e-mail non bloquante, comptes Google exclus");
+  assert.ok(/sendEmailVerification/.test(app) && /sendEmailVerification/.test(read("js/settings-me.js")) && /act\.verified/.test(read("js/settings-me.js")) && /providerId === "password"/.test(read("js/settings-me.js")), "vérification d'e-mail non bloquante, comptes Google exclus");
   assert.ok(/deleteAccount/.test(acc) && /exports\.deleteAccount/.test(read("functions/index.js")), "suppression de compte côté serveur");
   assert.ok(/name: "notfound"/.test(rt) && /id="page-notfound"/.test(idx) && /\^#\\\/\./.test(rt), "page 404 pour les adresses inconnues, ancres simples épargnées");
-  assert.ok(/class="priv-sub"/.test(idx) && !/🔐/.test(idx.slice(idx.indexOf("priv-group"), idx.indexOf("priv-group") + 400)), "confidentialité en groupes, sans emoji");
-  ["settings-public-garage", "settings-hide-following", "settings-hide-followers", "settings-show-presence", "settings-email-notifs"].forEach((id) => assert.ok(idx.includes('id="' + id + '"'), "réglage conservé : " + id));
+  assert.ok(/H\.card\("Ce que les autres voient"/.test(read("js/settings-me.js")) && /H\.card\("Pilotes bloqués"/.test(read("js/settings-me.js")), "confidentialité en groupes");
+  ["isPublicGarage", "hideFollowing", "hideFollowers", "presence"].forEach((id) => assert.ok(read("js/settings-me.js").includes('H.toggle("' + id + '"'), "réglage conservé : " + id));
   assert.ok(/function grouped\(\)/.test(cm) && /function removeMany/.test(cm) && /GROUPABLE/.test(cm), "notifications groupées (like, abonnement, sortie)");
   assert.ok(/css\/components\/account\.css/.test(idx), "feuille de style du compte");
   ["en", "es", "de", "it"].forEach((l) => { const d = dict(l); ["Mot de passe oublié ?", "Renvoyer l'e-mail", "Cette page n'existe pas", "Présence"].forEach((k) => assert.ok(d[k], l + " : manque " + k)); });
@@ -244,7 +244,7 @@ ok("design system : en-tête unique, échelle de texte ≥ 12 px, cartes et bout
 });
 ok("structure : Pilotes = Mon espace / Communauté / Classement, libellés uniques, accueil réordonné, tuiles de Jouer, squelettes, profil hiérarchisé", () => {
   const rt = read("js/router.js"), idx = read("index.src.html");
-  assert.ok(/id="comm-hub-classements"/.test(idx) && /class="set-hub/.test(idx), "Classement et Réglages s'ouvrent sur un menu");
+  assert.ok(/id="comm-hub-classements"/.test(idx) && /id="set-side"/.test(idx), "Classement et Réglages s'ouvrent sur un menu");
   assert.ok(!/id="home-feed-sec"|id="home-community"/.test(idx) && idx.indexOf('id="brand-marquee"') > idx.indexOf('id="cathub-root"'), "accueil allégé, bandeau des marques dans le catalogue");
   assert.ok(/hub-grid \{ grid-template-columns: repeat\(2/.test(read("css/system.css")), "tuiles de Jouer en deux colonnes");
   assert.ok(!/<div class="empty-note">Chargement/.test(read("js/app.js")) && /skel-wrap/.test(read("js/app.js")), "squelettes à la place des « Chargement… »");

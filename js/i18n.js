@@ -88,26 +88,15 @@
     const out = parts.map((p) => translate(p)).join(" | "); if (out !== base) document.title = out;
   }
 
-  // ------------------------------------------------------------------ sélecteur de langue (Réglages › Ambiance)
+  // ------------------------------------------------------------------ choix de la langue (Réglages › Langue et confort)
   function pick(v) { try { localStorage.setItem("ma_lang", v); } catch (_) { /* ignoré */ } location.reload(); }
-  function mountSelector() {
-    const host = document.querySelector('.tab-panel[data-tab="ambiance"]'); if (!host || host.querySelector(".lang-box")) return;
-    const box = document.createElement("div"); box.className = "lang-box input-stack";
-    const country = BOOT.detected;
-    box.innerHTML = `<label for="settings-lang">${t("Langue")}</label>
-      <select id="settings-lang"><option value="auto" ${BOOT.pref === "auto" ? "selected" : ""}>${t("Automatique")} (${NAMES[country]})</option>${Object.keys(NAMES).map((k) => `<option value="${k}" ${BOOT.pref === k ? "selected" : ""}>${NAMES[k]}</option>`).join("")}</select>
-      <small class="lap-meta">${t("La langue est détectée d'après ton navigateur et ton pays. Les messages des pilotes et les textes longs des fiches voitures restent dans leur langue d'origine.")}</small>`;
-    host.insertBefore(box, host.firstChild);
-    box.querySelector("select").addEventListener("change", (e) => pick(e.target.value));
-  }
 
-  window.MAI18n = { t, lang: () => lang, locale: () => LOCALE[lang], names: NAMES, add, translate, detected: () => BOOT.detected, mount: mountSelector };
+  window.MAI18n = { t, lang: () => lang, locale: () => LOCALE[lang], names: NAMES, add, translate, detected: () => BOOT.detected, pref: () => BOOT.pref, pick };
   // les dictionnaires chargés avant ce fichier se sont déposés dans la file
   (window.__MA_DICT || []).forEach((e) => add(e[0], e[1])); window.__MA_DICT = { push: (e) => add(e[0], e[1]) };
 
   function boot() {
-    start(); mountSelector();
-    document.addEventListener("ma:route", () => setTimeout(mountSelector, 60));
+    start();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

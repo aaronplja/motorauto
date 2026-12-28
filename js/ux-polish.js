@@ -41,14 +41,10 @@
   window.addEventListener("offline", netState); window.addEventListener("online", netState);
   if (document.readyState !== "loading") netState(); else document.addEventListener("DOMContentLoaded", netState);
 
-  document.addEventListener("change", (e) => { if (e.target && e.target.id === "settings-email-notifs") { const t = document.getElementById("settings-email-types"); if (t) t.hidden = !e.target.checked; } });
-
-  // ---- UX-206 : brouillons automatiques des formulaires utilisateur (contact, réglages) — MADraft (js/draft.js)
+  // ---- UX-206 : brouillons automatiques des formulaires utilisateur (contact, sortie) — MADraft (js/draft.js)
   function drafts() {
     if (!window.MADraft) return;
     const c = document.getElementById("contact-form"); if (c && !c._dr) { c._dr = 1; MADraft.watch({ key: "contact", root: c }); }
-    const st = document.getElementById("settings-bio"); const sb = st && st.closest(".input-stack") && st.closest(".input-stack").parentElement;
-    if (sb && !sb._dr) { sb._dr = 1; MADraft.watch({ key: "settings-profile", root: sb }); }
     const ev = document.getElementById("event-form"); if (ev && !ev._dr) { ev._dr = 1; MADraft.watch({ key: "event:new", root: ev }); }
   }
   document.addEventListener("ma:route", () => setTimeout(drafts, 600));

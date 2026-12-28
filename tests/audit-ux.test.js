@@ -22,7 +22,7 @@ ok("filtres du catalogue gardés pour la session + retour au même endroit (UX-1
 });
 ok("boutons occupés : MA.busy utilisé à la connexion, l'inscription, le contact et les réglages (UX-106)", () => {
   assert(/MA\.busy = function/.test(read("js/common.js")));
-  assert((read("js/app.js").match(/MA\.busy\(/g) || []).length >= 8, "usages");
+  assert(((read("js/app.js") + read("js/settings.js") + read("js/settings-me.js")).match(/MA\.busy\(/g) || []).length >= 8, "usages");
   assert(/button\.is-busy::after/.test(read("css/system.css")));
 });
 ok("plus de confirm() natif dans l'administration : tout passe par MA.confirm (UX-107)", () => {

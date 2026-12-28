@@ -34,14 +34,13 @@ html.ma-garage #pilot-garage a.gh-cta2 .gh-cta-t b{font-size:clamp(.92rem,4.1vw,
 .pe-tabs button{flex:1 0 auto;border:0;border-radius: 999px;padding:.55rem .9rem;background:transparent;color:var(--color-muted);font-weight:800;font-size:.85rem;cursor:pointer;min-height:40px;transition:background .2s,color .2s}
 .pe-tabs button.on{background:var(--accent);color:var(--on-accent,#fff)}
 .pe-body{overflow-y:auto;padding:.4rem 1.1rem 1.2rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.pe-body .settings-box{border:0;padding:0;background:none;box-shadow:none;max-height:none}
+
 .pe-pane[hidden]{display:none}
 .pe-pane{animation:pvIn .3s both}
 .pe-hint{color:var(--color-muted);font-size:.82rem;margin:.2rem 0 .8rem}
 @keyframes peUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes peFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pe-layer,.pe-sheet,.pe-pane,#public-profile-modal .pro-panel{animation:none}}
-.pe-body .danger-zone{display:none}
 .pe-pick{cursor:pointer;font:inherit;color:inherit}
 .pe-pick:disabled{cursor:not-allowed}
 .pe-pick.on:hover{border-color:var(--accent);transform:translateY(-2px)}

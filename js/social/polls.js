@@ -4,7 +4,7 @@
  *   post_votes/{id_uid}               { post, uid, o, createdAt }
  *   stories/{id}  poll { q, o: [2 à 4 réponses], y: hauteur en % }, compteurs v0…v3 ; le sondage dure autant que la story
  *   stories/{id}/votes/{uid}          { uid, o, at }
- * Un vote par pilote, définitif. Les pourcentages s'affichent après le vote, à la fin du sondage, et toujours pour l'auteur.
+ * Un vote par pilote, définitif. Les pourcentages s'affichent après le vote et à la fin du sondage ; l'auteur les voit toujours, et peut voter lui aussi.
  */
 (function () {
   "use strict";
@@ -23,9 +23,10 @@
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
   /** intérieur d'un sondage : réponses à toucher, ou résultats en pourcentage */
   function inner(kind, id, x) {
-    const key = kind + ":" + id, my = mine.has(key) ? mine.get(key) : -1, over = x.end && x.end <= Date.now(), show = x.own || over || my >= 0, p = shares(x.v), tot = x.v.reduce((a, b) => a + b, 0), top = Math.max(...x.v);
+    const key = kind + ":" + id, my = mine.has(key) ? mine.get(key) : -1, over = x.end && x.end <= Date.now(), show = over || my >= 0, p = shares(x.v), tot = x.v.reduce((a, b) => a + b, 0), top = Math.max(...x.v);
     const rows = x.o.map((o, i) => (show
       ? `<div class="pl-r${tot && x.v[i] === top ? " top" : ""}${my === i ? " my" : ""}" style="--p:${p[i]}%"><span>${esc(o)}${my === i ? `<i>${CHECK}<em class="sr-only">${T("Ton vote")}</em></i>` : ""}</span><b data-no-i18n>${p[i]} %</b></div>`
+      : x.own ? `<button type="button" class="pl-r own" data-pl-vote="${i}" style="--p:${p[i]}%"><span>${esc(o)}</span><b data-no-i18n>${p[i]} %</b></button>`
       : `<button type="button" class="pl-r" data-pl-vote="${i}">${esc(o)}</button>`)).join("");
     return `<div class="pl-o" role="group" aria-label="${T("Réponses du sondage")}">${rows}</div><p class="pl-f"><span>${tot.toLocaleString("fr-FR")} ${T(tot > 1 ? "votes" : "vote")}</span> · <span>${over ? T("Sondage terminé") : T("Fin dans") + " " + left(x.end)}</span></p>`;
   }
@@ -45,7 +46,7 @@
     const s = SRC[kind], key = kind + ":" + id, x = s && s.get(id); if (!x || busy.has(key) || !(i >= 0 && i < x.o.length)) return;
     if (!C.user) { C.requireLogin(); return; }
     if (C.MA.mute && C.MA.mute.active && C.MA.mute.active()) { C.toast(C.MA.mute.message(), "err"); return; }
-    if (x.own || mine.get(key) >= 0 || (x.end && x.end <= Date.now())) { paint(kind, id); return; }
+    if (mine.get(key) >= 0 || (x.end && x.end <= Date.now())) { paint(kind, id); return; }
     busy.add(key); mine.set(key, i); s.step(id, i, 1); paint(kind, id, true);
     try {
       const b = C.db.batch(), at = C.FieldValue.serverTimestamp(); b.set(s.vote(id, me()), kind === "post" ? { post: id, uid: me(), o: i, createdAt: at } : { uid: me(), o: i, at });

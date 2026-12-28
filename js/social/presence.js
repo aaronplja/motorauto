@@ -57,7 +57,6 @@
       if (p && p.online) { const i = document.createElement("i"); i.className = "presence-dot"; i.title = "En ligne"; const n = host.querySelector(".conv-name"); (n || host).appendChild(i); }
     });
   }
-  function syncCheckbox() { const cb = document.getElementById("settings-show-presence"); if (cb) cb.checked = !hide; }
 
   function init() {
     if (!window.MAFB || !window.MAFB.auth) return setTimeout(init, 300);
@@ -65,12 +64,9 @@
       me = u || null; loaded = false;
       if (!me) { stop(); return; }
       try { const s = await db().collection("presence").doc(me.uid).get(); if (s.exists && typeof s.data().hide === "boolean") { hide = s.data().hide; try { localStorage.setItem(LS, hide ? "1" : "0"); } catch (_) { /* ignoré */ } } } catch (_) { /* valeur locale */ }
-      loaded = true; syncCheckbox(); start();
+      loaded = true; start();
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
-    document.addEventListener("change", (e) => { if (e.target && e.target.id === "settings-show-presence") setHidden(!e.target.checked).then(() => { if (window.MA && window.MA.toast) window.MA.toast(e.target.checked ? "Ta présence est visible." : "Ta présence est masquée.", "ok"); }); });
-    document.addEventListener("ma:route", syncCheckbox);
-    syncCheckbox();
   }
   window.MAPresence = { get, paint, setHidden, isHidden: () => hide, text };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

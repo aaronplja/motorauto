@@ -604,21 +604,6 @@
     } catch (err) {
       console.error("Erreur chargement profil :", err);
     }
-    $("settings-username").value = profile.username;
-    $("settings-avatar").value = profile.avatar;
-    $("settings-avatar-preview").src = AVATAR_SRC(profile.avatar);
-    $("settings-bio").value = profile.bio;
-    $("settings-public-garage").checked = profile.isPublicGarage;
-    $("settings-hide-following").checked = profile.hideFollowing === true;
-    $("settings-hide-followers").checked = profile.hideFollowers === true;
-    $("settings-email-notifs").checked = profile.emailNotifs !== false;
-    $("settings-email-login").checked = profile.emailBack === true; $("settings-email-event").checked = profile.emailEvent !== false;
-    $("settings-email-types").hidden = profile.emailNotifs === false;
-    $("settings-car").value = profile.currentCar === "Projet Principal" || profile.currentCar === "Non renseignée" ? "" : profile.currentCar;
-    $("settings-car-photo").value = profile.carPhoto;
-    $("settings-car-preview").src = safeUrl(profile.carPhoto) || FALLBACK_CAR;
-    $("settings-mods").value = profile.mods;
-    ["instagram", "snapchat", "tiktok"].forEach((k) => { const el = $("settings-" + k); if (el) el.value = profile[k] ? "@" + profile[k] : ""; });
   }
 
   // Les anciens chronos portaient un serverTimestamp (jamais sauvegardé) : on garde le strict nécessaire.
@@ -672,7 +657,7 @@
     profile = p; fresh = false;
     await uref.collection("private").doc("prefs").set({ emailNotifs: true }).catch(() => {});
     await uref.collection("garage").doc("data").set(garage).catch(() => {});
-    $("settings-username").value = name; $("user-display-name").textContent = name;
+    $("user-display-name").textContent = name;
     document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "member", text: "a rejoint l'écurie MOTORAUTO", link: "#/pilote/" + currentUser.uid } }));
     document.dispatchEvent(new CustomEvent("ma:auth", { detail: { user: currentUser, isAdmin, isSuper } }));
   }
@@ -680,7 +665,7 @@
   async function setAvatar(v) {
     if (!currentUser) throw new Error("connecte-toi d'abord.");
     let url = v;
-    if (typeof v !== "string") {
+    if (v && typeof v !== "string") {
       if (!/^image\//.test(v.type) && !/\.(heic|heif)$/i.test(v.name || "")) throw new Error("choisis un fichier image.");
       if (v.size > 25 * 1024 * 1024) throw new Error("image trop volumineuse (25 Mo maximum).");
       if (!storage) throw new Error("le stockage de photos n'est pas disponible.");
@@ -688,7 +673,7 @@
       await ref.put(await MA.resizeImage(v, 768, 0.88), { contentType: "image/jpeg" }); url = await ref.getDownloadURL();
     }
     await db.collection("users").doc(currentUser.uid).update({ avatar: url });
-    profile.avatar = url; $("settings-avatar").value = url; $("settings-avatar-preview").src = AVATAR_SRC(url);
+    profile.avatar = url; renderGarageHeader(); document.dispatchEvent(new CustomEvent("ma:profile"));
     return url;
   }
   /** inscription : première voiture { id (fiche du catalogue ou ""), name, sub (années), power, file } */
@@ -697,7 +682,7 @@
     if (c.file && storage) { const ref = storage.ref(`car_photos/${currentUser.uid}/${Date.now()}.jpg`); await ref.put(await MA.resizeImage(c.file, 1800, 0.88), { contentType: "image/jpeg" }); photo = await ref.getDownloadURL(); }
     const name = String(c.name || "").trim().slice(0, 80), now = FieldValue.serverTimestamp();
     const ref = await db.collection("community_cars").add({ catalogId: c.id || "", uid: currentUser.uid, pilot: pilotName().slice(0, 40), avatar: String(profile.avatar || "").slice(0, 500), name, year: String(c.sub || "").slice(0, 20), engine: "", drive: "", power: Math.round(Number(c.power) || 0), speed: 0, zero: 0, description: "", mods: "", photos: photo ? [photo] : [], createdAt: now, updatedAt: now });
-    await db.collection("users").doc(currentUser.uid).update({ currentCar: name }).then(() => { profile.currentCar = name; $("settings-car").value = name; }).catch(() => {});
+    await db.collection("users").doc(currentUser.uid).update({ currentCar: name }).then(() => { profile.currentCar = name; }).catch(() => {});
     document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "car", text: `a ajouté sa ${name.slice(0, 60)}`, link: "#/voiture-pilote/" + ref.id } }));
     communityCache.at = 0; loadMyCars();
   }
@@ -708,59 +693,6 @@
   }
 
   const AVATAR_SRC = (u) => safeUrl(u) || FALLBACK_AVATAR;
-  async function uploadAvatar(file) {
-    const status = $("avatar-upload-status");
-    if (!currentUser) return;
-    if (!/^image\//.test(file.type)) { MA.toast("Choisis un fichier image.", "err"); return; }
-    if (file.size > 25 * 1024 * 1024) { MA.toast("Image trop volumineuse (25 Mo maximum).", "err"); return; }
-    if (!storage) { MA.toast("Le stockage de photos n'est pas disponible.", "err"); return; }
-    const btn = $("avatar-upload-btn");
-    btn.disabled = true; status.textContent = "Envoi de la photo…";
-    try {
-      const blob = await MA.resizeImage(file, 768, 0.88); // carré d'affichage : 768 px suffisent largement
-      const ref = storage.ref(`avatars/${currentUser.uid}/${Date.now()}.jpg`);
-      await ref.put(blob, { contentType: "image/jpeg" });
-      const url = await ref.getDownloadURL();
-      $("settings-avatar").value = url;
-      $("settings-avatar-preview").src = url;
-      profile.avatar = url;
-      await saveProfile(); // enregistré tout de suite : pas besoin de revenir cliquer sur « Enregistrer »
-      status.textContent = "Photo enregistrée ✔";
-      MA.toast("Photo de profil mise à jour.", "ok");
-    } catch (err) {
-      status.textContent = "Échec de l'envoi.";
-      MA.toast("Envoi impossible : " + (err.code === "storage/unauthorized" ? "action refusée par les règles Storage (déploie storage.rules)." : err.message), "err");
-    } finally {
-      btn.disabled = false; $("avatar-file-input").value = "";
-    }
-  }
-
-  async function uploadCarPhoto(file) {
-    const status = $("car-upload-status"), btn = $("car-upload-btn");
-    if (!currentUser) return;
-    if (!/^image\//.test(file.type)) { MA.toast("Choisis un fichier image.", "err"); return; }
-    if (file.size > 25 * 1024 * 1024) { MA.toast("Image trop volumineuse (25 Mo maximum).", "err"); return; }
-    if (!storage) { MA.toast("Le stockage de photos n'est pas disponible.", "err"); return; }
-    btn.disabled = true; status.textContent = "Envoi de la photo…";
-    try {
-      const blob = await MA.resizeImage(file, 1600, 0.88);
-      const ref = storage.ref(`car_photos/${currentUser.uid}/${Date.now()}.jpg`);
-      await ref.put(blob, { contentType: "image/jpeg" });
-      const url = await ref.getDownloadURL();
-      $("settings-car-photo").value = url;
-      $("settings-car-preview").src = url;
-      profile.carPhoto = url;
-      await saveProfile();
-      status.textContent = "Photo enregistrée ✔";
-      MA.toast("Photo de ta voiture mise à jour.", "ok");
-    } catch (err) {
-      status.textContent = "Échec de l'envoi.";
-      MA.toast("Envoi impossible : " + (err.code === "storage/unauthorized" ? "action refusée par les règles Storage (republie storage.rules)." : err.message), "err");
-    } finally {
-      btn.disabled = false; $("car-file-input").value = "";
-    }
-  }
-
   /** bannière du profil (champ carPhoto) : v = fichier image, adresse https, ou "" pour la retirer ; renvoie l'adresse enregistrée */
   async function setBanner(v) {
     if (!currentUser) throw new Error("connecte-toi d'abord.");
@@ -775,59 +707,28 @@
     } else if (v) { url = safeUrl(v); if (!url) throw new Error("adresse d'image non valide."); }
     await db.collection("users").doc(currentUser.uid).update({ carPhoto: url });   // un seul champ : le reste du profil n'est pas réécrit
     profile.carPhoto = url;
-    $("settings-car-photo").value = url; $("settings-car-preview").src = url || FALLBACK_CAR;
+    document.dispatchEvent(new CustomEvent("ma:profile"));
     return url;
   }
 
-  async function saveProfileSettings() {
-    if (!currentUser) return;
-    const sbtn = $("save-profile-settings-btn"); MA.busy(sbtn, true);
-    try { await saveProfileSettingsInner(); } finally { MA.busy(sbtn, false); }
-  }
-  async function saveProfileSettingsInner() {
-    const newUsername = $("settings-username").value.trim();
-    const newAvatar = $("settings-avatar").value.trim();
-    const err = validateUsername(newUsername);
-    if (err) { MA.toast(err, "err"); return; }
-    if (newAvatar && !safeUrl(newAvatar)) { MA.toast("L'avatar doit être une adresse web commençant par https://", "err"); return; }
-    try {
-      if (await isUsernameTaken(newUsername, currentUser.uid)) {
-        MA.toast("Ce nom d'utilisateur est déjà utilisé par un autre pilote.", "err");
-        return;
-      }
-      if (newUsername !== profile.username) {
-        const last = profile.usernameAt && profile.usernameAt.toMillis ? profile.usernameAt.toMillis() : 0, left = last + 30 * 86400000 - Date.now();
-        if (left > 0) { MA.toast("Tu pourras changer de pseudo dans " + Math.ceil(left / 86400000) + " jour(s) (un changement tous les 30 jours).", "err"); return; }
-        if (!await window.MA.confirm("Changer ton pseudo en @" + newUsername + " ?\nTu ne pourras plus le modifier pendant 30 jours.", { ok: "Confirmer", danger: false })) return;
-        profile.usernameAt = FieldValue.serverTimestamp();
-      }
-      profile.username = newUsername;
-      profile.avatar = newAvatar;
-      profile.bio = $("settings-bio").value.trim().slice(0, 300);
-      profile.currentCar = $("settings-car").value.trim().slice(0, 80) || "Projet Principal";
-      const carPhoto = $("settings-car-photo").value.trim();
-      if (carPhoto && !safeUrl(carPhoto)) { MA.toast("La photo de la voiture doit être une adresse web commençant par https://", "err"); return; }
-      profile.carPhoto = carPhoto;
-      profile.mods = $("settings-mods").value.trim().slice(0, 500);
-      profile.isPublicGarage = $("settings-public-garage").checked;
-      profile.hideFollowing = $("settings-hide-following").checked;
-      profile.hideFollowers = $("settings-hide-followers").checked;
-      profile.emailNotifs = $("settings-email-notifs").checked;
-      profile.emailBack = $("settings-email-login").checked; profile.emailEvent = $("settings-email-event").checked;
-      for (const k of ["instagram", "snapchat", "tiktok"]) {
-        const raw = $("settings-" + k) ? $("settings-" + k).value : "";
-        const h = window.MANets.parse(k, raw);
-        if (raw.trim() && !h) { MA.toast("Réseau « " + window.MANets.label(k) + " » : colle ton lien ou ton pseudo (lettres, chiffres, point, tiret bas).", "err"); return; }
-        profile[k] = h;
-      }
-      await saveProfile();
-      try { const fresh = await db.collection("users").doc(currentUser.uid).get(); profile.usernameAt = fresh.exists ? fresh.data().usernameAt || null : null; } catch (_) { /* facultatif */ }
-      $("user-display-name").textContent = newUsername;
-      renderGarageHeader();
-      MA.toast("Profil mis à jour.", "ok");
-    } catch (e) {
-      MA.toast("Erreur lors de la mise à jour : " + e.message, "err");
+  /** réglages : change une partie du profil et l'enregistre ; renvoie false si le pilote renonce au nouveau pseudo. En cas d'échec, rien n'est modifié. */
+  async function updateProfile(p) {
+    if (!currentUser) throw new Error("Connecte-toi d'abord.");
+    const n = Object.assign({}, profile, p), old = profile, renamed = n.username !== old.username;
+    n.bio = String(n.bio || "").slice(0, 300); n.mods = String(n.mods || "").slice(0, 500); n.currentCar = String(n.currentCar || "").slice(0, 80) || "Projet Principal";
+    if (renamed) {
+      const bad = validateUsername(n.username); if (bad) throw new Error(bad);
+      const last = old.usernameAt && old.usernameAt.toMillis ? old.usernameAt.toMillis() : 0, left = last + 30 * 86400000 - Date.now();
+      if (left > 0) throw new Error("Tu pourras changer de pseudo dans " + Math.ceil(left / 86400000) + " jour(s) (un changement tous les 30 jours).");
+      if (await isUsernameTaken(n.username, currentUser.uid)) throw new Error("Ce nom d'utilisateur est déjà utilisé par un autre pilote.");
+      if (!await window.MA.confirm("Changer ton pseudo en @" + n.username + " ?\nTu ne pourras plus le modifier pendant 30 jours.", { ok: "Confirmer", danger: false })) return false;
+      n.usernameAt = FieldValue.serverTimestamp();
     }
+    profile = n;
+    try { await saveProfile(); } catch (e) { profile = old; throw e; }
+    if (renamed) { try { const d = await db.collection("users").doc(currentUser.uid).get(); profile.usernameAt = d.exists ? d.data().usernameAt || null : null; } catch (_) { /* facultatif */ } }
+    $("user-display-name").textContent = profile.username; renderGarageHeader();
+    return true;
   }
 
   function renderGarageHeader() {
@@ -2657,7 +2558,7 @@
     // fermeture des modales : bouton ✕ et clic sur le fond
     const closers = {
       "close-admin-modal": "admin-modal", "close-suggest-modal": "suggest-modal", "close-compare-modal": "compare-modal",
-      "close-import-modal": "import-modal", "close-follow-modal": "follow-modal", "close-theme-modal": "theme-modal", "close-mycar-modal": "mycar-modal", "close-event-modal": "event-modal", "close-mute-modal": "mute-modal", "close-archives-modal": "archives-modal"
+      "close-import-modal": "import-modal", "close-follow-modal": "follow-modal", "close-mycar-modal": "mycar-modal", "close-event-modal": "event-modal", "close-mute-modal": "mute-modal", "close-archives-modal": "archives-modal"
     };
     { const mcCat = $("mc-cat"); if (mcCat) { mcCat.addEventListener("input", onCatalogPick); mcCat.addEventListener("change", onCatalogPick); } }
     Object.entries(closers).forEach(([btn, modal]) => { const b = $(btn); if (b) b.addEventListener("click", () => closeModal($(modal))); });
@@ -2691,22 +2592,9 @@
     ["ma:cards", "ma:auth"].forEach((n) => document.addEventListener(n, () => { if (catalogShown()) setTimeout(() => renderCatalog({ animate: false }), 0); }));
 
     // navigation : les liens sont de vrais liens (#/…) gérés par le routeur ; seule l'ambiance ouvre une fenêtre
-    document.querySelectorAll("[data-nav-foot=theme]").forEach((l) => l.addEventListener("click", () => openModal($("theme-modal"))));
     document.querySelectorAll('a[href="#/contact"]').forEach((l) => l.addEventListener("click", () => prefillContact()));
 
     // classement
-
-    // thèmes
-    $("theme-btn").addEventListener("click", () => openModal($("theme-modal")));
-    document.querySelectorAll("[data-set-theme]").forEach((tile) => {
-      tile.addEventListener("click", () => {
-        MA.applyTheme(tile.dataset.setTheme);
-        storageSet("motorauto_theme", tile.dataset.setTheme);
-        MA.toast("Ambiance « " + tile.querySelector(".tile-title").textContent + " » appliquée.", "ok");
-      });
-    });
-    // couleur et lumière des thèmes néon
-    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-set-neon], [data-set-halo]"); if (!b) return; const k = b.dataset.setNeon ? "neon" : "halo"; storageSet("ma_" + k, b.dataset.setNeon || b.dataset.setHalo); MA.applyTheme(document.documentElement.dataset.theme); });
 
     // authentification
     $("login-form").addEventListener("submit", async (e) => {
@@ -2762,7 +2650,6 @@
 
     $("user-profile-btn").addEventListener("click", () => { if (requireLogin()) openGarageModal(); });
     $("logout-btn").addEventListener("click", async () => { try { if (window.MAPush) await window.MAPush.release(); } catch (_) { /* ignoré */ } await auth.signOut(); Router.go("/", { replace: true }); MA.toast("À bientôt sur la piste.", "ok"); });
-    $("save-profile-settings-btn").addEventListener("click", saveProfileSettings);
 
     // onglets du garage
     const tabTele = $("tab-my-telemetry"), tabFavs = $("tab-my-favorites");
@@ -2817,12 +2704,6 @@
     toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
     // avatar : téléversement depuis la galerie / les fichiers
-    $("avatar-upload-btn").addEventListener("click", () => $("avatar-file-input").click());
-    $("avatar-file-input").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) uploadAvatar(f); });
-    $("car-upload-btn").addEventListener("click", () => $("car-file-input").click());
-    $("car-file-input").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) uploadCarPhoto(f); });
-    $("settings-car-photo").addEventListener("input", (e) => { $("settings-car-preview").src = safeUrl(e.target.value.trim()) || FALLBACK_CAR; });
-    $("settings-avatar").addEventListener("input", (e) => { $("settings-avatar-preview").src = AVATAR_SRC(e.target.value.trim()); });
 
     // messages non lus (pastille du salon)
     MA.unread.onChange(updateChatBadges);
@@ -2884,7 +2765,7 @@
   // pont vers les modules (social, communauté, circuits, admin, garage)
   window.MAApp = {
     moveGlider: () => moveGlider(),
-    setBanner, setAvatar, createProfile, addFirstCar, isUsernameTaken, validateUsername, needsSetup: () => !!currentUser && fresh,
+    setBanner, setAvatar, updateProfile, createProfile, addFirstCar, isUsernameTaken, validateUsername, needsSetup: () => !!currentUser && fresh,
     refreshPublic: () => { if (pubUid) return renderPublicProfile(pubUid); },
     compareWith: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); if (compareIds.length >= 2) openCompare(); else MA.toast("Ce comparateur n'existe plus.", "err"); },
     ctx: () => ({

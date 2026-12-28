@@ -118,7 +118,7 @@
     if (!C.user) { liked.clear(); return; }
     const u = C.user.uid;
     if (savedFor !== u) { savedFor = u; saved.clear(); try { const s = await C.db.collection("users").doc(u).collection("saved_posts").limit(300).get(); s.docs.forEach((d) => saved.set(d.id, d.data().n === true)); } catch (_) { /* règles pas encore publiées */ } }
-    ids.forEach((id) => { const p = posts.get(id); if (p && p.type === "poll" && p.uid !== u) window.MAPolls.load("post", id); });
+    ids.forEach((id) => { const p = posts.get(id); if (p && p.type === "poll") window.MAPolls.load("post", id); });
     await Promise.all(ids.filter((id) => !liked.has(id)).map((id) => C.db.collection("post_likes").doc(id + "_" + u).get().then((s) => liked.set(id, !!s.exists)).catch(() => {})));
   }
   async function ready() { await Promise.all([Promise.resolve(C.catReady).catch(() => null), window.MACards && window.MACards.loadSpecials ? Promise.race([Promise.resolve(window.MACards.loadSpecials()).catch(() => null), new Promise((r) => setTimeout(r, 1500))]) : null]); }

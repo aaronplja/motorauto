@@ -19,12 +19,7 @@ html:not(.ma-garage) .home-head { display: none; }
 html.ma-garage #page-home.page-on > .home-head { order: 0; width: min(var(--st-w, 1360px), 100% - 2rem); margin-inline: auto; padding: 0; }
 html.ma-garage #page-home .home-head .page-head.hd { margin-bottom: .9rem; }
 /* Réglages : menu */
-.set-hub { display: grid; gap: .6rem; }
-.set-hub .me-row { min-height: 70px; padding: .7rem 1rem; border: 1px solid var(--stroke-line); border-radius: 20px; background: var(--bg-surface); text-decoration: none; }
-.set-hub .me-ico { width: 42px; height: 42px; border-radius: 50%; }
-.set-hub .me-label { display: grid; gap: .1rem; white-space: normal; }
-.set-hub .me-label b { font-size: 1.02rem; }
-.set-hub .me-label small { color: var(--color-muted); font-size: .8rem; font-weight: 500; }
+
 @media (min-width: 760px) { .set-hub { grid-template-columns: 1fr 1fr; } }
 .admin-tools { margin-bottom: 1rem; }
 /* bandeau des marques, en bas du catalogue */

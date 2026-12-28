@@ -61,9 +61,8 @@
     "garage/suivi": ["Le suivi", "Entretiens, budget et projets de tes voitures au même endroit pour ne rien oublier.", ["Note chaque intervention", "Garde un œil sur ton budget", "Planifie tes prochains projets"]],
     "pro": ["MOTORAUTO PRO", "Les modifications de ta voiture, rédigées et relues par l'équipe : un abonnement mensuel avec des mois offerts au départ.", ["Explore les catégories de modifications avant de t'abonner", "Gère ton abonnement depuis cette page"]],
     "settings/profil": ["Ton profil", "Choisis ton pseudo, ton avatar et ta présentation. C'est ce que les autres pilotes voient de toi.", ["Un pseudo unique te distingue", "Tu peux choisir un titre affiché près de ton nom", "Rien n'est public sans ton accord"]],
-    "settings/ambiance": ["L'ambiance du site", "Choisis un affichage clair ou sombre, et la forme des bulles de l'accueil. Le changement s'applique partout, tout de suite, y compris à l'écran de démarrage.", ["Clair ou sombre, au choix", "Le choix est mémorisé sur ton appareil", "Tu peux en changer quand tu veux"]],
+    "settings/ambiance": ["L'apparence du site", "Choisis un affichage clair ou sombre, et la forme des bulles de l'accueil. Le changement s'applique partout, tout de suite, y compris à l'écran de démarrage.", ["Clair ou sombre, au choix", "Le choix est mémorisé sur ton appareil", "Tu peux en changer quand tu veux"]],
     "settings/notifications": ["Les notifications", "Décide de ce dont tu veux être prévenu : messages, réponses, défis et événements.", ["Active seulement ce qui t'intéresse", "Les alertes importantes restent visibles", "Tu peux tout couper à tout moment"]],
-    "settings/carte": ["La carte", "Réglages de l'affichage des cartes et des cartes de circuits.", ["Choisis le fond de carte", "Ces réglages restent sur ton appareil", "Ils n'affectent que ton affichage"]],
     "news": ["Les nouveautés", "Le journal des mises à jour de MOTORAUTO : ce qui change, ce qui arrive.", ["Les dernières mises à jour sont en haut", "Reviens de temps en temps : le site évolue souvent"]],
     "dons": ["Soutenir le site", "Un don aide à payer l'hébergement et à faire avancer MOTORAUTO.", ["Le montant est libre", "Le paiement se fait sur PayPal, jamais sur le site"]],
     "contact": ["Nous écrire", "Une idée, un bug, une voiture manquante : ton message arrive directement dans la messagerie privée de l'administrateur.", ["Tu es prévenu de la réponse par la cloche", "Décris le problème et la page concernée"]],
@@ -144,15 +143,8 @@
     b.addEventListener("click", () => open(keyOf((window.Router && window.Router.current()) || route) || key, true));
     host.appendChild(b); host.classList.add("has-help");
   }
-  function settingsReset(route) {
-    if (route.name !== "settings") return;
-    const panel = document.querySelector('#page-settings .tab-panel[data-tab="profil"]'); if (!panel || panel.querySelector(".guide-reset")) return;
-    const d = document.createElement("div"); d.className = "guide-reset";
-    d.innerHTML = `<div><b>Messages d'aide</b><small>Les petits popups explicatifs (y compris si tu as choisi « Ne montrer aucun tutoriel »).</small></div><button type="button" class="cta-btn btn-ghost compact-btn" data-guide-reset>Réafficher les aides</button>`;
-    panel.appendChild(d);
-  }
   function onRoute(route) {
-    decorate(route); settingsReset(route);
+    decorate(route);
     const key = keyOf(route); current = key; clearTimeout(pending);
     return;   // les aides ne s'ouvrent plus toutes seules : on les ouvre avec le bouton (?)
     if (!key || off.__all || off[key] || shown.has(key)) return;

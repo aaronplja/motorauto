@@ -14,6 +14,6 @@ ok("PRO : champs envoyés = champs acceptés par les règles", () => {
 });
 ok("PRO : l'éditeur ne charge plus toute l'administration", () => assert(/proed: \["js\/pro-admin\.js"\]/.test(b) && /load\("proed"\)/.test(p) && /load\("proed"\)/.test(read("js/lazy.js"))));
 ok("néon : deux fonds, quatre couleurs, trois lumières, posés avant le premier affichage", () => {
-  const t = read("pages/modals/theme.html"), h = read("index.src.html"); ["neon-noir", "neon-blanc"].forEach((x) => assert(t.includes('data-set-theme="' + x + '"') && h.includes(x) && c.includes(x))); assert.strictEqual((t.match(/data-set-neon=/g) || []).length, 4); assert.strictEqual((t.match(/data-set-halo=/g) || []).length, 3); assert(/data-neon/.test(h));
+  const t = read("js/settings-look.js"), h = read("index.src.html"); ["neon-noir", "neon-blanc"].forEach((x) => assert(t.includes('["' + x + '",') && h.includes(x) && c.includes(x))); ["violet", "bleu", "vert", "rouge", "doux", "fort", "vivant"].forEach((x) => assert(t.includes('["' + x + '",'), x)); assert(/data-neon/.test(h));
 });
 ok("notifications : photo ronde quelle que soit l'image, logo MOTORAUTO", () => { assert(/img\.notif-pic \{ position: absolute; inset: 0; width: 42px; height: 42px/.test(read("css/components/outing.css"))); assert(/n\.from === "MOTORAUTO"/.test(c) && /MA\.LOGO/.test(read("js/news.js")) && /MA\.LOGO/.test(read("js/notif-banner.js"))); });

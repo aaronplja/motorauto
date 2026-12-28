@@ -38,6 +38,7 @@
     prefs = prefs || {}; prefs[kind] = on;
     await savePrefs(uid);
   }
+  async function setPrefs(uid, map) { prefs = Object.assign({}, prefs, map); await savePrefs(uid); }
   /** « Ne pas déranger » : pas de notification sur l'appareil pendant la plage (la cloche du site continue de se remplir). */
   async function setDnd(uid, patch) {
     dnd = Object.assign({}, dnd, patch); await savePrefs(uid);
@@ -149,7 +150,7 @@
     askTimer = setTimeout(() => { if (!lsGet(ASKED) && document.visibilityState === "visible") showAsk(user, st === "ios-install" ? "ios" : "web"); }, 6000);
   }
 
-  window.MAPush = { release, refresh, KINDS, state, enable, disable, install, canInstall: () => !!deferredInstall, standalone, isIOS, loadPrefs, setPref, setDnd, dnd: () => dnd, allows, prefs: () => prefs };
+  window.MAPush = { release, refresh, KINDS, state, enable, disable, install, canInstall: () => !!deferredInstall, standalone, isIOS, loadPrefs, setPref, setPrefs, setDnd, dnd: () => dnd, allows, prefs: () => prefs };
   document.addEventListener("ma:auth", (e) => { const u = e.detail && e.detail.user; if (u) loadPrefs(u.uid); else prefs = null; onAuth(u || null); });
   // enregistre le service worker (site installable) dès que possible, sans demander d'autorisation
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load", () => { navigator.serviceWorker.register("/firebase-messaging-sw.js").catch(() => {}); });

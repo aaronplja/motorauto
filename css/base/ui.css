@@ -160,15 +160,13 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 
 .pro-vitrine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.9rem}
 .pro-panel[hidden]{display:none}
-.social-fields{display:grid;gap:.6rem}
+
 @media(max-width:420px){.pro-id{flex-direction:column;align-items:flex-start}}
 
 /* ---- pages légales, suppression de compte, consentement ---- */
 .legal-nav{margin-bottom:.4rem}
 .consent-row{align-items:flex-start;font-size:.82rem}
 .consent-row a{color:var(--accent);font-weight:700}
-.danger-zone{padding:1rem;border-radius: 16px;border:1px dashed color-mix(in srgb,#dc2626 55%,transparent);display:grid;gap:.6rem}
-.danger-zone .panel-section-title{color:#dc2626}
 
 /* événements saisonniers */
 .event-banner-wrap{display:grid;gap:12px;margin-bottom:16px}

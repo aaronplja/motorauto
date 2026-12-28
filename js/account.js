@@ -1,6 +1,6 @@
 /**
- * MOTORAUTO — compte : mot de passe oublié, vérification d'e-mail, page 404.
- * MOTORAUTO — suppression de compte (Mon garage → Réglages → Zone sensible).
+ * MOTORAUTO — compte : mot de passe oublié, page 404.
+ * MOTORAUTO — suppression de compte (Réglages › Compte et sécurité).
  * Appelle la Cloud Function « deleteAccount » (efface les données puis le compte de connexion), puis déconnecte et renvoie à l'accueil.
  */
 (function () {
@@ -26,25 +26,6 @@
     info.textContent = "Si un compte existe avec cette adresse, un e-mail pour choisir un nouveau mot de passe vient d'être envoyé. Pense à vérifier les courriers indésirables.";
     setTimeout(() => { btn.disabled = false; }, 30000);
   }
-  // ---- vérification d'e-mail : bandeau doux dans Réglages (jamais bloquant ; les comptes Google sont déjà vérifiés)
-  function needsVerify() {
-    const u = C && C.auth.currentUser;
-    return !!(u && !u.emailVerified && (u.providerData || []).some((p) => p.providerId === "password"));
-  }
-  function paintVerify() { const b = $("verify-banner"); if (b) b.hidden = !needsVerify(); }
-  async function resend() {
-    const u = C.auth.currentUser; if (!u) return;
-    const btn = $("verify-resend"); btn.disabled = true;
-    try { await u.sendEmailVerification(); C.toast("E-mail de vérification envoyé.", "ok"); }
-    catch (e) { C.toast(e && e.code === "auth/too-many-requests" ? "Trop de demandes, réessaie dans quelques minutes." : "Envoi impossible pour le moment.", "err"); }
-    setTimeout(() => { btn.disabled = false; }, 30000);
-  }
-  async function recheck() {
-    const u = C.auth.currentUser; if (!u) return;
-    try { await u.reload(); } catch (_) { /* ignoré */ }
-    paintVerify();
-    C.toast(needsVerify() ? "Adresse pas encore vérifiée." : "Adresse vérifiée, merci !", needsVerify() ? "err" : "ok");
-  }
   async function run() {
     if (busy) return; busy = true;
     const go = $("delete-go"), err = $("delete-error");
@@ -67,16 +48,12 @@
     C = Object.create(ctx);
     document.addEventListener("click", (e) => {
       if (e.target.closest("#forgot-password-btn")) { forgot(); return; }
-      if (e.target.closest("#verify-resend")) { resend(); return; }
-      if (e.target.closest("#verify-check")) { recheck(); return; }
       if (e.target.closest("#open-delete-account")) { open(); return; }
       if (e.target.closest("#close-delete-modal") || e.target.closest("#delete-cancel")) { C.closeModal($("delete-modal")); return; }
       if (e.target.closest("#delete-go")) run();
     });
-    document.addEventListener("ma:auth", paintVerify);
     document.addEventListener("ma:route", (e) => {
       const d = e.detail || {};
-      if (d.name === "settings") paintVerify();
       if (d.name === "notfound" && $("nf-path")) $("nf-path").textContent = String((d.params && d.params.path) || d.path || "").slice(0, 120);
     });
     document.addEventListener("input", (e) => { if (e.target && e.target.id === "delete-confirm") $("delete-go").disabled = busy || e.target.value.trim() !== word; });

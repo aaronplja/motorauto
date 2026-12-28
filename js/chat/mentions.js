@@ -90,7 +90,7 @@
   window.addEventListener("scroll", hidePeek, { passive: true });
 
   // ------------------------------------------------------------------ complétion automatique dans les champs de saisie
-  const FIELD = "#chat-input-message, .cmt-form input[type=text], #settings-bio, #ev-desc, #mc-desc, #mc-mods, #settings-mods, [data-mention-ok]";
+  const FIELD = "#chat-input-message, .cmt-form input[type=text], #ev-desc, #mc-desc, #mc-mods, [data-mention-ok]";
   let pop = null, ac = { el: null, start: 0, items: [], sel: 0 };
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const search = IDX.map((r) => ({ r, k: norm(r[1] + " " + r[0]) }));

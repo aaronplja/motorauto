@@ -8,7 +8,8 @@ for (let i = 0; i < 300; i++) { const v = Array.from({ length: 2 + (i % 3) }, ()
 ok(P.valid("Q ?", ["a", "b"]) && !P.valid("", ["a", "b"]) && !P.valid("Q ?", ["a", " "]) && !P.valid("Q ?", ["Oui", "oui"]), "question et deux réponses différentes obligatoires");
 const R = rd("firestore.rules");
 ok(/match \/post_votes\/\{vid\}[\s\S]{0,1100}allow update, delete: if false;/.test(R), "un vote est définitif");
-ok(/resource\.data\.type == 'poll' && resource\.data\.uid != request\.auth\.uid[\s\S]{0,120}request\.time < resource\.data\.data\.end/.test(R), "ni l'auteur, ni après la fin");
+ok(/resource\.data\.type == 'poll' && notMuted\(\)[\s\S]{0,60}request\.time < resource\.data\.data\.end/.test(R), "plus de vote après la fin");
+ok(!/'poll'[^\n]*resource\.data\.uid != request\.auth\.uid/.test(R) && !/if \(x\.own \|\|/.test(rd("js/social/polls.js")), "l'auteur peut répondre à son propre sondage");
 ok(/resource\.data\.type != 'poll'\s+&& request\.resource\.data\.diff/.test(R), "question non modifiable après publication");
 ok(/match \/votes\/\{uid\}/.test(R) && /pollStep\(storyVote\(sid\)/.test(R), "votes des stories");
 ok(/"post_votes"/.test(rd("functions/delete-account.js")), "votes effacés avec le compte");

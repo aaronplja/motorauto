@@ -18,8 +18,7 @@ html .ix-pill { padding: .2rem .7rem; border-color: transparent; color: var(--co
 #page-settings .tab-panel[data-tab="ambiance"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } #page-settings .tab-panel[data-tab="ambiance"] > * { margin-block: 0; } #page-settings .lang-box > :is(small, .lap-meta, p) { margin: .5rem 0 0; font-size: .88rem; line-height: 1.45; } #page-settings .set-acc + .set-acc { margin-top: .7rem; }
 #cc-root > * + * { margin-top: .9rem; } #cc-root > .sec-title { margin-top: 1.6rem; }
 @media (min-width: 900px) { html .theme-palette-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* interrupteurs : visibles aussi quand ils sont coupés */
-.set-sw { width: 54px; height: 32px; background: color-mix(in srgb, var(--color-ink) 28%, transparent); } .set-sw::after { width: 26px; height: 26px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); } .set-toggle input:checked + .set-sw::after { transform: translateX(22px); }
+/* interrupteurs : visibles aussi quand ils sont coupés */ .set-sw::after { width: 26px; height: 26px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 /* rangées de choix : une seule ligne, qui glisse au doigt, à la bonne largeur sur ordinateur */
 #leaderboard-modal .seg-switch { display: flex; flex-wrap: nowrap; justify-content: flex-start; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } #leaderboard-modal .seg-switch::-webkit-scrollbar { display: none; } #leaderboard-modal .seg-switch > .seg-btn { flex: none; min-height: 42px; white-space: nowrap; }
 /* listes et grilles vides */
@@ -52,4 +51,3 @@ html :is(.pe-layer, #report-sheet) { align-items: center; padding: calc(.8rem + 
 /* textes d'aide : écrits pour un fond sombre, ils disparaissaient sur les ambiances claires */
 html .tcg-hint:not(.tcg-overlay .tcg-hint, [role="dialog"] .tcg-hint) { color: var(--color-secondary); }
 html .form-modal .sticky-save { padding-bottom: .9rem; } /* offres du jour : le pack et la carte à la même largeur sur téléphone, à leur taille sur ordinateur */
- html[data-tone="dark"] .danger-zone .panel-section-title { color: #ff8a92; }

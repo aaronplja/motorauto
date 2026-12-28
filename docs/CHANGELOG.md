@@ -12,7 +12,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Commentaires : réponses, j'aime et mentions avec @. Les mentions marchent aussi dans les posts.
 - Ajoute des # dans tes posts : touche un mot, ou tape-le dans la recherche, pour voir tous les posts qui le contiennent.
 - Nouveau post « Sortie » : une date, une heure et un point sur une vraie carte, à ouvrir dans Google Maps, Waze ou Apple Plans. Tu choisis jusqu'à quand il reste affiché.
-- Nouveau post « Sondage » : 2 à 4 réponses, une durée de 1 h à 7 jours, et les pourcentages dès que tu as voté.
+- Nouveau post « Sondage » : 2 à 4 réponses, une durée de 1 h à 7 jours, et les pourcentages dès que tu as voté. Tu peux aussi répondre à ton propre sondage.
 - Commentaires avec photo ou GIF, sur les posts comme sur les fiches voiture.
 - « Nouveau post » refait : tous les types de posts en un coup d'œil.
 - Notifications refaites : non lues à part, rangées par jour, avec la photo de profil des pilotes.
@@ -99,7 +99,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Page « Cartes » refaite : ta collection, tes cristaux et tes doublons en un coup d'œil, puis tes plus belles cartes. Page « Plus » refaite aussi : tes albums en cours et chaque rareté.
 - Albums, raretés, vitrine, fusion et « Comprendre les cartes » refaits, chacun avec ses explications.
 - Défis communautaires refaits : le thème, les participations à voter et le palmarès.
-- Fin d'un pack : les cartes s'ouvrent en éventail, ou côte à côte si tu préfères (Réglages › Ambiance).
+- Fin d'un pack : les cartes s'ouvrent en éventail, ou côte à côte si tu préfères (Réglages › Apparence).
 - Boutique : la carte du jour obtenue s'affiche sur son bouton.
 - Les pastilles rouges des défis et des succès sont au bon endroit.
 - Boutique entièrement refaite : tes cristaux, ce qui est gratuit aujourd'hui, les offres, puis tous les packs à trier par thème ou par pays. Un pack s'ouvre d'abord dans une fenêtre, avec ce qu'il te restera.
@@ -107,7 +107,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Roue du jour redessinée, avec 8 cadres et 8 titres qu'elle seule peut donner, à la place des points de saison.
 - Recycler un doublon à la main rapporte moins de cristaux (de 1 à 35).
 - Cartes réorganisées : Fusion et Échanges côte à côte, le reste dans « Plus ».
-- Les mini-jeux s'appellent maintenant Entraînement.
+- Les mini-jeux s'appellent maintenant Entraînement : Devine la voiture, Duel, Quiz, Plus ou moins et Bataille.
 - Invitations et recherche de bataille dans une fenêtre au centre.
 - Cartes : toucher une carte ou recevoir la carte du jour ouvre une petite fenêtre au centre, plus le plein écran.
 - Histoire : une épreuve ne se relance plus toute seule.
@@ -124,6 +124,13 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Connexion et inscription en plein écran : nom de pilote, photo ou avatar, voiture, clair ou sombre.
 - Le catalogue reste ouvert à tous, sans compte.
 - L'e-mail de bon retour est désactivé, sauf si tu l'actives dans les réglages.
+
+## Réglages
+- Réglages entièrement refaits : une recherche, des pages courtes, et chaque interrupteur s'enregistre tout seul.
+- Le thème peut suivre ton appareil : clair le jour, sombre la nuit.
+- Notifications rangées par sujet, avec un bouton pour tout couper d'un coup.
+- Nouveau : la liste des pilotes bloqués, les appareils qui reçoivent tes notifications, et une remise à zéro de l'appareil.
+- Ton profil affiche ce qu'il te reste à compléter.
 
 ## Présentation
 - Toutes les fenêtres s'ouvrent au centre de l'écran, sur téléphone aussi, et leur croix reste sous la barre du haut.

@@ -17,7 +17,7 @@
     const f = G.FRAMES[id], av = (C.profile && C.profile.avatar) || "";
     return `<span class="ssn-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${C.avatarImg(av, "")}</span>`;
   }
-  /** où faire avancer le défi : le quiz et « Plus ou moins » n'ont pas de tuile dans Jeux */
+  /** où faire avancer le défi : les tuiles du quiz et de « Plus ou moins » sont dans Entraînement */
   const QGO = { packs: "#/jouer/boutique", quiz: "#/quiz", pm: "#/plusmoins" };
   function questHtml(sn) {
     const qs = G.questState(sn);

@@ -218,9 +218,7 @@
 .ribbon-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
 .ribbon-value { font-family: var(--font-display); font-weight: 900; font-size: 2.2rem; line-height: 1; color: var(--accent); }
 .ribbon-key { font-size: 0.78rem; color: var(--color-muted); font-weight: 600; }
-.settings-box { padding: 0.9rem 1rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
-.settings-box summary { cursor: pointer; font-weight: 800; min-height: 32px; display: flex; align-items: center; }
-.settings-box[open] summary { margin-bottom: 0.8rem; }
+
 .check-row { display: flex; align-items: flex-start; gap: 0.7rem; margin-top: 0.9rem; font-size: 0.9rem; color: var(--color-secondary); cursor: pointer; }
 .check-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
 .subtabs-bar { display: flex; gap: 0.4rem; border-bottom: 1px solid var(--stroke-line); }
@@ -248,16 +246,6 @@
 .telemetry-trash-btn:hover { background: color-mix(in srgb, #ef4444 20%, transparent); }
 
 /* thèmes */
-.theme-family-title { margin: 0.5rem 0 0.75rem; font-weight: 800; }
-.theme-family-title:not(:first-child) { margin-top: 1.75rem; }
-.theme-palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0.6rem; }
-.theme-tile { display: flex; align-items: center; gap: 0.8rem; min-height: 60px; padding: 0.7rem 0.9rem; text-align: left; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); transition: color .3s var(--ease-out), background-color .3s var(--ease-out), border-color .3s var(--ease-out), transform .3s var(--ease-out), opacity .3s var(--ease-out), box-shadow .3s var(--ease-out); }
-.theme-tile:hover { transform: translateY(-3px); border-color: var(--glow); }
-.theme-tile.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow-soft); }
-.swatch-circle { flex: none; width: 30px; height: 30px; border-radius: 50%; }
-.tile-meta { display: flex; flex-direction: column; min-width: 0; }
-.tile-title { font-weight: 800; font-size: 0.92rem; }
-.tile-sub { font-size: 0.75rem; color: var(--color-muted); }
 
 /* ------------------------------------------------------------ fiche véhicule */
 .vehicle-sheet { max-width: 1000px; padding: 0; }

@@ -15,11 +15,15 @@
   // ------------------------------------------------------------------ thème
   MA.THEMES = ["studio-creme", "studio-nuit", "neutre-clair", "neutre-sombre", "neon-noir", "neon-blanc"];   // pétrole clair / sombre, neutre (noir et blanc) clair / sombre, néon sur noir / sur blanc
   MA.NEON = { neon: ["violet", "bleu", "vert", "rouge"], halo: ["fort", "doux", "vivant"] };   // réglages des thèmes néon (css/themes/neon.css) ; le premier de chaque liste est celui de départ
+  /** « Suivre mon appareil » (ma_theme_auto) : même famille de thème, en clair ou en sombre selon le téléphone */
+  const DUO = [["studio-creme", "studio-nuit"], ["neutre-clair", "neutre-sombre"], ["neon-blanc", "neon-noir"]], sysDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const byDevice = (t) => { if (store.get("ma_theme_auto") !== "1" || !sysDark) return t; return (DUO.find((d) => d.indexOf(t) >= 0) || DUO[0])[sysDark.matches ? 1 : 0]; };
+  if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", () => { if (store.get("ma_theme_auto") === "1") MA.applyTheme(store.get("motorauto_theme")); });
   MA.applyTheme = function (theme) {
-    theme = MA.THEMES.indexOf(theme) >= 0 ? theme : "studio-creme";
-    const de = document.documentElement, neon = theme.indexOf("neon") === 0;
-    Object.keys(MA.NEON).forEach((k) => { const v = store.get("ma_" + k), x = MA.NEON[k].indexOf(v) >= 0 ? v : MA.NEON[k][0]; de.setAttribute("data-" + k, x); document.querySelectorAll("[data-set-" + k + "]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-set-" + k) === x))); });
-    de.setAttribute("data-theme", theme); document.querySelectorAll(".neon-set").forEach((x) => { x.hidden = !neon; });
+    theme = byDevice(MA.THEMES.indexOf(theme) >= 0 ? theme : "studio-creme");
+    const de = document.documentElement;
+    Object.keys(MA.NEON).forEach((k) => { const v = store.get("ma_" + k), x = MA.NEON[k].indexOf(v) >= 0 ? v : MA.NEON[k][0]; de.setAttribute("data-" + k, x); });
+    de.setAttribute("data-theme", theme);
     document.querySelectorAll("[data-set-theme]").forEach((t) => { const on = t.dataset.setTheme === theme; t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on)); });
     // application installée sur Android : la bande du bas prend la couleur écrite dans le manifeste, il y en a donc un par thème (créés par scripts/build.js)
     const mf = document.querySelector('link[rel="manifest"]'), url = "manifest" + (theme === "studio-creme" ? "" : "-" + theme) + ".webmanifest?v=petrole2"; if (mf && mf.getAttribute("href") !== url) mf.setAttribute("href", url);

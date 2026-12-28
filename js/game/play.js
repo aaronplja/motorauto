@@ -167,7 +167,9 @@
       </div>` : group === "minijeux" ? `<div class="hub-grid">
         ${artTile("devine", "#/quiz/devine", T("Devine la voiture"), T("Une voiture par jour."), "")}
         ${artTile("duel", "#/duel", "Duel", T("Course en duel."), "")}
-        ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "", 'data-battle-tile role="button"')}
+        ${artTile("quiz", "#/quiz", "Quiz", T("Dix questions autos."), "")}
+        ${artTile("plusmoins", "#/plusmoins", T("Plus ou moins"), T("Compare les fiches."), "")}
+        ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "hub-full", 'data-battle-tile role="button"')}
       </div>` : `<div class="hub-grid hub-grid-main">
         ${artTile("persos", "#/jouer/defis", T("Défis personnels"), T("Semaine et saison."), st.chalBadge)}
         ${artTile("commu", "#/jouer/communautaires", T("Défis communautaires"), T("Concours des pilotes."), "")}

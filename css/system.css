@@ -21,8 +21,7 @@
 /* ---- UI-04 : trois composants carte (grande surface, tuile, ligne) au lieu de 31 variantes */
 .guide-card, .gh-card, .gate-card, .mini-card { border-radius: var(--r-card); }
 .ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard { border-radius: var(--r-tile); }
-.stat-tile, .gh-tile, .theme-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .ribbon-card { border-radius: var(--r-row); }
-
+.stat-tile, .gh-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .ribbon-card { border-radius: var(--r-row); }
 
 /* ---- UI-14 : états vides lisibles (cadre pointillé) ; les messages d'erreur et de chargement restent discrets */
 .empty-note:not(.error):not(.small) { border: 1px dashed var(--stroke-line); background: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
@@ -80,8 +79,7 @@ button.is-busy::after { content: ""; display: inline-block; width: .95em; height
 .lap-share-btn { color: var(--color-secondary); }
 .lap-share-btn:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .telemetry-row .lap-share-btn { flex: none; }
-.sec-box { display: grid; gap: 1.1rem; }
-.sec-form { display: grid; gap: .6rem; }
+
 .ok-txt { color: #16a34a; }
 
 /* UI-206 / TECH-208 : la marge négative du hero (-70px) remontait toute la zone de pages au premier affichage (CLS 0,08).
@@ -106,8 +104,6 @@ img[id*="avatar"], .avatar-preview img { aspect-ratio: 1 / 1; }
 #ma-offline[hidden] { display: none; }
 
 /* ADD-205 : bandeau « Vérifie ton e-mail » (nouvel élément, sous l'en-tête) */
-.check-sub { padding-left: 1.6rem; }
-.check-sub[hidden] { display: none; }
 
 /* ADD-209 : « Mon année » */
 .ma-year-ov { position: fixed; inset: 0; z-index: var(--z-year); display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.55); }

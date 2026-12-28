@@ -4,13 +4,12 @@ const { fs, path, assert, jsFiles, read, ok } = require("./_helpers");
 
 // ---------- Lot 3 : fonctionnalités
 ok("sécurité du compte : mot de passe / e-mail avec ré-authentification (ADD-101)", () => {
-  const j = read("js/account-security.js"), h = read("index.src.html");
-  assert(/reauthenticateWithCredential/.test(j) && /updatePassword/.test(j) && /verifyBeforeUpdateEmail/.test(j));
-  assert(/id="security-pw"/.test(h) && /id="security-mail"/.test(h) && /account-security\.js/.test(h));
-  assert(h.indexOf('id="security-pw"') < h.indexOf('class="danger-zone'), "placé avant la zone sensible");
+  const j = read("js/settings-me.js");
+  assert(/reauthenticateWithCredential/.test(j) && /updatePassword/.test(j) && /verifyBeforeUpdateEmail/.test(j) && /"security-pw"/.test(j) && /"security-mail"/.test(j));
+  assert(j.indexOf('H.act("password"') < j.indexOf('H.act("delete"'), "placé avant la suppression du compte");
 });
 ok("export RGPD « Télécharger mes données » (ADD-102)", () => {
-  assert(/id="export-data-btn"/.test(read("index.src.html")) && /motorauto-mes-donnees\.json/.test(read("js/account-security.js")));
+  assert(/id: "export-data-btn"/.test(read("js/settings-me.js")) && /motorauto-mes-donnees\.json/.test(read("js/settings-me.js")));
 });
 ok("mode hors-ligne : service worker avec cache, sans intercepter Firebase (ADD-103)", () => {
   const s = read("firebase-messaging-sw.js");

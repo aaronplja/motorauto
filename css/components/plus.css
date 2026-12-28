@@ -247,8 +247,7 @@ html.eco .season-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .season-fx { display: none; } }
 .sw { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; font-size: .9rem; color: var(--color-ink); cursor: pointer; }
 .sw input { width: 20px; height: 20px; accent-color: var(--accent); }
-.season-admin { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--stroke-line); }
-.season-admin small { display: block; color: var(--color-muted); margin-bottom: .2rem; }
+
 /* mobile : le liseré de saison est supprimé (il se collait sous la barre d'état du téléphone) ; les particules suffisent */
 @media (max-width: 820px), (display-mode: standalone) { html[data-season]::before { display: none; } }
 /* accueil : « À la une » (nouveautés mises en avant) */

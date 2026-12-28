@@ -735,7 +735,7 @@ service cloud.firestore {
           && request.resource.data.nShares == resource.data.get('nShares', 0) + 1
           && !exists(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid))
           && existsAfter(/databases/$(database)/documents/post_shares/$(pid + '_' + request.auth.uid)))
-        || (resource.data.type == 'poll' && resource.data.uid != request.auth.uid && notMuted()
+        || (resource.data.type == 'poll' && notMuted()
           && request.time < resource.data.data.end && pollStep(postVote(pid), resource.data.data.o)));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
@@ -811,8 +811,8 @@ service cloud.firestore {
           && request.resource.data.poll.y is number && request.resource.data.poll.y >= 0 && request.resource.data.poll.y <= 100
           && pollOptions(request.resource.data.poll.o, 40)));
       // seul changement possible : un vote au sondage de la story
-      allow update: if signedIn() && notMuted() && 'poll' in resource.data && resource.data.uid != request.auth.uid && request.time < resource.data.expiresAt
-        && (resource.data.aud in ['all', 'moto'] || request.auth.uid in resource.data.to)
+      allow update: if signedIn() && notMuted() && 'poll' in resource.data && request.time < resource.data.expiresAt
+        && (resource.data.uid == request.auth.uid || resource.data.aud in ['all', 'moto'] || request.auth.uid in resource.data.to)
         && pollStep(storyVote(sid), resource.data.poll.o);
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       match /votes/{uid} {

@@ -24,7 +24,6 @@ html .tcg-overlay { background: radial-gradient(ellipse at 50% 20%, #12414e, #07
 html .cg-gauge.full i { background: var(--accent); }
 /* 9. profil, réglages */
 html .gh-alert { border-color: color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface)); }
-html #page-settings .settings-box { padding: 0; border: 0; background: none; box-shadow: none; }
 
 /* 10. nouveautés */
 .nw-list { display: grid; gap: .9rem; } html .nw-item { padding: 1.4rem 1.25rem; border-radius: 24px; } .nw-item > h3 { margin: .7rem 0 .9rem; font: 400 clamp(1.3rem, 6vw, 1.8rem)/1.18 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; text-wrap: balance; }
@@ -45,8 +44,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
 .ma-ghost, .ma-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }
 @keyframes maPop { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } } @keyframes maBeat { 40% { transform: scale(1.28); } }
 /* 13. derniers fonds beiges : même surface partout */
-html :is(.pv2-level, .sx-kpi, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
-html #page-settings .acc .theme-tile, html .ob .input-stack input { background: var(--bg-core); }
+html :is(.pv2-level, .sx-kpi, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }html .ob .input-stack input { background: var(--bg-core); }
 
 html #side-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); box-shadow: none; }
 html .hs-fire .st-flame .fl2 { transform: translate(1px, 13px) scale(.8); } html .hs-fire b { bottom: 18%; font-size: 1.12rem; letter-spacing: -.03em; }
