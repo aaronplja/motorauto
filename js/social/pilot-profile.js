@@ -105,10 +105,10 @@
   const MODES = [["count", "Cartes uniques"], ["value", "Valeur"], ["legend", "Prestige et +"]];
   async function renderCollectors() {
     const box = $("collectors-rank-list"), C = ctx(); if (!box || !C) return;
-    let bar = document.getElementById("collectors-modes");
-    if (!bar) { bar = document.createElement("div"); bar.id = "collectors-modes"; bar.className = "seg-switch"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Critère du classement"); box.parentNode.insertBefore(bar, box); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmode]"); if (!b) return; collMode = b.dataset.cmode; renderCollectors(); }); }
-    bar.innerHTML = MODES.map(([k, l]) => `<button type="button" role="tab" class="seg-btn${k === collMode ? " active" : ""}" data-cmode="${k}" aria-selected="${k === collMode}">${l}</button>`).join("");
-    box.innerHTML = `<li class="empty-note">Chargement…</li>`;
+    const bar = $("collectors-modes"), TT = (x) => (window.MAI18n ? window.MAI18n.t(x) : x);
+    if (!bar.onclick) bar.onclick = (e) => { const b = e.target.closest("[data-cmode]"); if (b) { collMode = b.dataset.cmode; renderCollectors(); } };
+    bar.innerHTML = MODES.map(([k, l]) => `<button type="button" role="tab" class="fx-chip${k === collMode ? " on" : ""}" data-cmode="${k}" aria-selected="${k === collMode}">${TT(l)}</button>`).join("");
+    if (!box.firstChild) box.innerHTML = '<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:220px"></i><i class="skel" style="height:64px"></i></div>';
     let rows = [], users = new Map();
     try {
       if (!collCache || Date.now() - collCache.at > 60000) {
@@ -122,17 +122,17 @@
         Object.keys(d.owned || {}).forEach((id) => { if (!(d.owned[id] > 0)) return; const car = window.MACards && window.MACards.cardObj(id); if (!car) return; const r = window.MACards.rarityOf(car); value += VAL[r] || 1; if (r === "legendary" || r === "shiny" || r === "mythic" || r === "special") rare++; });
         return { d, value, rare };
       });
-    } catch (e) { box.innerHTML = `<li class="empty-note error">Classement indisponible.</li>`; return; }
+    } catch (e) { box.innerHTML = `<div class="empty-note error">Classement indisponible.</div>`; return; }
     const key = { count: (r) => r.d.count || 0, value: (r) => r.value, legend: (r) => r.rare }[collMode];
     rows.sort((a, b) => key(b) - key(a) || (b.d.count || 0) - (a.d.count || 0));
     rows = rows.slice(0, 50);
     const total = Math.max(1, (C.cars || []).length);
-    box.innerHTML = rows.length ? rows.map((r, i) => {
+    const my = C.user ? rows.findIndex((r) => r.d.uid === C.user.uid) : -1;
+    $("collectors-hero").innerHTML = window.MA.rankHero({ small: my >= 0 ? "Ta place" : "Collectionneurs", big: my >= 0 ? my + 1 + `<i>/ ${rows.length}</i>` : String(rows.length), text: TT("Ouvre des packs, échange tes doublons et monte dans le classement."), art: "cartes", actions: `<a href="#/jouer/cartes">${TT("Mes cartes")}</a>` });
+    box.innerHTML = window.MA.rank(rows.map((r) => {
       const d = r.d, u = users.get(d.uid) || {}, pct = Math.round(((d.count || 0) / total) * 100);
-      const main = collMode === "value" ? `<b>${r.value}</b><small>points</small>` : collMode === "legend" ? `<b>${r.rare}</b><small>Prestige et +</small>` : `<b>${d.count || 0}</b><small>cartes</small>`;
-      const sub = `${pct} % de la collection${d.specials ? " · " + d.specials + " édition" + (d.specials > 1 ? "s" : "") + " spéciale" + (d.specials > 1 ? "s" : "") : ""}`;
-      return `<li><a class="rank-row" href="#/pilote/${encodeURIComponent(d.uid)}"><span class="rank-pos">${i + 1}</span>${C.avatarImg(u.avatar, "pilot-row-avatar")}<span class="rank-main"><b>${esc(u.username || "Pilote")}</b><small>${sub}</small></span><span class="rank-score">${main}</span></a></li>`;
-    }).join("") : `<li class="empty-note">Personne n'a encore de cartes : ouvre ton premier pack dans l'onglet Jouer.</li>`;
+      return { img: C.avatarImg(u.avatar, "rk-av"), name: esc(u.username || "Pilote"), sub: `${pct} % ${TT("de la collection")}`, val: collMode === "value" ? r.value : collMode === "legend" ? r.rare : d.count || 0, unit: collMode === "value" ? "points" : "cartes", attr: `href="#/pilote/${encodeURIComponent(d.uid)}"`, me: !!(C.user && d.uid === C.user.uid) };
+    }), { empty: "Personne n'a encore de cartes : ouvre ton premier pack dans l'onglet Jeux." });
   }
   if (window.Router) window.Router.register("leaderboard", { enter(params) { if (params.tab === "collection") renderCollectors(); } });
   window.MAPilot = { render, setTab, carac, renderCollectors };

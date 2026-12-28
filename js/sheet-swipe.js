@@ -1,11 +1,11 @@
 /**
- * MOTORAUTO — fiche voiture : on fait glisser le doigt à gauche / à droite pour passer d'un onglet à l'autre
- * (Aperçu · Moteurs · Circuit · Photos). Les barres défilantes (motorisations, galeries) et les champs ne déclenchent rien.
+ * MOTORAUTO — fiche voiture : on fait glisser le doigt à gauche / à droite pour passer d'une partie à l'autre
+ * (fiche voiture et page d'une marque). Les barres défilantes (motorisations, galeries) et les champs ne déclenchent rien.
  */
 (function () {
   "use strict";
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
-  const body = () => document.querySelector("#vehicle-detail-content .sheet-core-body.sheet-tabbed");
+  const body = () => document.querySelector(".page-on .pn");
   const blocked = (el) => !!(el && el.closest && el.closest(".phases-strip,.sheet-tabs,input,textarea,select,.community-gallery,.slides,.gallery-track,[data-no-swipe],.table-wrap,.stats-table"));
   function go(dir) {
     const b = body(); if (!b) return;

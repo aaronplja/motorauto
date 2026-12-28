@@ -363,7 +363,7 @@
       const recHead = Array.from(body.querySelectorAll(".sheet-section-head")).find((h) => /Photos de la communaut/.test(h.textContent));
       const zone = document.createElement("div");
       zone.className = "social-zone";
-      zone.innerHTML = `<div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div>`;
+      zone.innerHTML = `<div class="sheet-section-head" data-part="avis">Avis de la communauté</div><div class="social-mount"></div>`;
       if (recHead) recHead.before(zone); else body.appendChild(zone);
       mount(zone.querySelector(".social-mount"), "cat", car.id, { ownerUid: null, title: car.brand + " " + car.model, link: "index.html#/voiture/" + encodeURIComponent(car.id) });
     }
@@ -382,24 +382,21 @@
     if (!car) { root.innerHTML = `<div class="empty-note error">Cette voiture n'existe pas (ou plus).</div>`; return; }
     document.title = (car.name || "Voiture") + " | MOTORAUTO";
     const photos = (car.photos || []).filter((u) => C.safeUrl(u));
-    const meta = [car.year, car.engine, car.power ? car.power + " ch" : "", car.zero ? "0-100 : " + car.zero + " s" : "", car.speed ? "Vmax : " + car.speed + " km/h" : ""].filter(Boolean).map(esc).join(" · ");
+    const dec = (v) => String(v).replace(".", ","), facts = [["Année", car.year], ["Moteur", car.engine], ["Puissance", car.power && car.power + " ch"], ["0 à 100 km/h", car.zero && dec(car.zero) + " s"], ["Vitesse maxi", car.speed && car.speed + " km/h"]].filter((f) => f[1]);
     const mods = String(car.mods || "").split("\n").map((x) => x.trim()).filter(Boolean);
     root.innerHTML = `
-      <div class="fv fv-pilot"><div class="fv-side"><div class="fv-photo${photos.length > 1 ? " multi" : ""}"><div class="car-slides${photos.length > 1 ? "" : " single"}" ${photos.length > 1 ? "data-slides" : ""}>${(photos.length ? photos : [""]).map((u, i) => `<img src="${esc(C.safeUrl(u) || "")}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div>
-        ${photos.length > 1 ? `<button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : ""}</div></div>
-      <div class="fv-main"><header class="fv-head">
-        <p class="fv-brand"><span>Voiture de pilote</span></p>
-        <h2 class="fv-title">${esc(car.name || "Voiture")}</h2>
-        ${meta ? `<p class="fv-blurb">${meta}</p>` : ""}
-        ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
+      <div class="fv fv-pilot"><section class="fv-hero"><div class="fv-photo${photos.length > 1 ? " multi" : ""}"><div class="car-slides${photos.length > 1 ? "" : " single"}" ${photos.length > 1 ? "data-slides" : ""}>${(photos.length ? photos : [""]).map((u, i) => `<img src="${esc(C.safeUrl(u) || "")}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div>
+        ${photos.length > 1 ? `<button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : ""}</div>
+      <header class="fv-head">
         <button type="button" class="comm-owner" data-action="open-profile" data-uid="${esc(car.uid)}">${C.avatarImg(car.avatar, "pilot-row-avatar")}<span>${esc(car.pilot || "Pilote")}${C.MA.admins.tag(car.uid)}</span></button>
-        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pcar-story>Dans ma story</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">🛠 Modifier (admin)</button>` : ""}</div>
-      </div>
-      <div class="sheet-core-body">
-        ${mods.length ? `<div class="sheet-section-head">Modifications</div><ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-        <div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div>
-        <div class="car-history" data-car-history hidden><div class="sheet-section-head">Historique des modifications</div><ul class="mods-list car-history-list"></ul></div>
-      </div></div></div>`;
+        <h2 class="fv-title${String(car.name || "").length > 26 ? " long" : ""}">${esc(car.name || "Voiture")}</h2>
+        ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
+        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pcar-story>Dans ma story</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">Modifier (admin)</button>` : ""}</div>
+      </header></section>
+      <section class="fv-data">${facts.length ? `<dl class="en-k">${facts.map((f) => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl>` : ""}
+        ${mods.length ? `<div class="fv-box"><div class="sheet-section-head">Modifications</div><ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}
+        <div class="car-history fv-box" data-car-history hidden><div class="sheet-section-head">Historique des modifications</div><ul class="mods-list car-history-list"></ul></div></section>
+      <section class="fv-body"><div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div></section></div>`;
     C.db.collection("community_cars").doc(id).collection("history").orderBy("at", "desc").limit(8).get().then((hs) => {
       const box = root.querySelector("[data-car-history]"); if (!box || hs.empty) return;
       const fmt = (t) => { try { return (t && t.toDate ? t.toDate() : new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (_) { return ""; } };
@@ -418,25 +415,22 @@
   let topMode = "likes";
   function topEntries(mode) {
     const out = [];
-    if (mode !== "community") C.cars.forEach((c) => out.push({ kind: "cat", id: c.id, name: c.brand + " " + c.model, sub: c.years, href: "#/voiture/" + encodeURIComponent(c.id), s: carStats("cat", c.id) }));
+    if (mode !== "community") C.cars.forEach((c) => out.push({ kind: "cat", id: c.id, name: c.brand + " " + c.model, sub: c.years, img: c.image, href: "#/voiture/" + encodeURIComponent(c.id), s: carStats("cat", c.id) }));
     if (mode === "community" || mode === "likes" || mode === "rating") {
-      (window.MAApp.getCommunityCars() || []).forEach((c) => out.push({ kind: "com", id: c.id, name: c.name || "Voiture", sub: "par " + (c.pilot || "Pilote"), href: "#/voiture-pilote/" + encodeURIComponent(c.id), s: carStats("com", c.id) }));
+      (window.MAApp.getCommunityCars() || []).forEach((c) => out.push({ kind: "com", id: c.id, name: c.name || "Voiture", sub: "par " + (c.pilot || "Pilote"), img: (c.photos || [])[0], href: "#/voiture-pilote/" + encodeURIComponent(c.id), s: carStats("com", c.id) }));
     }
     const key2 = mode === "rating" ? (e) => [e.s.avg, e.s.votes] : (e) => [e.s.likes, e.s.avg];
     return out.filter((e) => (mode === "rating" ? e.s.votes > 0 : e.s.likes > 0 || mode === "community")).sort((a, b) => { const x = key2(a), y = key2(b); return y[0] - x[0] || y[1] - x[1]; });
   }
-  function rankRow(e, i) {
-    const esc = C.esc;
-    const score = topMode === "rating" ? `★ ${f1(e.s.avg)}<small>${e.s.votes} vote${e.s.votes > 1 ? "s" : ""}</small>` : `♥ ${e.s.likes}<small>${e.s.comments} 💬</small>`;
-    return `<li><a class="rank-row" href="${e.href}"><span class="rank-pos">${i + 1}</span><span class="rank-main"><b>${esc(e.name)}</b><small>${esc(e.sub)}${e.kind === "com" ? " · voiture de pilote" : ""}</small></span><span class="rank-score">${score}</span></a></li>`;
-  }
+  const TOPS = [["likes", "Les plus aimées"], ["rating", "Les mieux notées"], ["community", "Voitures de pilotes"]];
   async function renderTop() {
     const box = document.getElementById("top-cars-list");
     if (!box) return;
     await Promise.all([loadStats(), window.MAApp.loadCommunityOnce ? window.MAApp.loadCommunityOnce() : null]);
-    const list = topEntries(topMode).slice(0, 50);
-    box.innerHTML = list.length ? list.map(rankRow).join("") : `<li class="empty-note">Rien pour l'instant : like et note des voitures depuis leur fiche pour lancer le classement.</li>`;
-    document.querySelectorAll("[data-top-mode]").forEach((b) => { const on = b.dataset.topMode === topMode; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
+    const esc = C.esc, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), list = topEntries(topMode).slice(0, 50), n = topEntries("likes").reduce((s, e) => s + e.s.likes, 0);
+    document.getElementById("top-cars-hero").innerHTML = window.MA.rankHero({ small: "Mentions j'aime sur les voitures", big: n.toLocaleString("fr-FR"), text: T("Aime et note les voitures depuis leur fiche pour les faire monter."), art: "modeles" });
+    document.getElementById("top-cars-modes").innerHTML = TOPS.map(([k, l]) => `<button type="button" role="tab" class="fx-chip${k === topMode ? " on" : ""}" data-top-mode="${k}" aria-selected="${k === topMode}">${T(l)}</button>`).join("");
+    box.innerHTML = window.MA.rank(list.map((e) => ({ img: `<img class="rk-car" src="${esc(C.safeUrl(e.img) || window.MA.FALLBACK_CAR)}" alt="" loading="lazy" data-fallback="car">`, name: esc(e.name), sub: esc(e.sub), val: topMode === "rating" ? f1(e.s.avg) : String(e.s.likes), unit: topMode === "rating" ? "sur 5" : "j'aime", attr: `href="${e.href}"` })), { empty: "Rien pour l'instant : aime et note des voitures depuis leur fiche pour lancer le classement." });
   }
   async function renderHomeTop() {
     const box = document.getElementById("home-top-cars");

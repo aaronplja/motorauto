@@ -234,19 +234,14 @@
 .telemetry-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); transition: transform .3s var(--ease-out), border-color .2s; }
 .telemetry-row:hover { transform: translateX(4px); border-color: var(--glow); }
 .telemetry-row.clickable { cursor: pointer; }
-.lap-left, .lap-right, .pilot-row-left, .pilot-row-right { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
-.lap-info, .pilot-row-text { min-width: 0; }
+.pilot-row-left, .pilot-row-right { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.pilot-row-text { min-width: 0; }
 .lap-title { font-weight: 700; overflow-wrap: anywhere; }
-.lap-on { font-weight: 500; color: var(--color-secondary); }
+
 .lap-meta { font-size: 0.8rem; color: var(--color-muted); overflow-wrap: anywhere; }
 .lap-time { font-family: var(--font-tech); font-weight: 700; color: var(--accent); white-space: nowrap; }
 .lap-time.big { font-size: 1.15rem; }
-.leaderboard-rank { min-width: 2.6rem; font-family: var(--font-display); font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--color-muted); }
-#global-leaderboard-list .telemetry-row:nth-child(1) .leaderboard-rank { color: #facc15; text-shadow: 0 0 20px rgba(250,204,21,0.55); }
-#global-leaderboard-list .telemetry-row:nth-child(2) .leaderboard-rank { color: #cbd5e1; }
-#global-leaderboard-list .telemetry-row:nth-child(3) .leaderboard-rank { color: #d97706; }
-.pilot-link { font-weight: 800; cursor: pointer; }
-.pilot-link:hover { color: var(--accent); }
+
 .pilot-row-avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--stroke-line); }
 .pilot-row-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .see-profile { font-size: 0.8rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
@@ -495,14 +490,11 @@
 @media (max-width: 640px) { .cmp-grid { grid-template-columns: 76px repeat(var(--cols), minmax(120px, 1fr)); gap: 0.35rem; } .cmp-label { font-size: .75rem; } .cmp-name { font-size: 1.05rem; }  }
 
 /* ---------- filtres du classement ---------- */
-.lb-filters { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0.6rem; }
+
 .lb-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .lb-field > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-muted); }
 .lb-field .custom-select { width: 100%; min-width: 0; }
-.lap-chip { display: inline-block; margin-left: 0.25rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-secondary); background: var(--bg-surface); border: 1px solid var(--stroke-line); }
-.lap-chip.turbo { color: var(--accent); border-color: var(--glow); background: var(--glow-soft); }
-.leaderboard-rank.podium { font-size: 1.35rem; }
-@media (max-width: 640px) { .lb-filters { grid-template-columns: 1fr 1fr; } .lb-filters .lb-field:first-child { grid-column: 1 / -1; } }
+
 
 /* ---------- profil enrichi ---------- */
 .settings-sep { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed var(--stroke-line); font-weight: 800; font-size: 0.9rem; }
@@ -614,12 +606,10 @@
 .hint-line { font-size: 0.8rem; color: var(--color-muted); min-height: 1em; }
 /* ---- tag admin, bouton de grade ---- */
 .admin-tag { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 0.4rem; padding: 0.08rem 0.45rem; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-family: var(--font-tech); font-size: .75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.4; }
-.grade-btn { white-space: nowrap; border: 1px solid var(--stroke-line); background: transparent; color: var(--color-ink); border-radius: 8px; padding: 0.35rem 0.7rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-.grade-btn.on { border-color: var(--accent); color: var(--accent); }
+
 .mb-sm { margin-bottom: 0.9rem; }
 /* ---- voitures de la communauté ---- */
-.community-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
-.community-tools input { flex: 1 1 240px; min-width: 0; }
+
 .comm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
 .comm-car { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--stroke-line); border-radius: 16px; background: var(--bg-surface); overflow: hidden; }
 .comm-thumb { flex: none; }
@@ -633,12 +623,6 @@
 #pub-profile-cars { margin-top: 1rem; }
 #my-cars-list { margin-top: 0.8rem; }
 /* registre des pilotes : la ligne se replie proprement sur petit écran */
-#pilots-registry-list .telemetry-row { flex-wrap: wrap; }
-#pilots-registry-list .pilot-row-left { flex: 1 1 150px; }
-#pilots-registry-list .pilot-row-text { min-width: 0; }
-#pilots-registry-list .pilot-row-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.5; }
-#pilots-registry-list .pilot-row-right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
-@media (max-width: 480px) { #pilots-registry-list .see-profile { display: none; } }
 
 /* ---- menu « Communauté » (style réseau social) ---- */
 @media (min-width: 1000px) { #hub-modal { display: none !important; } }

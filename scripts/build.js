@@ -51,6 +51,7 @@ const LAZY = {
   admin: ["js/admin/bo-core.js", "js/admin/bo-inbox.js", "js/admin/bo-pilots.js", "js/admin/bo-cars.js", "js/admin/bo-game.js", "js/admin/bo-site.js", "js/admin/bo-home.js", "js/admin/admin-steps.js"],
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
+  marques: ["js/marques/mag-1.js", "js/marques/mag-2.js"],
   story: ["js/social/story-maker.js"],
   map: ["js/vendor/leaflet.js", "js/social/outing-map.js"],
   chat: ["store", "view", "list", "room", "write", "main"].map((n) => "js/chat/tk-" + n + ".js")

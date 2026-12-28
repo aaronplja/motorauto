@@ -21,11 +21,11 @@
 .badge-tile.off { opacity: .5; filter: grayscale(1); }
 .badge-tile.on.silver { border-color: #94a3b8; } .badge-tile.on.gold { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 10%, var(--bg-surface)); }
 .badge-tile.on.bronze { border-color: #b45309; }
-.pilots-rank .rank-row, .mini-row { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border-radius: 12px; text-decoration: none; color: inherit; background: var(--bg-surface); border: 1px solid var(--stroke-line, transparent); margin-bottom: .45rem; }
-.rank-pos, .mini-rank { width: 1.8rem; font-weight: 800; text-align: center; color: var(--accent); }
+.mini-row { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border-radius: 12px; text-decoration: none; color: inherit; background: var(--bg-surface); border: 1px solid var(--stroke-line, transparent); margin-bottom: .45rem; }
+.mini-rank { width: 1.8rem; font-weight: 800; text-align: center; color: var(--accent); }
 .rank-main, .mini-main { flex: 1; min-width: 0; display: grid; } .rank-main small, .mini-main small { color: var(--color-muted); }
 .rank-score { text-align: right; font-weight: 800; display: grid; } .rank-score small { font-weight: 400; color: var(--color-muted); font-size: .75rem; }
-.pilots-rank { list-style: none; padding: 0; margin: 0; }
+
 .pilot-row-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 /* réactions */
 .react-row { display: flex; gap: .4rem; flex-wrap: wrap; margin: .5rem 0; }
@@ -142,7 +142,6 @@
 .circ-edit { margin: 1rem 0; } .paste-import { margin: .8rem 0; } .paste-import textarea { width: 100%; margin: .5rem 0; padding: .6rem; border-radius: 12px; border: 1px solid var(--stroke-line, rgba(255,255,255,.15)); background: var(--bg-surface); color: inherit; font: .8rem monospace; }
 
 /* Clubs : annonces et règles */
-
 
 .cmp-share { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 .8rem; }
 

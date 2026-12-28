@@ -308,7 +308,7 @@ audi-rs-e-tron-gt|A|2,4,3|D|Batterie et freins vite sollicités ; masse très é
     const t = car && car.track; if (!t || !VERDICTS[t.verdict]) return "";
     const v = VERDICTS[t.verdict], race = t.verdict === "race";
     const rows = race ? "" : `<div class="track-rates"><div><span>Chauffe</span>${stars(t.heat)}</div><div><span>Freins</span>${stars(t.brakes)}</div><div><span>Transmission</span>${stars(t.trans)}</div></div>`;
-    return `<div class="sheet-section-head">Sur circuit</div>
+    return `<div class="sheet-section-head" data-part="moteurs">Sur circuit</div>
       <section class="track-box verdict-${esc(t.verdict)}">
         <div class="track-head"><span class="track-badge">${esc(v[0])}</span>${race ? "" : `<span class="track-score"><b>${overall(t).toString().replace(".", ",")}</b>/5 fiabilité piste</span>`}</div>
         <p class="track-sub">${esc(v[1])}</p>${rows}

@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=a697439dd3"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
+  <script defer src="js/bundle1.min.js?v=ffc7ad747a"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=3f57e3c323"></script>
+  <script defer src="js/bundle3.min.js?v=984fea1d7a"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=8e318b4c6b">
+  <link rel="stylesheet" href="css/bundle.min.css?v=f4ee9590c7">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -156,21 +156,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/chat" data-back="#/chat" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Communauté</h1></header>
     <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-apercu"></div></section>
-    <section class="tab-panel" data-tab="voitures" hidden>
-      <div class="community-tools">
-        <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="community-search" placeholder="Rechercher une voiture, un moteur, un pilote…" aria-label="Rechercher une voiture de la communauté"></label>
-        <span class="lap-meta" id="community-count" aria-live="polite"></span>
-        <button type="button" class="cta-btn fill-btn compact-btn" data-action="mycar-new">+ Ajouter ma voiture</button>
-      </div>
-      <div class="comm-grid" id="community-grid"></div>
-    </section>
-    <section class="tab-panel" data-tab="pilotes" hidden>
-      <div class="community-tools">
-        <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="pilots-search" placeholder="Rechercher un pilote…" aria-label="Rechercher un pilote"></label>
-        <span class="lap-meta" id="pilots-count" aria-live="polite"></span>
-      </div>
-      <div class="telemetry-stack" id="pilots-registry-list"></div>
-    </section>
+    <section class="tab-panel rk" data-tab="voitures" hidden><div id="community-hero"></div><div id="community-fx"></div><div class="en-g gr-g" id="community-grid"></div></section>
+    <section class="tab-panel rk" data-tab="pilotes" hidden><div id="pilots-hero"></div><div id="pilots-fx"></div><div class="mb-g" id="pilots-registry-list"></div></section>
   </div>
 </div>
 
@@ -269,61 +256,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Classement</h1></header>
     <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-classements"></div></section>
-    <section class="tab-panel" data-tab="chronos" hidden>
-      <div class="lb-filters">
-          <label class="lb-field"><span>Circuit</span><select id="leaderboard-track-select" class="custom-select" aria-label="Choisir un circuit"></select></label>
-          <label class="lb-field"><span>Catégorie</span>
-            <select id="leaderboard-cat-select" class="custom-select" aria-label="Filtrer par catégorie">
-              <option value="all">Toutes</option>
-              <optgroup label="Transmission">
-                <option value="traction">Traction</option>
-                <option value="propulsion">Propulsion</option>
-                <option value="4x4">4x4</option>
-              </optgroup>
-              <optgroup label="Moteur">
-                <option value="turbo">Turbo / compressé</option>
-                <option value="atmo">Atmosphérique</option>
-              </optgroup>
-              <optgroup label="Carrosserie">
-                <option value="berline">Berline</option>
-                <option value="coupé">Coupé &amp; Sport</option>
-                <option value="break">Break</option>
-                <option value="supercar">Supercar</option>
-                <option value="le mans">Le Mans</option>
-              </optgroup>
-            </select>
-          </label>
-          <label class="lb-field"><span>Période</span>
-            <select id="leaderboard-period-select" class="custom-select" aria-label="Filtrer par période">
-              <option value="all">Depuis toujours</option>
-              <option value="365">12 derniers mois</option>
-              <option value="30">30 derniers jours</option>
-              <option value="7">7 derniers jours</option>
-            </select>
-          </label>
-        </div>
-      <div class="telemetry-stack" id="global-leaderboard-list"></div>
-    </section>
-    <section class="tab-panel" data-tab="circuits" hidden>
-      <div class="community-tools"><label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="circuits-search" placeholder="Rechercher un circuit…" aria-label="Rechercher un circuit"></label><span class="lap-meta" id="circuits-count"></span></div>
-      <div class="circuits-grid" id="circuits-list"></div>
-    </section>
-    <section class="tab-panel" data-tab="voitures" hidden>
-      <div class="seg-switch" role="tablist" aria-label="Critère">
-        <button type="button" role="tab" class="seg-btn active" data-top-mode="likes"><span class="mi-w"><i class="mi mi-heart_c" data-e="♥" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.2C7 16.8 3.5 13.5 3.5 9.4A4.4 4.4 0 0 1 12 7.8a4.4 4.4 0 0 1 8.5 1.6c0 4.1-3.5 7.4-8.5 10.8z" fill="currentColor" fill-opacity=".16"/></svg><b class="mi-t">♥</b></i> Les plus aimées</span></button>
-        <button type="button" role="tab" class="seg-btn" data-top-mode="rating"><span class="mi-w"><i class="mi mi-star_c" data-e="★" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.6l2.3 4.7c.15.3.4.5.75.55l5.2.75-3.8 3.7c-.25.23-.35.56-.3.9l.9 5.15-4.6-2.45a1 1 0 0 0-.9 0L6.95 19.35l.9-5.15a1 1 0 0 0-.3-.9l-3.8-3.7 5.2-.75a1 1 0 0 0 .75-.55z" fill="currentColor" fill-opacity=".16"/></svg><b class="mi-t">★</b></i> Les mieux notées</span></button>
-        <button type="button" role="tab" class="seg-btn" data-top-mode="community"><span class="mi-w"><i class="mi mi-car" data-e="🚗" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 16.5v-3.3c0-.8.5-1.4 1.2-1.7l1.7-.6 1.7-3.1c.3-.6.9-.9 1.5-.9h4.8c.6 0 1.2.3 1.5.9l1.7 3.1 1.7.6c.7.3 1.2.9 1.2 1.7v3.3z" fill="currentColor" fill-opacity=".16"/><path d="M5.4 16.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0zM14.4 16.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z" fill="currentColor" stroke="none"/><path d="M6.8 11h10.4M12 7v4"/></svg><b class="mi-t">🚗</b></i> Voitures de pilotes</span></button>
-      </div>
-      <ol class="top-list" id="top-cars-list"></ol>
-    </section>
-    <section class="tab-panel" data-tab="pilotes" hidden>
-      <p class="lap-meta">Les pilotes les plus actifs : chronos, commentaires, voitures, événements et connexions rapportent des points.</p>
-      <ol class="top-list pilots-rank" id="pilots-rank-list"></ol>
-    </section>
-    <section class="tab-panel" data-tab="collection" hidden>
-      <p class="lap-meta">Les plus grandes collections de cartes MOTORAUTO : ouvre des packs, échange tes doublons et monte dans le classement.</p>
-      <ol class="top-list pilots-rank" id="collectors-rank-list"></ol>
-    </section>
+    <section class="tab-panel rk" data-tab="chronos" hidden><div id="lb-hero"></div><div id="lb-fx"></div><div id="global-leaderboard-list"></div></section>
+    <section class="tab-panel rk" data-tab="circuits" hidden><div id="circuits-hero"></div><div id="circuits-fx"></div><div id="circuits-list"></div></section>
+    <section class="tab-panel rk" data-tab="voitures" hidden><div id="top-cars-hero"></div><div class="fx-quick" id="top-cars-modes" role="tablist" aria-label="Critère"></div><div id="top-cars-list"></div></section>
+    <section class="tab-panel rk" data-tab="pilotes" hidden><div id="pilots-rank-hero"></div><div id="pilots-rank-list"></div></section>
+    <section class="tab-panel rk" data-tab="collection" hidden><div id="collectors-hero"></div><div class="fx-quick" id="collectors-modes" role="tablist" aria-label="Critère du classement"></div><div id="collectors-rank-list"></div></section>
   </div>
 </div>
 
@@ -663,9 +600,15 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </div>
 
+  <div class="page page-layer" id="page-brands" data-page="brands">
+  <div class="stage-shell page-wrap">
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Magazine des marques</h1></header>
+    <div id="brands-root"></div>
+  </div>
+  </div>
   <div class="page page-layer" id="page-brand" data-page="brand">
   <div class="stage-shell page-wrap">
-    <header class="page-head hd"><a class="hd-back" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Marque</p></header>
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue/marques" data-back="#/catalogue/marques" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title">Marque</p></header>
     <div id="brand-root"></div>
   </div>
   </div>

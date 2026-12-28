@@ -69,7 +69,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .comm-card:where(:not(.app-header *, .dock *)),
 .panel:where(:not(.app-header *, .dock *)),
 .stat-card:where(:not(.app-header *, .dock *)),
-.dash-card:where(:not(.app-header *, .dock *)),
 .hub-card:where(:not(.app-header *, .dock *)),
 .pilot-row:where(:not(.app-header *, .dock *)),
 .event-card:where(:not(.app-header *, .dock *)),
@@ -170,12 +169,6 @@ h4:where(:not(.app-header *, .dock *)) { text-transform: none !important; }
 #page-main, .modal-layer { font-family: var(--font-sans); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
 
 /* Liste des pilotes : même carte que la liste du fil */
-#pilots-registry-list { display: flex; flex-direction: column; gap: .55rem; }
-#pilots-registry-list .telemetry-row { display: flex; align-items: center; gap: .8rem; padding: .75rem .9rem; margin: 0; border-radius: var(--corner-md); border: 1px solid var(--st-line); background: var(--bg-surface); box-shadow: var(--st-shadow); color: inherit; min-width: 0; transition: transform .3s var(--st-ease), box-shadow .3s, border-color .3s; }
-#pilots-registry-list .telemetry-row:hover { transform: translateY(-1px); border-color: var(--st-line-2); box-shadow: var(--st-shadow-up); }
-#pilots-registry-list .pilot-row-avatar { width: 40px; height: 40px; border: 0; }
-#pilots-registry-list .pilot-row-name { font-weight: 800; }
-#pilots-registry-list .see-profile { font-size: .78rem; font-weight: 700; color: var(--color-secondary); }
 
 /* Accueil : même agencement qu'avant (texte à gauche, compteur à droite), seulement le style change */
 .hero-heroic-sub { margin: 1.1rem 0 1.6rem; }

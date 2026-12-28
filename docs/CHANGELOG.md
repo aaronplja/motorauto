@@ -2,7 +2,7 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-27 — Le nouveau MOTORAUTO est là
+## 2026-12-28 — Le nouveau MOTORAUTO est là
 
 Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.
 
@@ -32,6 +32,8 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Les bulles défilent d'un bord à l'autre de l'écran.
 
 ## Catalogue
+- Nouveau « Magazine des marques » : un numéro pour chacune des 87 marques, avec son histoire, son palmarès, ses records, ses coups durs et ses problèmes connus.
+- Fiches voiture refaites : la photo, les chiffres, puis chaque partie en un toucher ou en glissant le doigt.
 - Fiches voiture entièrement refaites : photo en grand, chiffres clés, moteurs et rivales bien rangés, avec le logo de la marque, sur téléphone, tablette et ordinateur.
 - Recherche plus fine : « porsche gt3 », « 911gt3 », « golf 7 » ou un mot mal écrit trouvent la bonne voiture, la plus proche en premier.
 - Catalogues des voitures et des magazines au nouveau style, avec un bouton pour ouvrir une voiture au hasard.
@@ -76,6 +78,8 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Le grand bouton du profil (pack, roue, défis) garde toujours la bonne forme.
 
 ## Clubs
+- Classements refaits : podium, ta place en tête de page et choix du circuit avec recherche.
+- Membres et garages refaits, en tuiles et avec les mêmes filtres que le reste du site.
 - Pages des clubs refaites : photo de profil, bannière, description et règles à personnaliser, avec l'équipe, le fil et le classement.
 - Créer un club se fait dans une fenêtre, en quelques secondes.
 

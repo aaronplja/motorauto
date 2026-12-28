@@ -175,15 +175,17 @@
   async function renderRanking() {
     const box = document.getElementById("pilots-rank-list");
     if (!box) return;
-    box.innerHTML = `<li class="empty-note">Chargement…</li>`;
+    box.innerHTML = '<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:220px"></i><i class="skel" style="height:64px"></i></div>';
     let data;
-    try { data = await loadAll(true); } catch (e) { box.innerHTML = `<li class="empty-note error">Classement indisponible.</li>`; return; }
+    try { data = await loadAll(true); } catch (e) { box.innerHTML = `<div class="empty-note error">Classement indisponible.</div>`; return; }
     const rows = Array.from(data.map.values()).filter((s) => s.xp > 0 && data.users.has(s.uid)).sort((a, b) => b.xp - a.xp).slice(0, 50);
     if (C.user && window.MACosm) { const mi = rows.findIndex((s) => s.uid === C.user.uid); if (mi >= 0 && mi < 3) window.MACosm.noteTop(C.user.uid, mi + 1); }
-    box.innerHTML = rows.length ? rows.map((s, i) => {
+    const mine = C.user ? rows.findIndex((s) => s.uid === C.user.uid) : -1, TT = (x) => (window.MAI18n ? window.MAI18n.t(x) : x);
+    document.getElementById("pilots-rank-hero").innerHTML = window.MA.rankHero({ small: mine >= 0 ? "Ta place" : "Pilotes classés", big: mine >= 0 ? mine + 1 + `<i>/ ${rows.length}</i>` : String(rows.length), text: TT("Chronos, commentaires, voitures et connexions rapportent des points."), art: "pilotes" });
+    box.innerHTML = window.MA.rank(rows.map((s) => {
       const u = data.users.get(s.uid) || {}, L = levelOf(s.xp).level;
-      return `<li><a class="rank-row" href="#/pilote/${encodeURIComponent(s.uid)}"><span class="rank-pos">${i + 1}</span>${C.avatarImg(u.avatar, "pilot-row-avatar")}<span class="rank-main"><b>${C.esc(u.username || "Pilote")}${C.MA.admins ? C.MA.admins.tag(s.uid) : ""}</b><small>Niv. ${L.n} ${C.esc(L.name)} · ${s.badges.length} badge${s.badges.length > 1 ? "s" : ""}${s.days ? " · 🔥 " + s.days + " j" : ""}</small></span><span class="rank-score">${nf(s.xp)}<small>XP</small></span></a></li>`;
-    }).join("") : `<li class="empty-note">Pas encore de pilote actif : poste un chrono, un commentaire ou une voiture pour apparaître ici.</li>`;
+      return { img: C.avatarImg(u.avatar, "rk-av"), name: C.esc(u.username || "Pilote") + (C.MA.admins ? C.MA.admins.tag(s.uid) : ""), sub: `${TT("Niveau")} ${L.n} · ${s.badges.length} ${TT(s.badges.length > 1 ? "badges" : "badge")}`, val: nf(s.xp), unit: "XP", attr: `href="#/pilote/${encodeURIComponent(s.uid)}"`, me: !!(C.user && s.uid === C.user.uid) };
+    }), { empty: "Pas encore de pilote actif : poste un chrono, un commentaire ou une voiture pour apparaître ici." });
   }
   async function renderHomeRank() {
     const box = document.getElementById("home-active-pilots");

@@ -99,8 +99,8 @@ html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
 .seg-btn.active { background: var(--fl-pill) !important; border-color: var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); color: var(--accent) !important; }
 
 /* ---------- 4. champs de recherche et listes déroulantes : pilules de verre ---------- */
-input[type="search"], select, .combo-input, .custom-select { background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); }
-input[type="search"]:focus, select:focus, .combo-input:focus { border-color: var(--accent) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 3px var(--glow-soft); }
+input[type="search"], select, .custom-select { background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); }
+input[type="search"]:focus, select:focus { border-color: var(--accent) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 3px var(--glow-soft); }
 .spot-field { box-shadow: var(--fl-shadow) !important; }
 
 /* ---------- repli / accessibilité ---------- */

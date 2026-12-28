@@ -20,8 +20,8 @@
 
 /* ---- UI-04 : trois composants carte (grande surface, tuile, ligne) au lieu de 31 variantes */
 .contact-card, .guide-card, .gh-card, .gate-card, .mini-card { border-radius: var(--r-card); }
-.ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard, .dash-card { border-radius: var(--r-tile); }
-.stat-tile, .gh-tile, .theme-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .circuit-card, .ribbon-card { border-radius: var(--r-row); }
+.ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard { border-radius: var(--r-tile); }
+.stat-tile, .gh-tile, .theme-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .ribbon-card { border-radius: var(--r-row); }
 
 /* ---- UI-08 : « Pack du jour » flottant : rond et compact sur téléphone, jamais sur un formulaire (voir fab-pack.js) */
 @media (max-width: 899px) {

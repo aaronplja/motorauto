@@ -446,42 +446,42 @@
     const row = (l, attr) => `<button type="button" class="fv-more-b" ${attr} data-id="${esc(car.id)}">${l}</button>`;
     const chips = [car.category].concat(carGenres(car).map((k) => GENRE_NAMES[k])).filter(Boolean).map((c) => `<span class="fv-chip">${esc(c)}</span>`).join("") + (window.MATrack && car.drives.length ? window.MATrack.driveChips(car) : "");
     $("vehicle-detail-content").innerHTML = `<div class="fv">
-      <div class="fv-side">
+      <section class="fv-hero">
         <div class="fv-photo${many ? " multi" : ""}">${slidesHtml(car, false)}</div>
         ${car.imageCredit ? `<p class="img-credit">${esc(car.imageCredit)}</p>` : ""}
-      </div>
-      <div class="fv-main">
         <header class="fv-head">
           <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" data-brand="${esc(car.brand)}" title="Toutes les ${esc(car.brand)} du catalogue"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i>${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
           <h2 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h2>
           ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
           <div class="fv-chips">${chips}</div>
-        </header>
         <div class="fv-acts">
           ${act("star", fvFav(fav), `id="sheet-fav-btn" data-action="sheet-fav" data-id="${esc(car.id)}" aria-pressed="${fav}"`, fav)}
           ${act("cmp", fvCmp(inCmp), `id="sheet-compare-btn" data-action="toggle-compare" data-id="${esc(car.id)}" aria-pressed="${inCmp}"`, inCmp)}
           ${act("share", "Partager", `data-sheet-share data-id="${esc(car.id)}"`)}
           ${act("bell", "Suivre", `data-follow="car" data-val="${esc(car.id)}" aria-pressed="false"`)}
-        </div>
+        </div></header>
+      </section>
+      <section class="fv-data">
         <div class="fv-nums" aria-label="Chiffres clés">
           ${num(s.power, "ch", "puissance maxi", fvLog(s.power))}${num(s.speed, "km/h", "vitesse maxi", pct(s.speed, SCALE.speed))}${num(s.zero, "s", "0 à 100 km/h", s.zero ? pct(Math.max(0.5, 16 - s.zero), 14) : 0)}
         </div>
         ${specsHtml(car, engs.length)}
         ${car.approx ? `<p class="fv-approx">Chiffres de référence arrondis (indicatifs) : ils varient selon l'année, le marché et le règlement.</p>` : ""}
         ${window.MACards && window.MACards.sheetBadge ? window.MACards.sheetBadge(car) : ""}
-        <div class="sheet-core-body">
-          ${car.history ? `<div class="sheet-section-head">Histoire</div><div class="history-prose">${car.history.split(/\n{2,}|\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
-          <div class="sheet-section-head">Motorisations</div>
+      </section>
+        <div class="sheet-core-body fv-body">
+          ${car.history ? `<div class="sheet-section-head" data-part="histoire">Histoire</div><div class="history-prose">${car.history.split(/\n{2,}|\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+          <div class="sheet-section-head" data-part="moteurs">Motorisations</div>
           ${car.phases.length > 1 ? `<div class="fv-phases" role="group" aria-label="Versions">${car.phases.map((p, idx) => `<button type="button" class="phase-pill-btn ${idx === 0 ? "active" : ""}" data-action="switch-phase" data-car="${esc(car.id)}" data-idx="${idx}" aria-pressed="${idx === 0}">${esc(p.phaseName)}</button>`).join("")}</div>` : ""}
           <div id="active-phase-container">${renderPhaseDetails(car.phases[0])}</div>
           ${window.MATrack ? window.MATrack.trackHtml(car) : ""}
-          ${car.records.length ? `<div class="sheet-section-head">Palmarès &amp; records</div>
+          ${car.records.length ? `<div class="sheet-section-head" data-part="palmares">Palmarès &amp; records</div>
           <dl class="fv-recs">${car.records.map((r) => `<div><dt>${esc(r.type)}</dt><dd>${esc(r.description)}</dd></div>`).join("")}</dl>` : ""}
-          ${car.anecdotes.length ? `<div class="sheet-section-head">Anecdotes</div><div class="fv-notes">${car.anecdotes.map((a) => `<div>${a.title ? `<b>${esc(a.title)}</b>` : ""}<p>${esc(a.text)}</p></div>`).join("")}</div>` : ""}
-          <div class="fp-zone" hidden></div>
-          <div class="sheet-section-head">Photos de la communauté</div>
+          ${car.anecdotes.length ? `<div class="sheet-section-head" data-part="histoire">Anecdotes</div><div class="fv-notes">${car.anecdotes.map((a) => `<div>${a.title ? `<b>${esc(a.title)}</b>` : ""}<p>${esc(a.text)}</p></div>`).join("")}</div>` : ""}
+          <div class="fp-zone" data-part="rivales" hidden></div>
+          <div class="sheet-section-head" data-part="photos">Photos de la communauté</div>
           <div class="community-gallery" id="community-gallery"><div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i></div></div>
-          <div class="sheet-section-head">Enregistrer un chrono</div>
+          <div class="sheet-section-head" data-part="chrono">Enregistrer un chrono</div>
           <div class="fv-lap">
             <div class="input-stack"><label for="telemetry-track">Circuit</label><input type="text" id="telemetry-track" maxlength="60" list="circuit-names" autocomplete="off" placeholder="Rechercher ou saisir un circuit"></div>
             <div class="input-stack"><label for="telemetry-time">Chrono (M:SS.cc)</label><input type="text" id="telemetry-time" maxlength="10" inputmode="decimal" placeholder="Ex : 7:44.88"></div>
@@ -489,7 +489,7 @@
             <div class="form-feedback error-txt" id="telemetry-error" role="alert"></div>
             <button type="button" class="cta-btn fill-btn w-100" data-action="submit-telemetry" data-id="${esc(car.id)}">Envoyer le chrono</button>
           </div>
-          <div class="sheet-section-head">Plus d'actions</div>
+          <div class="sheet-section-head" data-part="plus">Plus d'actions</div>
           <div class="fv-more">
             ${row("Copier le lien", 'data-action="share-car"')}${row("Envoyer dans le chat", 'data-action="share-car-chat"')}${row("Dans ma story", 'data-story-car="' + esc(car.id) + '"')}
             <button type="button" class="fv-more-b" data-follow="brand" data-val="" aria-pressed="false">Suivre la marque</button>
@@ -499,7 +499,7 @@
             ${isAdmin ? row("Ajouter une photo", 'data-action="quick-photo"') + row("Ajouter une photo par lien", 'data-action="quick-photo-url"') : ""}
           </div>
         </div>
-      </div></div>`;
+      </div>`;
     loadCommunityPhotos(car.id);
     document.dispatchEvent(new CustomEvent("ma:car-rendered", { detail: { car } }));
   }
@@ -1020,7 +1020,7 @@
     list.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
     try {
       await fetchAllLaps(true);
-      refreshLeaderboard();
+      renderLeaderboard();
     } catch (err) {
       console.error("Erreur classement :", err);
       list.innerHTML = `<div class="empty-note error">Impossible de charger le classement mondial.</div>`;
@@ -1039,83 +1039,51 @@
   }
   function lapTimeMs(l) { return l.createdAt && l.createdAt.toMillis ? l.createdAt.toMillis() : (typeof l.createdAt === "number" ? l.createdAt : 0); }
 
+  // filtres du classement des chronos ; track vide = le circuit qui a le plus de chronos
+  const lb = { track: "", cat: "all", days: "all" }; let lbFx = null, lbCount = 0;
+  const lbTracks = () => {   // circuits qui ont au moins un chrono avec ces filtres, du plus au moins disputé
+    const m = new Map();
+    filteredLaps().forEach((l) => { const k = lapKey(l); if (!k) return; const e = m.get(k) || { key: k, name: displayTrack(l.track, k), n: 0 }; e.n++; m.set(k, e); });
+    return Array.from(m.values()).sort((x, y) => y.n - x.n || COLL.compare(x.name, y.name));
+  };
+  const lbTrack = () => lb.track || (lbTracks()[0] || {}).key || "";
+  const trackName = (k) => { const l = allLaps.find((x) => lapKey(x) === k), m = MC(), c = m && m.list.find((x) => x.key === k); return c ? c.name : l ? displayTrack(l.track, k) : ""; };
   function filteredLaps() {
-    const cat = $("leaderboard-cat-select").value;
-    const days = $("leaderboard-period-select").value;
-    const since = days === "all" ? 0 : Date.now() - Number(days) * 86400000;
-    return allLaps.filter((l) => {
-      if (since && lapTimeMs(l) < since) return false;
-      if (cat !== "all" && !MA.inCategory(lapCar(l), cat)) return false;
-      return true;
+    const since = lb.days === "all" ? 0 : Date.now() - Number(lb.days) * 86400000;
+    return allLaps.filter((l) => !(since && lapTimeMs(l) < since) && (lb.cat === "all" || MA.inCategory(lapCar(l), lb.cat)));
+  }
+  function mountLbFilters() {
+    if (lbFx || !window.MAFilters) return;
+    lbFx = window.MAFilters.mount($("lb-fx"), {
+      quick: "cat", noun: ["chrono", "chronos"], count: () => lbCount, get: () => lb, set: (k, v, quiet) => { lb[k] = v; if (!quiet) renderLeaderboard(); }, apply: () => renderLeaderboard(), def: {},
+      groups: [
+        { key: "cat", label: "Catégorie", opts: [["all", "Toutes"], ["traction", "Traction"], ["propulsion", "Propulsion"], ["4x4", "4x4"], ["turbo", "Turbo"], ["atmo", "Atmosphérique"], ["berline", "Berline"], ["coupé", "Coupé et sport"], ["break", "Break"], ["supercar", "Supercar"], ["le mans", "Le Mans"]] },
+        { key: "days", label: "Période", opts: [["all", "Depuis toujours"], ["365", "12 derniers mois"], ["30", "30 derniers jours"], ["7", "7 derniers jours"]] }
+      ]
     });
   }
-
-  function refreshLeaderboard() {
-    populateTrackSelect();
-    renderLeaderboard();
+  /** fenêtre de choix du circuit : ceux qui ont des chronos d'abord, puis tous les autres */
+  function pickTrack() {
+    const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), have = lbTracks(), keys = new Set(have.map((x) => x.key)), m = MC(), list = have.concat((m ? m.list : []).filter((c) => !keys.has(c.key)).map((c) => ({ key: c.key, name: c.name, n: 0 })).sort((x, y) => COLL.compare(x.name, y.name)));
+    const o = window.MAShop.pop(T("Choisir un circuit"), `<h2>${T("Choisir un circuit")}</h2><label class="fx-search"><input type="search" placeholder="${T("Rechercher un circuit…")}" aria-label="${T("Rechercher un circuit")}" autocomplete="off"></label><div class="lb-tk"></div>`, "lb-pop"), q = o.querySelector("input"), box = o.querySelector(".lb-tk"), cur = lbTrack();
+    const draw = () => { const w = normalize(q.value), l = list.filter((x) => !w || matchText(x.name, w)).slice(0, 60); box.innerHTML = l.length ? l.map((x) => `<button type="button" class="${x.key === cur ? "on" : ""}" data-k="${esc(x.key)}"><b data-no-i18n>${esc(x.name)}</b><small>${x.n ? x.n + " " + T(x.n > 1 ? "chronos" : "chrono") : T("aucun chrono")}</small></button>`).join("") : `<div class="empty-note">${T("Aucun circuit ne correspond")}</div>`; };
+    q.addEventListener("input", draw); box.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) { lb.track = b.dataset.k; o.close(); renderLeaderboard(); } }); draw();
   }
-
-  function populateTrackSelect() {
-    const select = $("leaderboard-track-select");
-    const counts = new Map();
-    filteredLaps().forEach((l) => {
-      const key = lapKey(l);
-      if (!key) return;
-      const entry = counts.get(key) || { name: displayTrack(l.track, key), n: 0 };
-      entry.n++;
-      counts.set(key, entry);
-    });
-    const m = MC();
-    const withLaps = Array.from(counts.entries()).sort((a, b) => b[1].n - a[1].n);
-    const empty = m ? m.list.filter((c) => !counts.has(c.key)).sort((a, b) => COLL.compare(a.name, b.name)) : [];
-    const previous = select.value;
-    const opt = (k, label, cls) => `<option value="${esc(k)}"${cls ? ` data-none="1"` : ""}>${esc(label)}</option>`;
-    select.innerHTML = withLaps.length || empty.length
-      ? withLaps.map(([k, v]) => opt(k, `${v.name} (${v.n})`)).join("") + empty.map((c) => opt(c.key, `${c.name} — aucun chrono`, 1)).join("")
-      : `<option value="">Aucun circuit</option>`;
-    if (withLaps.some(([k]) => k === previous) || empty.some((c) => c.key === previous)) select.value = previous;
-    if (window.MAComboSelect) window.MAComboSelect.refresh(select);
-  }
-
-  function lapChips(lap) {
-    const c = lapCar(lap);
-    if (!c) return "";
-    return ` <span class="lap-chip">${esc(MA.driveOf(c))}</span>${MA.isTurbo(c) ? ` <span class="lap-chip turbo">Turbo</span>` : ""}`;
-  }
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-lb-track]")) pickTrack(); });
 
   function renderLeaderboard() {
-    const list = $("global-leaderboard-list");
-    const key = $("leaderboard-track-select").value;
-    if (allLaps.length === 0) {
-      list.innerHTML = `<div class="empty-note">Aucun chrono enregistré pour le moment. Soyez le premier sur la piste !</div>`;
-      return;
-    }
-    if (!key) {
-      list.innerHTML = `<div class="empty-note">Aucun chrono ne correspond à ces filtres. Essaie une autre catégorie ou une période plus large.</div>`;
-      return;
-    }
-    const laps = sortLaps(filteredLaps().filter((l) => lapKey(l) === key)).slice(0, 50);
-    list.innerHTML = laps.map((lap, idx) => {
-      const pilotLink = lap.pilotUid
-        ? `<span class="pilot-link" data-action="open-profile" data-uid="${esc(lap.pilotUid)}">${esc(lap.pilot || "Pilote Anonyme")}</span>`
-        : `<span class="pilot-link" data-action="open-profile-by-name" data-name="${esc(lap.pilot || "")}">${esc(lap.pilot || "Pilote Anonyme")}</span>`;
-      const canDelete = isAdmin;
-      return `
-        <div class="telemetry-row">
-          <div class="lap-left">
-            <span class="leaderboard-rank ${idx < 3 ? "podium p" + (idx + 1) : ""}">${idx < 3 ? ["🥇", "🥈", "🥉"][idx] : "#" + (idx + 1)}</span>
-            <div class="lap-info">
-              <div class="lap-title">${pilotLink} <span class="lap-on">sur ${esc(lap.carName)}</span></div>
-              <div class="lap-meta">${esc(lap.track)} (${esc(lap.note || "Stock")})${lapChips(lap)}</div>
-            </div>
-          </div>
-          <div class="lap-right">
-            <span class="lap-time big">${esc(lap.chronoMs != null ? formatLapTime(lap.chronoMs) : lap.chrono)}</span>
-            <button type="button" class="telemetry-trash-btn lap-share-btn" data-share-lap data-car="${esc(lap.carName)}" data-chrono="${esc(lap.chronoMs != null ? formatLapTime(lap.chronoMs) : lap.chrono)}" data-track="${esc(lap.track)}" data-pilot="${esc(lap.pilot || "")}" title="Partager ce chrono" aria-label="Partager ce chrono"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
-            ${canDelete ? `<button type="button" class="telemetry-trash-btn" data-action="delete-lap" data-id="${esc(lap.docId)}" title="Supprimer (admin)" aria-label="Supprimer ce chrono">🗑️</button>` : ""}
-          </div>
-        </div>`;
-    }).join("");
+    const list = $("global-leaderboard-list"), T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), key = lbTrack(); mountLbFilters();
+    const all = sortLaps(filteredLaps().filter((l) => lapKey(l) === key)), laps = all.slice(0, 50), time = (l) => (l.chronoMs != null ? formatLapTime(l.chronoMs) : l.chrono), best = laps[0]; lbCount = all.length;
+    $("lb-hero").innerHTML = MA.rankHero({ small: "Record du circuit", big: best ? esc(time(best)) : "—", text: `<strong data-no-i18n>${esc(trackName(key) || T("Aucun circuit"))}</strong>`, art: "chronos", actions: `<button type="button" data-lb-track>${T("Changer de circuit")}</button>${best ? `<a href="#/circuit/${encodeURIComponent(key)}">${T("Fiche du circuit")}</a>` : ""}` });
+    list.innerHTML = MA.rank(laps.map((lap) => {
+      const car = lapCar(lap), t = time(lap);
+      return {
+        img: `<img class="rk-car" src="${esc((car && safeUrl(car.image)) || FALLBACK_CAR)}" alt="" loading="lazy" data-fallback="car">`, name: esc(lap.pilot || "Pilote"), sub: esc(lap.carName || ""), val: esc(t), unit: "", me: !!(currentUser && lap.pilotUid === currentUser.uid),
+        attr: lap.pilotUid ? `data-action="open-profile" data-uid="${esc(lap.pilotUid)}"` : `data-action="open-profile-by-name" data-name="${esc(lap.pilot || "")}"`,
+        extra: `<small>${esc(lap.note || T("Origine"))}</small><button type="button" class="rk-b" data-share-lap data-car="${esc(lap.carName)}" data-chrono="${esc(t)}" data-track="${esc(lap.track)}" data-pilot="${esc(lap.pilot || "")}">${T("Partager")}</button>${isAdmin ? `<button type="button" class="rk-b del" data-action="delete-lap" data-id="${esc(lap.docId)}">${T("Supprimer")}</button>` : ""}`
+      };
+    }), { empty: allLaps.length ? "Aucun chrono ne correspond à ces filtres. Essaie une autre catégorie ou une période plus large." : "Aucun chrono pour l'instant : enregistre le tien depuis une fiche voiture." });
+    if (lbFx) lbFx.paint();
   }
 
   const logAdmin = (action, o) => { if (window.MALog) window.MALog.log(action, o || {}); };
@@ -1126,7 +1094,6 @@
       await db.collection("global_laps").doc(docId).delete();
       logAdmin("lap-delete", { target: docId, targetName: gone ? gone.pilot : "", detail: gone ? `chrono ${gone.chrono} sur ${gone.track}` : "chrono supprimé" });
       allLaps = allLaps.filter((l) => l.docId !== docId);
-      populateTrackSelect();
       renderLeaderboard();
     } catch (err) {
       MA.toast("Erreur lors de la suppression : " + err.message, "err");
@@ -1146,7 +1113,7 @@
       snapshot.forEach((doc) => pilots.push(Object.assign({ id: doc.id }, doc.data())));
       if (pilots.length === 0) { list.innerHTML = `<div class="empty-note">Aucun pilote enregistré.</div>`; return; }
       pilots.sort((a, b) => COLL.compare(String(a.username || ""), String(b.username || "")));
-      pilotsCache = pilots;
+      pilotsCache = pilots; $("pilots-hero").innerHTML = "";
       renderPilotsList();
     } catch (err) {
       console.error(err);
@@ -1155,35 +1122,20 @@
   }
   // bannière d'un membre : elle apparaît une fois chargée ; adresse morte = fond de base
   ["load", "error"].forEach((t) => document.addEventListener(t, (e) => { const x = e.target; if (!x || x.tagName !== "IMG" || !x.parentNode || !x.parentNode.classList || !x.parentNode.classList.contains("mb-ban")) return; if (t === "load") x.classList.add("on"); else x.remove(); }, true));
+  const mb = { q: "", who: "all", sort: "az" }; let mbFx = null, mbCount = 0;
+  const hasCar = (p) => !!p.currentCar && p.currentCar !== "Non renseignée" && p.currentCar !== "Projet Principal";
+  /** membres : une tuile par pilote (sa bannière, sa photo, son nom, sa voiture) ; les outils d'administration sont rangés dans « Gérer » */
   function renderPilotsList() {
-    const list = $("pilots-registry-list");
-    const q = normalize(($("pilots-search") && $("pilots-search").value) || "");
-    const pilots = pilotsCache.filter((p) => !q || matchText([p.username, p.currentCar].join(" "), q));
-    $("pilots-count").textContent = `${pilots.length} pilote${pilots.length > 1 ? "s" : ""}`;
-    if (!pilots.length) { list.innerHTML = `<div class="empty-note">Aucun pilote${q ? " pour cette recherche" : " enregistré"}.</div>`; return; }
-    {
-      list.innerHTML = pilots.map((p) => {
-        const canDelete = isAdmin && currentUser && p.id !== currentUser.uid && !MA.admins.has(p.id);
-        const canGrade = isSuper && currentUser && p.id !== currentUser.uid;
-        return `
-          <div class="telemetry-row clickable" data-action="open-profile" data-uid="${esc(p.id)}" role="button" tabindex="0">
-            <span class="mb-ban" aria-hidden="true">${safeUrl(p.carPhoto) || safeUrl(p.avatar) ? `<img src="${esc(safeUrl(p.carPhoto) || safeUrl(p.avatar))}" alt="" loading="lazy" decoding="async">` : ""}</span>
-            <div class="pilot-row-left">
-              ${avatarImg(p.avatar, "pilot-row-avatar")}
-              <div class="pilot-row-text">
-                <div class="pilot-row-name">${esc(p.username || "Pilote")}${MA.admins.tag(p.id)}</div>
-                <div class="lap-meta">${p.currentCar && p.currentCar !== "Non renseignée" && p.currentCar !== "Projet Principal" ? esc(p.currentCar) : "Voiture non renseignée"}</div>
-              </div>
-            </div>
-            <div class="pilot-row-right">
-              <span class="see-profile">Voir</span>
-              ${canGrade ? `<button type="button" class="grade-btn ${MA.admins.has(p.id) ? "on" : ""}" data-action="toggle-admin" data-uid="${esc(p.id)}" data-name="${esc(p.username || "Pilote")}">${MA.admins.has(p.id) ? "Retirer admin" : "Nommer admin"}</button>` : ""}
-              ${isAdmin && currentUser && p.id !== currentUser.uid && !MA.admins.has(p.id) ? `<button type="button" class="mute-btn" data-mod="mute" data-uid="${esc(p.id)}" data-name="${esc(p.username || "Pilote")}">Sourdine</button>` : ""}
-              ${canDelete ? `<button type="button" class="telemetry-trash-btn" data-action="delete-user" data-uid="${esc(p.id)}" title="Supprimer ce profil (admin)" aria-label="Supprimer ce profil">🗑️</button>` : ""}
-            </div>
-          </div>`;
-      }).join("");
-    }
+    const list = $("pilots-registry-list"), T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), q = normalize(mb.q), me = currentUser && currentUser.uid;
+    if (!$("pilots-hero").firstChild) $("pilots-hero").innerHTML = MA.rankHero({ small: "Pilotes inscrits", big: pilotsCache.length.toLocaleString("fr-FR"), text: T("Retrouve un pilote, sa voiture et sa collection."), art: "membres", actions: `<a href="#/classement/pilotes">${T("Classement")}</a>` });
+    if (!mbFx) mbFx = window.MAFilters.mount($("pilots-fx"), { search: { id: "pilots-search", key: "q", ph: "Rechercher un pilote, une voiture…", label: "Rechercher un pilote" }, quick: "who", noun: ["pilote", "pilotes"], count: () => mbCount, def: { sort: "az" }, get: () => mb, set: (k, v, quiet) => { mb[k] = v; if (!quiet) renderPilotsList(); }, apply: () => renderPilotsList(),
+      groups: [{ key: "who", label: "Pilotes", opts: [["all", "Tous"], ["car", "Avec une voiture"], ["team", "Équipe"]] }], sort: { key: "sort", opts: [["az", "Nom (A-Z)"], ["za", "Nom (Z-A)"]] } });
+    const pilots = pilotsCache.filter((p) => (mb.who === "all" || (mb.who === "car" ? hasCar(p) : MA.admins.has(p.id))) && (!q || matchText([p.username, p.currentCar].join(" "), q))); if (mb.sort === "za") pilots.reverse(); mbCount = pilots.length;
+    list.innerHTML = pilots.length ? pilots.map((p) => {
+      const n = esc(p.username || "Pilote"), ban = safeUrl(p.carPhoto) || safeUrl(p.avatar), adm = MA.admins.has(p.id), tools = (isSuper && p.id !== me ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="toggle-admin" data-uid="${esc(p.id)}" data-name="${n}">${adm ? "Retirer admin" : "Nommer admin"}</button>` : "") + (isAdmin && p.id !== me && !adm ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-mod="mute" data-uid="${esc(p.id)}" data-name="${n}">Sourdine</button><button type="button" class="secondary-destructive-btn" data-action="delete-user" data-uid="${esc(p.id)}">Supprimer</button>` : "");
+      return `<article class="mb-c"><button type="button" class="mb-o" data-action="open-profile" data-uid="${esc(p.id)}"><span class="mb-ban" aria-hidden="true">${ban ? `<img src="${esc(ban)}" alt="" loading="lazy" decoding="async">` : ""}</span>${avatarImg(p.avatar, "mb-a")}<b>${n}</b>${MA.admins.tag(p.id)}<small>${hasCar(p) ? esc(p.currentCar) : T("Voiture non renseignée")}</small></button>${tools ? `<details class="vc-adm"><summary>Gérer</summary><div>${tools}</div></details>` : ""}</article>`;
+    }).join("") : `<div class="empty-note">${T(q || mb.who !== "all" ? "Aucun pilote ne correspond." : "Aucun pilote enregistré.")}</div>`;
+    mbFx.paint();
   }
 
   async function toggleAdminGrade(uid, name) {
@@ -1482,13 +1434,17 @@
     const list = communityCache.list.slice(0, 4);
     box.innerHTML = list.length ? list.map((c) => commCarHtml(c, { owner: true })).join("") : `<div class="empty-note">Aucune voiture publiée pour l'instant. <a href="#/garage/voitures">Ajoute la tienne !</a></div>`;
   }
+  const gr = { q: "", drive: "all", sort: "new" }; let grFx = null, grCount = 0;
+  /** garages : les voitures des pilotes, en tuiles ; une tuile ouvre la page de la voiture */
   function renderCommunity() {
-    const q = normalize($("community-search").value || "");
-    const list = communityCache.list.filter((c) => !q || matchText([c.name, c.engine, c.year, c.pilot, c.description, c.mods].join(" "), q));
-    $("community-count").textContent = `${list.length} voiture${list.length > 1 ? "s" : ""}`;
-    $("community-grid").innerHTML = list.length
-      ? list.map((c) => commCarHtml(c, { owner: true })).join("")
-      : `<div class="empty-note">Aucune voiture${q ? " pour cette recherche" : " pour l'instant. Ajoute la tienne depuis « Mon garage »"}.</div>`;
+    const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), all = communityCache.list, q = normalize(gr.q), D = (window.MATrack && window.MATrack.DRIVES) || {}, lk = (c) => (window.MASocial ? window.MASocial.carStats("com", c.id).likes : 0);
+    $("community-hero").innerHTML = MA.rankHero({ small: "Voitures des pilotes", big: all.length.toLocaleString("fr-FR"), text: T("Leurs photos, leurs moteurs et leurs modifications."), art: "garages", actions: `<button type="button" data-action="mycar-new">${T("Ajouter ma voiture")}</button>` });
+    if (!grFx) grFx = window.MAFilters.mount($("community-fx"), { search: { id: "community-search", key: "q", ph: "Une voiture, un moteur, un pilote…", label: "Rechercher une voiture de la communauté" }, quick: "drive", noun: ["voiture", "voitures"], count: () => grCount, def: { sort: "new" }, get: () => gr, set: (k, v, quiet) => { gr[k] = v; if (!quiet) renderCommunity(); }, apply: () => renderCommunity(),
+      groups: [{ key: "drive", label: "Transmission", opts: () => [["all", "Toutes"]].concat(Object.keys(D).filter((k) => communityCache.list.some((c) => c.drive === k)).map((k) => [k, D[k][0]])) }], sort: { key: "sort", opts: [["new", "Les plus récentes"], ["like", "Les plus aimées"], ["pow", "Les plus puissantes"]] } });
+    const list = all.filter((c) => (gr.drive === "all" || c.drive === gr.drive) && (!q || matchText([c.name, c.engine, c.year, c.pilot, c.description, c.mods].join(" "), q))); grCount = list.length;
+    if (gr.sort === "like") list.sort((x, y) => lk(y) - lk(x)); else if (gr.sort === "pow") list.sort((x, y) => (Number(y.power) || 0) - (Number(x.power) || 0));
+    $("community-grid").innerHTML = list.length ? list.map((c) => { const ph = (c.photos || []).find((u) => safeUrl(u)), edit = isAdmin && currentUser && c.uid !== currentUser.uid; if (edit) adminCars.set(c.id, c); return `<article class="gr-c"><a class="en-c" href="#/voiture-pilote/${encodeURIComponent(c.id)}"><span class="en-p"><img src="${esc(safeUrl(ph) || FALLBACK_CAR)}" alt="" loading="lazy" decoding="async" data-fallback="car">${c.power ? `<em>${esc(c.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(c.name || "Voiture")}</b><small>${esc([c.year, c.engine].filter(Boolean).join(" · "))}</small><span class="gr-o">${avatarImg(c.avatar, "gr-a")}<span>${esc(c.pilot || "Pilote")}</span>${lk(c) ? `<em>${lk(c)} ♥</em>` : ""}</span></span></a>${edit ? `<button type="button" class="gr-e" data-action="mycar-edit" data-id="${esc(c.id)}">${T("Modifier")}</button>` : ""}</article>`; }).join("") : `<div class="empty-note">${T(q || gr.drive !== "all" ? "Aucune voiture ne correspond." : "Aucune voiture pour l'instant. Ajoute la tienne !")}</div>`;
+    grFx.paint();
   }
 
   // -------------------------------------------------------------- abonnements
@@ -2708,8 +2664,6 @@
     // import
     $("import-file").addEventListener("change", (e) => onImportFile(e.target.files[0]));
     $("mc-files").addEventListener("change", (e) => { mcUploadFiles(e.target.files); e.target.value = ""; });
-    $("community-search").addEventListener("input", renderCommunity);
-    $("pilots-search").addEventListener("input", renderPilotsList);
     $("adm-files").addEventListener("change", (e) => { admUploadFiles(e.target.files); e.target.value = ""; });
     $("import-preview").addEventListener("change", (e) => { if (e.target.id === "import-overwrite") renderImportPreview(importRes); });
     $("wiki-go").addEventListener("click", () => runWikiImport(false));
@@ -2736,9 +2690,6 @@
     document.querySelectorAll('a[href="#/contact"]').forEach((l) => l.addEventListener("click", () => prefillContact()));
 
     // classement
-    $("leaderboard-track-select").addEventListener("change", renderLeaderboard);
-    $("leaderboard-cat-select").addEventListener("change", refreshLeaderboard);
-    $("leaderboard-period-select").addEventListener("change", refreshLeaderboard);
 
     // thèmes
     $("theme-btn").addEventListener("click", () => openModal($("theme-modal")));

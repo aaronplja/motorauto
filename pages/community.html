@@ -2,19 +2,6 @@
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/chat" data-back="#/chat" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Communauté</h1></header>
     <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-apercu"></div></section>
-    <section class="tab-panel" data-tab="voitures" hidden>
-      <div class="community-tools">
-        <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="community-search" placeholder="Rechercher une voiture, un moteur, un pilote…" aria-label="Rechercher une voiture de la communauté"></label>
-        <span class="lap-meta" id="community-count" aria-live="polite"></span>
-        <button type="button" class="cta-btn fill-btn compact-btn" data-action="mycar-new">+ Ajouter ma voiture</button>
-      </div>
-      <div class="comm-grid" id="community-grid"></div>
-    </section>
-    <section class="tab-panel" data-tab="pilotes" hidden>
-      <div class="community-tools">
-        <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg><input type="search" id="pilots-search" placeholder="Rechercher un pilote…" aria-label="Rechercher un pilote"></label>
-        <span class="lap-meta" id="pilots-count" aria-live="polite"></span>
-      </div>
-      <div class="telemetry-stack" id="pilots-registry-list"></div>
-    </section>
+    <section class="tab-panel rk" data-tab="voitures" hidden><div id="community-hero"></div><div id="community-fx"></div><div class="en-g gr-g" id="community-grid"></div></section>
+    <section class="tab-panel rk" data-tab="pilotes" hidden><div id="pilots-hero"></div><div id="pilots-fx"></div><div class="mb-g" id="pilots-registry-list"></div></section>
   </div>

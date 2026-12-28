@@ -167,7 +167,7 @@ a.me-card { color: inherit; text-decoration: none; }
 .app-header { background: var(--bg-surface) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .app-header.scrolled { box-shadow: 0 10px 26px -20px rgba(0,0,0,.7) !important; }
 .mobile-touch-bar { background: var(--bg-surface) !important; }
-.page-box, .event-card, .rank-row, .circuit-card, .chart-box, .dash-card, .cost-card, .comments-box, .history-box, .mini-row, .mk-card, .mk-form, .quiz-card, .play-tile, .game-card, .badge-tile, .streak-chip, .maint-row, .cmp-col, .rating-box, .chal-card, .hub-tile, .hub-card, .profile-card, .notif-panel, .mini-card, .gate-card {
+.page-box, .event-card, .rank-row, .chart-box, .cost-card, .comments-box, .history-box, .mini-row, .mk-card, .mk-form, .quiz-card, .play-tile, .game-card, .badge-tile, .streak-chip, .maint-row, .cmp-col, .rating-box, .chal-card, .hub-tile, .hub-card, .profile-card, .notif-panel, .mini-card, .gate-card {
   background: var(--bg-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   border-color: var(--line) !important; box-shadow: var(--shadow-card) !important;
 }

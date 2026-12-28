@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   let C = null;
+  const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const COLORS = ["var(--accent)", "#38bdf8"];
   const tsMs = (t) => (t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : typeof t === "number" ? t : 0);
   const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -33,13 +34,24 @@
     try { tracksCache = groupTracks(await laps()); } catch (e) { box.innerHTML = `<div class="empty-note error">Circuits indisponibles.</div>`; return; }
     drawList();
   }
+  const st = { q: "", country: "all", sort: "n" }; let fx = null, found = 0;
+  /** tracé officiel d'un circuit (ceux des cartes Circuit) ou, à défaut, l'illustration des classements */
+  let traces = null;
+  function trace(key) {
+    if (!traces) { traces = {}; const M = window.MACircuits, G = window.MAGameCore; if (M && G) (G.CIRCUIT_CARDS || []).forEach((r) => { const c = M.canon(r[1]); if (c && (window.MACircuitTraces || {})[r[0]]) traces[c.key] = window.MACircuitTraces[r[0]]; }); }
+    const d = traces[key], A = window.MAEmoji && window.MAEmoji.hubArt;
+    return d ? `<svg class="ck-tr" viewBox="-4 -4 108 108" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>` : A && A.circuits ? A.circuits() : "";
+  }
+  const countryOf = (k) => { const c = window.MACircuits && window.MACircuits.list.find((x) => x.key === k); return c ? c.country : ""; };
   function drawList() {
-    const box = document.getElementById("circuits-list"), esc = C.esc;
-    const q = C.normalize((document.getElementById("circuits-search") || {}).value || "");
-    const list = tracksCache.filter((t) => !q || window.MA.matchText(t.name, q));
-    document.getElementById("circuits-count").textContent = `${list.length} circuit${list.length > 1 ? "s" : ""}`;
-    box.innerHTML = list.length ? list.map((t) => `<a class="circuit-card" href="#/circuit/${encodeURIComponent(t.key)}"><b>${esc(t.name)}</b><span class="rec">${esc(t.best.chrono)}</span><small class="lap-meta">${esc(t.best.pilot || "Pilote")} · ${esc(t.best.carName || "")}</small><small class="lap-meta">${t.laps.length} chrono${t.laps.length > 1 ? "s" : ""} · ${t.pilots} pilote${t.pilots > 1 ? "s" : ""}</small></a>`).join("")
-      : `<div class="empty-note">Aucun circuit pour l'instant : enregistre un chrono depuis une fiche voiture.</div>`;
+    const box = document.getElementById("circuits-list"), esc = C.esc, q = C.normalize(st.q), all = tracksCache, nl = all.reduce((s, t) => s + t.laps.length, 0);
+    document.getElementById("circuits-hero").innerHTML = window.MA.rankHero({ small: "Circuits avec un chrono", big: String(all.length), text: `${nl} ${T(nl > 1 ? "chronos enregistrés" : "chrono enregistré")}`, art: "circuits", actions: `<a href="#/classement/chronos">${T("Chronos")}</a>` });
+    if (!fx) fx = window.MAFilters.mount(document.getElementById("circuits-fx"), { search: { id: "circuits-search", key: "q", ph: "Rechercher un circuit…", label: "Rechercher un circuit" }, quick: "country", noun: ["circuit", "circuits"], count: () => found, def: { sort: "n" }, get: () => st, set: (k, v, quiet) => { st[k] = v; if (!quiet) drawList(); }, apply: () => drawList(),
+      groups: [{ key: "country", label: "Pays", opts: () => [["all", "Tous"]].concat(Array.from(new Set(tracksCache.map((t) => countryOf(t.key)).filter(Boolean))).sort((x, y) => x.localeCompare(y, "fr")).map((c) => [c, c])) }], sort: { key: "sort", opts: [["n", "Les plus disputés"], ["az", "Nom (A-Z)"]] } });
+    const list = all.filter((t) => (st.country === "all" || countryOf(t.key) === st.country) && (!q || window.MA.matchText(t.name, q))); if (st.sort === "az") list.sort((x, y) => x.name.localeCompare(y.name, "fr")); found = list.length;
+    box.innerHTML = list.length ? `<div class="en-g ck-g">${list.map((t) => `<a class="en-c" href="#/circuit/${encodeURIComponent(t.key)}"><span class="en-p">${trace(t.key)}<em data-no-i18n>${esc(t.best.chrono)}</em></span><span class="en-t"><b data-no-i18n>${esc(t.name)}</b><small>${esc(t.best.pilot || "Pilote")}</small><span class="en-n">${t.laps.length} ${T(t.laps.length > 1 ? "chronos" : "chrono")}</span></span></a>`).join("")}</div>`
+      : `<div class="empty-note">${T(all.length ? "Aucun circuit ne correspond." : "Aucun circuit pour l'instant : enregistre un chrono depuis une fiche voiture.")}</div>`;
+    fx.paint();
   }
 
   // ---------- graphique
@@ -86,7 +98,7 @@
     const winRows = String(info.winners || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 80).map((l) => { const m = /^(\d{4}(?:\s*[-–]\s*\d{4})?)\s*[—–:|-]\s*(.+)$/.exec(l); return m ? { year: m[1], text: m[2] } : { year: "", text: l }; });
     const has = info.length || info.turns || info.record || info.text || info.photo;
     const ph = C.safeUrl(info.photo);
-    const edit = C.isAdmin ? `<details class="circ-edit"><summary class="cta-btn btn-ghost compact-btn">✎ Éditer la fiche du circuit</summary><form id="circ-info-form" class="maint-form" novalidate>
+    const edit = C.isAdmin ? `<details class="circ-edit"><summary class="cta-btn btn-ghost compact-btn">Éditer la fiche du circuit</summary><form id="circ-info-form" class="maint-form" novalidate>
       <div class="input-stack"><label for="ci-length">Longueur (km)</label><input type="text" id="ci-length" inputmode="decimal" value="${esc(info.length || "")}"></div>
       <div class="input-stack"><label for="ci-turns">Virages</label><input type="number" id="ci-turns" min="0" max="99" value="${esc(info.turns || "")}"></div>
       <div class="input-stack"><label for="ci-record">Record absolu (temps)</label><input type="text" id="ci-record" maxlength="20" placeholder="1:32.4" value="${esc(info.record || "")}"></div>
@@ -124,33 +136,23 @@
     if (!t) { document.getElementById("circuit-title").textContent = "Circuit introuvable"; document.getElementById("circuit-sub").textContent = ""; body.innerHTML = `<div class="empty-note">Aucun chrono pour ce circuit. <a href="#/classement/circuits">Voir tous les circuits</a></div>`; return; }
     document.getElementById("circuit-title").textContent = t.name;
     document.title = t.name + " | MOTORAUTO";
-    document.getElementById("circuit-sub").textContent = `${t.laps.length} chrono${t.laps.length > 1 ? "s" : ""} · ${t.pilots} pilote${t.pilots > 1 ? "s" : ""}`;
+    document.getElementById("circuit-sub").textContent = "";
     const pilots = new Map();
     t.laps.forEach((l) => { if (!pilots.has(l.pilotUid) || pilots.get(l.pilotUid).chronoMs > l.chronoMs) pilots.set(l.pilotUid, l); });
     const plist = Array.from(pilots.values()).sort((a, b) => a.chronoMs - b.chronoMs);
     const opts = plist.map((l) => `<option value="${esc(l.pilotUid)}">${esc(l.pilot || "Pilote")} — ${esc(l.chrono)}</option>`).join("");
-    body.innerHTML = `
+    const car = (l) => { const c = l.carId && C.carsById.get(l.carId); return c && C.safeUrl(c.image || ""); }, sec = (h, html) => `<section class="bq-s"><header class="bq-h"><h2>${T(h)}</h2></header>${html}</section>`;
+    body.innerHTML = `<div class="bq rk"><section class="bq-w pj-hero ck-h"><div class="bq-wt"><small>${T("Record du circuit")}</small><b data-no-i18n>${esc(t.best.chrono)}</b><p>${esc(t.best.pilot || "Pilote")} · ${esc(t.best.carName || "")}<br>${fmtDate(tsMs(t.best.createdAt))}</p></div>${trace(key)}</section>
+      <dl class="en-k ck-k"><div><dt>${T(t.laps.length > 1 ? "Chronos" : "Chrono")}</dt><dd>${t.laps.length}</dd></div><div><dt>${T(t.pilots > 1 ? "Pilotes" : "Pilote")}</dt><dd>${t.pilots}</dd></div></dl>
+      ${sec("Classement", window.MA.rank(plist.slice(0, 30).map((l, i) => ({ img: `<img class="rk-car" src="${esc(car(l) || window.MA.FALLBACK_CAR)}" alt="" loading="lazy" data-fallback="car">`, name: esc(l.pilot || "Pilote"), sub: esc([l.carName, l.note].filter(Boolean).join(" · ")), val: esc(l.chrono), unit: "", me: !!(C.user && l.pilotUid === C.user.uid), attr: `data-circ-profile="${esc(l.pilotUid)}"`, extra: i ? `<small data-no-i18n>+${esc(C.MA.formatLapTime(l.chronoMs - plist[0].chronoMs).replace(/^0:/, ""))}</small>` : "" }))))}
       <div id="circ-info"></div>
-      <div class="dash-grid">
-        <div class="dash-card"><b style="color:var(--accent)">${esc(t.best.chrono)}</b><span>Record · ${esc(t.best.pilot || "Pilote")}</span></div>
-        <div class="dash-card"><b>${esc(t.best.carName || "—")}</b><span>Voiture du record</span></div>
-        <div class="dash-card"><b>${fmtDate(tsMs(t.best.createdAt))}</b><span>Date du record</span></div>
-      </div>
-      <div class="sheet-section-head">Progression du record</div>
-      <div class="chart-box" id="circ-prog"></div>
-      <div class="sheet-section-head">Comparer deux pilotes</div>
-      <div class="compare-pick">
-        <label class="lb-field"><span>Pilote A</span><select id="cmp-a" class="custom-select">${opts}</select></label>
-        <label class="lb-field"><span>Pilote B</span><select id="cmp-b" class="custom-select">${opts}</select></label>
-      </div>
-      <div id="cmp-out" aria-live="polite"></div>
-      <div class="sheet-section-head">Classement du circuit</div>
-      <ol class="rank-list" style="list-style:none;padding:0">${plist.slice(0, 30).map((l, i) => `<li><button type="button" class="rank-row" style="width:100%;text-align:left;cursor:pointer" data-circ-profile="${esc(l.pilotUid)}"><span class="rank-pos">${i + 1}</span><span class="rank-main"><b>${esc(l.pilot || "Pilote")}</b><small>${esc(l.carName || "")}${l.note ? " · " + esc(l.note) : ""}</small></span><span class="rank-score">${esc(l.chrono)}<small>${i ? "+" + C.MA.formatLapTime(l.chronoMs - plist[0].chronoMs).replace(/^0:/, "") : "record"}</small></span></button></li>`).join("")}</ol>`;
+      ${sec("Progression du record", `<div class="chart-box" id="circ-prog"></div>`)}
+      ${plist.length > 1 ? sec("Comparer deux pilotes", `<div class="compare-pick"><label class="lb-field"><span>Pilote A</span><select id="cmp-a" class="custom-select">${opts}</select></label><label class="lb-field"><span>Pilote B</span><select id="cmp-b" class="custom-select">${opts}</select></label></div><div id="cmp-out" aria-live="polite"></div>`) : ""}</div>`;
     renderInfo(key, t);
     const prog = progression(t.laps);
     document.getElementById("circ-prog").innerHTML = lineChart([{ name: "Record du circuit", pts: prog.length ? prog : [{ t: tsMs(t.best.createdAt) || Date.now(), ms: t.best.chronoMs }] }], "Évolution du record du circuit " + t.name);
     const a = document.getElementById("cmp-a"), b = document.getElementById("cmp-b");
-    if (plist.length > 1) b.selectedIndex = 1;
+    if (b) b.selectedIndex = 1;
     const compare = () => {
       const la = pilots.get(a.value), lb = pilots.get(b.value), out = document.getElementById("cmp-out");
       if (!la || !lb) { out.innerHTML = ""; return; }
@@ -162,7 +164,7 @@
         <div class="chart-box">${lineChart([{ name: la.pilot || "Pilote A", pts: sa.filter((l) => tsMs(l.createdAt)).map((l) => ({ t: tsMs(l.createdAt), ms: l.chronoMs })) }, { name: lb.pilot || "Pilote B", pts: sb.filter((l) => tsMs(l.createdAt)).map((l) => ({ t: tsMs(l.createdAt), ms: l.chronoMs })) }], "Tous les tours de " + (la.pilot || "A") + " et " + (lb.pilot || "B"))}</div>
         <p class="lap-meta">Écart sur leurs meilleurs tours : ${(d / 1000).toFixed(3).replace(".", ",")} s (${(d / fast.chronoMs * 100).toFixed(2).replace(".", ",")} %).</p>`;
     };
-    a.addEventListener("change", compare); b.addEventListener("change", compare); compare();
+    if (a) { a.addEventListener("change", compare); b.addEventListener("change", compare); compare(); }
     body.querySelectorAll("[data-circ-profile]").forEach((x) => x.addEventListener("click", () => C.openProfile(x.dataset.circProfile)));
   }
 
@@ -170,7 +172,5 @@
     C = Object.create(ctx); C.app = window.MAApp;
     ctx.Router.register("leaderboard", { enter: (p) => { if (p.tab === "circuits") renderList(); } });
     ctx.Router.register("circuit", { enter: (p) => renderCircuit(p.key) });
-    const s = document.getElementById("circuits-search");
-    if (s) s.addEventListener("input", drawList);
   });
 })();
