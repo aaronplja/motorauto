@@ -77,7 +77,7 @@
     document.addEventListener("ma:route", (e) => {
       const d = e.detail || {};
       if (d.name === "settings") paintVerify();
-      if (d.name === "notfound" && $("nf-path")) $("nf-path").textContent = "Adresse demandée : " + String((d.params && d.params.path) || d.path || "").slice(0, 120);
+      if (d.name === "notfound" && $("nf-path")) $("nf-path").textContent = String((d.params && d.params.path) || d.path || "").slice(0, 120);
     });
     document.addEventListener("input", (e) => { if (e.target && e.target.id === "delete-confirm") $("delete-go").disabled = busy || e.target.value.trim() !== word; });
   });

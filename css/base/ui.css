@@ -164,12 +164,6 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 @media(max-width:420px){.pro-id{flex-direction:column;align-items:flex-start}}
 
 /* ---- pages légales, suppression de compte, consentement ---- */
-.legal-doc{max-width:760px;margin:1rem auto 3rem;padding:1.4rem 1.3rem;border-radius:20px;border:1px solid var(--stroke-line);background:var(--bg-surface);line-height:1.65}
-.legal-doc h2{font-size:1.05rem;margin:1.5rem 0 .4rem;font-weight:800}
-.legal-doc h2:first-child{margin-top:0}
-.legal-doc p,.legal-doc li{color:var(--color-secondary,inherit);font-size:.93rem}
-.legal-doc ul{padding-left:1.2rem;display:grid;gap:.35rem}
-.legal-doc a{color:var(--accent);font-weight:700}
 .legal-nav{margin-bottom:.4rem}
 .consent-row{align-items:flex-start;font-size:.82rem}
 .consent-row a{color:var(--accent);font-weight:700}

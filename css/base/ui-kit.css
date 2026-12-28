@@ -53,10 +53,8 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
   --ui-sig-blue: color-mix(in srgb, #3b82f6 56%, var(--color-ink));
   --ui-sig-grey: color-mix(in srgb, #94a3b8 36%, var(--color-ink));
 }
-:root[data-theme="studio-creme"] .qz-lv.lv1 span { color: var(--ui-sig-green); }
-:root[data-theme="studio-creme"] .qz-lv.lv2 span, :root[data-theme="studio-creme"] .tcg-rar-chip.legendary, :root[data-theme="studio-creme"] .tcg-rar-chip.legendary b { color: var(--ui-sig-amber); }
-:root[data-theme="studio-creme"] .qz-lv.lv3 span { color: var(--ui-sig-red); }
-:root[data-theme="studio-creme"] .qz-lv.lv4 span, :root[data-theme="studio-creme"] .tcg-rar-chip.epic { color: var(--ui-sig-purple); }
+:root[data-theme="studio-creme"] .tcg-rar-chip.legendary, :root[data-theme="studio-creme"] .tcg-rar-chip.legendary b { color: var(--ui-sig-amber); }
+:root[data-theme="studio-creme"] .tcg-rar-chip.epic { color: var(--ui-sig-purple); }
 :root[data-theme="studio-creme"] .tcg-rar-chip.rare { color: var(--ui-sig-blue); }
 :root[data-theme="studio-creme"] .tcg-rar-chip.common { color: var(--ui-sig-grey); }
 /* l'aide « tcg-hint » est blanche pour les fenêtres sombres de pack ; sur une page claire elle devenait invisible */

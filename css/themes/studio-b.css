@@ -133,7 +133,6 @@ textarea:where(:not(.app-header *, .dock *)) { border-radius: 22px; }
 .footer-legal:where(:not(.app-header *, .dock *)) { color: var(--color-muted); font-size: .85rem; }
 [data-page="legal"] h2:where(:not(.app-header *, .dock *)), [data-page="legal"] h3:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; margin: 1.8rem 0 .5rem; }
 [data-page="contact"] h2:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.02; margin: .6rem 0 .8rem; }
-.legal-doc:where(:not(.app-header *, .dock *)) { max-width: 760px; }
 [data-page="legal"] p:where(:not(.app-header *, .dock *)), [data-page="legal"] li:where(:not(.app-header *, .dock *)) { line-height: 1.7; color: var(--color-secondary); }
 [data-page="contact"] form:where(:not(.app-header *, .dock *)), [data-page="contact"] .panel:where(:not(.app-header *, .dock *)) { border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); box-shadow: var(--st-shadow); padding: 1.4rem; }
 

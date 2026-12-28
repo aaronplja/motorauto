@@ -23,25 +23,10 @@
     const l = wrongs(); if (l.some((x) => x.q === q.q)) return;
     l.push({ q: q.q, o: q.o.slice(), a: q.a.slice(), t: Date.now() }); saveWrongs(l);
   }
-  function css() {
-    if (document.getElementById("qzp-css")) return;
-    const s = document.createElement("style"); s.id = "qzp-css";
-    s.textContent = `#qzp{position:fixed;inset:0;z-index:9300;background:var(--bg-core);color:var(--color-ink);display:flex;flex-direction:column}
-      #qzp header{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--stroke-line);background:var(--bg-surface)}#qzp header h2{margin:0;font-size:1.05rem;flex:1}
-      #qzp .qp-body{flex:1;overflow:auto;padding:16px;max-width:42rem;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-      #qzp .qp-lv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#qzp .qp-lv button,#qzp .qp-opt{font:inherit;color:var(--color-ink);background:var(--bg-surface);border:1px solid var(--stroke-line);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
-      #qzp .qp-opt{display:block;width:100%;margin-top:8px}#qzp .qp-opt.good{border-color:#22c55e;background:color-mix(in srgb,#22c55e 18%,var(--bg-surface))}#qzp .qp-opt.bad{border-color:#ef4444;background:color-mix(in srgb,#ef4444 18%,var(--bg-surface))}
-      #qzp .qp-hud{display:flex;justify-content:space-between;align-items:center;font-weight:700}#qzp .qp-bar{height:8px;background:var(--bg-elevated);border-radius:99px;overflow:hidden}#qzp .qp-bar i{display:block;height:100%;background:var(--accent);width:100%}
-      #qzp .qp-q{font-size:1.15rem;font-weight:700;margin:6px 0 0}#qzp .mut,#qzp small{color:var(--color-secondary)}
-      #qzp input,#qzp select,#qzp textarea{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);width:100%;box-sizing:border-box}
-      #qzp label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--color-secondary)}#qzp .qp-card{background:var(--bg-surface);border:1px solid var(--stroke-line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-      #qzp .qp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#qzp .qp-tag{font-size:.75rem;border-radius:99px;padding:2px 9px;background:var(--bg-elevated)}`;
-    document.head.appendChild(s);
-  }
   function mount(title, body) {
-    css(); close();
+    close();
     ov = document.createElement("div"); ov.id = "qzp"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
-    ov.innerHTML = `<header><h2>${esc(title)}</h2><button type="button" class="cta-btn btn-ghost compact-btn" data-qp-x>${T("Fermer")}</button></header><div class="qp-body">${body || ""}</div>`;
+    ov.className = "dc-pop"; ov.innerHTML = `<div class="qp-win"><header><h2>${esc(title)}</h2><button type="button" class="dc-x" data-qp-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><div class="qp-body">${body || ""}</div></div>`;
     document.body.appendChild(ov); document.body.classList.add("tcg-open");
     ov.addEventListener("click", (e) => { if (e.target.closest("[data-qp-x]")) close(); });
     document.addEventListener("keydown", esc2);
@@ -55,7 +40,7 @@
   function survivalMenu() {
     if (needLogin()) return;
     const best = store.get(key("survbest"), {});
-    const b = mount("❤️ " + T("Quiz survie"), `<p class="mut">${T("3 vies. Une erreur ou un temps écoulé coûte une vie. Le temps par question raccourcit avec ta série.")} ${G.SURVIVAL.reward} ${T("cristal par bonne réponse")} (${T("plafond")} ${G.SURVIVAL.cap} ${T("par jour")}).</p>
+    const b = mount(T("Quiz survie"), `<p class="mut">${T("3 vies. Une erreur ou un temps écoulé coûte une vie. Le temps par question raccourcit avec ta série.")} ${G.SURVIVAL.reward} ${T("cristal par bonne réponse")} (${T("plafond")} ${G.SURVIVAL.cap} ${T("par jour")}).</p>
       <div class="qp-lv">${[1, 2, 3, 4].map((l) => `<button type="button" data-lv="${l}"><b>${T(G.QLEVELS[l])}</b><br><small>${best[l] ? T("record") + " " + best[l] : "—"}</small></button>`).join("")}</div>`);
     b.addEventListener("click", (e) => { const l = e.target.closest("[data-lv]"); if (l) survivalRun(Number(l.dataset.lv)); });
   }
@@ -87,7 +72,7 @@
         const res = await window.MAGameAPI.call("survivalSubmit", { answers: st.answers });
         if (res.doc && window.MACards) window.MACards.applyDoc(res.doc);
         const bs = store.get(key("survbest"), {}); bs[level] = Math.max(bs[level] || 0, res.best || res.score); store.set(key("survbest"), bs);
-        b.innerHTML = `<div class="qp-card" style="text-align:center"><h2 style="margin:0">${res.score} ${T("bonnes réponses")}</h2><p class="mut">${res.record ? "🏆 " + T("Nouveau record !") : T("Ton record") + " : " + res.best}${res.reward ? ` · +${res.reward} ${T("cristaux")}` : ` · ${T("plafond de cristaux du jour atteint")}`}</p>
+        b.innerHTML = `<div class="qp-card" style="text-align:center"><h2 style="margin:0">${res.score} ${T("bonnes réponses")}</h2><p class="mut">${res.record ? T("Nouveau record !") : T("Ton record") + " : " + res.best}${res.reward ? ` · +${res.reward} ${T("cristaux")}` : ` · ${T("plafond de cristaux du jour atteint")}`}</p>
           <div class="qp-row" style="justify-content:center"><button type="button" class="cta-btn fill-btn" data-again>${T("Rejouer")}</button><button type="button" class="cta-btn btn-ghost" data-menu>${T("Autre niveau")}</button>${wrongs().length ? `<button type="button" class="cta-btn btn-ghost" data-review>${T("Revoir mes erreurs")}</button>` : ""}</div></div>`;
         b.onclick = (e) => { if (e.target.closest("[data-again]")) survivalRun(level); else if (e.target.closest("[data-menu]")) survivalMenu(); else if (e.target.closest("[data-review]")) review(); };
       } catch (e) { b.innerHTML = `<div class="empty-note error">${esc(e.message || "Erreur")}</div><button type="button" class="cta-btn btn-ghost" data-menu>${T("Retour")}</button>`; b.onclick = (ev) => { if (ev.target.closest("[data-menu]")) survivalMenu(); }; }
@@ -116,8 +101,8 @@
   function review() {
     if (needLogin()) return;
     const l = wrongs();
-    if (!l.length) { const b = mount("🔁 " + T("Mes erreurs"), `<div class="empty-note">${T("Aucune erreur à réviser pour l'instant : les questions que tu rates (quiz, survie) apparaîtront ici.")}</div>`); return b; }
-    playList("🔁 " + T("Mes erreurs") + " (" + l.length + ")", shuffle(l).slice(0, 15), {
+    if (!l.length) { const b = mount(T("Mes erreurs"), `<div class="empty-note">${T("Aucune erreur à réviser pour l'instant : les questions que tu rates (quiz, survie) apparaîtront ici.")}</div>`); return b; }
+    playList(T("Mes erreurs") + " (" + l.length + ")", shuffle(l).slice(0, 15), {
       right: (q) => { saveWrongs(wrongs().filter((x) => x.q !== q.q)); },    // question maîtrisée : elle sort de la liste
       wrong: () => {},
       endText: () => wrongs().length ? wrongs().length + " " + T("question(s) à revoir encore.") : T("Plus aucune erreur : bravo !")
@@ -128,19 +113,19 @@
   const trOf = (d) => { const t = d.tr && d.tr[lang()]; return t && t.q && Array.isArray(t.o) && t.o.length === 4 && t.o.every(Boolean) ? { q: t.q, o: t.o } : { q: d.q, o: d.o }; };
   async function communityPlay() {
     if (needLogin()) return;
-    const b = mount("👥 " + T("Questions de la communauté"), `<p class="mut">${T("Chargement…")}</p>`);
+    const b = mount(T("Questions de la communauté"), `<p class="mut">${T("Chargement…")}</p>`);
     try {
       const snap = await C.db.collection("quiz_proposals").where("status", "==", "approved").limit(200).get();
       const all = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
       if (!all.length) { b.innerHTML = `<div class="empty-note">${T("Pas encore de question validée : propose les tiennes !")}</div>`; return; }
-      playList("👥 " + T("Questions de la communauté"), shuffle(all).slice(0, 10).map((d) => { const t = trOf(d); return { q: t.q, o: t.o, a: [d.a] }; }), { wrong: (q) => addWrong(q), endText: () => T("Merci aux pilotes qui les ont proposées !") });
+      playList(T("Questions de la communauté"), shuffle(all).slice(0, 10).map((d) => { const t = trOf(d); return { q: t.q, o: t.o, a: [d.a] }; }), { wrong: (q) => addWrong(q), endText: () => T("Merci aux pilotes qui les ont proposées !") });
     } catch (e) { b.innerHTML = `<div class="empty-note error">${esc(e.message || "Erreur")}</div>`; }
   }
 
   // ================================================================== PROPOSER UNE QUESTION
   async function propose() {
     if (needLogin()) return;
-    const b = mount("✍️ " + T("Proposer une question"), "");
+    const b = mount(T("Proposer une question"), "");
     const mine = await C.db.collection("quiz_proposals").where("uid", "==", C.user.uid).limit(30).get().then((s) => s.docs.map((d) => Object.assign({ id: d.id }, d.data()))).catch(() => []);
     const ST = { pending: T("en attente"), approved: T("validée"), rejected: T("refusée") };
     b.innerHTML = `<p class="mut">${T("Écris une question avec 4 réponses (la première est la bonne : elles seront mélangées). L'administration la relit avant de la publier.")}</p>
@@ -165,10 +150,10 @@
 
   // ================================================================== boutons
   function injectTabs() {
-    const root = document.getElementById("quizgame-root"), tabs = root && root.querySelector(".qz-tabs:not(.small)");
+    const root = document.getElementById("quizgame-root"), tabs = root && root.querySelector(".qz-tabs");
     if (!tabs || tabs.querySelector("[data-qzp]")) return;
-    [["surv", "❤️ " + T("Survie"), survivalMenu], ["review", "🔁 " + T("Mes erreurs") + (wrongs().length ? " (" + wrongs().length + ")" : ""), review], ["prop", "✍️ " + T("Proposer"), propose]].forEach(([k, label, fn]) => {
-      const bt = document.createElement("button"); bt.type = "button"; bt.dataset.qzp = k; bt.textContent = label; bt.addEventListener("click", fn); tabs.appendChild(bt);
+    [["surv", T("Survie"), survivalMenu], ["review", T("Mes erreurs") + (wrongs().length ? " (" + wrongs().length + ")" : ""), review], ["prop", T("Proposer"), propose]].forEach(([k, label, fn]) => {
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "fx-chip"; bt.dataset.qzp = k; bt.textContent = label; bt.addEventListener("click", fn); tabs.appendChild(bt);
     });
   }
   // « Mes erreurs » : on note les questions ratées du quiz habituel en lisant l'écran (bonne réponse colorée + réponse fausse)

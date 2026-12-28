@@ -59,7 +59,7 @@
         <ul>
           <li><b>Exécution du service</b> (création de compte, profil, communauté, jeu, notifications) : nécessaire pour te fournir le site.</li>
           <li><b>Intérêt légitime</b> : sécurité, lutte contre les abus, modération, statistiques de fréquentation agrégées.</li>
-          <li><b>Consentement</b> : e-mails facultatifs (tu peux les couper dans Mon garage → Réglages), publication volontaire de ton profil et de tes contenus.</li>
+          <li><b>Consentement</b> : e-mails facultatifs (tu peux les couper dans Profil → Réglages), publication volontaire de ton profil et de tes contenus.</li>
         </ul>
         <h2>E-mails envoyés</h2>
         <p>Un e-mail de bienvenue à ta première connexion, un message de retour après une longue absence et un message quand quelqu'un s'inscrit à un événement que tu as organisé. Aucun e-mail publicitaire. Tu peux les désactiver à tout moment.</p>
@@ -68,7 +68,7 @@
         <h2>Durée de conservation</h2>
         <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, ton profil, tes contenus, ta collection de cartes et tes photos sont effacés ; les copies de sauvegarde techniques disparaissent sous quelques semaines. Les journaux de modération peuvent être conservés jusqu'à 12 mois pour la sécurité du site.</p>
         <h2>Tes droits</h2>
-        <p>Accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement. Tu peux <b>modifier ton profil</b> et <b>supprimer ton compte</b> toi-même dans <a href="#/garage/parametres">Mon garage → Réglages</a>. Pour toute autre demande (ex. copie de tes données), écris à ${mail()} ; réponse sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+        <p>Accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement. Tu peux <b>modifier ton profil</b> et <b>supprimer ton compte</b> toi-même dans <a href="#/reglages">Profil → Réglages</a>. Pour toute autre demande (ex. copie de tes données), écris à ${mail()} ; réponse sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).</p>
         <h2>Stockage dans ton navigateur</h2>
         <p>Le site enregistre dans ton navigateur uniquement des préférences techniques (thème, filtres, brouillons) et la session de connexion. Pas de cookie publicitaire ni de suivi inter-sites.</p>
         <p><b>Statistiques de fréquentation :</b> le site compte, jour par jour, le nombre de pages vues et de visiteurs (en séparant les personnes connectées et non connectées), ainsi que les pages et fiches les plus consultées. Ces compteurs sont anonymes : ils ne contiennent aucun identifiant, aucune adresse IP et aucune donnée personnelle, et ne reposent sur aucun cookie.</p>
@@ -84,7 +84,7 @@
         <h2>1. Le service</h2>
         <p>${esc(LEGAL.siteName)} propose un catalogue de voitures sportives, une communauté de pilotes (profils, voitures, chronos, événements, annonces, salon de discussion) et un jeu de cartes à collectionner. Le service est gratuit, fourni « en l'état » et peut évoluer ou s'interrompre.</p>
         <h2>2. Ton compte</h2>
-        <p>Tu fournis des informations exactes, tu gardes ton mot de passe secret et tu es responsable de ce qui se fait avec ton compte. Un compte par personne. Tu peux le supprimer à tout moment depuis Mon garage → Réglages.</p>
+        <p>Tu fournis des informations exactes, tu gardes ton mot de passe secret et tu es responsable de ce qui se fait avec ton compte. Un compte par personne. Tu peux le supprimer à tout moment depuis Profil → Réglages.</p>
         <h2>3. Tes contenus</h2>
         <p>Tu restes propriétaire de tes photos et textes, et tu nous autorises à les afficher sur le site (y compris dans le jeu et le concours) tant qu'ils sont publiés. Tu garantis avoir le droit de les publier. Sont interdits : contenus illégaux, haineux, harcelants, pornographiques, trompeurs, atteintes à la vie privée (plaques d'immatriculation lisibles, visages de tiers sans accord…), spam, publicité non sollicitée, piratage, tricherie, usurpation d'identité.</p>
         <h2>4. Modération</h2>
@@ -109,7 +109,15 @@
     const root = document.getElementById("legal-root"), title = document.getElementById("legal-title");
     if (!root) return;
     title.textContent = d.title;
-    root.innerHTML = d.html();
+    // un menu dépliable par partie, le premier ouvert ; trois pastilles pour passer d'un texte à l'autre
+    const box = document.createElement("div"), intro = document.createElement("div"); box.innerHTML = d.html(); intro.className = "lg-in"; let cur = intro, n = 0; const parts = [];
+    Array.from(box.children).forEach((e) => {
+      if (e.tagName !== "H2") { cur.appendChild(e); return; }
+      const w = document.createElement("details"); w.className = "acc lg-d"; w.open = !n++; w.innerHTML = '<summary><span class="acc-t"></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"></div>';
+      const h = document.createElement("h2"); h.textContent = e.textContent; w.querySelector(".acc-t").appendChild(h); cur = w.lastElementChild; parts.push(w);
+    });
+    root.innerHTML = `<nav class="fx-quick" aria-label="Textes légaux">${[["mentions", "Mentions légales"], ["confidentialite", "Confidentialité"], ["cgu", "Conditions"]].map(([k, l]) => `<a class="fx-chip${k === key ? " on" : ""}" href="#/legal/${k}"${k === key ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`;
+    if (intro.children.length) root.appendChild(intro); parts.forEach((x) => root.appendChild(x));
     document.title = d.title + " | MOTORAUTO";
   }
   window.MALegal = { render, config: LEGAL };

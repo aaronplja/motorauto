@@ -94,7 +94,7 @@
   }
 
   // ====================================================================== QUIZ
-  let qz = { mode: "quiz", state: "menu", cat: "", level: 1, seed: "", qs: [], i: 0, answers: [], picked: -1, result: null, best: {}, busy: false, rows: null, err: "" };
+  let qz = { lv: (() => { try { return Math.min(4, Math.max(1, Number(localStorage.getItem("ma_qz_lv")) || 1)); } catch (_) { return 1; } })(), mode: "quiz", state: "menu", cat: "", level: 1, seed: "", qs: [], i: 0, answers: [], picked: -1, result: null, best: {}, busy: false, rows: null, err: "" };
   const SV = (d) => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
   const IC = (n) => (window.MAEmoji ? window.MAEmoji.icon(n) : "");   // dessins communs : js/emoji-icons.js
   const QICON = { brands: SV(IC("shield")), history: SV(IC("clock")), engines: SV(IC("gear")), motorsport: SV(IC("flag")), countries: SV(IC("globe")), circuits: SV(IC("road")), numbers: SV(IC("chart")), trivia: SV(IC("star_o")), japan: SV(IC("pin")), rally: SV(IC("mountain")), ev: SV(IC("bolt")) };
@@ -112,36 +112,36 @@
   function qzRender() {
     const root = rootOf("quizgame"); if (!root) return;
     if (qz.rows === null) { qz.rows = []; board(G.quizField(Date.now()), 10).then((r) => { qz.rows = r; if (qz.state === "menu" || qz.state === "end") qzRender(); }).catch(() => {}); }
-    const lb = `<h3 class="sec-title">${T("Classement des quiz")} · ${G.monthLabel(G.monthKey(Date.now()))}</h3>${boardHtml(qz.rows || [], T("pts"))}<p class="lap-meta">${T("Points du mois : chaque bonne réponse, à chaque partie, rapporte 1 point. Rejouer compte, sans limite. Le classement repart de zéro chaque mois.")}</p>`;
-    if (!C.user) { root.innerHTML = loginNote(T("jouer au quiz")) + lb; return; }
+    const lb = `<section class="bq-s"><header class="bq-h"><h2>${T("Classement des quiz")}</h2><span class="bq-clock">${G.monthLabel(G.monthKey(Date.now()))}</span></header>${boardHtml(qz.rows || [], T("pts"))}<p class="x-lead">${T("Points du mois : chaque bonne réponse, à chaque partie, rapporte 1 point. Rejouer compte, sans limite. Le classement repart de zéro chaque mois.")}</p></section>`;
+    if (!C.user) { root.innerHTML = `<div class="bq qz">${loginNote(T("jouer au quiz"))}${lb}</div>`; return; }
     if (qz.err) { root.innerHTML = `<div class="empty-note error">${C.esc(qz.err)}</div><button type="button" class="cta-btn btn-ghost" data-qz-menu>${T("Retour")}</button>`; return; }
     if (qz.state === "menu") {
       const solo = qz.mode === "devine" || qz.mode === "vf";   // Devine la voiture et Vrai ou faux ont leur propre tuile dans Jeux : pas d'onglets ici
-      const tabs = solo ? "" : `<div class="qz-tabs" role="tablist">${[["quiz", "Quiz"], ["train", "Entraînement"], ["chrono", "Chrono"], ["intrus", "L'intrus"]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${qz.mode === k}" class="${qz.mode === k ? "on" : ""}" data-qz-mode="${k}">${T(l)}</button>`).join("")}</div>`;
-      const LV = [1, 2, 3, 4];
+      const tabs = solo ? "" : `<div class="fx-quick qz-tabs" role="tablist">${[["quiz", "Quiz"], ["train", "Entraînement"], ["chrono", "Chrono"], ["intrus", "L'intrus"]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${qz.mode === k}" class="fx-chip${qz.mode === k ? " on" : ""}" data-qz-mode="${k}">${T(l)}</button>`).join("")}</div>`;
+      const LV = [1, 2, 3, 4], lv = qz.lv || 1, hero = window.MA.rankHero;
+      // la difficulté se choisit une fois, en haut ; un toucher sur une catégorie lance la partie
+      const lvBar = (info) => `<div class="dv-d" role="group" aria-label="${T("Difficulté")}">${LV.map((l) => `<button type="button" data-qz-lv="${l}" class="${l === lv ? "on" : ""}" aria-pressed="${l === lv}"><span class="dv-g" aria-hidden="true">${LV.map((k) => `<i${k <= l ? ' class="f"' : ""}></i>`).join("")}</span><b>${T(G.QLEVELS[l])}</b><small>${info(l)}</small></button>`).join("")}</div>`;
+      const page = (h, x) => { root.innerHTML = `<div class="bq qz">${tabs}${h}${x}</div>`; const r = root.querySelector(".qz-tabs"), on = r && r.querySelector(".on"); if (on) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; };
       if (qz.mode === "devine") { dvRender(root, tabs); return; }
       if (qz.mode === "vf" || qz.mode === "intrus") {
-        const sp = qz.mode, per = sp === "vf" ? 1 : G.QUIZ_REWARD;
-        root.innerHTML = `${tabs}<p class="lap-meta">${sp === "vf" ? T("Dix affirmations : vraies ou fausses ?") : T("Dix séries de quatre voitures : trouve celle qui n'a pas sa place.")} · ${per} ${per > 1 ? T("cristaux par bonne réponse") : T("cristal par bonne réponse")} · ${T("sans plafond")}</p>
-          <section class="qz-cat qz-special"><header><i aria-hidden="true">${QICON[sp]}</i><div><b>${T(G.QCATS[sp])}</b><small>${T(QDESC[sp])}</small></div></header>
-          <div class="qz-levels">${LV.map((l) => { const b = qz.best[sp + "_" + l]; return `<button type="button" class="qz-lv lv${l}" data-qz-start="${sp}" data-level="${l}" ${qz.busy ? "disabled" : ""}><span>${T(G.QLEVELS[l])}</span><small>${b !== undefined ? b + " / " + G.QUIZ_N : "—"}</small></button>`; }).join("")}</div></section>${lb}`;
+        const sp = qz.mode, per = sp === "vf" ? 1 : G.QUIZ_REWARD, b = (l) => qz.best[sp + "_" + l];
+        page(hero({ small: "Ton record", big: `${b(lv) || 0}<i>/ ${G.QUIZ_N}</i>`, text: `${sp === "vf" ? T("Dix affirmations : vraies ou fausses ?") : T("Dix séries de quatre voitures : trouve celle qui n'a pas sa place.")} <b>${per}</b> ${per > 1 ? T("cristaux par bonne réponse") : T("cristal par bonne réponse")}.`, art: "devine", actions: `<button type="button" data-qz-start="${sp}" data-level="${lv}" ${qz.busy ? "disabled" : ""}>${T("Commencer")}</button>` }),
+          lvBar((l) => (b(l) !== undefined ? b(l) + " / " + G.QUIZ_N : "—")) + lb);
         return;
       }
       if (qz.mode === "chrono") {
-        const lv = qz.cLevel || 2, wk = qz.cRows && qz.cRows[lv];
+        const wk = qz.cRows && qz.cRows[lv], b = (l) => (qz.cBest && qz.cBest[l]) || 0;
         if (!qz.cRows) { qz.cRows = {}; }
         if (!wk) board(G.chronoField(Date.now(), lv), 10).then((r) => { qz.cRows[lv] = r; if (qz.state === "menu" && qz.mode === "chrono") qzRender(); }).catch(() => {});
-        root.innerHTML = `${tabs}<p class="lap-meta">${G.CHRONO.secs} ${T("secondes, toutes catégories mélangées")} · +1 ${T("par bonne réponse")} · −${G.CHRONO.penalty} s ${T("par erreur")} · ${G.CHRONO.reward} ${T("cristaux par bonne réponse")} (${T("plafond")} ${G.CHRONO.cap} ${T("par jour")})</p>
-          <div class="qz-levels chrono">${LV.map((l) => `<button type="button" class="qz-lv lv${l}" data-qz-chrono="${l}" ${qz.busy ? "disabled" : ""}><span>${T(G.QLEVELS[l])}</span><small>${(qz.cBest && qz.cBest[l]) ? T("record") + " " + qz.cBest[l] : "—"}</small></button>`).join("")}</div>
-          <h3 class="sec-title">${T("Classement de la semaine")}</h3>
-          <div class="qz-tabs small" role="tablist">${LV.map((l) => `<button type="button" role="tab" aria-selected="${lv === l}" class="${lv === l ? "on" : ""}" data-qz-cb="${l}">${T(G.QLEVELS[l])}</button>`).join("")}</div>
-          ${boardHtml(wk || [], T("bonnes réponses"))}<p class="lap-meta">${T("Le classement repart à zéro chaque semaine (lundi).")}</p>`;
+        page(hero({ small: "Ton record", big: String(b(lv)), text: `${G.CHRONO.secs} ${T("secondes, toutes catégories mélangées")}. +1 ${T("par bonne réponse")}, −${G.CHRONO.penalty} s ${T("par erreur")}. <b>${G.CHRONO.reward}</b> ${T("cristaux par bonne réponse")} (${T("plafond")} ${G.CHRONO.cap} ${T("par jour")}).`, art: "chronos", actions: `<button type="button" data-qz-chrono="${lv}" ${qz.busy ? "disabled" : ""}>${T("Commencer")}</button>` }),
+          lvBar((l) => (b(l) ? T("record") + " " + b(l) : "—")) + `<section class="bq-s"><header class="bq-h"><h2>${T("Classement de la semaine")}</h2><span class="bq-clock">${T(G.QLEVELS[lv])}</span></header>${boardHtml(wk || [], T("bonnes réponses"))}<p class="x-lead">${T("Le classement repart à zéro chaque semaine (lundi).")}</p></section>`);
         return;
       }
-      const train = qz.mode === "train", attr = train ? "data-qz-train" : "data-qz-start";
-      root.innerHTML = `${tabs}<p class="lap-meta">${train ? T("Entraînement : questions illimitées, sans récompense, avec la correction et les chiffres de la fiche après chaque réponse.") : `${G.QUIZ_N} ${T("questions par partie")} · ${G.QUIZ_REWARD} ${T("cristaux par bonne réponse")} · ${T("sans plafond")}`}</p>
-        <div class="qz-cats">${Object.keys(G.QCATS).filter((k) => !G.QSPECIAL[k]).map((k) => `<section class="qz-cat"><header><i aria-hidden="true">${QICON[k]}</i><div><b>${T(G.QCATS[k])}</b><small>${T(QDESC[k])}</small></div></header>
-          <div class="qz-levels">${LV.map((l) => { const b = qz.best[k + "_" + l]; return `<button type="button" class="qz-lv lv${l}" ${attr}="${k}" data-level="${l}" ${qz.busy ? "disabled" : ""}><span>${T(G.QLEVELS[l])}</span><small>${train ? "∞" : b !== undefined ? b + " / " + G.QUIZ_N : "—"}</small></button>`; }).join("")}</div></section>`).join("")}</div>${train ? "" : lb}`;
+      const train = qz.mode === "train", attr = train ? "data-qz-train" : "data-qz-start", K = Object.keys(G.QCATS).filter((k) => !G.QSPECIAL[k]);
+      const at = (k, l) => qz.best[k + "_" + l], full = (l) => K.filter((k) => at(k, l) === G.QUIZ_N).length, all = LV.reduce((s, l) => s + full(l), 0);
+      page(train ? hero({ small: "Entraînement", big: "∞", text: T("Entraînement : questions illimitées, sans récompense, avec la correction et les chiffres de la fiche après chaque réponse."), art: "comprendre" })
+        : hero({ small: "Quiz sans faute", big: `${all}<i>/ ${K.length * LV.length}</i>`, text: `${G.QUIZ_N} ${T("questions par partie")}. <b>${G.QUIZ_REWARD}</b> ${T("cristaux par bonne réponse")}, ${T("sans plafond")}.`, art: "succes" }),
+        lvBar((l) => (train ? "∞" : `${full(l)} / ${K.length}`)) + `<section class="bq-s"><header class="bq-h"><h2>${T("Choisis une catégorie")}</h2></header><div class="qz-g">${K.map((k) => { const b = at(k, lv); return `<button type="button" class="qz-c${b === G.QUIZ_N && !train ? " full" : ""}" ${attr}="${k}" data-level="${lv}" ${qz.busy ? "disabled" : ""}><i aria-hidden="true">${QICON[k]}</i><b>${T(G.QCATS[k])}</b><small>${T(QDESC[k])}</small>${train ? "" : `<span class="pj-bar"><u style="width:${Math.round(100 * (b || 0) / G.QUIZ_N)}%"></u></span><em data-no-i18n>${b === undefined ? "–" : b} / ${G.QUIZ_N}</em>`}</button>`; }).join("")}</div></section>${train ? "" : lb}`);
       return;
     }
     if (qz.state === "chrono") { chronoRender(root); return; }
@@ -162,7 +162,7 @@
     const r = qz.result || { score: 0, total: G.QUIZ_N, reward: 0, best: 0 };
     root.innerHTML = `<section class="mg-card qz-end"><h2>${r.score} / ${r.total}</h2><p>${r.score === r.total ? T("Sans faute, bravo !") : r.score >= r.total * 0.7 ? T("Très bien joué !") : r.score >= r.total * 0.4 ? T("Pas mal, tu peux faire mieux.") : T("Courage, la prochaine sera la bonne.")}</p>
       <p class="lap-meta">${qz.train ? T("Entraînement : aucune récompense.") : `${T("Ton meilleur score ici")} : ${r.best} / ${r.total}${r.reward ? ` · +${dust(r.reward, 13)}` : ""}${r.month ? ` · ${T("Points du mois")} : ${r.month}` : ""}`}</p>
-      <div class="fz-actions"><button type="button" class="cta-btn fill-btn" ${qz.train ? "data-qz-train" : "data-qz-start"}="${qz.cat}" data-level="${qz.level}">${T("Rejouer")}</button><button type="button" class="cta-btn btn-ghost" data-qz-menu>${T("Autre quiz")}</button></div></section>${lb}`;
+      <div class="fz-actions"><button type="button" class="cta-btn fill-btn" ${qz.train ? "data-qz-train" : "data-qz-start"}="${qz.cat}" data-level="${qz.level}">${T("Rejouer")}</button><button type="button" class="cta-btn btn-ghost" data-qz-menu>${T("Autre quiz")}</button></div></section><div class="bq qz qz-after">${lb}</div>`;
   }
   /** correction détaillée (entraînement) : bonne réponse + chiffres de la fiche, avec lien vers chaque voiture */
   function explainHtml(q) {
@@ -403,7 +403,7 @@
       if ((b = t.closest("[data-qz-train]"))) { qzTrain(b.dataset.qzTrain, Number(b.dataset.level) || 1); return; }
       if ((b = t.closest("[data-qz-mode]"))) { qz.mode = b.dataset.qzMode; qzRender(); return; }
       if ((b = t.closest("[data-qz-chrono]"))) { chronoStart(Number(b.dataset.qzChrono) || 2); return; }
-      if ((b = t.closest("[data-qz-cb]"))) { qz.cLevel = Number(b.dataset.qzCb) || 2; qzRender(); return; }
+      if ((b = t.closest("[data-qz-lv]"))) { qz.lv = Number(b.dataset.qzLv) || 1; try { localStorage.setItem("ma_qz_lv", String(qz.lv)); } catch (_) { /* facultatif */ } qzRender(); return; }
       if ((b = t.closest("[data-qz-cpick]"))) { chronoPick(Number(b.dataset.qzCpick)); return; }
       if ((b = t.closest("[data-qz-pick]"))) {
         if (qz.picked >= 0) return; const n = Number(b.dataset.qzPick), q = qz.qs[qz.i];

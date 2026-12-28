@@ -63,14 +63,10 @@
 @media (prefers-reduced-motion:reduce){.adv-c.can{animation:none}}
 
 /* lot 2 : quiz 4 niveaux, onglets, entraînement, chrono */
-.qz-levels{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))!important}
-.qz-lv span{font-size:.8rem!important}
-.qz-lv.lv4 span{color:#b86bff}
 .qz-tabs{display:flex;gap:6px;margin:.2rem 0 .8rem;flex-wrap:wrap}
 .qz-tabs button{border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius: 999px;padding:.45rem .95rem;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
 .qz-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .qz-tabs.small button{padding:.3rem .7rem;font-size:.8rem}
-.qz-levels.chrono{margin:.4rem 0 1rem}
 .qz-explain{margin:.8rem 0 .2rem;padding:.8rem .9rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated);display:grid;gap:.4rem;font-size:.9rem}
 .qz-ex{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
 .qz-ex li{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--stroke-line);padding:.2rem 0}
@@ -320,8 +316,6 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 /* voiture du jour sur téléphone : la photo reprend sa petite taille prévue (elle écrasait le texte, qui sortait de la carte sous 400 px) */
 @media (max-width:480px){#page-main .cod-card img,#page-main .cod-ph{width:104px;height:72px}#page-main .cod-card{padding:1rem;gap:.9rem}#page-main .cod-txt b{font-size:1.2rem;line-height:1.15;overflow-wrap:anywhere}}
 /* quiz sur grand écran : quand les 4 niveaux ne tiennent pas sur une ligne dans la carte, ils se rangent en 2 × 2 (au lieu de 3 puis « Expert » seul dessous) */
-.qz-cat{container-type:inline-size}
-@container (max-width:318px){.qz-cat .qz-levels{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* salon : le bandeau « Comparer » ne recouvre plus les messages ni la zone de saisie (la sélection est gardée, il revient sur les autres pages) */
 html.on-chat #compare-tray{display:none!important}
 

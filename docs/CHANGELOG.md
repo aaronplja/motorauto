@@ -117,6 +117,8 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Échanges : une seule rangée d'onglets, avec tes propositions reçues, envoyées et terminées à la suite.
 - Cadres et titres : d'abord ce que tu possèdes, puis ce que tu vas bientôt gagner, puis le reste.
 - Histoire, Devine la voiture, Plus ou moins et la frise passent au nouveau style. La frise s'ouvre décennie par décennie.
+- Quiz : la difficulté se choisit une fois en haut, puis tu touches une catégorie. Survie, Mes erreurs et Proposer s'ouvrent dans une fenêtre.
+- Défis de saison : un bouton mène droit au jeu à faire.
 
 ## Compte
 - Connexion et inscription en plein écran : nom de pilote, photo ou avatar, voiture, clair ou sombre.
@@ -129,6 +131,9 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - MOTORAUTO PRO passe en premier dans le menu.
 - Textes plus grands et mieux contrastés, pages mieux alignées sur ordinateur comme sur téléphone.
 - Nouveautés rangées par thèmes à déplier, pages Contact, À propos et Réglages plus claires, pied de page plus court sur téléphone.
+- Pages légales à déplier, page Vie privée utile, page introuvable refaite, avis sur les voitures plus clairs.
+- La sélection du comparateur reste dans le catalogue.
+- Beaucoup de textes encore en français sont traduits en anglais, espagnol, allemand et italien.
 
 ## Équipe
 - Signalements, photos proposées et demandes de voitures arrivent dans un nouvel espace d'administration, pour te répondre plus vite.

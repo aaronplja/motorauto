@@ -8,5 +8,5 @@
     const cars = C.cars || [], put = (id, n) => { const e = document.getElementById(id); if (e && n) e.textContent = n.toLocaleString(document.documentElement.lang || "fr"); };
     put("about-cars", cars.length); put("about-engines", cars.reduce((n, c) => n + (c.phases || []).reduce((m, p) => m + (p.engines || []).length, 0), 0)); put("about-brands", new Set(cars.map((c) => c.group || c.brand).filter(Boolean)).size);
   }
-  (window.MAModules = window.MAModules || []).push(function (ctx) { C = ctx; ctx.Router.register("about", { enter: fill }); if (ctx.Router.is("about")) fill(); });
+  (window.MAModules = window.MAModules || []).push(function (ctx) { C = ctx; ctx.Router.register("about", { enter: fill }); ctx.Router.register("notfound", { enter: fill }); if (ctx.Router.is("about")) fill(); });
 })();

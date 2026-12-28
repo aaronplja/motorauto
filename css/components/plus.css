@@ -64,18 +64,7 @@
 .pm-ok { margin: 0; text-align: center; color: #22c55e; font-weight: 700; }
 .pm-over { text-align: center; padding: .8rem; border-radius: 16px; background: color-mix(in srgb, #ef4444 14%, var(--bg-surface)); }
 @media (max-width: 560px) { .pm-duel { grid-template-columns: 1fr 1fr; } .pm-vs { display: none; } }
-/* ---------- quiz ---------- */
-.qz-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; margin: .8rem 0 1.2rem; }
-.qz-cat { display: grid; gap: .7rem; padding: 1rem; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }
-.qz-cat header { display: flex; gap: .8rem; align-items: center; }
-.qz-cat header i { font-style: normal; font-size: 1.8rem; }
-.qz-cat header small { display: block; color: var(--color-muted); }
-.qz-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-.qz-lv { display: grid; gap: .1rem; padding: .55rem .3rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-elevated, transparent); color: inherit; font: inherit; cursor: pointer; text-align: center; }
-.qz-lv:hover:not(:disabled) { border-color: var(--accent); }
-.qz-lv span { font-weight: 700; font-size: .9rem; }
-.qz-lv small { color: var(--color-muted); }
-.qz-lv.lv2 span { color: #f59e0b; } .qz-lv.lv3 span { color: #ef4444; } .qz-lv.lv1 span { color: #22c55e; }
+/
 .qz-head { display: flex; justify-content: space-between; color: var(--color-muted); font-size: .9rem; }
 .qz-q { margin: .4rem 0; font-size: 1.35rem; line-height: 1.3; }
 .qz-opts { display: grid; gap: .55rem; }
@@ -208,9 +197,7 @@ body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var
 /* frise : les pastilles hors de la zone visible ne sont ni mesurées ni dessinées (page de ~1 600 éléments) */
 .fr-chip:not(.fr-mini){content-visibility:auto;contain-intrinsic-size:128px 52px}
 
-/* ---- Quiz : onglets supplémentaires et Devine la voiture ---- */
-.qz-tabs { flex-wrap: wrap; row-gap: 6px; }
-.qz-special { max-width: 520px; }
+/
 .dv-card { display: grid; gap: 12px; }
 
 .dv-photo { width: 100%; max-width: 360px; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: rgba(127,127,127,.12); }

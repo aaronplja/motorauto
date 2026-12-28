@@ -71,7 +71,7 @@
     const fast = b.cars.filter((c) => c.stats && c.stats.speed > 0).sort((x, y) => y.stats.speed - x.stats.speed)[0], zero = b.cars.filter((c) => c.stats && c.stats.zero > 0).sort((x, y) => x.stats.zero - y.stats.zero)[0], top = b.pow[0];
     const old = b.cars.filter((c) => fyear(c) > 0).sort((x, y) => fyear(x) - fyear(y))[0], fam = window.MAGameCore && window.MAGameCore.familyOf ? window.MAGameCore.familyOf(b.name) : b.group;
     document.title = b.name + " : histoire, palmarès et modèles | MOTORAUTO";
-    const id = [["Fondateur", b.founder], ["Création", b.year], ["Siège", b.city], ["Pays", T(b.country)], ["Emblème", b.emblem]].filter((x) => x[1]);
+    const id = [["Fondateur", b.founder], ["Création", b.year], ["Siège", b.city], ["Pays", T(b.country)], ["Emblème", b.emblem ? b.emblem.charAt(0).toUpperCase() + b.emblem.slice(1) : ""]].filter((x) => x[1]);
     const rec = (t, v, c) => (c ? `<a class="bm-rc" href="#/voiture/${encodeURIComponent(c.id)}">${img(c)}<span><small>${T(t)}</small><b data-no-i18n>${esc(v)}</b><em>${esc(label(c))}</em></span></a>` : "");
     const cat = rec("La plus puissante", top ? nf(top.stats.power) + " ch" : "", top) + rec("La plus rapide", fast ? nf(fast.stats.speed) + " km/h" : "", fast) + rec("Le meilleur 0 à 100", zero ? String(zero.stats.zero).replace(".", ",") + " s" : "", zero) + rec("La plus ancienne", old ? String(fyear(old)) : "", old);
     root.innerHTML = `<div class="bm">

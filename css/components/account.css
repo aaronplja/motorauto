@@ -4,9 +4,6 @@
 .ok-txt { color: var(--ok, #22a06b); }
 .priv-sub { margin: 1rem 0 .1rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-secondary); }
 .priv-group .priv-sub:first-of-type { margin-top: .3rem; }
-.nf-text { max-width: 52ch; margin: 0 0 1.2rem; color: var(--color-secondary); }
-.nf-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.nf-actions .cta-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 1.2rem; }
 
 /* champs mot de passe : œil + jauge (UI-107) */
 .pw-wrap { position: relative; display: flex; align-items: center; min-width: 0; }

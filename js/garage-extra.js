@@ -9,7 +9,7 @@
   "use strict";
   let C = null, costs = [], journal = [], loadedFor = { costs: null, journal: null };
   const nf = (n, d) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-  const fmt = (ms) => (ms ? new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
+  const fmt = (ms) => (ms ? new Date(ms).toLocaleDateString(window.MAI18n ? window.MAI18n.locale() : "fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
   const inputDate = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const sub = (n) => C.db.collection("users").doc(C.user.uid).collection(n);
   const KINDS = { fuel: "Carburant", insurance: "Assurance", repair: "Réparation", parts: "Pièces / modifs", tax: "Taxes / contrôle", other: "Autre" };

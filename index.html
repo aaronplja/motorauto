@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=0d7c102d47"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=ccd9d4562b","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
+  <script defer src="js/bundle1.min.js?v=08f3d6b1aa"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=f2f5f1c252"></script>
+  <script defer src="js/bundle3.min.js?v=0c685d0857"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=60089ebb24">
+  <link rel="stylesheet" href="css/bundle.min.css?v=6d9bf55719">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -625,9 +625,13 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-notfound" data-page="notfound">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Page introuvable</h1></header>
-    <p class="lap-meta" id="nf-path"></p>
-    <p class="nf-text">Le lien est peut-être ancien ou mal recopié. Reprends la route depuis l'un de ces points d'entrée.</p>
-    <div class="nf-actions"><a class="cta-btn fill-btn" href="#/">Retour à l'accueil</a><a class="cta-btn btn-ghost" href="#/catalogue">Parcourir le catalogue</a><a class="cta-btn btn-ghost" href="#/contact">Signaler un problème</a></div>
+    <div class="bq">
+      <section class="bq-w pj-hero"><div class="bq-wt"><small id="nf-path"></small><b>404</b><p>Le lien est peut-être ancien ou mal recopié.</p><div class="bq-wa"><a href="#/">Retour à l'accueil</a><a href="#/contact">Signaler un problème</a></div></div><span data-ab-art="circuits"></span></section>
+      <div class="hub-grid pj-4">
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/catalogue"><span data-ab-art="vehicules"></span><span class="hub-txt"><b>Catalogue</b><small>Voitures et moteurs</small></span></a>
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/jouer"><span data-ab-art="cartes"></span><span class="hub-txt"><b>Jeux</b><small>Cartes et défis</small></span></a>
+      </div>
+    </div>
   </div>
   </div>
 
@@ -665,7 +669,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-legal" data-page="legal">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title" id="legal-title">Mentions légales</h1></header>
-    <article class="legal-doc" id="legal-root"></article>
+    <article id="legal-root"></article>
   </div>
   </div>
 

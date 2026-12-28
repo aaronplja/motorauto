@@ -1,6 +1,6 @@
 /* Homogénéité du site : dernière feuille chargée. Tout ce qui sortait du thème (clair ou sombre, bleu pétrole) reprend les mêmes surfaces, les mêmes boutons choisis et les mêmes titres. */
 /* 1. un choix actif se voit partout de la même façon : bleu pétrole plein */
-html :is(.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .qz-tabs button.on, .page-tabs .page-tab.active, .cp-lv button.on, .cp-lv [aria-pressed="true"]) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #fff) !important; box-shadow: none !important; }
+html :is(.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .mkt-chip.on, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .page-tabs .page-tab.active, .cp-lv button.on, .cp-lv [aria-pressed="true"]) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #fff) !important; box-shadow: none !important; }
 html :is(.seg-btn.active, .chip.active, .filter-pill.active) :is(svg, i, small, span):not(.ac-n):not([class*="logo"]) { color: inherit; }
 /* 2. tuiles et boutons illustrés : même surface claire, même ombre, mêmes titres */
 html :is(.cg-free .cg-gift.cg-gift-art, .cg-free .cg-gift.cg-gift-art.ready, .salon-btn) { background: var(--bg-surface); box-shadow: var(--st-shadow); }
@@ -45,7 +45,7 @@ html .hs-fire { background: radial-gradient(circle at 50% 30%, var(--pt-1, #1c88
 .ma-ghost, .ma-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }
 @keyframes maPop { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } } @keyframes maBeat { 40% { transform: scale(1.28); } }
 /* 13. derniers fonds beiges : même surface partout */
-html :is(.pv2-level, .sx-kpi, .qz-tabs button:not(.on), .qz-lv, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
+html :is(.pv2-level, .sx-kpi, .theme-tile, .avatar-upload, .upload-row, .badge-tile) { background: var(--bg-surface); } html .theme-tile { border-radius: 20px; }
 html #page-settings .acc .theme-tile, html .ob .input-stack input { background: var(--bg-core); }
 
 html #side-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); box-shadow: none; }

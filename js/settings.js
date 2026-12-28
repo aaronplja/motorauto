@@ -54,8 +54,9 @@
   async function renderMap() {
     const root = $("settings-map"); if (!root) return;
     if (!C.user) { root.innerHTML = `<div class="empty-note">Connecte-toi pour régler ta présence sur la carte.</div>`; return; }
-    const esc = C.esc;
-    root.innerHTML = `<section class="set-card col"><h3>🔐 Vie privée</h3><p class="lap-meta">Ton garage public, tes réseaux et la réception d'e-mails se règlent dans l'onglet <a href="#/reglages/profil">Profil</a>. Tu peux aussi y supprimer ton compte.</p></section>`;
+    const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), IC = (p) => `<span class="me-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;
+    const row = (href, acc, ic, t, s) => `<a class="me-row" href="${href}"${acc ? ` data-open-acc="${acc}"` : ""}>${IC(ic)}<span class="me-label"><b>${T(t)}</b><small>${T(s)}</small></span><i class="me-chev" aria-hidden="true">›</i></a>`;
+    root.innerHTML = `<nav class="set-hub" aria-label="${T("Vie privée")}">${row("#/reglages/profil", "set-priv", '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>', "Ce que les autres voient", "Garage public, abonnés, présence, e-mails")}${row("#/reglages/profil", "set-data", '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', "Mes données", "Télécharger une copie de tes données")}${row("#/legal/confidentialite", "", '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>', "Politique de confidentialité", "Ce que le site enregistre, et pourquoi")}${row("#/reglages/profil", "set-compte", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', "Supprimer mon compte", "Ton profil et tes contenus sont effacés")}</nav>`;
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
@@ -66,6 +67,10 @@
         if (p.tab === "notifications") { if (window.MAPush && ctx.user) await window.MAPush.loadPrefs(ctx.user.uid); renderNotifs(); }
         else if (p.tab === "carte") renderMap();
       }
+    });
+    document.addEventListener("click", (e) => {   // « Vie privée » : ouvre directement le bon menu de la page Compte
+      const a = e.target.closest && e.target.closest("[data-open-acc]"); if (!a) return; const k = a.dataset.openAcc;
+      setTimeout(() => { const d = document.querySelector(`#page-settings [data-acc="${k}"]`); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); window.scrollBy(0, -90); } }, 350);
     });
     document.addEventListener("click", async (e) => {
       const t = e.target;

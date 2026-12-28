@@ -8,8 +8,7 @@
   const T = (s) => (window.MAI18n && window.MAI18n.t ? window.MAI18n.t(s) : s);
   // où chercher, où mettre le menu, quels boutons y ranger
   const CONFIG = [
-    { id: "collection", root: "cards-root", host: 'section[aria-label="Collection"] > header.cg-bh', items: ["[data-cplus]", "[data-pcard]"], before: ".cg-bh > .cg-sub, .cg-bh > :last-child" },
-    { id: "quiz", root: "quizgame-root", host: ".qz-tabs:not(.small)", items: ["[data-qzp]"], tab: true }
+    { id: "collection", root: "cards-root", host: 'section[aria-label="Collection"] > header.cg-bh', items: ["[data-cplus]", "[data-pcard]"], before: ".cg-bh > .cg-sub, .cg-bh > :last-child" }
   ];
   let cur = null;
 

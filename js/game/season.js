@@ -15,15 +15,17 @@
 
   function frameDemo(id) {
     const f = G.FRAMES[id], av = (C.profile && C.profile.avatar) || "";
-    return `<span class="ssn-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${av ? `<img src="${C.esc(av)}" alt="" data-fallback="avatar">` : "<i></i>"}</span>`;
+    return `<span class="ssn-av ${G.frameCls(id)}" style="${G.frameVars(id)}">${C.avatarImg(av, "")}</span>`;
   }
+  /** où faire avancer le défi : le quiz et « Plus ou moins » n'ont pas de tuile dans Jeux */
+  const QGO = { packs: "#/jouer/boutique", quiz: "#/quiz", pm: "#/plusmoins" };
   function questHtml(sn) {
     const qs = G.questState(sn);
     const rk = sn.rk || 1, qlist = G.questList(rk);
     return `<ol class="sq">${qlist.map((q, i) => {
       const done = i < sn.q, now = i === sn.q && !qs.done, prog = now ? qs.prog : done ? q.goal : 0, pct = Math.round(100 * prog / q.goal);
       return `<li class="${done ? "done" : now ? "now" : "todo"}"><i aria-hidden="true">${done ? "✓" : i + 1}</i><div class="sq-t"><b>${T(q.label)}</b>${now ? `<span class="pj-bar"><u style="width:${pct}%"></u></span>` : ""}<small>${done ? T("Terminé") : `${prog} / ${q.goal}`}</small></div><span class="bq-price">+${q.dust}${window.MA.dustIcon(15)}</span>
-        ${now && qs.ready ? `<button type="button" class="cta-btn fill-btn" data-ssn-quest>${T("Récupérer")}</button>` : ""}</li>`;
+        ${now && qs.ready ? `<button type="button" class="cta-btn fill-btn" data-ssn-quest>${T("Récupérer")}</button>` : now && QGO[q.act] ? `<a class="cta-btn btn-ghost" href="${QGO[q.act]}">${T("Y aller")}</a>` : ""}</li>`;
     }).join("")}<li class="final ${qs.done ? "done" : ""}"><i aria-hidden="true">★</i><div class="sq-t"><b>${T("Récompense finale exclusive")}</b><small>${T("Cadre « Quête de saison » et titre « Briseur de quêtes »")}${rk > 1 ? " (" + G.romanOf(rk) + ")" : ""}</small></div><span class="bq-price">+${G.SEASON_QUEST_FINAL.dust}${window.MA.dustIcon(15)}</span></li></ol>`;
   }
   // ------------------------------------------------------------------ cadres et titres, rangés par catégorie avec les conditions
@@ -51,11 +53,12 @@
     return "Autres succès";
   }
   const sortKey = (d) => (typeof d.v === "number" ? d.v : Number((String(d.v).match(/(\d+)$/) || [])[1]) || 1e6);
+  const prog = (p) => (p.unit === "niveau" ? `${T("Niveau")} ${Math.min(p.cur, p.goal)} / ${p.goal}` : `${Math.min(p.cur, p.goal)} / ${p.goal} ${T(p.unit)}`);
   /** fenêtre « comment l'obtenir » d'un cadre ou d'un titre encore verrouillé */
   function infoWin(kind, id) {
     const uid = C.user.uid, d = doc(), df = (kind === "f" ? G.FRAMES : G.TITLES)[id]; if (!df) return;
     const pr = window.MACosm.progress(kind, id, uid, d), c = catOf(df), pct = pr ? Math.min(100, Math.round(100 * pr.cur / pr.goal)) : 0;
-    window.MAShop.pop(T("Comment l'obtenir ?"), `<div class="cos-w">${kind === "f" ? frameDemo(id) : ""}<small>${T(kind === "f" ? "Cadre" : "Titre")} · ${T(c)}</small><h2>${C.esc(T(df.name))}</h2><p>${C.esc(T(window.MACosm.req(kind, id)))}</p>${pr ? `<span class="pj-bar big"><u style="width:${pct}%"></u></span><small>${Math.min(pr.cur, pr.goal)} / ${pr.goal} ${T(pr.unit)}</small>` : ""}${NOTE(c)}</div>`, "cos-pop");
+    window.MAShop.pop(T("Comment l'obtenir ?"), `<div class="cos-w">${kind === "f" ? frameDemo(id) : ""}<small>${T(kind === "f" ? "Cadre" : "Titre")} · ${T(c)}</small><h2>${C.esc(T(df.name))}</h2><p>${C.esc(T(window.MACosm.req(kind, id)))}</p>${pr ? `<span class="pj-bar big"><u style="width:${pct}%"></u></span><small>${prog(pr)}</small>` : ""}${NOTE(c)}</div>`, "cos-pop");
   }
   const NOTE = (c) => (c === "Série de connexion" ? `<p class="cos-note">${T("Un gel de série protège ta série : 1 gel offert chaque mois, ou à acheter en boutique")} (${G.FREEZE_COST} ${T("cristaux")}). <a href="#/jouer/boutique">${T("Aller à la boutique")}</a></p>`
     : c === "Saison" ? `<p class="cos-note">${T("Se gagnent avec les défis de saison (page Défis personnels).")}</p>`
@@ -82,7 +85,7 @@
       <section class="bq-w pj-hero cos-h"><div class="bq-wt"><small>${T("Cadres et titres")}</small><b data-no-i18n>${got}<i>/ ${all}</i></b><span class="pj-bar"><u style="width:${all ? Math.round(100 * got / all) : 0}%"></u></span>${mine.title && G.TITLES[mine.title] ? `<p>${esc(T(G.TITLES[mine.title].name))}</p>` : ""}${mine.frame || mine.title ? `<div class="bq-wa"><button type="button" data-cos-clear>${T("Retirer cadre et titre")}</button></div>` : ""}</div>${mine.frame && G.FRAMES[mine.frame] ? frameDemo(mine.frame) : window.MAEmoji.hubArt.cadres()}</section>
       <div class="fx-quick" role="tablist">${[["f", "Cadres", nf], ["t", "Titres", nt]].map(([v, l, n]) => `<button type="button" role="tab" class="fx-chip${k === v ? " on" : ""}" aria-selected="${k === v}" data-cos-v="${v}">${T(l)} ${n[0]} / ${n[1]}</button>`).join("")}</div>
       ${sec("À toi", have.length, have.length ? `<div class="cos-g${k === "t" ? " ti" : ""}">${have.map(own).join("")}</div>` : `<p class="x-lead">${T("Rien de débloqué pour l'instant. Touche un modèle ci-dessous pour voir comment le gagner.")}</p>`)}
-      ${near.length ? sec("Bientôt à toi", "", `<div class="ch-l">${near.map((x) => `<button type="button" class="ch-r" data-cos-q="${k}:${esc(x.id)}">${k === "f" ? frameDemo(x.id) : ""}<span class="ch-t"><b>${esc(T(tbl[x.id].name))}</b><span class="pj-bar"><u style="width:${Math.min(100, Math.round(100 * x.r))}%"></u></span><small>${Math.min(x.p.cur, x.p.goal)} / ${x.p.goal} ${T(x.p.unit)}</small></span></button>`).join("")}</div>`) : ""}
+      ${near.length ? sec("Bientôt à toi", "", `<div class="ch-l">${near.map((x) => `<button type="button" class="ch-r" data-cos-q="${k}:${esc(x.id)}">${k === "f" ? frameDemo(x.id) : ""}<span class="ch-t"><b>${esc(T(tbl[x.id].name))}</b><span class="pj-bar"><u style="width:${Math.min(100, Math.round(100 * x.r))}%"></u></span><small>${prog(x.p)}</small></span></button>`).join("")}</div>`) : ""}
       ${miss.length ? sec("À gagner", miss.length, `<div class="cos-cats">${CATS.filter((c) => groups[c]).map((c) => `<details class="cos-cat" data-cat="${c}" ${openCats.has(c) ? "open" : ""}><summary><span class="cos-ci" aria-hidden="true">${CAT_ICON[c] || ""}</span><b>${T(c)}</b><span class="cos-count" data-no-i18n>${groups[c].length}</span></summary><div class="cos-g${k === "t" ? " ti" : ""}">${groups[c].map(lock).join("")}</div></details>`).join("")}</div>`) : ""}</div>`;
   }
   /** tableau « comment gagner des points » + compteur du jour (plafond quotidien) */
