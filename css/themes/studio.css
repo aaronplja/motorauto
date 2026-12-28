@@ -19,7 +19,6 @@ h2:where(:not(.app-header *, .dock *)),
 h3:where(:not(.app-header *, .dock *)),
 h4:where(:not(.app-header *, .dock *)),
 .page-title:where(:not(.app-header *, .dock *)),
-.section-title:where(:not(.app-header *, .dock *)),
 .dialog-title:where(:not(.app-header *, .dock *)) { font-family: var(--font-display); letter-spacing: -.03em; text-transform: none; }
 .stage-shell:where(:not(.app-header *, .dock *)) { width: min(var(--st-w), 100% - 2rem); margin-inline: auto; }
 ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -59,8 +58,7 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .page-head:where(:not(.app-header *, .dock *)) { margin-bottom: 1.4rem; align-items: flex-end; }
 .page-title:where(:not(.app-header *, .dock *)) { font-size: clamp(2.1rem, 6.4vw, 3.6rem); font-weight: 800; line-height: 1.04; letter-spacing: -.04em; margin: 0 0 .35rem; }
 .page-sub:where(:not(.app-header *, .dock *)) { font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.45; letter-spacing: -.011em; color: var(--color-secondary); text-transform: none; }
-.section-title:where(:not(.app-header *, .dock *)) { font-size: clamp(1.55rem, 4.2vw, 2.3rem); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; }
-.section-title.small:where(:not(.app-header *, .dock *)) { font-size: 1.2rem; }
+
 .section-head:where(:not(.app-header *, .dock *)) { margin-bottom: 1.1rem; align-items: flex-end; }
 .link-more:where(:not(.app-header *, .dock *)) { font-weight: 600; font-size: .92rem; color: var(--accent); text-decoration: none; white-space: nowrap; }
 .link-more:hover:where(:not(.app-header *, .dock *)) { text-decoration: underline; }
@@ -149,8 +147,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 .bento-tile:where(:not(.app-header *, .dock *)),
 .cta-btn:where(:not(.app-header *, .dock *)) { transition: none; }
 }
-.section-title:where(:not(.app-header *, .dock *))::before,
-.section-title:where(:not(.app-header *, .dock *))::after,
 .section-head:where(:not(.app-header *, .dock *))::after,
 .page-title:where(:not(.app-header *, .dock *))::after,
 .page-title:where(:not(.app-header *, .dock *))::before { display: none !important; content: none !important; }

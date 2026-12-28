@@ -19,6 +19,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Des bulles comme des stories : voiture du jour, ta série de jours et le concours photo.
 - Le site te salue selon l'heure.
 - Les photos apparaissent en fondu, une fois prêtes.
+- Le pack du jour devient une bulle à côté des stories : plus aucun bouton ne recouvre le texte.
 
 ## Stories des pilotes
 - Photo, vidéo, grille de 2 à 6 photos ou texte, avec le bouton « + ».
@@ -76,6 +77,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Profil plus simple : Vitrine et Garage à faire glisser, et tout le reste (niveau, cristaux, série, collection, badges, chronos, écurie) dans « Caractéristiques ».
 - Sans bannière, c'est la photo de profil qui s'affiche à la place.
 - Le grand bouton du profil (pack, roue, défis) garde toujours la bonne forme.
+- Suivi de ma voiture : le carnet, le budget et le journal d'abord, et un bouton « Ajouter ».
 
 ## Clubs
 - Classements refaits : podium, ta place en tête de page et choix du circuit avec recherche.
@@ -112,6 +114,9 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Échanges entièrement refaits : choisis un pilote et propose jusqu'à 5 cartes d'un coup, avec les meilleures correspondances en premier.
 - Marché : chaque carte s'ouvre dans une fenêtre, avec ce qu'il te restera de cristaux avant d'acheter.
 - Souhaits : tu vois qui échange ou vend chaque carte que tu cherches.
+- Échanges : une seule rangée d'onglets, avec tes propositions reçues, envoyées et terminées à la suite.
+- Cadres et titres : d'abord ce que tu possèdes, puis ce que tu vas bientôt gagner, puis le reste.
+- Histoire, Devine la voiture, Plus ou moins et la frise passent au nouveau style. La frise s'ouvre décennie par décennie.
 
 ## Compte
 - Connexion et inscription en plein écran : nom de pilote, photo ou avatar, voiture, clair ou sombre.
@@ -123,6 +128,7 @@ Le site change de visage : le même style partout, un vrai fil d'accueil et une 
 - Comparateur refait : plus lisible, avec la meilleure valeur de chaque ligne mise en avant.
 - MOTORAUTO PRO passe en premier dans le menu.
 - Textes plus grands et mieux contrastés, pages mieux alignées sur ordinateur comme sur téléphone.
+- Nouveautés rangées par thèmes à déplier, pages Contact, À propos et Réglages plus claires, pied de page plus court sur téléphone.
 
 ## Équipe
 - Signalements, photos proposées et demandes de voitures arrivent dans un nouvel espace d'administration, pour te répondre plus vite.

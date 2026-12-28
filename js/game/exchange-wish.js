@@ -5,22 +5,23 @@
 (function () {
   "use strict";
   const X = window.MAExchange, T = X.T, $ = (id) => document.getElementById(id), C = () => X.ctx();
-  const st = { sub: "mine", all: false, query: "" }; let fx = null, count = 0;
+  const st = { all: false, query: "" }; let fx = null, count = 0;
   /** pilotes qui ont cette carte en double */
   const holders = (id) => X.D.others.filter((o) => o.dups.includes(id));
   function view(host) {
-    const asked = askers().filter((r) => r.mine.length).length;
-    host.innerHTML = `<div class="x-seg" role="tablist"><button type="button" role="tab" class="${st.sub === "mine" ? "on" : ""}" aria-selected="${st.sub === "mine"}" data-w-sub="mine">${T("Ma liste")} <i>${X.myWishes().length}</i></button><button type="button" role="tab" class="${st.sub === "asked" ? "on" : ""}" aria-selected="${st.sub === "asked"}" data-w-sub="asked">${T("Ils cherchent")}${asked ? ` <i>${asked}</i>` : ""}</button></div><div id="w-body"></div>`;
-    (st.sub === "mine" ? list : others)($("w-body"));
+    const n = X.myWishes().length;
+    host.innerHTML = window.MA.rankHero({ small: "Cartes que tu cherches", big: `${n}<i>/ ${X.WISH_MAX}</i>`, text: T("Les autres pilotes voient ta liste. Tu es prévenu quand une de ces cartes est mise en vente."), art: "albums", actions: `<button type="button" data-w-add>${T("Ajouter une carte")}</button>` })
+      + X.sec("Ma liste", "", `<div id="w-body"></div>`) + X.sec("Ils cherchent", "", `<div id="w-asked"></div>`);
+    list($("w-body")); others($("w-asked"));
   }
   function list(b) {
     const ids = X.myWishes().sort((a, c) => (X.has(a) > 0) - (X.has(c) > 0) || holders(c).length - holders(a).length || X.rank(a) - X.rank(c));
     const add = `<button type="button" class="cta-btn fill-btn" data-w-add>${X.ico("plus")}<span>${T("Ajouter une carte")}</span></button>`;
-    b.innerHTML = ids.length ? `<div class="x-wtop"><p class="x-lead">${T("Les autres pilotes voient ta liste. Tu es prévenu quand une de ces cartes est mise en vente.")}</p>${add}</div><div class="x-wish">${ids.map((id) => {
+    b.innerHTML = ids.length ? `<div class="x-wish">${ids.map((id) => {
       const h = holders(id).length, o = X.offers ? X.offers(id)[0] : null, got = X.has(id) > 0;
       return `<article class="x-w${got ? " got" : ""}"><button type="button" class="x-rm" data-w-rm="${X.esc(id)}" aria-label="${T("Retirer")} ${X.esc(X.nameOf(id))}">${X.ico("x")}</button><div class="x-wc">${X.face(id)}</div><div><b data-no-i18n>${X.esc(X.nameOf(id))}</b>${got ? `<small>${T("Tu l'as obtenue")}</small>` : `${o ? `<button type="button" class="x-go" data-m-open="${X.esc(o.id)}">${T("Acheter")} ${window.MA.dustIcon(15)} ${o.price}</button>` : ""}${h ? `<button type="button" class="x-go alt" data-w-who="${X.esc(id)}">${X.plural(h, "pilote l'échange", "pilotes l'échangent")}</button>` : ""}${!o && !h ? `<small>${T("Introuvable pour l'instant")}</small>` : ""}`}</div></article>`; }).join("")}</div>`
       : X.empty(T("Ta liste est vide"), T("Ajoute les cartes que tu cherches : tu verras ici qui les échange ou les vend."), add);
-    if (X.loadMarket && !list.done) { list.done = true; X.loadMarket().then(() => { if (X.here() && $("w-body") && st.sub === "mine") X.paint(); }); }
+    if (X.loadMarket && !list.done) { list.done = true; X.loadMarket().then(() => { if (X.here() && $("w-body")) X.paint(); }); }
   }
   /** les listes des autres : d'abord ceux qui cherchent un de mes doublons */
   function askers() {
@@ -65,10 +66,9 @@
   X.views.wish = view;
   document.addEventListener("click", async (e) => {
     const t = e.target; if (!t.closest || !t.closest("#exchange-root")) return;
-    const s = t.closest("[data-w-sub]"); if (s) { st.sub = s.dataset.wSub; X.paint(); return; }
     if (t.closest("[data-w-add]")) { addWin(); return; }
     const r = t.closest("[data-w-rm]"); if (r) { r.disabled = true; await window.MACards.toggleWish(r.dataset.wRm); X.paint(); return; }
     const w = t.closest("[data-w-who]"); if (w) whoWin(w.dataset.wWho);
   });
-  document.addEventListener("ma:auth", () => { list.done = false; st.sub = "mine"; });
+  document.addEventListener("ma:auth", () => { list.done = false; });
 })();

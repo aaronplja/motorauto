@@ -149,16 +149,18 @@
   }
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let last = "";
+  /** pack gratuit du jour pas encore ouvert : une bulle à côté des stories, au lieu d'un bouton posé sur le texte */
+  const packReady = () => { const d = C.user && window.MACards && window.MACards.mine(); return !!d && d.lastPack !== G.dayKey(); };
   function draw() {
     const box = document.getElementById("home-stories"); if (!box || !C) return;
     if (window.MAStories && window.MAStories.isOpen()) return;   // la rangée se réorganise à la fermeture, pas derrière la story
     const L = ordered(); if (!L.length) return; box.classList.toggle("has-p", L.some((s) => s.pilot) || L.length > 4);
     // pointillés à chaque passage d'une story MOTORAUTO à une story de pilote (ou l'inverse)
     const parts = []; L.forEach((s, i) => { if (i && !!L[i - 1].pilot !== !!s.pilot) parts.push(["sep" + i, `<i class="hs-sep" aria-hidden="true"></i>`]); parts.push([s.id, bubble(s, s.seen)]); }); const html = parts.map((x) => x[1]).join("");
-    const add = C.user ? `<button type="button" class="hs-b hs-add" data-add-new aria-label="${T("Ajouter une story ou un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter")}</small></button>` : "";   // un bouton, pas une story : story ou post (js/social/pilot-stories.js)
-    if (html !== last || !box.querySelector("[data-story]")) {
-      last = html; const old = new Map(); box.querySelectorAll("[data-story]").forEach((e) => old.set(e.dataset.story, { e, x: e.getBoundingClientRect().left, h: e.__h }));
-      const t = document.createElement("template"); t.innerHTML = add + html; const nodes = Array.from(t.content.children); let k = add ? 1 : 0;
+    const add = C.user ? `<button type="button" class="hs-b hs-add" data-add-new aria-label="${T("Ajouter une story ou un post")}"><span class="hs-r"><span class="hs-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></span><small>${T("Ajouter")}</small></button>${packReady() ? `<a class="hs-b hs-pack" href="#/jouer/boutique" aria-label="${T("Ouvrir mon pack du jour")}"><span class="hs-r"><span class="hs-i"><span class="hs-art">${art("packJour")}</span></span></span><small>${T("Pack du jour")}</small></a>` : ""}` : "";   // un bouton, pas une story : story ou post (js/social/pilot-stories.js)
+    if (add + html !== last || !box.querySelector("[data-story]")) {
+      last = add + html; const old = new Map(); box.querySelectorAll("[data-story]").forEach((e) => old.set(e.dataset.story, { e, x: e.getBoundingClientRect().left, h: e.__h }));
+      const t = document.createElement("template"); t.innerHTML = add + html; const nodes = Array.from(t.content.children); let k = nodes.length - parts.length;
       // une bulle déjà affichée est déplacée, pas recréée : elle glisse vers sa nouvelle place
       parts.forEach((p) => { const n = nodes[k], o = old.get(p[0]); if (o && o.h === p[1]) { o.e.style.animation = "none"; nodes[k] = o.e; } else { n.__h = p[1]; if (o) n.style.animation = "none"; } k++; });
       box.replaceChildren(...nodes);
@@ -182,7 +184,7 @@
     ctx.Router.register("home", { enter: () => { hello(); refresh(); } });
     hello(); setInterval(hello, 60000); document.addEventListener("ma:auth", hello); document.addEventListener("visibilitychange", hello);
     document.addEventListener("ma:auth", () => { streak = null; last = ""; if (ctx.Router.is("home")) refresh(); });
-    document.addEventListener("ma:pstories", draw); document.addEventListener("ma:storyclose", () => { draw(); const b = document.getElementById("home-stories"); if (b) b.scrollTo({ left: 0, behavior: calm() ? "auto" : "smooth" }); });
+    document.addEventListener("ma:cards", () => { if (ctx.Router.is("home")) draw(); }); document.addEventListener("ma:pstories", draw); document.addEventListener("ma:storyclose", () => { draw(); const b = document.getElementById("home-stories"); if (b) b.scrollTo({ left: 0, behavior: calm() ? "auto" : "smooth" }); });
     document.addEventListener("ma:contest", () => { cAt = 0; refreshVotes(); });
     document.addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = ordered(), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }

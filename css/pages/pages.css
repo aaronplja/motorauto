@@ -19,7 +19,7 @@
 .home-section { margin-block: clamp(2rem, 5vw, 3.5rem); }
 .home-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2rem); }
 .section-head.compact { margin-bottom: 0.75rem; }
-.section-title.small { font-size: 1.15rem; }
+
 .link-more { color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .link-more:hover { text-decoration: underline; }
 .w-100 { width: 100%; } .mt { margin-top: 1rem; }

@@ -426,24 +426,28 @@
     mode = m; tween = null; try { localStorage.setItem(MODE_KEY, m); } catch (_) { /* ignoré */ }
     const wrap = document.getElementById("cp-stage"); if (wrap) wrap.dataset.mode = m;
     const hint = document.getElementById("cp-hint"); if (hint) hint.textContent = m === "globe" ? T("Fais tourner le globe, touche une épingle pour choisir un chapitre.") : T("Pince ou molette pour zoomer, glisse pour te déplacer, touche une épingle pour choisir un chapitre.");
-    document.querySelectorAll("[data-cpmode]").forEach((b) => { const on = b.dataset.cpmode === m; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.querySelectorAll("[data-cpmode]").forEach((b) => { const on = b.dataset.cpmode === m; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     kick();
   }
   function shell() {
     const root = document.getElementById("campaign-root"); if (!root) return;
     const [got, total] = globalStars();
-    const HA = window.MAEmoji && window.MAEmoji.hubArt;
+    const HA = window.MAEmoji && window.MAEmoji.hubArt, cur = D.current(done), pct = total ? Math.max(got ? 1 : 0, Math.round(100 * got / total)) : 0;
+    const hero = `<section class="bq-w pj-hero cp-hero"><div class="bq-wt"><small>${T("Étoiles gagnées")}</small><b class="cp-global" data-no-i18n>${got}<i>/ ${total}</i></b><span class="pj-bar"><u style="width:${pct}%"></u></span><p>${cur ? `${T("Histoire en cours")} : <b>${C.esc(T(cur.name))}</b>` : T("Choisis un pays et commence ton voyage.")}</p><div class="bq-wa"><button type="button" data-cp-go>${T(got ? "Continuer" : "Commencer")}</button></div></div>${HA && HA.drapeau ? HA.drapeau() : ""}</section>`;
     const minis = `<div class="hub-grid cp-minis"><a class="hub-tile hub-art-tile hub-full" href="#/jouer/minijeux">${HA && HA.jeux ? HA.jeux() : ""}<span class="hub-txt"><b>${T("Entraînement")}</b><small>${T("Devine, Duel et Bataille.")}</small></span></a></div>`;
-    root.innerHTML = minis + `<div class="cp-layout">
+    root.innerHTML = `<div class="bq cp">${hero}<div class="cp-layout">
       <section class="cp-stage-wrap" aria-label="${T("Carte du monde")}">
-        <div class="cp-bar"><div class="seg-switch" role="group" aria-label="${T("Affichage")}"><button type="button" class="seg-btn" data-cpmode="globe" aria-pressed="false">${T("Globe")}</button><button type="button" class="seg-btn" data-cpmode="flat" aria-pressed="false">${T("Carte plate")}</button></div>
-        <span class="cp-global">${star(true)} <b>${got}</b> / ${total}</span></div>
+        <div class="cp-bar"><div class="fx-quick" role="group" aria-label="${T("Affichage")}"><button type="button" class="fx-chip" data-cpmode="globe" aria-pressed="false">${T("Globe")}</button><button type="button" class="fx-chip" data-cpmode="flat" aria-pressed="false">${T("Carte plate")}</button></div></div>
         <div class="cp-stage" id="cp-stage" data-mode="${mode}"><canvas id="cp-canvas" tabindex="0" role="img" aria-label="${T("Globe interactif : touche une épingle pour ouvrir un chapitre")}"></canvas><div class="cp-zoom" role="group" aria-label="${T("Zoom")}"><button type="button" data-cpz="in" aria-label="${T("Zoom avant")}">+</button><button type="button" data-cpz="out" aria-label="${T("Zoom arrière")}">&minus;</button><button type="button" data-cpz="reset" aria-label="${T("Réinitialiser le zoom")}">&#8634;</button></div><p class="cp-load" id="cp-load">${T("Chargement de la carte…")}</p></div>
         <p class="cp-hint" id="cp-hint"></p>
       </section>
-      <section class="cp-side" id="cp-panel" aria-live="polite"></section></div>`;
+      <section class="cp-side" id="cp-panel" aria-live="polite"></section></div>${minis}</div>`;
     bindCanvas(cv());
     if (root.dataset.on) { /* déjà à l'écoute : la page est redessinée à chaque arrivée, un clic ne doit compter qu'une fois */ } else { root.dataset.on = "1"; root.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-cp-go]")) {   // reprend l'histoire là où elle s'est arrêtée
+        const c0 = D.current(done), ch = c0 ? D.byId(c0.id) : D.byId(sel), lv = c0 ? c0.lv : defaultLevel(ch), i = D.nextTrial(ch, done, lv), tr = i >= 0 && D.trialsOf(ch, lv)[i];
+        sel = ch.id; lvl = lv; panel(); flyTo(ch); if (tr) play(tr); return;
+      }
       const m = ev.target.closest("[data-cpmode]"); if (m) { setMode(m.dataset.cpmode); return; }
       const z = ev.target.closest("[data-cpz]");
       if (z) { const c = cv(), w = c.clientWidth / 2, h = c.clientHeight / 2; if (z.dataset.cpz === "reset") { view.k = 1; view.fk = 1; view.fx = 0; view.fy = 13; tween = null; } else zoomAt(z.dataset.cpz === "in" ? 1.5 : 1 / 1.5, w, h); kick(); return; }
@@ -462,7 +466,7 @@
     mode = m === "flat" || m === "globe" ? m : slow || reduce() ? "flat" : "globe";
     colors(); shell(); kick();
     if (mode === "globe") { const ch = D.byId(sel); if (ch) { view.lon = ch.lon - 40; view.lat = 20; view.k = 1; flyTo(ch); } }
-    loadRemote().then(() => { if (active) { panel(); const g = document.querySelector(".cp-global"); if (g) { const [got, total] = globalStars(); g.innerHTML = `${star(true)} <b>${got}</b> / ${total}`; } } });
+    loadRemote().then(() => { if (active) { panel(); const g = document.querySelector(".cp-global"); if (g) { const [got, total] = globalStars(); g.innerHTML = `${got}<i>/ ${total}</i>`; const u = document.querySelector(".cp-hero .pj-bar > u"); if (u) u.style.width = Math.max(got ? 1 : 0, Math.round(100 * got / total)) + "%"; } } });
   }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; const r = document.getElementById("campaign-root"); if (r) r.innerHTML = ""; }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });

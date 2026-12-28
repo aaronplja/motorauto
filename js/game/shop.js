@@ -81,7 +81,7 @@
     document.body.appendChild(o); document.documentElement.classList.add("fx-lock");
     const key = (e) => {
       if (e.key === "Escape") { e.stopPropagation(); o.close(); } if (e.key !== "Tab") return;
-      const f = Array.from(o.querySelectorAll("button:not([disabled]), input, a[href], summary")), i = f.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1; if (i < 0 || n < 0 || n >= f.length) { e.preventDefault(); f[n < 0 ? f.length - 1 : 0].focus(); }
+      const f = Array.from(o.querySelectorAll("button:not([disabled]), input, select, textarea, a[href], summary")), i = f.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1; if (i < 0 || n < 0 || n >= f.length) { e.preventDefault(); f[n < 0 ? f.length - 1 : 0].focus(); }
     };
     o.close = () => { if (win !== o) return; win = null; document.removeEventListener("keydown", key, true); document.documentElement.classList.remove("fx-lock"); o.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); };
     document.addEventListener("keydown", key, true); win = o; o.firstElementChild.focus({ preventScroll: true });

@@ -27,9 +27,9 @@
   const offers = (id) => st.list.filter((l) => l.cardId === id && l.uid !== C().user.uid).sort((a, b) => a.price - b.price);
 
   function view(host) {
-    const known = st.uid === C().user.uid && st.at, n = openMine().length, seg = [["buy", T("Acheter")], ["sell", T("Vendre")], ["mine", T("Mes ventes")]];
-    host.innerHTML = `<div class="x-purse"><span><small>${T("Tes cristaux")}</small>${gem(dust(), 24)}</span><p>${T("Prix fixe, en cristaux. 10 % de chaque vente disparaissent, le reste va au vendeur.")}</p></div>
-      <div class="x-seg" role="tablist">${seg.map(([k, l]) => `<button type="button" role="tab" class="${st.sub === k ? "on" : ""}" aria-selected="${st.sub === k}" data-m-sub="${k}">${l}${k === "mine" && n ? ` <i>${n}</i>` : ""}</button>`).join("")}</div><div id="m-body"></div>`;
+    const known = st.uid === C().user.uid && st.at, n = openMine().length;
+    const act = [["buy", "Retour au marché"], ["sell", "Vendre une carte"], ["mine", "Mes ventes"]].filter((x) => x[0] !== st.sub).map(([k, l]) => `<button type="button" data-m-sub="${k}">${T(l)}${k === "mine" && n ? ` (${n})` : ""}</button>`).join("");
+    host.innerHTML = window.MA.rankHero({ small: "Tes cristaux", big: String(dust()), text: T("Prix fixe, en cristaux. 10 % de chaque vente disparaissent, le reste va au vendeur."), art: "cristaux", actions: act }) + `${st.sub === "buy" ? "" : `<header class="bq-h"><h2>${T(st.sub === "sell" ? "Vendre une carte" : "Mes ventes")}</h2></header>`}<div id="m-body"></div>`;
     const b = $("m-body");
     if (!known) b.innerHTML = `<div class="x-wait" role="status" aria-label="${T("Chargement")}"><i class="skel"></i><i class="skel"></i></div>`;
     else if (st.err) b.innerHTML = X.empty(st.err, T("Vérifie ta connexion, puis réessaie."), `<button type="button" class="cta-btn fill-btn" data-m-retry>${T("Réessayer")}</button>`);

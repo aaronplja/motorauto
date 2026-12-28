@@ -15,7 +15,6 @@ html[data-bulles="rotor"] .hs-sep { height: 4.6rem; margin-top: .5rem; }
 
 /* lecture */
 .sty-ti b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-html.sty-on .fab-pack { display: none !important; }
 .sty-slide.sp { background: #06090b; }
 .sp-box { position: absolute; inset: 0 0 auto; margin-inline: auto; height: min(var(--full, 100%), 100vw * 16 / 9); aspect-ratio: 9 / 16; overflow: hidden; }
 .sty .sp-box :is(img, video) { position: absolute; max-width: none; border-radius: 0; pointer-events: none; background: none; } .sty .sp-box .sp-full { inset: 0; width: 100%; height: 100%; object-fit: cover; } .sp-box video { height: auto; }

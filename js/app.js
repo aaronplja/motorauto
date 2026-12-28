@@ -2207,7 +2207,12 @@
     toggleVehicleFields();
     updateContactCount();
   }
-  function toggleVehicleFields() { $("ct-vehicle-fields").hidden = $("ct-type").value !== "vehicle"; }
+  const CONTACT_TIPS = { vehicle: "Indique la version, le moteur et une source.", bug: "Dis-nous ce que tu faisais et sur quel appareil.", data: "Dis-nous quelle fiche et quel chiffre corriger, avec une source si tu en as une.", idea: "Toutes les idées sont lues.", other: "Explique-nous ce dont tu as besoin." };
+  /** type de demande : les pastilles suivent la liste (cachée), le conseil et les champs s'adaptent */
+  function toggleVehicleFields() {
+    const v = $("ct-type").value; $("ct-vehicle-fields").hidden = v !== "vehicle"; $("ct-tip").textContent = CONTACT_TIPS[v] || "";
+    document.querySelectorAll("[data-ct]").forEach((b) => { const on = b.dataset.ct === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  }
   function updateContactCount() { $("ct-count").textContent = $("ct-message").value.length + " / 2000"; }
 
   function readContact() {
@@ -2791,7 +2796,8 @@
     MA.notif.mount($("notif-btn"));
 
     // contact
-    $("ct-type").addEventListener("change", toggleVehicleFields);
+    $("ct-type").addEventListener("change", toggleVehicleFields); toggleVehicleFields();
+    document.querySelectorAll("[data-ct]").forEach((b) => b.addEventListener("click", () => { $("ct-type").value = b.dataset.ct; toggleVehicleFields(); }));
     $("ct-message").addEventListener("input", updateContactCount);
     $("contact-form").addEventListener("submit", (e) => { e.preventDefault(); submitContact(); });
     $("ct-mailto").addEventListener("click", openContactMailto);

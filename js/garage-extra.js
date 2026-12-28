@@ -67,7 +67,19 @@
     const byCar = names.map((n) => { const l = costs.filter((c) => c.carName === n), t = l.reduce((s, c) => s + c.amount, 0), cs = consumption(l); const km = l.filter((c) => c.km).map((c) => c.km);
       return { n, t, cs, perKm: km.length > 1 && Math.max(...km) > Math.min(...km) ? t / (Math.max(...km) - Math.min(...km)) : 0, avg: cs.length ? cs.reduce((s, x) => s + x.l100, 0) / cs.length : 0, byYear: years.map((y) => [y, l.filter((c) => new Date(c.dateMs).getFullYear() === y).reduce((s, c) => s + c.amount, 0)]) }; }).filter((x) => x.t > 0);
     const maxY = Math.max(1, ...byCar.flatMap((x) => x.byYear.map((y) => y[1])));
-    root.innerHTML = `<form class="maint-form" id="cost-form" novalidate><datalist id="cost-cars">${cars.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    const total = byCar.reduce((s, x) => s + x.t, 0), yr = new Date().getFullYear(), ty = costs.filter((c) => new Date(c.dateMs).getFullYear() === yr).reduce((s, c) => s + c.amount, 0);
+    root.innerHTML = `<div class="bq su-v">${window.MA.rankHero({ small: "Dépensé au total", big: `${nf(total)}<i>€</i>`, text: total ? `${T("Cette année")} : <b>${nf(ty)} €</b>` : T("Note tes pleins et tes factures : le total et la consommation se calculent tout seuls."), art: "historique", actions: `<button type="button" data-ct-new>${T("Ajouter")}</button>` })}
+      ${byCar.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Par voiture")}</h2></header><div class="cost-cards">${byCar.map((x) => `<div class="cost-card"><h3>${esc(x.n)}</h3><div class="cost-total">${nf(x.t)} €<small>au total</small></div>
+        <div class="cost-years">${x.byYear.filter((y) => y[1] > 0).map(([y, v]) => `<div class="cy"><span>${y}</span><i style="--w:${Math.round((v / maxY) * 100)}%"></i><b>${nf(v)} €</b></div>`).join("")}</div>
+        <small class="lap-meta">${x.avg ? `Conso moyenne : <b>${nf(x.avg, 1)} L/100</b> (${x.cs.length} pleins mesurés)` : "Ajoute des pleins avec litres + kilométrage pour calculer la consommation."}${x.perKm ? ` · ${nf(x.perKm, 2)} €/km` : ""}</small></div>`).join("")}</div></section>` : ""}
+      ${costs.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Dépenses")}</h2></header><div class="maint-list">${costs.map((c) => `<div class="maint-row"><div class="m-main"><b>${nf(c.amount, 2)} €</b><small>${esc(T(KINDS[c.kind] || ""))} · ${esc(c.carName)}</small><small>${fmt(c.dateMs)}${c.liters ? " · " + nf(c.liters, 1) + " L" : ""}${c.km ? " · " + nf(c.km) + " km" : ""}${c.label ? " · " + esc(c.label) : ""}</small></div><button type="button" class="m-del" data-cost-del="${esc(c.id)}" aria-label="${T("Supprimer")}">${BIN}</button></div>`).join("")}</div></section>` : ""}</div>`;
+  }
+  const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), myNames = () => (C.app.getMyCars() || []).map((c) => c.name).filter(Boolean);
+  const BIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  /** « Ajouter » : le formulaire s'ouvre au centre, le suivi reste derrière */
+  function costForm() {
+    const esc = C.esc, cars = myNames();
+    window.MAShop.pop(T("Ajouter une dépense"), `<h2>${T("Ajouter une dépense")}</h2><form class="maint-form" id="cost-form" novalidate><datalist id="cost-cars">${cars.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
       <div class="input-stack"><label for="ct-car">Voiture</label><input type="text" id="ct-car" list="cost-cars" maxlength="80" required value="${esc(cars[0] || "")}"></div>
       <div class="input-stack"><label for="ct-kind">Catégorie</label><select id="ct-kind" class="custom-select">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
       <div class="input-stack"><label for="ct-amount">Montant (€)</label><input type="number" id="ct-amount" min="0" max="1000000" step="0.01" inputmode="decimal" required></div>
@@ -75,11 +87,7 @@
       <div class="input-stack"><label for="ct-liters">Litres <small>(plein)</small></label><input type="number" id="ct-liters" min="0" max="300" step="0.01" inputmode="decimal"></div>
       <div class="input-stack"><label for="ct-km">Kilométrage <small>(compteur)</small></label><input type="number" id="ct-km" min="0" max="2000000" inputmode="numeric"></div>
       <div class="input-stack wide"><label for="ct-label">Détail (facultatif)</label><input type="text" id="ct-label" maxlength="100" placeholder="Ex. Plein SP98, plaquettes avant…"></div>
-      <div class="wide"><div class="form-feedback error-txt" id="ct-error" role="alert"></div><button type="submit" class="cta-btn fill-btn">Ajouter la dépense</button></div></form>
-      ${byCar.length ? `<div class="cost-cards">${byCar.map((x) => `<div class="cost-card"><h3>${esc(x.n)}</h3><div class="cost-total">${nf(x.t)} €<small>au total</small></div>
-        <div class="cost-years">${x.byYear.filter((y) => y[1] > 0).map(([y, v]) => `<div class="cy"><span>${y}</span><i style="--w:${Math.round((v / maxY) * 100)}%"></i><b>${nf(v)} €</b></div>`).join("")}</div>
-        <small class="lap-meta">${x.avg ? `Conso moyenne : <b>${nf(x.avg, 1)} L/100</b> (${x.cs.length} pleins mesurés)` : "Ajoute des pleins avec litres + kilométrage pour calculer la consommation."}${x.perKm ? ` · ${nf(x.perKm, 2)} €/km` : ""}</small></div>`).join("")}</div>` : ""}
-      <div class="maint-list">${costs.length ? costs.map((c) => `<div class="maint-row"><div class="m-main"><b>${nf(c.amount, 2)} €</b> · ${esc(KINDS[c.kind] || "")} · ${esc(c.carName)}<small>${fmt(c.dateMs)}${c.liters ? " · " + nf(c.liters, 1) + " L" : ""}${c.km ? " · " + nf(c.km) + " km" : ""}${c.label ? " · " + esc(c.label) : ""}</small></div><button type="button" class="secondary-destructive-btn" data-cost-del="${esc(c.id)}">Supprimer</button></div>`).join("") : `<div class="empty-note">Aucune dépense notée. Ajoute ton dernier plein ou ta dernière facture.</div>`}</div>`;
+      <div class="wide"><div class="form-feedback error-txt" id="ct-error" role="alert"></div><button type="submit" class="cta-btn fill-btn">Ajouter la dépense</button></div></form>`, "su-pop");
     document.getElementById("cost-form").addEventListener("submit", addCost);
   }
   async function addCost(e) {
@@ -92,7 +100,7 @@
     if (!Number.isFinite(dateMs)) { err.textContent = "Indique la date."; return; }
     try {
       await sub("costs").add({ carName, kind: document.getElementById("ct-kind").value, label: document.getElementById("ct-label").value.trim().slice(0, 100), amount, dateMs, liters: Math.round(num("ct-liters") * 100) / 100, km: Math.round(num("ct-km")), createdAt: C.FieldValue.serverTimestamp() });
-      await loadCosts(true); renderCosts(); C.toast("Dépense ajoutée.", "ok");
+      await loadCosts(true); window.MAShop.close(); renderCosts(); C.toast("Dépense ajoutée.", "ok");
     } catch (ex) { err.textContent = "Enregistrement impossible : " + ex.message; }
   }
 
@@ -107,21 +115,24 @@
   function renderJournal() {
     const root = document.getElementById("journal-root"); if (!root) return;
     if (!C.user) { root.innerHTML = `<div class="empty-note">Connecte-toi pour tenir le journal photo de ton projet.</div>`; return; }
-    const esc = C.esc, cars = (C.app.getMyCars() || []).map((c) => c.name).filter(Boolean), names = Array.from(new Set(journal.map((j) => j.carName).concat(cars)));
+    const esc = C.esc;
     const groups = Array.from(new Set(journal.map((j) => j.carName))).map((n) => {
       const l = journal.filter((j) => j.carName === n), b = l.filter((j) => j.stage === "before").slice(-1)[0], a = l.filter((j) => j.stage === "after").slice(-1)[0];
-      return `<section class="jr-group"><h3>${esc(n)}</h3>${b && a ? `<div class="ba" data-ba><img src="${esc(C.safeUrl(a.photo) || "")}" alt="Après" draggable="false"><div class="ba-top"><img src="${esc(C.safeUrl(b.photo) || "")}" alt="Avant" draggable="false"></div><input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après" data-ba-range><span class="ba-tag l">Avant</span><span class="ba-tag r">Après</span></div>` : ""}
-        <div class="jr-line">${l.map((j) => `<figure class="jr-item"><img src="${esc(C.safeUrl(j.photo) || "")}" alt="" loading="lazy" data-fallback="car"><figcaption><span class="jr-stage ${j.stage}">${STAGES[j.stage] || ""}</span><b>${esc(j.title || "")}</b><small>${fmt(j.dateMs)}${j.note ? " · " + esc(j.note) : ""}</small><button type="button" class="cmt-del" data-jr-del="${esc(j.id)}" aria-label="Supprimer">🗑</button></figcaption></figure>`).join("")}</div></section>`;
+      return `<section class="bq-s jr-group"><header class="bq-h"><h2 data-no-i18n>${esc(n)}</h2></header>${b && a ? `<div class="ba" data-ba><img src="${esc(C.safeUrl(a.photo) || "")}" alt="Après" draggable="false"><div class="ba-top"><img src="${esc(C.safeUrl(b.photo) || "")}" alt="Avant" draggable="false"></div><input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après" data-ba-range><span class="ba-tag l">Avant</span><span class="ba-tag r">Après</span></div>` : ""}
+        <div class="jr-line">${l.map((j) => `<figure class="jr-item"><img src="${esc(C.safeUrl(j.photo) || "")}" alt="" loading="lazy" data-fallback="car"><figcaption><span class="jr-stage ${j.stage}">${STAGES[j.stage] || ""}</span><b>${esc(j.title || "")}</b><small>${fmt(j.dateMs)}${j.note ? " · " + esc(j.note) : ""}</small><button type="button" class="cmt-del" data-jr-del="${esc(j.id)}" aria-label="${T("Supprimer")}">${BIN}</button></figcaption></figure>`).join("")}</div></section>`;
     }).join("");
-    root.innerHTML = `<form class="maint-form" id="jr-form" novalidate><datalist id="jr-cars">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    root.innerHTML = `<div class="bq su-v">${window.MA.rankHero({ small: "Photos du journal", big: String(journal.length), text: T("Poste une photo « Avant », puis une photo « Après » : un curseur les compare."), art: "vitrine", actions: `<button type="button" data-jr-new>${T("Ajouter")}</button>` })}${groups}</div>`;
+  }
+  function journalForm() {
+    const esc = C.esc, names = Array.from(new Set(journal.map((j) => j.carName).concat(myNames())));
+    window.MAShop.pop(T("Ajouter une photo"), `<h2>${T("Ajouter une photo")}</h2><form class="maint-form" id="jr-form" novalidate><datalist id="jr-cars">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
       <div class="input-stack"><label for="jr-car">Voiture / projet</label><input type="text" id="jr-car" list="jr-cars" maxlength="80" required value="${esc(names[0] || "")}"></div>
       <div class="input-stack"><label for="jr-stage">Étape</label><select id="jr-stage" class="custom-select">${Object.entries(STAGES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
       <div class="input-stack"><label for="jr-title">Titre</label><input type="text" id="jr-title" maxlength="80" placeholder="Ex. Peinture, moteur sorti…"></div>
       <div class="input-stack"><label for="jr-date">Date</label><input type="date" id="jr-date" value="${inputDate(Date.now())}"></div>
       <div class="input-stack wide"><label for="jr-note">Note (facultatif)</label><input type="text" id="jr-note" maxlength="160"></div>
       <div class="input-stack wide"><label for="jr-photo">Photo</label><input type="file" id="jr-photo" accept="image/*" required></div>
-      <div class="wide"><div class="form-feedback error-txt" id="jr-error" role="alert"></div><button type="submit" class="cta-btn fill-btn" id="jr-submit">Ajouter au journal</button></div></form>
-      ${groups || `<div class="empty-note">Ton journal est vide. Poste une photo « Avant », puis une photo « Après » : un curseur de comparaison apparaîtra.</div>`}`;
+      <div class="wide"><div class="form-feedback error-txt" id="jr-error" role="alert"></div><button type="submit" class="cta-btn fill-btn" id="jr-submit">Ajouter au journal</button></div></form>`, "su-pop");
     document.getElementById("jr-form").addEventListener("submit", addJournal);
   }
   async function addJournal(e) {
@@ -137,7 +148,7 @@
       await ref.put(blob, { contentType: "image/jpeg" });
       const photo = await ref.getDownloadURL(), dateMs = new Date(document.getElementById("jr-date").value).getTime() || Date.now();
       await sub("journal").add({ carName, stage: document.getElementById("jr-stage").value, title: document.getElementById("jr-title").value.trim().slice(0, 80), note: document.getElementById("jr-note").value.trim().slice(0, 160), photo, dateMs, createdAt: C.FieldValue.serverTimestamp() });
-      await loadJournal(true); renderJournal(); C.toast("Photo ajoutée au journal.", "ok");
+      await loadJournal(true); window.MAShop.close(); renderJournal(); C.toast("Photo ajoutée au journal.", "ok");
     } catch (ex) { err.textContent = "Envoi impossible : " + (ex.code === "storage/unauthorized" ? "règles Storage (photo refusée)." : ex.message); const b2 = document.getElementById("jr-submit"); if (b2) { b2.disabled = false; b2.textContent = "Ajouter au journal"; } }
   }
 
@@ -164,9 +175,10 @@
     document.addEventListener("click", async (e) => {
       const ft = e.target.closest("[data-ft]");   // Suivi de ma voiture : Entretien · Budget · Journal
       if (ft) {
-        document.querySelectorAll("[data-ft]").forEach((b) => { const on = b === ft; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); document.getElementById("follow-" + b.dataset.ft).hidden = !on; });
+        document.querySelectorAll("[data-ft]").forEach((b) => { const on = b === ft; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); document.getElementById("follow-" + b.dataset.ft).hidden = !on; });
         return;
       }
+      if (e.target.closest("[data-ct-new]")) { costForm(); return; } if (e.target.closest("[data-jr-new]")) { journalForm(); return; }
       const g = e.target.closest("[data-gauge-share]");
       if (g) { const c = gaugeCars.find((x) => x.id === g.dataset.gaugeShare); if (c && window.MAShare) window.MAShare.gaugeImage(c, c.name, c.pilot); return; }
       const cd = e.target.closest("[data-cost-del]");

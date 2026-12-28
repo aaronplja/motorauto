@@ -1,0 +1,9 @@
+const fs = require("fs"), path = require("path"), assert = require("assert"), read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+const ok = (n, f) => { f(); console.log("✓ " + n); };
+ok("pack du jour : bulle à l'accueil, plus de bouton flottant", () => { assert(!fs.existsSync(path.join(__dirname, "../js/game/fab-pack.js")) && /lastPack !== G\.dayKey\(\)/.test(read("js/home-stories.js"))); });
+ok("barre du bas : Profil ; pied de page court sur téléphone", () => { const h = read("index.src.html"); assert(/data-touch="pilotes" aria-label="Profil"/.test(h) && (h.match(/class="ft-dup"/g) || []).length === 5 && /\.ft-dup \{ display: none/.test(read("css/components/pages-divers.css"))); });
+ok("échanges : une seule rangée d'onglets", () => { assert(!/x-tabs|data-x-box/.test(read("js/game/exchange.js")) && !/x-seg/.test(read("js/game/exchange-market.js") + read("js/game/exchange-wish.js"))); });
+ok("cadres et titres : possédés, bientôt, à gagner, dans cet ordre", () => { const s = read("js/game/season.js"), i = ["À toi", "Bientôt à toi", "À gagner"].map((x) => s.indexOf('sec("' + x + '"')); assert(i[0] > 0 && i[0] < i[1] && i[1] < i[2]); });
+ok("suivi : formulaires dans une fenêtre, jamais ouverts d'office", () => { const a = read("js/garage-tools.js"), b = read("js/garage-extra.js"); assert(/MAShop\.pop\([\s\S]{0,140}id="maint-form"/.test(a) && /MAShop\.pop\([\s\S]{0,140}id="cost-form"/.test(b) && /MAShop\.pop\([\s\S]{0,140}id="jr-form"/.test(b)); });
+ok("contact : chaque pastille correspond à un type de demande", () => { const h = read("pages/contact.html"), o = Array.from(h.matchAll(/<option value="(\w+)"/g), (m) => m[1]), c = Array.from(h.matchAll(/data-ct="(\w+)"/g), (m) => m[1]); assert.deepStrictEqual(o, c); });
+ok("frise : accès par décennie ; nouveautés : thèmes à déplier", () => { assert(/data-fr-dec/.test(read("js/game/frise.js")) && /nw-last/.test(read("js/news.js"))); });

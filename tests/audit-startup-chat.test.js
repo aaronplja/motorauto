@@ -94,7 +94,7 @@ ok("quiz : le serveur rejoue les mêmes questions que le site (même catalogue d
 ok("bandeau Comparer / bouton flottant / passe de saison : plus de chevauchement ni de mot coupé", () => {
   const t = read("css/themes/themefix.css"), s = read("css/pages/season.css");
   assert.ok(/#compare-go\{flex:none;white-space:nowrap\}/.test(t), "bouton Comparer sur une ligne");
-  assert.ok(/#compare-tray:not\(\[hidden\]\)~\.fab-pack\{bottom:calc\(10\.1rem/.test(t), "bouton flottant au-dessus du bandeau");
+  assert.ok(!/fab-pack/.test(t) && !/fab-pack/.test(read("index.src.html")) && /hs-pack/.test(read("js/home-stories.js")), "pack du jour : une bulle à l'accueil, plus de bouton posé sur le texte");
   assert.ok(!/\.ssn-left/.test(s), "ancien bloc du niveau de saison retiré");
 });
 ok("traductions : les libellés de jeu, de marque et d'accueil ajoutés existent dans les 4 langues", () => {
@@ -239,7 +239,6 @@ ok("design system : en-tête unique, échelle de texte ≥ 12 px, cartes et bout
   assert.ok(/--btn-h: 44px/.test(sys) && /--btn-h-sm: 36px/.test(sys) && /--r-card/.test(sys) && /--r-tile/.test(sys) && /--r-row/.test(sys), "échelle de boutons et trois rayons de carte");
   assert.ok((idx.match(/class="page-head hd"/g) || []).length >= 25, "même en-tête (retour + titre) sur toutes les pages");
   assert.ok(!/ma\.tab\./.test(read("js/router.js")), "une section s'ouvre toujours sur son menu");
-  assert.ok(/typing/.test(read("js/game/fab-pack.js")) && /reglages\|contact\|admin/.test(read("js/game/fab-pack.js")), "bouton flottant masqué sur les formulaires");
   assert.ok(/nEng/.test(read("js/app.js")) && /class="fv-nums"/.test(read("js/app.js")) && /class="fv-facts"/.test(read("js/app.js")), "fiche voiture : trois chiffres clés puis la liste des caractéristiques");
   assert.ok(/cone: "🚧"/.test(read("js/emoji-icons.js")), "émojis restants reliés aux icônes");
 });

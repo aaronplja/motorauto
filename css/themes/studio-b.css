@@ -39,7 +39,6 @@ h1:where(:not(.app-header *, .dock *)),
 h2:where(:not(.app-header *, .dock *)),
 h3:where(:not(.app-header *, .dock *)),
 .page-title:where(:not(.app-header *, .dock *)),
-.section-title:where(:not(.app-header *, .dock *)),
 .dialog-title:where(:not(.app-header *, .dock *)),
 .cta-copy h2:where(:not(.app-header *, .dock *)),
 .hero-heroic-title:where(:not(.app-header *, .dock *)),
@@ -156,7 +155,6 @@ html:not(.ma-garage) #page-home .hero-copy { order: 1 !important; }
 .hero-heroic-title:where(:not(.app-header *, .dock *)),
 .sheet-big-title:where(:not(.app-header *, .dock *)),
 .cod-txt b:where(:not(.app-header *, .dock *)),
-.section-title:where(:not(.app-header *, .dock *)),
 .hero-stats dd:where(:not(.app-header *, .dock *)),
 [data-page="contact"] h2:where(:not(.app-header *, .dock *)),
 .cta-copy h2:where(:not(.app-header *, .dock *)) {
@@ -257,7 +255,7 @@ html:not(.ma-garage) #home-feed-sec{display:none}
 :root{--font-serif:'Unbounded','Arial Black',sans-serif;--r-s:12px;--r-m:16px;--r-card:24px;--r-pill:999px;--t-page:clamp(3rem,8vw,4.9rem);--t-section:clamp(2rem,5vw,2.8rem);--t-card:1.6rem;--lift:0 14px 28px -18px rgba(20,30,24,.4)}
 :where(#page-main,.modal-layer) :where(.pro-stat,.pv2-level,.empty-note,.private-warning,.cod-card,.car-box,.badge-tile,.stat-tile,.sx-kpi){border-radius:var(--r-card)}
 :where(#page-main,.modal-layer) :where(.cta-btn,.filter-pill,.pro-tabs button,.pro-tabs a){border-radius:var(--r-pill)}
-#page-main :where(.section-title,.section-title.small){font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif);font-weight:400;font-size:var(--t-section);line-height:1.05;letter-spacing:-.01em}
+
 /* survol / clic cohérents */
 #page-main :where(.car-box,.gh-tile,.gh-card,.sh-rec,.sh-slide,.pro-stat,.badge-tile,.cod-card,.com-car) {transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
 @media(hover:hover){#page-main :where(.car-box,.gh-tile,.gh-card,.sh-rec,.badge-tile,.cod-card):hover {transform:translateY(-3px);box-shadow:var(--lift)}}

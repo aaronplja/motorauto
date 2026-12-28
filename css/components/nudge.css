@@ -9,7 +9,6 @@
 body.ask-push #ma-verify-bar { display: none; }
 body.ov-open .nudge, html.on-chat .nudge { display: none; }
 @media (min-width: 1000px) { .nudge { left: 24px; right: auto; bottom: 24px; width: 440px; margin: 0; } }
-@media (max-width: 999px) { body.nudge-on .fab-pack { display: none; } }
 @keyframes nudgeIn { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
 /* Réglages : même style, dans la page */

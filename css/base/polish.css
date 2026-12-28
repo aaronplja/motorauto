@@ -127,7 +127,7 @@ body.kb-open .mobile-touch-bar { transform: translateY(160%); opacity: 0; pointe
 body.kb-open { padding-bottom: 0; }
 
 /* ---- titres de section : jamais coupés au milieu d'un mot ---- */
-.section-title { font-size: clamp(1.9rem, 8.4vw, 3.8rem); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+
 .page-title, .sheet-big-title, h1 { overflow-wrap: break-word; }
 .section-head { flex-wrap: wrap; align-items: flex-end; }
 .section-head > :first-child { flex: 1 1 14rem; min-width: 0; }

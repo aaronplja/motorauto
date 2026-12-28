@@ -1,14 +1,10 @@
 /* MOTORAUTO — saison, pass, quêtes, gel de série, cadres d'avatar et titres */
-.ssn{display:grid;gap:14px;margin-top:22px;padding:16px;border:1px solid var(--stroke-line);border-radius: 16px;background:var(--bg-surface)}
-.ssn h2,.ssn h3,.ssn h4{margin:0}
-.ssn h3{font-size:1rem;margin-top:6px}
 
 .ssn-prog{display:flex;gap:14px;align-items:center}
 .ssn-prog>div:last-child{flex:1;display:grid;gap:6px}
 .ssn-ring{width:74px;height:74px;border-radius:50%;display:grid;place-content:center;text-align:center;flex:none;background:radial-gradient(closest-side,var(--bg-surface) 74%,transparent 76%),conic-gradient(var(--accent,#ff4d2e) var(--p),color-mix(in srgb,var(--color-ink) 12%,transparent) 0)}
 .ssn-ring b{font-size:1.4rem;line-height:1}.ssn-ring small{opacity:.7;font-size:.75rem}
-.ssn-bar{display:block;height:8px;border-radius: 999px;background:color-mix(in srgb,var(--color-ink) 12%,transparent);overflow:hidden}
-.ssn-bar u{display:block;height:100%;border-radius: 999px;background:linear-gradient(90deg,var(--accent,#ff4d2e),#ffb300)}
+
 .ssn-tiers{display:grid;grid-template-columns:1fr;gap:8px;padding:4px 0 10px}
 @media(min-width:720px){.ssn-tiers{grid-template-columns:1fr 1fr}}
 .ssn-tier{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 12px;border-radius: 16px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);background:color-mix(in srgb,var(--color-ink) 4%,transparent);color:inherit;font:inherit;text-align:left;transition:transform .15s,border-color .2s,background .2s}
@@ -25,12 +21,6 @@
 @keyframes ssnPulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}}
 .ssn-how{margin:0;font-size:.78rem;opacity:.65}
 
-.ssn-cos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.ssn-cos{display:grid;gap:4px;justify-items:center;align-content:start;padding:10px 6px;border-radius: 12px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);background:color-mix(in srgb,var(--color-ink) 4%,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer}
-.ssn-cos.on{border-color:var(--accent,#ff4d2e);background:rgba(255,77,46,.12)}
-.ssn-cos.lock{opacity:.5;cursor:not-allowed}
-.ssn-cos small{font-size:.75rem;opacity:.75}
-.ssn-cos-grid.ti{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .ssn-av{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--color-ink) 10%,transparent)}
 .ssn-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 /* cadres visibles partout */

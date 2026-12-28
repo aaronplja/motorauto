@@ -1,30 +1,28 @@
   <div class="page" id="page-contact" data-page="contact">
   <section class="stage-shell page-wrap contact-section" id="contact">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Contact</h1></header>
-    <div class="contact-card">
-      <div class="contact-intro">
-        <h2>Une idée, un bug, une voiture manquante&nbsp;?</h2>
-        <p>Écris-nous : ta demande arrive directement dans la messagerie privée de l'administrateur, dans le salon. Il te répond là-bas, tu es prévenu par la cloche.</p>
-        <ul class="contact-points">
-          <li><b>Ajout de véhicule</b> : indique la version, le moteur et une source.</li>
-          <li><b>Bug</b> : dis-nous ce que tu faisais et sur quel appareil.</li>
-          <li><b>Suggestion</b> : toutes les idées sont lues.</li>
-        </ul>
-      </div>
+    <div class="bq ct">
+      <section class="bq-w pj-hero ct-h"><div class="bq-wt"><small>On lit tout</small><b>Écris-nous</b><p>La réponse arrive dans ton chat, et la cloche te prévient.</p></div></section>
       <form class="contact-form" id="contact-form" novalidate>
-        <div class="form-grid">
-          <div class="input-stack"><label for="ct-type">Type de demande</label>
-            <select id="ct-type" class="custom-select" name="type">
-              <option value="vehicle">Ajout d'un véhicule</option>
-              <option value="bug">Signaler un bug</option>
-              <option value="data">Erreur dans une fiche</option>
-              <option value="idea">Suggestion</option>
-              <option value="other">Autre demande</option>
-            </select>
-          </div>
-          <div class="input-stack"><label for="ct-pilot">Ton pseudo</label><input type="text" id="ct-pilot" maxlength="40" placeholder="Pseudo de pilote" autocomplete="nickname"></div>
+        <div class="ct-src" hidden><label for="ct-type">Type de demande</label>
+          <select id="ct-type" name="type">
+            <option value="vehicle">Ajout d'un véhicule</option>
+            <option value="bug">Signaler un bug</option>
+            <option value="data">Erreur dans une fiche</option>
+            <option value="idea">Suggestion</option>
+            <option value="other">Autre demande</option>
+          </select>
         </div>
-        <div class="input-stack"><label for="ct-email">E-mail <small>(facultatif — seulement pour l'envoi par messagerie)</small></label><input type="email" id="ct-email" maxlength="120" placeholder="toi@exemple.fr" autocomplete="email"></div>
+        <div class="fx-quick ct-t" role="group" aria-label="Type de demande">
+          <button type="button" class="fx-chip on" data-ct="vehicle" aria-pressed="true">Ajout d'un véhicule</button>
+          <button type="button" class="fx-chip" data-ct="bug" aria-pressed="false">Signaler un bug</button>
+          <button type="button" class="fx-chip" data-ct="data" aria-pressed="false">Erreur dans une fiche</button>
+          <button type="button" class="fx-chip" data-ct="idea" aria-pressed="false">Suggestion</button>
+          <button type="button" class="fx-chip" data-ct="other" aria-pressed="false">Autre demande</button>
+        </div>
+        <p class="x-lead" id="ct-tip"></p>
+        <div class="input-stack"><label for="ct-pilot">Ton pseudo</label><input type="text" id="ct-pilot" maxlength="40" placeholder="Pseudo de pilote" autocomplete="nickname"></div>
+        <div class="input-stack"><label for="ct-email">E-mail <small>(facultatif)</small></label><input type="email" id="ct-email" maxlength="120" placeholder="toi@exemple.fr" autocomplete="email"></div>
         <div class="contact-vehicle" id="ct-vehicle-fields">
           <div class="form-grid">
             <div class="input-stack"><label for="ct-brand">Marque</label><input type="text" id="ct-brand" maxlength="60" placeholder="Ex. Peugeot"></div>

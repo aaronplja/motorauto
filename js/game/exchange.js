@@ -146,7 +146,7 @@
     return l.sort(pf.sort === "name" ? (a, b) => who(a.uid).localeCompare(who(b.uid), "fr") : pf.sort === "many" ? (a, b) => b.want.length - a.want.length : (a, b) => score(b) - score(a) || b.want.length - a.want.length);
   }
   function pilots(host) {
-    host.innerHTML = `<p class="x-lead">${T("Choisis un pilote, puis une de ses cartes en double contre une des tiennes. S'il accepte, les cartes changent de main.")}</p><div id="x-pf"></div><div id="x-list" class="x-rows"></div>`;
+    host.innerHTML = window.MA.rankHero({ small: "Tes doublons à échanger", big: String(spares().length), text: T("Choisis un pilote, puis une de ses cartes en double contre une des tiennes."), art: "echanges", actions: `<a href="#/jouer/boutique">${T("Ouvrir la boutique")}</a>` }) + `<div id="x-pf"></div><div id="x-list" class="x-rows"></div>`;
     pfx = window.MAFilters.mount($("x-pf"), { search: { id: "x-pq", ph: "Un pilote ou une carte…" }, quick: "kind", noun: ["pilote", "pilotes"], count: () => pCount,
       get: () => pf, set: (k, v, quiet) => { pf[k] = v; pf.n = 12; if (!quiet) pilotList(); }, apply: () => pilotList(), sort: { opts: [["best", "Meilleures correspondances"], ["many", "Le plus de cartes pour toi"], ["name", "Nom (A-Z)"]] },
       groups: [{ key: "kind", label: "Correspondances", opts: [["all", "Tous"], ["has", "Ont une carte que tu cherches"], ["asks", "Cherchent une de tes cartes"]] }] });
@@ -164,13 +164,14 @@
   const empty = (t, s, btn) => `<div class="empty-note"><b>${t}</b><span>${s || ""}</span>${btn || ""}</div>`;
 
   // ------------------------------------------------------------------ onglet Mes échanges
-  let box = "";
+  let allEnd = false;
+  const sec = (title, n, html) => `<section class="bq-s"><header class="bq-h"><h2>${T(title)}</h2>${n === "" ? "" : `<span class="x-n" data-no-i18n>${n}</span>`}</header>${html}</section>`;
   function trades(host) {
-    const inn = incoming(), out = openMine(), end = D.trades.filter((t) => t.status !== "open").slice(0, 30);
-    if (!box) box = inn.length || !out.length ? "in" : "out";
-    const list = box === "in" ? inn : box === "out" ? out : end, seg = [["in", T("Reçues"), inn.length], ["out", T("Envoyées"), out.length], ["end", T("Terminés"), end.length]];
-    host.innerHTML = `<div class="x-seg" role="tablist">${seg.map(([k, l, n]) => `<button type="button" role="tab" class="${box === k ? "on" : ""}" aria-selected="${box === k}" data-x-box="${k}">${l}${n ? ` <i>${n}</i>` : ""}</button>`).join("")}</div>
-      <div class="x-rows">${list.length ? list.map(tradeCard).join("") : box === "in" ? empty(T("Aucune proposition reçue"), T("Quand un pilote te propose un échange, il apparaît ici.")) : box === "out" ? empty(T("Aucune proposition en attente"), T("Tu peux en avoir 5 en même temps."), `<button type="button" class="cta-btn fill-btn" data-x-tab="pilots">${T("Trouver un échange")}</button>`) : empty(T("Aucun échange terminé"), "")}</div>`;
+    const inn = incoming(), out = openMine(), end = D.trades.filter((t) => t.status !== "open").slice(0, 30), show = allEnd ? end : end.slice(0, 4), ok = D.trades.filter((t) => t.status === "accepted").length;
+    host.innerHTML = window.MA.rankHero({ small: inn.length ? "À toi de répondre" : "Échanges réussis", big: String(inn.length || ok), text: `${out.length} / ${MAX_OPEN} ${T("propositions en attente")}`, art: "echanges", actions: `<button type="button" data-x-tab="pilots">${T("Trouver un échange")}</button>` })
+      + sec("Reçues", inn.length || "", inn.length ? `<div class="x-rows">${inn.map(tradeCard).join("")}</div>` : `<p class="x-lead">${T("Quand un pilote te propose un échange, il apparaît ici.")}</p>`)
+      + (out.length ? sec("Envoyées", out.length, `<div class="x-rows">${out.map(tradeCard).join("")}</div>`) : "")
+      + (end.length ? sec("Terminés", end.length, `<div class="x-rows">${show.map(tradeCard).join("")}</div>${end.length > show.length ? `<button type="button" class="cta-btn btn-ghost x-next" data-x-allend>${T("Voir plus")}</button>` : ""}`) : "");
   }
   function tradeCard(t) {
     const sent = t.fromUid === C.user.uid, uid = sent ? t.toUid : t.fromUid, give = sent ? t.give : t.want, get = sent ? t.want : t.give, open = t.status === "open";
@@ -185,20 +186,21 @@
   const TABS = [["pilots", "Pilotes"], ["market", "Marché"], ["wish", "Souhaits"], ["mine", "Mes échanges"]];
   const here = () => C.Router.is("play", { tab: "echanges" });
   const views = { pilots, mine: trades };   // marché et souhaits s'y ajoutent dans leurs fichiers
-  function bar() { const n = D.ready ? incoming().length : 0; return `<div class="x-tabs" role="tablist" aria-label="${T("Échanges")}">${TABS.map(([k, l]) => `<button type="button" role="tab" data-x-tab="${k}" class="${tab === k ? "on" : ""}" aria-selected="${tab === k}">${ico(k)}<span>${T(l)}</span>${k === "mine" && n ? `<i>${n}</i>` : ""}</button>`).join("")}</div>`; }
+  /** une seule rangée d'onglets, en pastilles : chaque onglet montre ensuite tout son contenu à la suite */
+  function bar() { const n = D.ready ? incoming().length : 0; return `<div class="fx-quick x-nav" role="tablist" aria-label="${T("Échanges")}">${TABS.map(([k, l]) => `<button type="button" role="tab" data-x-tab="${k}" class="fx-chip${tab === k ? " on" : ""}" aria-selected="${tab === k}">${T(l)}${k === "mine" && n ? ` <i data-no-i18n>${n}</i>` : ""}</button>`).join("")}</div>`; }
   function paint() {
     const root = $("exchange-root"); if (!root) return;
     if (!C.user) { root.innerHTML = empty(T("Échange tes doublons"), T("Connecte-toi pour échanger, acheter et vendre des cartes avec les autres pilotes."), `<button type="button" class="cta-btn fill-btn" data-action="open-auth">${T("Me connecter")}</button>`); return; }
     if (!tab) tab = D.ready && incoming().length ? "mine" : "pilots";
     const f = document.activeElement, keep = f && root.contains(f) && f.type === "search" ? [f.id, f.selectionStart] : null;
     root.innerHTML = `${bar()}<div id="x-body" data-tab="${tab}"></div>`;
-    const b = $("x-body");
+    const b = $("x-body"), nv = root.querySelector(".x-nav"), on = nv.querySelector(".on"); if (on) nv.scrollLeft = on.offsetLeft - (nv.clientWidth - on.offsetWidth) / 2;
     if (D.err) b.innerHTML = empty(T("Échanges indisponibles"), esc(D.err), `<button type="button" class="cta-btn fill-btn" data-x-retry>${T("Réessayer")}</button>`);
     else if (!D.ready) b.innerHTML = `<div class="x-wait" role="status" aria-label="${T("Chargement")}"><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>`;
     else views[tab](b);
     if (keep) { const n = $(keep[0]); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep[1], keep[1]); } catch (_) { /* champ sans sélection */ } } }
   }
-  function go(k) { tab = k; if (k !== "mine") box = ""; paint(); }
+  function go(k) { tab = k; allEnd = false; paint(); }
   async function enter(hint) {
     if (hint) tab = hint; else if (!pending) tab = "";
     if (pending && pending.tab) tab = pending.tab;
@@ -207,21 +209,21 @@
     const auto = !hint && !pending; paint();
     try { if (!(await load())) return; } catch (e) { if (!D.ready) D.err = /permission/i.test(String(e.code || "")) ? T("Le serveur a refusé la lecture. Recharge la page.") : T("Vérifie ta connexion, puis réessaie."); }
     if (!here()) return;
-    if (auto && incoming().length) { tab = "mine"; box = "in"; }
+    if (auto && incoming().length) tab = "mine";
     paint();
     const p = pending; pending = null; if (!p || D.err) return;
     if (p.uid) compose(p.uid, p); else if (p.sell && X.sellWin) X.sellWin(p.sell);
     else if (p.give) { const c = D.others.map(matchOf).filter((m) => m.want.length); const best = c.find((m) => m.asks.includes(p.give)); if (best) compose(best.uid, { give: p.give }); else { preGive = p.give; C.toast(`${T("Choisis un pilote pour ta")} ${nameOf(p.give)}`, "ok"); } }
   }
   let preGive = "";
-  const X = window.MAExchange = Object.assign(window.MAExchange || {}, { D, T, ico, RC, card, rar, rank, nameOf, text, face, has, spares, myWishes, who, user, mark, plural, empty, popup, closeWin, run, refresh, paint, go, compose, matchOf, views, tsMs, WISH_MAX, esc: (s) => esc(s), ctx: () => C, here,
+  const X = window.MAExchange = Object.assign(window.MAExchange || {}, { D, T, ico, RC, card, rar, rank, nameOf, text, face, has, spares, sec, myWishes, who, user, mark, plural, empty, popup, closeWin, run, refresh, paint, go, compose, matchOf, views, tsMs, WISH_MAX, esc: (s) => esc(s), ctx: () => C, here,
     market: () => { tab = "market"; }, wish: () => { tab = "wish"; }, sell: (id) => { pending = { tab: "market", sell: id }; } });
   window.MATrades = { prefill: (id) => { pending = { tab: "pilots", give: id }; }, open: (uid) => { pending = { tab: "pilots", uid }; } };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
     ctx.Router.register("play", { enter: (p) => { if (p.tab !== "echanges") return; const h = window.MAHint; window.MAHint = ""; preGive = ""; return enter(h === "market" || h === "wish" ? h : ""); } });
-    document.addEventListener("ma:auth", () => { D.trades = []; D.others = []; D.users = new Map(); D.wishes = new Map(); D.at = 0; D.ready = false; D.err = ""; tab = ""; box = ""; closeWin(); if (here()) enter(""); });
+    document.addEventListener("ma:auth", () => { D.trades = []; D.others = []; D.users = new Map(); D.wishes = new Map(); D.at = 0; D.ready = false; D.err = ""; tab = ""; allEnd = false; closeWin(); if (here()) enter(""); });
     document.addEventListener("click", async (e) => {
       const t = e.target; if (!t.closest) return;
       const tw = t.closest("[data-trade-with]"); if (tw) { window.MATrades.open(tw.dataset.tradeWith); if (here()) { e.preventDefault(); enter(""); } return; }
@@ -230,7 +232,7 @@
       if (t.closest("[data-x-retry]")) { D.err = ""; enter(tab); return; }
       const w = t.closest("[data-x-with]"); if (w) { compose(w.dataset.xWith, { want: w.dataset.want || "", give: w.dataset.give || preGive }); return; }
       if (t.closest("[data-x-next]")) { pf.n += 12; pilotList(); return; }
-      const bx = t.closest("[data-x-box]"); if (bx) { box = bx.dataset.xBox; paint(); return; }
+      if (t.closest("[data-x-allend]")) { allEnd = true; paint(); return; }
       const call = async (b, wait, name, data, okMsg) => { const r = await run(b, wait, async () => { const x = await window.MAGameAPI.call(name, data); if (x && x.ok === false) throw new Error(x.message || T("Cet échange n'est plus possible.")); return x; }); if (r) C.toast(okMsg, "ok"); refresh(); };
       const y = t.closest("[data-x-yes]");
       if (y) { const tr = D.trades.find((x) => x.id === y.dataset.xYes); if (tr && await window.MA.confirm(`${T("Accepter cet échange ?")}\n${T("Tu donnes")} : ${nameOf(tr.want)}\n${T("Tu reçois")} : ${nameOf(tr.give)}`, { ok: T("Accepter"), danger: false })) call(y, "Échange en cours…", "respondTrade", { id: tr.id, accept: true }, T("Échange réalisé ! La carte est dans ta collection.")); return; }

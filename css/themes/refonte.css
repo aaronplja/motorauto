@@ -20,7 +20,7 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 a, button { -webkit-tap-highlight-color: transparent; }
 .page-title { font-size: clamp(1.7rem, 4.6vw, 2.8rem); letter-spacing: -.01em; }
-.section-title, .section-head h2 { letter-spacing: -.005em; }
+.section-head h2 { letter-spacing: -.005em; }
 
 /* ---------- en-tête : barre ancrée (plus de pastille flottante) ---------- */
 .app-header { padding: 0; pointer-events: auto; background: var(--bg-surface); border-bottom: 1px solid var(--line); padding-top: var(--safe-top); }
@@ -424,4 +424,4 @@ body:not([data-admin-todo="0"])[data-admin-todo] #user-profile-btn::before { con
 /* profil : la roue Réglages est une vraie pastille ronde alignée avec les autres boutons */
 
 /* sur le Chat : pas de boutons flottants par-dessus la messagerie */
-html.on-chat .fab-pack, html.on-chat .ed-fab { display: none !important; }
+html.on-chat .ed-fab { display: none !important; }

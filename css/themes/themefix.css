@@ -20,7 +20,7 @@
 .ssn-tab i{font-style:normal}
 .ssn-tab.on{background:var(--accent);color:var(--on-accent)}
 .ssn-tab:not(.on):hover{color:var(--color-ink)}
-.ssn-pane{display:grid;gap:14px;animation:pvIn .3s both}
+
 @media (max-width:420px){.ssn-tab i{display:none}.ssn-tab{padding:0 .6rem;font-size:.8rem}}
 @media (max-width:480px){.ssn-tab{flex:1 1 0;min-width:0;padding:.3rem .4rem;font-size:.76rem;white-space:normal;line-height:1.1;text-align:center}}
 /* coûts : en rouge quand il manque des cristaux */
@@ -221,11 +221,7 @@ html.ma-garage .hero-cta{display:none}
 html.splash-ran #boot-splash .sp-word,html.splash-ran #boot-splash .sp-sub{animation:none}
 
 /* ===== Bouton flottant du pack du jour ===== */
-.fab-pack{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:var(--z-layer);display:inline-flex;align-items:center;gap:.5rem;height:48px;padding:0 1rem 0 .8rem;border-radius:24px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#000));color:var(--on-accent,#fff);font-weight:800;font-size:.85rem;text-decoration:none;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent);animation:fabIn .4s var(--m-spring,ease) both}
-.fab-pack[hidden]{display:none}.fab-pack .mi{width:1.3em;height:1.3em}
 @keyframes fabIn{from{opacity:0;transform:translateY(16px) scale(.9)}}
-@media(min-width:900px){.fab-pack{bottom:24px}}
-@media(prefers-reduced-motion:reduce){.fab-pack{animation:none}}
 
 /* ===== Bordures animées selon la rareté des cartes (collection, détail, packs) ===== */
 @property --tcg-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -319,7 +315,6 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 
 /* bandeau « Comparer » : le bouton ne se coupe plus en deux, et le bouton flottant « Pack du jour » se place au-dessus du bandeau au lieu de le recouvrir (mobile) */
 #compare-go{flex:none;white-space:nowrap}
-@media(max-width:899px){#compare-tray:not([hidden])~.fab-pack{bottom:calc(10.1rem + env(safe-area-inset-bottom))}}
 /* mon espace : la place de la ligne des badges est réservée pendant leur calcul (le bas de la page ne descend plus d'un cran à l'arrivée) */
 #garage-badges:empty{display:block;min-height:39px}
 /* voiture du jour sur téléphone : la photo reprend sa petite taille prévue (elle écrasait le texte, qui sortait de la carte sous 400 px) */

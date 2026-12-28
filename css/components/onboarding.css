@@ -1,5 +1,5 @@
 /* Connexion et inscription en plein écran (#/bienvenue, js/onboarding.js) + invitation des visiteurs */
-body[data-page="welcome"] :is(.app-header, .mobile-touch-bar, .site-footer, .scroll-progress, .fab-pack, .compare-tray, .nudge, #guide-btn) { display: none !important; }
+body[data-page="welcome"] :is(.app-header, .mobile-touch-bar, .site-footer, .scroll-progress, .compare-tray, .nudge, #guide-btn) { display: none !important; }
 body[data-page="welcome"] { padding: 0 !important; } body[data-page="welcome"] #page-main { padding: 0; }   /* la marge de la barre du bas faisait défiler la page de 80 px */
 .ob { position: relative; display: grid; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--bg-core); color: var(--color-ink); }
 .ob-art { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .ob-rotor { position: absolute; top: -13rem; right: -13rem; width: 34rem; height: 34rem; fill: var(--accent); animation: obTurn 60s linear infinite; transition: opacity .6s; } .ob:not([data-step="start"]) .ob-rotor { opacity: .13; }

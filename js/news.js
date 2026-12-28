@@ -47,15 +47,23 @@
       return h + (one ? `<p>${link(one.replace(/\n/g, "<br>"))}</p>` : "");
     }).join("");
   }
+  const day = (n, o) => { try { return new Date(n.date + "T12:00:00").toLocaleDateString(lang(), o || { day: "numeric", month: "long", year: "numeric" }); } catch (_) { return n.date || ""; } };
+  /** dernière mise à jour : le bandeau, une phrase, puis un menu dépliable par thème */
+  function latest(n) {
+    const t = pick(n), P = String(t.body).split(/\n{2,}/), th = P.filter((x) => /^## /.test(x)), intro = P.filter((x) => !/^## /.test(x)).join("\n\n");
+    return window.MA.rankHero({ small: "Dernière mise à jour", big: C.esc(day(n, { day: "numeric", month: "short" })), text: C.esc(t.title), art: "magazines" })
+      + `<section class="bq-s nw-last">${intro ? `<div class="nw-body nw-in">${body(intro)}</div>` : ""}${th.map((x, i) => { const L = x.split("\n"), nb = L.filter((l) => /^- /.test(l)).length; return `<details class="nw-old"${i ? "" : " open"}><summary><span><b>${C.esc(L[0].slice(3))}</b>${nb ? `<small>${nb} ${T(nb > 1 ? "nouveautés" : "nouveauté")}</small>` : ""}</span>${CHEV}</summary><div class="nw-body">${body(L.slice(1).join("\n"))}</div></details>`; }).join("")}</section>`;
+  }
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   /** entrée plus ancienne : repliée, titre et date */
   function old(n) {
-    const t = pick(n); let date = n.date || ""; try { date = new Date(n.date + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "long", year: "numeric" }); } catch (_) { /* brut */ }
-    return `<details class="nw-old"><summary><span><b>${C.esc(t.title)}</b><small>${C.esc(date)}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="nw-body">${body(t.body)}</div></details>`;
+    const t = pick(n);
+    return `<details class="nw-old"><summary><span><b>${C.esc(t.title)}</b><small>${C.esc(day(n))}</small></span>${CHEV}</summary><div class="nw-body">${body(t.body)}</div></details>`;
   }
   function item(n) {
     const k = KINDS[n.kind] || KINDS.site, t = pick(n), fresh = String(n.date || "") > (window.__maNewsSeen || "");
     const tags = (n.brands || []).map((b) => `<a class="wish-chip" href="#/catalogue/vehicules">${C.esc(b)}</a>`).concat((n.cars || []).map((id) => { const c = C.carsById.get(id); return `<a class="wish-chip" href="#/voiture/${encodeURIComponent(id)}">${C.esc(c ? c.brand + " " + c.model : id)}</a>`; })).join("");
-    let date = n.date || ""; try { date = new Date(n.date + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "long", year: "numeric" }); } catch (_) { /* brut */ }
+    const date = day(n);
     return `<article class="nw-item${fresh ? " fresh" : ""}${n.published === false ? " draft" : ""}"><header><span class="nw-kind">${T(k[0])}</span><time>${C.esc(date)}</time>${fresh ? `<em class="nw-new">${T("Nouveau")}</em>` : ""}${n.published === false ? `<em class="nw-draft">${T("Brouillon")}</em>` : ""}</header>
       <h3>${C.esc(t.title)}</h3><div class="nw-body">${body(t.body)}</div>${tags ? `<div class="wish-list nw-tags">${tags}</div>` : ""}
       ${C.isAdmin && !n.seed ? `<div class="nw-adm"><button type="button" class="cta-btn btn-ghost compact-btn" data-nw-toggle="${C.esc(n.id)}">${n.published === false ? T("Publier") : T("Dépublier")}</button><button type="button" class="cta-btn btn-ghost compact-btn" data-nw-del="${C.esc(n.id)}">${T("Supprimer")}</button></div>` : ""}</article>`;
@@ -63,7 +71,7 @@
   function adminForm() {
     if (!C.isAdmin) return "";
     const brands = Array.from(new Set(C.cars.map((c) => G.familyOf(c.brand)))).sort();
-    return `<details class="nw-admin"><summary>＋ ${T("Publier une annonce")} (${T("administrateur")})</summary>
+    return `<details class="nw-admin"><summary>Publier une annonce (administrateur)</summary>
       <form data-nw-form class="nw-form">
         <div class="input-stack"><label for="nw-title">${T("Titre")} (FR)</label><input id="nw-title" maxlength="120" required></div>
         <div class="input-stack"><label for="nw-body">${T("Texte")} (FR)</label><textarea id="nw-body" rows="4" maxlength="2000" required></textarea></div>
@@ -81,7 +89,7 @@
     const d = await window.MAFollow.load();
     const brands = Array.from(new Set(C.cars.map((c) => G.familyOf(c.brand)))).sort((a, b) => a.localeCompare(b, "fr"));
     const chips = d.brands.map((b) => `<button type="button" class="wish-chip rm" data-nw-unfollow="brand" data-val="${C.esc(b)}" title="${T("Ne plus suivre")}">${C.esc(b)} ✕</button>`).concat(d.cars.map((id) => { const c = C.carsById.get(id); return `<button type="button" class="wish-chip rm" data-nw-unfollow="car" data-val="${C.esc(id)}" title="${T("Ne plus suivre")}">${C.esc(c ? c.brand + " " + c.model : id)} ✕</button>`; })).join("");
-    return `<section class="cg-block nw-subs"><header class="cg-bh"><h3>${T("Mes abonnements")}</h3><span class="cg-sub">${T("Prévenu quand une fiche change, qu'une voiture de la marque arrive ou qu'une annonce la concerne.")}</span></header>
+    return `<section class="bq-s nw-subs"><header class="bq-h"><h2>${T("Mes abonnements")}</h2></header><p class="x-lead">${T("Prévenu quand une fiche change, qu'une voiture de la marque arrive ou qu'une annonce la concerne.")}</p>
       <div class="wish-list">${chips || `<span class="lap-meta">${T("Tu ne suis rien pour l'instant. Utilise le bouton « Suivre » sur une fiche voiture, ou choisis une marque :")}</span>`}</div>
       <div class="nw-follow-add"><select id="nw-add-brand" aria-label="${T("Suivre une marque")}"><option value="">${T("Suivre une marque…")}</option>${brands.filter((b) => d.brands.indexOf(b) < 0).map((b) => `<option value="${C.esc(b)}">${C.esc(b)}</option>`).join("")}</select></div></section>`;
   }
@@ -91,9 +99,10 @@
     root.innerHTML = `<div class="tcg-skeleton" aria-busy="true"><i></i><i></i></div>`;
     await loadRemote(true);
     const list = all().filter((n) => n.published !== false || C.isAdmin);
-    root.innerHTML = adminForm() + `<div class="nw-list">${list.map((n, i) => (i && n.seed ? (list.findIndex((x, k) => k && x.seed) === i ? `<h2 class="nw-t">${T("Mises à jour précédentes")}</h2>` : "") + old(n) : item(n))).join("") || `<div class="empty-note">${T("Rien à signaler pour l'instant.")}</div>`}</div>` + (await subsHtml());
-    const latest = all().filter((n) => n.published !== false).map((n) => String(n.date || "")).sort().pop();
-    if (latest) seenSet(latest);
+    const top = list.find((n) => n.seed), ann = list.filter((n) => !n.seed), past = list.filter((n) => n.seed && n !== top), subs = await subsHtml();
+    root.innerHTML = `<div class="bq nw">${top ? latest(top) : ""}${ann.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Annonces")}</h2></header><div class="nw-list">${ann.map(item).join("")}</div></section>` : ""}${subs}${past.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Mises à jour précédentes")}</h2></header><div class="nw-list">${past.map(old).join("")}</div></section>` : ""}${top || ann.length ? "" : `<div class="empty-note">${T("Rien à signaler pour l'instant.")}</div>`}${adminForm()}</div>`;
+    const newest = all().filter((n) => n.published !== false).map((n) => String(n.date || "")).sort().pop();
+    if (newest) seenSet(newest);
     document.dispatchEvent(new CustomEvent("ma:news-seen"));
   }
   /** les nouveautés non lues s'affichent en tête du panneau de notifications (la cloche), plus de bouton dédié dans la barre du haut */

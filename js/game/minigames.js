@@ -29,10 +29,10 @@
   async function board(field, n) {
     try {
       const snap = await C.db.collection("gstats").orderBy(field, "desc").limit(n || 10).get(), users = await usersMap();
-      return snap.docs.map((d) => ({ uid: d.id, v: Number(d.data()[field]) || 0, name: pilotName(users, d.id) })).filter((r) => r.v > 0);
+      return snap.docs.map((d) => ({ uid: d.id, v: Number(d.data()[field]) || 0, name: pilotName(users, d.id), avatar: (users.get(d.id) || {}).avatar })).filter((r) => r.v > 0);
     } catch (_) { return []; }
   }
-  const boardHtml = (rows, unit) => rows.length ? `<ol class="mg-board">${rows.map((r, i) => `<li class="${C.user && C.user.uid === r.uid ? "me" : ""}"><span class="mg-rk">${i + 1}</span><a href="#/pilote/${encodeURIComponent(r.uid)}">${C.esc(r.name)}</a><b>${r.v}</b><small>${unit}</small></li>`).join("")}</ol>` : `<p class="empty-note small">${T("Personne n'est encore classé. Sois le premier !")}</p>`;
+  const boardHtml = (rows, unit) => window.MA.rank(rows.map((r) => ({ img: C.avatarImg(r.avatar || "", "rk-av"), name: C.esc(r.name), sub: "", val: r.v, unit, attr: `href="#/pilote/${encodeURIComponent(r.uid)}"`, me: !!(C.user && C.user.uid === r.uid) })), { empty: "Personne n'est encore classé. Sois le premier !" });
 
   // ====================================================================== PLUS OU MOINS
   let pm = { state: "idle", pair: null, streak: 0, best: 0, res: null, reward: 0, busy: false, err: "", rows: null };
@@ -53,18 +53,18 @@
   async function pmRender() {
     const root = rootOf("plusmoins"); if (!root) return;
     if (pm.rows === null) { pm.rows = []; board("pmBest", 10).then((r) => { pm.rows = r; if (pm.state === "idle" || pm.state === "over") pmRender(); }).catch(() => {}); }
-    const rules = `<div class="mg-rules"><b>${T("Séries qui rapportent")}</b> ${G.PM_REWARDS.map((r) => `${r[0]} → ${dust(r[1], 13)}`).join(" · ")} <small>(${T("plafond")} ${G.PM_DAILY_CAP} ${T("par jour")})</small></div>`;
-    const lb = `<h3 class="sec-title">${T("Meilleures séries")}</h3>${boardHtml(pm.rows || [], T("de suite"))}`;
+    const rules = `<section class="bq-s"><header class="bq-h"><h2>${T("Séries qui rapportent")}</h2></header><dl class="en-k">${G.PM_REWARDS.map((r) => `<div><dt>${r[0]} ${T("de suite")}</dt><dd>${dust(r[1], 18)}</dd></div>`).join("")}</dl><p class="x-lead">${T("Plafond")} : ${G.PM_DAILY_CAP} ${T("cristaux")} ${T("par jour")}</p></section>`;
+    const lb = `<section class="bq-s"><header class="bq-h"><h2>${T("Meilleures séries")}</h2></header>${boardHtml(pm.rows || [], T("de suite"))}</section>`;
     if (!C.user) { root.innerHTML = loginNote(T("jouer à Plus ou moins")) + lb; return; }
     if (pm.err) { root.innerHTML = `<div class="empty-note error">${C.esc(pm.err)}</div>`; return; }
-    if (pm.state === "idle") { root.innerHTML = `<section class="mg-card"><p>${T("On te montre deux voitures : devine laquelle a la plus grande valeur. Une mauvaise réponse arrête la série.")}</p>${rules}<p class="mg-best">${T("Ton record")} : <b>${pm.best}</b></p><button type="button" class="cta-btn fill-btn" data-pm-start ${pm.busy ? "disabled" : ""}>${T("Commencer")}</button></section>${lb}`; return; }
+    if (pm.state === "idle") { root.innerHTML = `<div class="bq rk">${window.MA.rankHero({ small: "Ton record", big: String(pm.best), text: T("On te montre deux voitures : devine laquelle a la plus grande valeur. Une mauvaise réponse arrête la série."), art: "duel", actions: `<button type="button" data-pm-start ${pm.busy ? "disabled" : ""}>${T("Commencer")}</button>` })}${rules}${lb}</div>`; return; }
     const stat = pm.pair ? pm.pair.stat : "power", res = pm.res;
     root.innerHTML = `<section class="mg-card pm-card">
       <div class="pm-bar"><div><small>${T("Série")}</small><b>${pm.streak}</b></div><div><small>${T("Record")}</small><b>${pm.best}</b></div>${pm.reward ? `<div class="pm-gain">+${dust(pm.reward, 14)}</div>` : ""}</div>
       <p class="pm-q">${T(G.PM_STATS[stat].q)}</p>
       <div class="pm-duel">${pmCar(pm.pair.a, "a", res)}<span class="pm-vs">VS</span>${pmCar(pm.pair.b, "b", res)}</div>
       ${pm.state === "over" ? `<div class="pm-over"><b>${T("Perdu !")}</b> ${T("Ta série s'arrête à")} ${pm.final}.<br><button type="button" class="cta-btn fill-btn mt" data-pm-start>${T("Rejouer")}</button></div>` : res ? `<p class="pm-ok">${T("Bonne réponse !")}</p>` : ""}
-    </section>${pm.state === "over" ? lb : ""}`;
+    </section>${pm.state === "over" ? `<div class="bq rk">${lb}</div>` : ""}`;
   }
   async function pmStart() {
     if (pm.busy) return; pm.busy = true; pm.err = "";
@@ -301,12 +301,12 @@
     tabs = tabs || "";
     if (!dv.s && !dv.busy && !dv.err) dvLoad();
     if (dv.s && dv.s.levels) dv.levels = dv.s.levels;   // la barre reste affichée pendant un changement de difficulté
-    const s = dv.s, lvs = dv.levels || [], cur = lvs.find((l) => l.k === dv.level),
-      lvBar = `<div class="dv-d" role="group" aria-label="${T("Difficulté")}">${lvs.map((l, i) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}${l.done ? " done" : ""}" aria-pressed="${l.k === dv.level}"><span class="dv-g" aria-hidden="true">${lvs.map((_, k) => `<i${k <= i ? ' class="f"' : ""}></i>`).join("")}</span><b>${C.esc(T(l.label))}</b><small>${l.done ? T("Terminée") : l.max + " " + T("essais")}</small></button>`).join("")}</div>${cur && s && !s.done && s.rewards && s.rewards.length ? `<p class="dv-dn">${T("Jusqu'à")} <b>${s.rewards[0]}</b> ${window.MA.dustIcon(14)} ${T("si tu trouves du premier coup.")}</p>` : ""}`;
+    const s = dv.s, lvs = dv.levels || [],
+      lvBar = `<div class="dv-d" role="group" aria-label="${T("Difficulté")}">${lvs.map((l, i) => `<button type="button" data-dv-lv="${l.k}" class="${l.k === dv.level ? "on" : ""}${l.done ? " done" : ""}" aria-pressed="${l.k === dv.level}"><span class="dv-g" aria-hidden="true">${lvs.map((_, k) => `<i${k <= i ? ' class="f"' : ""}></i>`).join("")}</span><b>${C.esc(T(l.label))}</b><small>${l.done ? T("Terminée") : l.max + " " + T("essais")}</small></button>`).join("")}</div>`;
     if (lvs.length) tabs = tabs + lvBar;
     if (dv.err) { root.innerHTML = `${tabs}<div class="empty-note error">${C.esc(dv.err)}</div><button type="button" class="cta-btn btn-ghost" data-dv-retry>${T("Réessayer")}</button>`; return; }
     if (!dv.s) { root.innerHTML = `${tabs}<div class="empty-note" aria-busy="true">${T("Chargement…")}</div>`; return; }
-    const ph = s.hints.find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
+    const ph = (s.hints = s.hints || []).find((h) => h.k === "photo"), pc = ph && car(ph.v), pimg = pc && C.safeUrl(pc.image || "");
     const chip = (ok, l) => `<span class="dv-chip ${ok ? "ok" : "ko"}">${T(l)}</span>`;
     const tr = (t) => `<li class="dv-try${t.ok ? " ok" : ""}"><b>${C.esc(t.name)}</b>${t.ok ? "" : `<span class="dv-fb">${chip(t.brand, "Marque")}${chip(t.country, "Pays")}${chip(t.category, "Catégorie")}<span class="dv-chip ${t.year === 0 ? "ok" : "ko"}">${t.year === 0 ? T("même époque") : t.year > 0 ? "↑ " + T("plus récente") : "↓ " + T("plus ancienne")}</span><span class="dv-chip ${t.power === 0 ? "ok" : "ko"}">${t.power === 0 ? T("puissance proche") : t.power > 0 ? "↑ " + T("plus puissante") : "↓ " + T("moins puissante")}</span></span>`}</li>`;
     const ans = s.answer && car(s.answer.id), aimg = ans && C.safeUrl(ans.image || "");
@@ -320,14 +320,14 @@
     const form = s.done ? "" : `<form class="dv-form" data-dv-form autocomplete="off">
       <div class="dv-field${lockFam ? " locked" : ""}"><label for="dv-brand">${T("Marque")}${lockFam ? ` <em>${T("trouvée")}</em>` : ""}</label><input class="dv-in dv-brand" id="dv-brand" type="text" value="${C.esc(brandVal)}" placeholder="${T("Marque")}" autocomplete="off" autocapitalize="off" spellcheck="false" ${lockFam || dv.busy ? "disabled" : ""}><ul class="dv-sugg" id="dv-sugg-b" role="listbox"></ul></div>
       <div class="dv-field"><label for="dv-model">${T("Modèle")}</label><input class="dv-in dv-model" id="dv-model" type="text" name="q" placeholder="${brandVal ? T("Modèle") : T("Choisis d'abord la marque")}" aria-label="${T("Proposer une voiture")}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" ${brandVal && !dv.busy ? "" : "disabled"}><ul class="dv-sugg" id="dv-sugg" role="listbox"></ul></div></form>${dv.msg ? `<p class="dv-msg" role="alert">${C.esc(dv.msg)}</p>` : ""}`;
-    root.innerHTML = `${tabs}<section class="mg-card dv-card">
-      <div class="qz-head"><span>${T("Voiture mystère du jour")}</span><b>${s.done ? (s.won ? s.n : "×") : s.n + 1} / ${s.max}</b></div>
-      ${s.streak > 0 && !s.done ? `<p class="dv-streak">${T("Série")} : ${s.streak} ${T("jours")}</p>` : ""}
-      <ul class="dv-hints">${s.hints.filter((h) => h.k !== "photo").map((h) => `<li><small>${T(HINT[h.k])}</small><b>${C.esc(hintVal(h))}</b></li>`).join("")}</ul>
+    const hero = window.MA.rankHero({ small: s.done ? "Voiture mystère du jour" : "Essai", big: `${s.done ? (s.won ? s.n : "×") : s.n + 1}<i>/ ${s.max}</i>`, art: "devine", text: s.done ? "" : `${T("Trouve la voiture mystère du jour.")}${s.rewards && s.rewards.length ? ` ${T("Jusqu'à")} <b>${s.rewards[Math.min(s.n, s.rewards.length - 1)]}</b> ${T("cristaux")}.` : ""}${s.streak > 0 ? ` ${T("Série")} : <b>${s.streak}</b> ${T(s.streak > 1 ? "jours" : "jour")}.` : ""}` });
+    const hl = s.hints.filter((h) => h.k !== "photo");
+    root.innerHTML = `<div class="bq dv">${hero}${tabs}<section class="dv-card">
+      ${hl.length ? `<header class="bq-h"><h2>${T("Indices")}</h2></header><dl class="en-k">${hl.map((h) => `<div><dt>${T(HINT[h.k])}</dt><dd>${C.esc(hintVal(h))}</dd></div>`).join("")}</dl>` : ""}
       ${pimg && !s.done ? `<div class="dv-photo"><img src="${C.esc(pimg)}" alt="${T("Photo floutée de la voiture mystère")}" decoding="async"></div>` : ""}
       ${end}${form}
-      ${s.tries.length ? `<ol class="dv-tries">${s.tries.map(tr).join("")}</ol>` : ""}
-      ${rw}<p class="lap-meta">${T("Une voiture par jour et par difficulté, la même pour tous. Facile : voitures répandues et indices dès le départ. Expert : voitures rares, peu d'essais, plus de cristaux.")}</p></section>`;
+      ${s.tries.length ? `<header class="bq-h"><h2>${T("Tes essais")}</h2></header><ol class="dv-tries">${s.tries.map(tr).join("")}</ol>` : ""}
+      ${rw}<p class="lap-meta">${T("Une voiture par jour et par difficulté, la même pour tous. Facile : voitures répandues et indices dès le départ. Expert : voitures rares, peu d'essais, plus de cristaux.")}</p></section></div>`;
     const inp = root.querySelector(lockFam ? ".dv-model" : ".dv-brand"); if (inp && !s.done && !dv.busy && window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) { try { inp.focus({ preventScroll: true }); } catch (_) { /* ignoré */ } }
   }
   const fmtN = (str, a) => String(str).replace(/\{(\d)\}/g, (m, i) => (a && a[i] !== undefined ? a[i] : m));

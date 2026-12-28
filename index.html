@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=5a1f15231c","quiz":"js/lazy-quiz.min.js?v=364bd02040","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=ffc7ad747a"></script>
+  <script defer src="js/bundle1.min.js?v=0d7c102d47"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=984fea1d7a"></script>
+  <script defer src="js/bundle3.min.js?v=f2f5f1c252"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=f4ee9590c7">
+  <link rel="stylesheet" href="css/bundle.min.css?v=60089ebb24">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -402,10 +402,10 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <button type="button" class="cta-btn fill-btn mt" data-action="mycar-new">+ Ajouter une voiture</button>
     </section>
     <section class="tab-panel" data-tab="suivi" hidden>
-      <div class="seg-switch follow-tabs" role="tablist" aria-label="Suivi de ma voiture">
-        <button type="button" role="tab" class="seg-btn active" data-ft="maint" id="ft-maint" aria-controls="follow-maint" aria-selected="true">Entretien</button>
-        <button type="button" role="tab" class="seg-btn" data-ft="costs" id="ft-costs" aria-controls="follow-costs" aria-selected="false">Budget</button>
-        <button type="button" role="tab" class="seg-btn" data-ft="journal" id="ft-journal" aria-controls="follow-journal" aria-selected="false">Journal</button>
+      <div class="fx-quick follow-tabs" role="tablist" aria-label="Suivi de ma voiture">
+        <button type="button" role="tab" class="fx-chip on" data-ft="maint" id="ft-maint" aria-controls="follow-maint" aria-selected="true">Entretien</button>
+        <button type="button" role="tab" class="fx-chip" data-ft="costs" id="ft-costs" aria-controls="follow-costs" aria-selected="false">Budget</button>
+        <button type="button" role="tab" class="fx-chip" data-ft="journal" id="ft-journal" aria-controls="follow-journal" aria-selected="false">Journal</button>
       </div>
       <div class="follow-sections">
         <section class="follow-block" id="follow-maint" role="tabpanel" aria-labelledby="ft-maint"><div id="maint-root"></div></section>
@@ -437,7 +437,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <section class="tab-panel" data-tab="minijeux" hidden><div id="play-hub-minijeux"></div></section>
         <section class="tab-panel" data-tab="communaute" hidden><div id="play-hub-communaute"></div></section>
     <section class="tab-panel" data-tab="defis" hidden><div id="challenges-root"></div><div id="season-quests-root"></div></section>
-    <section class="tab-panel" data-tab="cadres" hidden><p class="page-sub">Appuie sur le « ? » d’un cadre ou d’un titre pour voir comment le débloquer.</p><div id="cosm-root"></div></section>
+    <section class="tab-panel" data-tab="cadres" hidden><div id="cosm-root"></div></section>
     <section class="tab-panel" data-tab="concours communautaires" hidden><div id="contest-root"></div><div id="cc-root"></div></section>
   </div>
   </div>
@@ -449,6 +449,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <section class="tab-panel" data-tab="profil" hidden>
       <div class="settings-box open">
           <div class="verify-banner" id="verify-banner" hidden role="status"><span class="nudge-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><span>Ton adresse e-mail n'est pas encore vérifiée. Ouvre le lien reçu par e-mail.</span><span class="verify-actions"><button type="button" class="cta-btn btn-ghost compact-btn" id="verify-resend">Renvoyer l'e-mail</button><button type="button" class="cta-btn btn-ghost compact-btn" id="verify-check">J'ai vérifié</button></span></div>
+          <h2 class="set-t">Mon profil</h2>
           <details class="acc" data-acc="set-profil" open><summary><span class="acc-t"><b>Profil</b><small>Pseudo, avatar</small></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body">
           <div class="form-grid">
             <div class="input-stack"><label for="settings-username">Pseudo</label><input type="text" id="settings-username" placeholder="Ton pseudo" maxlength="24"><small class="tcg-hint">Unique · modifiable une fois tous les 30 jours · les autres pilotes te mentionnent avec @pseudo.</small></div>
@@ -457,7 +458,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
           <div class="avatar-upload">
             <img id="settings-avatar-preview" class="avatar-preview" alt="Aperçu de l'avatar" data-fallback="avatar">
             <div class="avatar-upload-body">
-              <button type="button" class="cta-btn btn-ghost compact-btn" id="avatar-upload-btn"><span class="mi-w"><i class="mi mi-camera" data-e="📷" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Téléverser une photo</span></button>
+              <button type="button" class="cta-btn btn-ghost compact-btn" id="avatar-upload-btn">Choisir une photo</button>
               <input type="file" id="avatar-file-input" accept="image/*" hidden>
               <small id="avatar-upload-status">Depuis ta galerie ou tes fichiers (n'importe quelle taille, jusqu'à 25 Mo), ou colle une URL ci-dessus.</small>
             </div>
@@ -471,7 +472,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
           <div class="avatar-upload">
             <img id="settings-car-preview" class="car-preview" alt="Aperçu de la voiture" data-fallback="car">
             <div class="avatar-upload-body">
-              <button type="button" class="cta-btn btn-ghost compact-btn" id="car-upload-btn"><span class="mi-w"><i class="mi mi-camera" data-e="📷" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Téléverser une photo</span></button>
+              <button type="button" class="cta-btn btn-ghost compact-btn" id="car-upload-btn">Choisir une photo</button>
               <input type="file" id="car-file-input" accept="image/*" hidden>
               <small id="car-upload-status">Depuis ta galerie ou tes fichiers, ou colle une URL ci-dessus.</small>
             </div>
@@ -505,6 +506,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
           </fieldset>
           </div></details>
           <button type="button" class="cta-btn fill-btn w-100 mt" id="save-profile-settings-btn">Enregistrer le profil</button>
+          <h2 class="set-t">Mon compte</h2>
           <details class="acc" data-acc="set-secu"><summary><span class="acc-t"><b>Sécurité du compte</b><small>Mot de passe, adresse e-mail</small></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body">
           <div id="security-title" class="sr-only">Sécurité du compte</div>
           <div id="security-box" class="sec-box">
@@ -632,28 +634,30 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-about" data-page="about">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">À propos</h1></header>
-    <dl class="about-stats" aria-label="Le site en chiffres">
-      <div><dt>Véhicules</dt><dd id="about-cars">–</dd></div>
+    <div class="bq ab">
+    <section class="bq-w pj-hero"><div class="bq-wt"><small>Voitures dans l'archive</small><b id="about-cars">–</b><p>L'archive des sportives de route, écrite par ceux qui les conduisent.</p></div><span data-ab-art="vehicules"></span></section>
+    <dl class="en-k" aria-label="Le site en chiffres">
       <div><dt>Motorisations</dt><dd id="about-engines">–</dd></div>
       <div><dt>Marques</dt><dd id="about-brands">–</dd></div>
     </dl>
-    <section class="about-sec" aria-labelledby="about-what"><h2 id="about-what" class="section-title small">Ce que tu trouves ici</h2>
-      <div class="about-cards">
-        <a class="about-card" href="#/catalogue"><b>L'archive</b><span>Chaque version, chaque chiffre : phases, motorisations, records.</span></a>
-        <a class="about-card" href="#/jouer"><b>Le jeu</b><span>Cartes à collectionner, entraînement, défis de la semaine.</span></a>
-        <a class="about-card" href="#/communaute"><b>La communauté</b><span>Pilotes, garages et clubs.</span></a>
-        <a class="about-card" href="#/classement"><b>Les classements</b><span>Chronos, circuits, modèles et collections.</span></a>
+    <section class="bq-s" aria-labelledby="about-what"><header class="bq-h"><h2 id="about-what">Ce que tu trouves ici</h2></header>
+      <div class="hub-grid pj-4">
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/catalogue"><span data-ab-art="vehicules"></span><span class="hub-txt"><b>L'archive</b><small>Moteurs et records</small></span></a>
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/jouer"><span data-ab-art="cartes"></span><span class="hub-txt"><b>Le jeu</b><small>Cartes et défis</small></span></a>
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/communaute"><span data-ab-art="membres"></span><span class="hub-txt"><b>La communauté</b><small>Pilotes, garages, clubs</small></span></a>
+        <a class="hub-tile hub-art-tile hub-art-s" href="#/classement"><span data-ab-art="classement"></span><span class="hub-txt"><b>Les classements</b><small>Chronos et collections</small></span></a>
       </div>
     </section>
-    <section class="about-sec" aria-labelledby="about-map"><h2 id="about-map" class="section-title small">Plan du site</h2>
+    <section class="bq-s" aria-labelledby="about-map"><header class="bq-h"><h2 id="about-map">Plan du site</h2></header>
       <nav class="about-map" aria-label="Plan du site">
-        <div><h3>Archive</h3><a href="#/catalogue">Catalogue</a><a href="#/classement/circuits">Circuits</a><a href="#/frise">Frise chronologique</a><a href="#/nouveautes">Nouveautés</a></div>
-        <div><h3>Jeu</h3><a href="#/jouer/cartes">Cartes</a><a href="#/jouer/boutique">Boutique</a><a href="#/jouer/defis">Défis</a><a href="#/succes">Succès</a></div>
-        <div><h3>Communauté</h3><a href="#/communaute">Communauté</a><a href="#/communaute/pilotes">Pilotes</a><a href="#/clubs">Clubs</a><a href="#/chat">Salon</a></div>
-        <div><h3>Mon espace</h3><a href="#/garage">Mon garage</a><a href="#/reglages">Réglages</a><a href="#/pro">PRO</a></div>
-        <div><h3>Infos</h3><a href="#/contact">Contact</a><a href="#/legal/mentions">Mentions légales</a><a href="#/legal/confidentialite">Confidentialité</a><a href="#/legal/cgu">Conditions</a></div>
+        <details class="acc"><summary><span class="acc-t"><b>Archive</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><a href="#/catalogue">Catalogue</a><a href="#/catalogue/marques">Magazine des marques</a><a href="#/classement/circuits">Circuits</a><a href="#/frise">Frise chronologique</a><a href="#/nouveautes">Nouveautés</a></div></details>
+        <details class="acc"><summary><span class="acc-t"><b>Jeu</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><a href="#/jouer/cartes">Cartes</a><a href="#/jouer/boutique">Boutique</a><a href="#/campagne">Histoire</a><a href="#/jouer/defis">Défis</a><a href="#/succes">Succès</a></div></details>
+        <details class="acc"><summary><span class="acc-t"><b>Communauté</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><a href="#/communaute">Communauté</a><a href="#/communaute/pilotes">Pilotes</a><a href="#/clubs">Clubs</a><a href="#/chat">Chat</a></div></details>
+        <details class="acc"><summary><span class="acc-t"><b>Mon espace</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><a href="#/garage">Mon garage</a><a href="#/garage/suivi">Suivi de ma voiture</a><a href="#/reglages">Réglages</a><a href="#/pro">PRO</a></div></details>
+        <details class="acc"><summary><span class="acc-t"><b>Infos</b></span><svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body"><a href="#/contact">Contact</a><a href="#/legal/mentions">Mentions légales</a><a href="#/legal/confidentialite">Confidentialité</a><a href="#/legal/cgu">Conditions</a></div></details>
       </nav>
     </section>
+    </div>
     <p class="about-foot">Une erreur, une voiture manquante, une idée ? <a href="#/contact">Écris-nous</a>.</p>
   </div>
   </div>
@@ -760,30 +764,28 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page" id="page-contact" data-page="contact">
   <section class="stage-shell page-wrap contact-section" id="contact">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Contact</h1></header>
-    <div class="contact-card">
-      <div class="contact-intro">
-        <h2>Une idée, un bug, une voiture manquante&nbsp;?</h2>
-        <p>Écris-nous : ta demande arrive directement dans la messagerie privée de l'administrateur, dans le salon. Il te répond là-bas, tu es prévenu par la cloche.</p>
-        <ul class="contact-points">
-          <li><b>Ajout de véhicule</b> : indique la version, le moteur et une source.</li>
-          <li><b>Bug</b> : dis-nous ce que tu faisais et sur quel appareil.</li>
-          <li><b>Suggestion</b> : toutes les idées sont lues.</li>
-        </ul>
-      </div>
+    <div class="bq ct">
+      <section class="bq-w pj-hero ct-h"><div class="bq-wt"><small>On lit tout</small><b>Écris-nous</b><p>La réponse arrive dans ton chat, et la cloche te prévient.</p></div></section>
       <form class="contact-form" id="contact-form" novalidate>
-        <div class="form-grid">
-          <div class="input-stack"><label for="ct-type">Type de demande</label>
-            <select id="ct-type" class="custom-select" name="type">
-              <option value="vehicle">Ajout d'un véhicule</option>
-              <option value="bug">Signaler un bug</option>
-              <option value="data">Erreur dans une fiche</option>
-              <option value="idea">Suggestion</option>
-              <option value="other">Autre demande</option>
-            </select>
-          </div>
-          <div class="input-stack"><label for="ct-pilot">Ton pseudo</label><input type="text" id="ct-pilot" maxlength="40" placeholder="Pseudo de pilote" autocomplete="nickname"></div>
+        <div class="ct-src" hidden><label for="ct-type">Type de demande</label>
+          <select id="ct-type" name="type">
+            <option value="vehicle">Ajout d'un véhicule</option>
+            <option value="bug">Signaler un bug</option>
+            <option value="data">Erreur dans une fiche</option>
+            <option value="idea">Suggestion</option>
+            <option value="other">Autre demande</option>
+          </select>
         </div>
-        <div class="input-stack"><label for="ct-email">E-mail <small>(facultatif — seulement pour l'envoi par messagerie)</small></label><input type="email" id="ct-email" maxlength="120" placeholder="toi@exemple.fr" autocomplete="email"></div>
+        <div class="fx-quick ct-t" role="group" aria-label="Type de demande">
+          <button type="button" class="fx-chip on" data-ct="vehicle" aria-pressed="true">Ajout d'un véhicule</button>
+          <button type="button" class="fx-chip" data-ct="bug" aria-pressed="false">Signaler un bug</button>
+          <button type="button" class="fx-chip" data-ct="data" aria-pressed="false">Erreur dans une fiche</button>
+          <button type="button" class="fx-chip" data-ct="idea" aria-pressed="false">Suggestion</button>
+          <button type="button" class="fx-chip" data-ct="other" aria-pressed="false">Autre demande</button>
+        </div>
+        <p class="x-lead" id="ct-tip"></p>
+        <div class="input-stack"><label for="ct-pilot">Ton pseudo</label><input type="text" id="ct-pilot" maxlength="40" placeholder="Pseudo de pilote" autocomplete="nickname"></div>
+        <div class="input-stack"><label for="ct-email">E-mail <small>(facultatif)</small></label><input type="email" id="ct-email" maxlength="120" placeholder="toi@exemple.fr" autocomplete="email"></div>
         <div class="contact-vehicle" id="ct-vehicle-fields">
           <div class="form-grid">
             <div class="input-stack"><label for="ct-brand">Marque</label><input type="text" id="ct-brand" maxlength="60" placeholder="Ex. Peugeot"></div>
@@ -811,11 +813,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <div class="footer-inner">
         <div class="footer-brand"><span class="logo-motor">MOTOR</span><span class="logo-auto">AUTO</span><p>L'archive des sportives de route, écrite par ceux qui les conduisent.</p></div>
         <nav class="footer-links" aria-label="Pied de page">
-          <a href="#/catalogue">Catalogue</a>
-          <a href="#/jouer">Jouer</a>
-          <a href="#/communaute">Communauté</a>
-          <a href="#/classement">Classement</a>
-          <a href="#/chat">Salon</a>
+          <a class="ft-dup" href="#/catalogue">Catalogue</a>
+          <a class="ft-dup" href="#/jouer">Jouer</a>
+          <a class="ft-dup" href="#/communaute">Communauté</a>
+          <a class="ft-dup" href="#/classement">Classement</a>
+          <a class="ft-dup" href="#/chat">Chat</a>
           <a href="#/contact">Contact</a>
           <a href="#/a-propos">À propos</a>
           <a href="#/nouveautes">Nouveautés</a>
@@ -841,7 +843,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <a class="touch-bar-item" href="#/jouer" data-touch="play" aria-label="Jeux"><i class="touch-dot" id="touch-play-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><mask id="dock-dice-mask"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="0.9" y="9.5" width="13.4" height="13.4" rx="3.6" fill="#000" stroke="none"/></mask></defs><rect x="2.6" y="11.2" width="10" height="10" rx="2.4"/><rect x="11" y="3" width="9.5" height="9.5" rx="2.4" transform="rotate(16 15.75 7.75)" mask="url(#dock-dice-mask)"/><g fill="currentColor" stroke="none"><circle cx="5.9" cy="14.5" r=".8"/><circle cx="7.6" cy="16.2" r=".8"/><circle cx="9.3" cy="17.9" r=".8"/><circle cx="14.6" cy="6" r=".8"/><circle cx="17.7" cy="9.1" r=".8"/></g></svg><span>Jeux</span></a>
     <a class="touch-bar-item active" href="#/" data-touch="home" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Accueil</span></a>
     <a class="touch-bar-item" href="#/chat" data-touch="chat" aria-label="Chat"><i class="touch-dot" id="touch-chat-dot" hidden></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></a>
-    <a class="touch-bar-item" href="#/pilotes" data-touch="pilotes" aria-label="Pilote"><i class="chip-avatar touch-me-av" id="touch-pilot-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></i><span>Pilote</span></a>
+    <a class="touch-bar-item" href="#/pilotes" data-touch="pilotes" aria-label="Profil"><i class="chip-avatar touch-me-av" id="touch-pilot-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></i><span>Profil</span></a>
   </nav>
 
   <!-- ============ FENÊTRES ============ -->

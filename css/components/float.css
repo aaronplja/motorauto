@@ -115,7 +115,7 @@ input[type="search"]:focus, select:focus { border-color: var(--accent) !importan
 /* ---------- 5. serif (Instrument Serif) : moins étiré vers le haut ---------- */
 /* la police est étroite et haute : on enlève le crénage serré, on aère l'interligne et on réduit un peu les très grands corps */
 h1:where(:not(.app-header *, .dock *)), h2:where(:not(.app-header *, .dock *)), h3:where(:not(.app-header *, .dock *)),
-.page-title:where(:not(.app-header *, .dock *)), .section-title:where(:not(.app-header *, .dock *)), .dialog-title:where(:not(.app-header *, .dock *)),
+.page-title:where(:not(.app-header *, .dock *)), .dialog-title:where(:not(.app-header *, .dock *)),
 .cta-copy h2:where(:not(.app-header *, .dock *)), .bento-tile b:where(:not(.app-header *, .dock *)) { letter-spacing: .004em; line-height: 1.1; word-spacing: .03em; }
 .hero-heroic-title:where(:not(.app-header *, .dock *)) { letter-spacing: .002em; line-height: 1.06; font-size: clamp(2.5rem, 6.4vw, 4.9rem); }
 .sheet-big-title:where(:not(.app-header *, .dock *)) { letter-spacing: .004em; line-height: 1.04; }

@@ -11,6 +11,4 @@ html:root .cosm-f.cosm-f.cfx-swap { animation: cfxSwap 2.8s ease-in-out infinite
 }
 @media (prefers-reduced-motion: reduce) { html:root .cosm-f.cosm-f.cfx-swap { animation: none; } }
 /* sélecteur : de nombreux cadres et titres, la liste reste lisible */
-.ssn-cos-grid { max-height: 26rem; overflow-y: auto; padding: 4px 2px; scrollbar-width: thin; }
-.ssn-cos { transition: transform .25s ease, border-color .25s ease, background-color .25s ease; }
-.ssn-cos:not(.lock):hover { transform: translateY(-2px); border-color: var(--accent, #ff4d2e); }
+
