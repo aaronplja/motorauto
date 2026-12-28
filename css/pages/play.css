@@ -41,15 +41,8 @@
 .chip { flex: none; min-height: 36px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .chip:hover { border-color: var(--accent); }
 .chip.on, .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.tcg { transition: transform .3s var(--ease-out), box-shadow .3s; will-change: transform; }
-.tcg-name { overflow-wrap: anywhere; }
-.tcg-note { font-size: .75rem; color: var(--color-muted); line-height: 1.35; margin-top: .25rem; }
-.tcg-wish { position: absolute; bottom: .4rem; left: .4rem; color: #fbbf24; font-size: .9rem; text-shadow: 0 1px 3px #000; }
 .tcg-empty { grid-column: 1 / -1; }
-.tcg-c-gold { --rc: #f59e0b; } .tcg-c-ice { --rc: #38bdf8; } .tcg-c-rose { --rc: #f472b6; } .tcg-c-emerald { --rc: #10b981; } .tcg-c-violet { --rc: #8b5cf6; }
-.tcg-special, .tcg[class*="tcg-c-"] { box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 45%, transparent); }
 @keyframes foil { to { background-position: -150% 0; } }
-.tcg-mini .tcg-body { padding: .35rem .45rem .45rem; } .tcg-mini .tcg-stats, .tcg-mini .tcg-note { display: none; }
 .tcg-overlay { overscroll-behavior: contain; animation: ovin .25s var(--ease-out); }
 @keyframes ovin { from { opacity: 0; } }
 .tcg-stage { width: min(100%, 900px); padding: 1rem 0 2rem; }
@@ -114,8 +107,8 @@ html #garage-modal .follow-tabs .seg-btn.active { background: var(--accent) !imp
 .inline-field { display: flex; gap: .5rem; align-items: center; } .inline-field input[type=text] { flex: 1; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tcg-skeleton > i, .tcg[class*="tcg-c-"] .tcg-foil, .tcg-overlay, .lightbox { animation: none; }
-  .xp-bar > i, .hub-tile, .tcg { transition: none; }
+  .tcg-skeleton > i, .tcg-overlay, .lightbox { animation: none; }
+  .xp-bar > i, .hub-tile { transition: none; }
 }
 
 /* pack prêt : halo pulsé (pas de déplacement → clic stable, aucune saccade) */

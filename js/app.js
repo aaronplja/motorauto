@@ -1976,7 +1976,7 @@
         <div class="cmp-brand">${esc(c.brand)}</div>
         <div class="cmp-name">${esc(c.model)}</div>
         <div class="cmp-years">${esc(c.years)} · ${esc(c.category)}</div>
-        ${(() => { const x = carIx(c); return x ? `<div class="cmp-ix"><span class="ix-pill ix-ic">IC ${esc(x.ic)}</span><span class="ix-pill ix-ip">IP ${esc(x.ip)}</span></div>` : ""; })()}
+        ${(() => { const x = carIx(c); return x ? `<div class="cmp-ix"><span class="ix-pill ix-ic" style="--c:${(window.MACards && window.MACards.IC_COL[x.ic]) || ""}">IC ${esc(x.ic)}</span><span class="ix-pill ix-ip" style="--c:${(window.MACards && window.MACards.IP_COL[x.ip]) || ""}">IP ${esc(x.ip)}</span></div>` : ""; })()}
         <button type="button" class="cta-btn btn-ghost compact-btn" data-action="open-car-from-compare" data-id="${esc(c.id)}">Voir la fiche</button>
       </div>`).join("");
     const body = rows.map((r) => {

@@ -97,7 +97,7 @@
 
   // ------------------------------------------------------------------ échelons des cartes
   B.source("rarities", async () => { const s = await db().collection("config").doc("rarities").get(), m = (s.exists && s.data().map) || {}; M().setRarOv(m); return Object.assign({}, m); });
-  const RC = { common: "#94a3b8", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", shiny: "#22d3ee", mythic: "#ec4899" }; let rq = "";
+  const RC = { common: "#64748b", rare: "#1d63d8", epic: "#7c2fd0", legendary: "#e08a00", shiny: "#00a3ad", mythic: "#8c1535" }; let rq = "";
   function tiers(host) {
     B.use(host, ["rarities"], () => { host.innerHTML = `<label class="fx-search">${window.MAFilters.ico("lens")}<input type="search" id="bo-rq" placeholder="Rechercher une carte…" aria-label="Rechercher une carte" value="${esc(rq)}" autocomplete="off"></label>${C().isSuper ? "" : `<p class="bo-info">Seul l'administrateur principal peut changer un échelon.</p>`}<div class="bo-rl"></div>`; drawTiers(); });
   }

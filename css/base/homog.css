@@ -53,7 +53,7 @@ textarea:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { padding:
 .cmt-del:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: 50%; }
 .notif-panel:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)),
 .empty-note:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: 16px; }
-.status-tag-verified:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .admin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .tcg-new-pill:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-pill); }
+.status-tag-verified:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .admin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-pill); }
 
 /* ----- alignements : mêmes écarts et mêmes lignes de base partout */
 .page-head-actions, .admin-quick, .chip-row, .filter-row, .tcg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

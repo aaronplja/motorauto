@@ -13,11 +13,12 @@
   const at = (x, y, rot, s, body) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ""}${s && s !== 1 ? ` scale(${s})` : ""}">${body}</g>`;
   const R = (x, y, w, h, r, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`, P = (d, c) => `<path d="${d}" class="${c}"/>`;
   const starD = (r) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r; return (i ? "L" : "M") + (q * Math.cos(a)).toFixed(2) + " " + (q * Math.sin(a)).toFixed(2); }).join("") + "Z", star = (x, y, r, c) => at(x, y, 0, 1, P(starD(r), c));
-  const CARD = "M-24 -34H18L24 -28V34H-18L-24 28Z";
+  const CARD = "M-16 -34H16A8 8 0 0 1 24 -26V26A8 8 0 0 1 16 34H-16A8 8 0 0 1 -24 26V-26A8 8 0 0 1 -16 -34Z", CARDTOP = "M-16 -34H16A8 8 0 0 1 24 -26V16.500Q0 26 -24 16.500V-26A8 8 0 0 1 -16 -34Z", CURVE = "M-24 16.500Q0 26 24 16.500";
   /** voiture de référence : body = teinte de la caisse */
   const car = (x, y, s, body, glass, wheel) => { const c = window.MAEmoji.car; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="${c.body}" class="${body} l"/><path d="${c.win}" class="${glass}"/>${c.wheels.map((w) => `<circle cx="${w[0]}" cy="${w[1]}" r="${c.wr}" class="${wheel || "a-paper"} l"/><circle cx="${w[0]}" cy="${w[1]}" r="${c.hr - 6}" class="a-main"/>`).join("")}</g>`; };
-  /** carte du jeu ; kind : paper, light, main, hot */
-  const card = (x, y, rot, s, kind, inner) => at(x, y, rot, s, P(CARD, `a-${kind} l`) + (inner == null ? R(-17, -26, 34, 26, 3, kind === "main" ? "a-mid" : kind === "hot" ? "a-paper" : "a-light") + R(-17, 7, 22, 5, 2.5, kind === "main" ? "a-paper" : "a-main") + R(-17, 17, 32, 4, 2, "a-mid") : inner));
+  /** carte du jeu ; kind : paper, light, main, hot. L'image en haut, la ligne courbe (moitié chaude), le nom en dessous */
+  const face = (kind, inner) => P(CARDTOP, kind === "main" ? "a-mid" : kind === "hot" ? "a-paper" : "a-light") + (inner || car(-20, -26, .056, kind === "main" ? "a-paper" : "a-main", kind === "main" ? "a-mid" : "a-paper")) + P(CURVE, kind === "main" ? "n lp lw" : "n l lw") + (kind === "hot" ? "" : P("M1.500 21.200Q13 20.600 24 16.500", "n lh lw")) + R(-10, 26, 20, 3.6, 1.8, kind === "main" ? "a-paper" : "a-main") + P(CARD, "n l");
+  const card = (x, y, rot, s, kind, inner) => at(x, y, rot, s, P(CARD, `a-${kind} l`) + (inner == null ? face(kind) : inner));
   /** pack : la même forme, soudée en haut et en bas */
   const pack = (x, y, rot, s, kind, band) => at(x, y, rot, s, P(CARD, `a-${kind} l`) + P("M-24 -24H24M-24 24H24", kind === "main" ? "n lp" : "n l") + P("M-16 -31V-27M-8 -31V-27M0 -31V-27M8 -31V-27M16 -31V-27M-16 27V31M-8 27V31M0 27V31M8 27V31M16 27V31", kind === "main" ? "n lp" : "n l") + R(-24, -7, 48, 14, 0, `a-${band || (kind === "main" ? "paper" : "main")}`) + R(-13, -2, 26, 4, 2, band === "hot" || kind !== "main" ? "a-paper" : "a-main"));
   const trophy = (x, y, s, k) => at(x, y, 0, s, P("M-15 -16H-24V-12C-24 -3 -19 1 -12 2M15 -16H24V-12C24 -3 19 1 12 2", "n l") + P("M-15 -22H15V-6C15 5 8 11 0 11S-15 5 -15 -6Z", `a-${k || "hot"} l`) + P("M0 11V21", "n l") + R(-11, 21, 22, 7, 3, "a-main l") + star(0, -7, 7, "a-paper"));
@@ -30,7 +31,7 @@
   /** Histoire : le globe, plus grand que la tuile */
   art.globe = () => svg(`<circle cx="540" cy="205" r="205" class="a-paper"/><path d="${LAND}" class="a-light l1"/><circle cx="540" cy="205" r="205" class="n l"/>`, { vb: "330 20 330 220", ar: "330/220", cls: "hub-art-globe", bare: 1 });
   /** Cartes : trois cartes en éventail, la voiture sur la première */
-  art.cartes = () => svg(card(52, 64, -16, 1.12, "main") + card(118, 64, 16, 1.12, "light") + card(84, 58, 0, 1.36, "paper", R(-18, -28, 36, 30, 3, "a-light") + car(-20.5, -27, .06, "a-main", "a-paper") + R(-18, 9, 24, 5, 2.5, "a-main") + R(-18, 19, 32, 4, 2, "a-mid") + star(17, 11.5, 5, "a-hot")));
+  art.cartes = () => svg(card(52, 64, -16, 1.12, "main") + card(118, 64, 16, 1.12, "light") + card(84, 58, 0, 1.36, "paper"));
   /** Entraînement : deux dés (choix du pilote : ne pas les remplacer) */
   const die = (x, y, rot, s, k, pips) => at(x, y, rot, s, R(-24, -24, 48, 48, 11, `a-${k} l`) + pips.map((p) => O(p[0] * 12.5, p[1] * 12.5, 4.6, p[2] ? "a-hot" : k === "main" ? "a-paper" : "a-main")).join(""));
   art.jeux = () => svg(die(54, 50, -14, 1.02, "paper", [[-1, -1], [0, 0, 1], [1, 1]]) + die(108, 66, 12, 1.3, "main", [[-1, -1], [1, -1], [0, 0, 1], [-1, 1], [1, 1]]));
@@ -112,7 +113,7 @@
   art.PIN = PIN;
   art.roue = () => `<svg class="hub-art hub-art-wheel wh-svg" viewBox="-152 -170 304 176" style="aspect-ratio:304/176" aria-hidden="true" focusable="false">${art.wheel(["dust", "pack", "dust", "cosm", "dust", "freeze", "dust", "pack", "cosm", "card"])}<g>${PIN}</g></svg>`;
   /** Carte du jour : une carte face cachée */
-  art.carteJour = () => svg(card(66, 62, -12, 1.22, "light") + card(96, 60, 6, 1.36, "main", P("M-17 -26H12L17 -21V26H-12L-17 21Z", "n lp") + O(0, 0, 13, "a-hot lp") + P("M-4.500 -3.500A4.500 4.500 0 1 1 1 1C0 1.500 0 2.400 0 3.500M0 7.500V7.700", "n lp")));
+  art.carteJour = () => svg(card(66, 62, -12, 1.22, "light") + card(96, 60, 6, 1.36, "main", R(-18, -28, 36, 56, 5, "n lp") + O(0, 0, 13, "a-hot lp") + P("M-4.500 -3.500A4.500 4.500 0 1 1 1 1C0 1.500 0 2.400 0 3.500M0 7.500V7.700", "n lp")));
   /** Gel de série : la flamme de la série gardée dans un glaçon */
   art.gel = () => svg(R(42, 20, 84, 84, 18, "a-light l") + P("M54 34C54 30 57 32 62 32H78M114 70V84C114 90 111 92 106 92", "n lp lw") + at(84, 66, 0, .56, P(FLAME, "a-hot l")) + at(84, 76, 0, .28, P(FLAME, "a-paper")) + P("M20 34V54M11 39L29 49M29 39L11 49M146 74V90M139 78L153 86M153 78L139 86", "n l"));
   /** Historique des packs : un pack et l'horloge */

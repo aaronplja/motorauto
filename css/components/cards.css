@@ -2,37 +2,11 @@
 /* ===== cards3.css (fusionné) ===== */
 /* Cartes du jeu : correctifs de mise en page (pas de superpositions, quelle que soit la taille de la carte) */
 /* Coins : haut-gauche rareté puis images ; haut-droite numéro, exemplaires, wishlist ; bas-gauche « NEW » ; bas-droite sens de la transmission */
-.tcg .tcg-rar { top: 5cqw; left: 5cqw; right: auto; max-width: 56cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(7px, 5cqw, 11px); line-height: 1.35; padding: .1em .6em; border-radius: 999px; }
-.tcg .tcg-no { top: 5.5cqw; right: 5cqw; left: auto; max-width: 30cqw; white-space: nowrap; font-size: clamp(7px, 5.2cqw, 11px); line-height: 1.35; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.6); }
-.tcg .tcg-pics { top: 15cqw; left: 5cqw; max-width: 46cqw; font-size: clamp(7px, 5.2cqw, 11px); white-space: nowrap; line-height: 1.3; }
-.tcg .tcg-dup { top: 15cqw; right: 5cqw; bottom: auto; left: auto; font-size: clamp(8px, 5.6cqw, 12px); line-height: 1.3; padding: .05em .5em; border-radius: 999px; }
-.tcg .tcg-wish { top: 26cqw; right: 5.5cqw; bottom: auto; left: auto; font-size: clamp(10px, 7cqw, 15px); line-height: 1; }
-.tcg .tcg-new-pill { left: 5cqw; right: auto; top: auto; bottom: calc(44% + 2.5cqw); transform: none; font-size: clamp(7px, 4.8cqw, 10px); line-height: 1.4; }
-.tcg .tcg-drv { left: auto; right: 4cqw; top: auto; bottom: 4cqw; }
 
 /* texte du bas : jamais plus haut que l'image, sans rognage au milieu d'un mot */
-.tcg .tcg-body { min-height: 0; max-height: 46%; }
-.tcg .tcg-name { overflow-wrap: anywhere; hyphens: auto; }
-.tcg .tcg-stats span { min-width: 0; }
-.tcg .tcg-stats b { overflow: hidden; text-overflow: ellipsis; }
 
-@container (max-width: 135px) {
-  .tcg-brand, .tcg-note { display: none; }
-  .tcg-name { font-size: clamp(9px, 9cqw, 12px); -webkit-line-clamp: 2; }
-  .tcg-stats { gap: 1.5cqw; font-size: clamp(6px, 5cqw, 8px); }
-  .tcg-stats b { font-size: clamp(8px, 8cqw, 11px); }
-  .tcg-drv { display: none; }
-}
-@container (max-width: 105px) {
-  .tcg-stats { display: none; }
-  .tcg .tcg-pics, .tcg .tcg-no { display: none; }
-  .tcg .tcg-dup { top: 5cqw; }
-  .tcg .tcg-wish { top: 17cqw; right: 5cqw; }
-  .tcg .tcg-body { max-height: 40%; }
-}
 /* carte non débloquée : le « ? » ne dépasse jamais de l'image */
-.tcg .tcg-q { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(22px, 30cqw, 56px); }
-.tcg-art { contain: paint; }
+
 /* ===== cards4.css (fusionné) ===== */
 /* ==========================================================================
    MOTORAUTO — Jeu de cartes v4 : onglets Boutique / Mes cartes, offres du jour, missions, vitrine, albums,
@@ -76,9 +50,8 @@
 
 /* vitrine */
 
-
 .cg-pick .tcg-grid { max-height: 52vh; overflow: auto; }
-.cg-pickcard { position: relative; cursor: pointer; border-radius: 16px; }
+.cg-pickcard { position: relative; cursor: pointer; border-radius: var(--cc-r); }
 .cg-pickcard.on { outline: 3px solid var(--accent); outline-offset: 2px; }
 .cg-pickcard .tcg { pointer-events: none; }
 .cg-tick { position: absolute; z-index: 9; right: 4px; top: 4px; min-width: 1.5rem; height: 1.5rem; padding: 0 .3rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .78rem; font-weight: 900; display: grid; place-items: center; }
@@ -86,12 +59,7 @@
 
 /* ma voiture */
 
-
-.tcg-mine { --rc: #14b8a6; --rc2: #134e4a; --glow: rgba(20,184,166,.5); }
-.tcg-mine .tcg-foil { opacity: .4; }
-
 /* albums */
-
 
 .cg-album-ov { max-width: 920px; }
 .cg-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 56vh; overflow: auto; }
@@ -113,27 +81,15 @@
 .cg-pshow-i .cta-btn { white-space: normal; line-height: 1.2; font-size: .75rem; }
 
 /* niveaux de carte : cadre coloré, effets plus riches */
-.tcg-frame { position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit; border: 1.6cqw solid var(--lvc, #cd7f32); }
-.tcg-frame.lv2 { --lvc: #cd7f32; box-shadow: inset 0 0 0 .5cqw rgba(0,0,0,.35); }
-.tcg-frame.lv3 { --lvc: #cbd5e1; box-shadow: inset 0 0 8cqw -4cqw rgba(203,213,225,.6); }
-.tcg-frame.lv4 { --lvc: #fbbf24; box-shadow: inset 0 0 10cqw -3cqw rgba(251,191,36,.75); }
-.tcg-frame.lv5 { border-image: linear-gradient(135deg, #67e8f9, #a78bfa, #f0abfc, #67e8f9) 1; box-shadow: inset 0 0 12cqw -3cqw rgba(167,139,250,.85); border-radius: 0; }
-.tcg.lvl5 { box-shadow: 0 14px 30px -12px rgba(167,139,250,.8), 0 0 0 1px rgba(255,255,255,.12) inset; }
+
 .cg-lvbox { display: flex; align-items: center; justify-content: center; gap: .7rem; flex-wrap: wrap; margin: .5rem 0; }
 .cg-lvpips { display: inline-flex; gap: .2rem; }
 .cg-lvpips i { width: .7rem; height: .7rem; border-radius: 50%; background: color-mix(in srgb, var(--color-muted) 40%, transparent); }
 .cg-lvpips i.on { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
 
 /* carte Légende : noir et or, reflet qui balaie la carte */
-.tcg-mythic { --rc: #fbbf24; --rc2: #7c2d12; --glow: rgba(251,191,36,.7); background: linear-gradient(165deg, #3b0a0a 0%, #0a0606 62%); box-shadow: 0 14px 34px -12px rgba(251,191,36,.7), 0 0 0 1px rgba(255,255,255,.1) inset; }
-.tcg-mythic .tcg-foil { opacity: .65; background: linear-gradient(115deg, transparent 30%, rgba(253,224,71,.7) 50%, transparent 70%); }
-.tcg-mythic .tcg-holo { opacity: .35; }
-.tcg-mythic .tcg-body { background: linear-gradient(180deg, transparent, rgba(60,10,10,.7)); }
-.tcg-mythic .tcg-rar { color: #fde047; }
+
 .flip[data-r="mythic"] { --ring: #fde047; }
-.tcg-rar-chip.mythic { color: #fbbf24; }
-.tcg-rar-chip.mine { color: #14b8a6; }
-.tcg-rar-chip.special { color: #cbd5e1; }
 
 @media (prefers-reduced-motion: reduce) { .cg-tab, .cg-gauge i { transition: none; } }
 
@@ -151,68 +107,15 @@
    MOTORAUTO — Cartes v5 : face de carte reprise de zéro (étiquette de rareté, arrondis, niveaux, carte Légende).
    Chargé en dernier : remplace les couches de réglages précédentes.
    ========================================================================== */
-.tcg { --r: 16px; border-radius: var(--r); }
-.tcg-mini, .tcg.compact { --r: 11px; }
-.tcg-big { --r: 22px; }
-.tcg-art, .tcg-foil, .tcg-holo { border-radius: inherit; }
+
 
 /* étiquette de rareté : pastille bien centrée, jamais plus large que la carte */
-.tcg .tcg-rar {
-  display: inline-flex; align-items: center; gap: .3em; box-sizing: border-box; height: auto; max-width: 58cqw;
-  padding: .32em .8em; border-radius: 999px; line-height: 1; font-weight: 900; letter-spacing: .07em; text-transform: uppercase;
-  font-size: clamp(7px, 4.9cqw, 11px); color: #fff; background: linear-gradient(135deg, var(--rc), var(--rc2));
-  border: 1px solid rgba(255,255,255,.28); text-shadow: 0 1px 1px rgba(0,0,0,.5); box-shadow: 0 2px 8px rgba(0,0,0,.45);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.tcg-common .tcg-rar { --rc: #64748b; --rc2: #334155; }
-.tcg-rare .tcg-rar { --rc: #3b82f6; --rc2: #1e40af; }
-.tcg-epic .tcg-rar { --rc: #a855f7; --rc2: #6b21a8; }
-.tcg-legendary .tcg-rar { --rc: #f59e0b; --rc2: #c2410c; }
-.tcg-shiny .tcg-rar { background: linear-gradient(100deg, #ff5f6d, #ffc371, #7bffb2, #5ac8fa, #a78bfa); color: #111; text-shadow: none; }
-.tcg-special .tcg-rar { --rc: #94a3b8; --rc2: #475569; }
-.tcg-mine .tcg-rar { --rc: #14b8a6; --rc2: #0f766e; }
-.tcg.locked .tcg-rar { background: #334155; border-color: rgba(255,255,255,.12); }
-.tcg .tcg-no { display: inline-flex; align-items: center; line-height: 1; padding: .3em .55em; border-radius: 999px; background: rgba(0,0,0,.5); font-weight: 800; }
-.tcg .tcg-dup { display: inline-flex; align-items: center; line-height: 1; padding: .3em .6em; }
 
 /* niveaux : anneau intérieur, distinct du cadre de rareté (bronze, argent, or, platine) */
-.tcg .tcg-frame { position: absolute; z-index: 6; pointer-events: none; inset: 2.4cqw; border: 0; box-shadow: none; border-radius: max(3px, calc(var(--r) - 2.4cqw)); border-image: none; }
-.tcg .tcg-frame.lv2 { box-shadow: inset 0 0 0 .7cqw #cd7f32, inset 0 0 6cqw -2cqw rgba(205,127,50,.7); }
-.tcg .tcg-frame.lv3 { box-shadow: inset 0 0 0 .8cqw #e2e8f0, inset 0 0 8cqw -2cqw rgba(226,232,240,.6); }
-.tcg .tcg-frame.lv4 { box-shadow: inset 0 0 0 1cqw #fbbf24, inset 0 0 10cqw -2cqw rgba(251,191,36,.8), 0 0 8cqw -3cqw #fbbf24; }
-.tcg .tcg-frame.lv5 { box-shadow: inset 0 0 0 1.2cqw #a5f3fc, inset 0 0 0 2.2cqw rgba(167,139,250,.55), inset 0 0 12cqw -2cqw rgba(167,139,250,.9); overflow: hidden; }
-.tcg .tcg-frame.lv5::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%); transform: translateX(-120%); }
-.tcg-grid .tcg:hover .tcg-frame.lv5::after, .tcg-big .tcg-frame.lv5::after, .tcg-3d .tcg-frame.lv5::after { animation: shine 2.6s ease-in-out infinite; }
-.tcg.lvl5 { box-shadow: 0 14px 30px -12px rgba(167,139,250,.7), 0 0 0 1px rgba(255,255,255,.1) inset; }
 
 /* LÉGENDE : noir, rouge profond et or massif. Rien à voir avec le Légendaire (orange) ni le Shiny (arc-en-ciel). */
-.tcg-mythic {
-  --rc: #f5d061; --rc2: #8a5a00; --r: 18px;
-  background: radial-gradient(120% 75% at 50% 0%, #6b1414 0%, #2a0707 48%, #070303 100%);
-  box-shadow: 0 16px 36px -14px rgba(245,208,97,.55), 0 0 0 1px rgba(245,208,97,.35) inset;
-}
-.tcg-mythic::before { padding: 3.5px; background: linear-gradient(135deg, #fff3b0 0%, #e0a800 22%, #7a4b00 45%, #ffe27a 60%, #b8860b 80%, #fff3b0 100%); }
-.tcg-mythic .tcg-holo { display: none; }
-.tcg-mythic .tcg-art::before { content: ""; position: absolute; inset: 3cqw; z-index: 3; border-radius: max(3px, calc(var(--r) - 5cqw)); box-shadow: inset 0 0 0 .5cqw rgba(245,208,97,.75), inset 0 0 14cqw -4cqw rgba(0,0,0,.65); pointer-events: none; }
-.tcg-mythic .tcg-art img { filter: contrast(1.1) saturate(1.05) sepia(.12); }
-.tcg-mythic .tcg-q { color: #f5d061; opacity: .75; }
-.tcg-mythic .tcg-foil { opacity: .8; z-index: 4; background: linear-gradient(115deg, transparent 36%, rgba(255,232,150,.75) 50%, transparent 64%); }
-.tcg-grid .tcg-mythic:hover .tcg-foil, .tcg-mythic.tcg-big .tcg-foil, .tcg-3d .tcg-mythic .tcg-foil, .flip.on .tcg-mythic .tcg-foil { animation: shine 3.2s cubic-bezier(.4,0,.2,1) infinite; }
-.tcg-mythic .tcg-body { background: linear-gradient(180deg, transparent 0%, rgba(30,6,6,.8) 38%, rgba(8,3,3,.96) 100%); }
-.tcg-mythic .tcg-body::before { content: ""; display: block; height: 1px; margin: 0 8% 1.6cqw; background: linear-gradient(90deg, transparent, #f5d061, transparent); }
-.tcg-mythic .tcg-brand { color: #e8c764; letter-spacing: .24em; }
-.tcg-mythic .tcg-name { color: #ffeeb5; text-shadow: 0 1px 0 #5a3500, 0 0 10px rgba(245,208,97,.35); letter-spacing: .02em; }
-.tcg-mythic .tcg-stats i { background: linear-gradient(90deg, #8a5a00, #f5d061); }
-.tcg-mythic .tcg-rar { background: linear-gradient(135deg, #0b0505, #2a0707); color: #f5d061; border: 1px solid #f5d061; text-shadow: none; box-shadow: 0 0 10px rgba(245,208,97,.5); }
-.tcg-mythic .tcg-rar::before { content: "♛"; font-size: 1.15em; line-height: 1; }
-.tcg-mythic .tcg-no { background: rgba(245,208,97,.16); color: #f5d061; border: 1px solid rgba(245,208,97,.5); }
-.tcg-mythic.locked { filter: none; }
-.tcg-mythic.locked .tcg-rar { background: #1a0a0a; color: #a8893a; border-color: #5a4a1a; }
-.tcg-mythic .tcg-frame.lv2, .tcg-mythic .tcg-frame.lv3 { inset: 5.2cqw; }
-.tcg-rar-chip.mythic { color: #f5d061; border-color: #f5d061; background: linear-gradient(135deg, #1a0505, #3a0a0a); font-weight: 800; }
-.flip[data-r="mythic"] .flip-back { box-shadow: 0 0 0 2px #f5d061 inset, 0 0 30px -2px #f5d061; }
 
-@media (prefers-reduced-motion: reduce) { .tcg .tcg-frame.lv5::after, .tcg-mythic .tcg-foil { animation: none !important; } }
+.flip[data-r="mythic"] .flip-back { box-shadow: 0 0 0 2px #f5d061 inset, 0 0 30px -2px #f5d061; }
 
 /* Titres de succès */
 .ttl { display: inline-block; margin-left: .45rem; padding: .08rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: .02em; vertical-align: middle; line-height: 1.5; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
@@ -227,10 +130,6 @@
 .ttl-opt[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Légende non découverte : silhouette très floutée, nom et chiffres cachés */
-.tcg-mythic.locked .tcg-art { overflow: hidden; }
-.tcg-mythic.locked .tcg-art img, .tcg-mythic.locked .tcg-art img.tcg-ghost { filter: blur(14px) brightness(.55) saturate(.7) !important; opacity: 1 !important; transform: scale(1.18); }
-.tcg-mythic.locked .tcg-q-over { color: #f5d061; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
-.tcg-mythic.locked .tcg-name { letter-spacing: .12em; }
 
 /* Pagination des cartes (25 par page) */
 .cg-pager { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; width: 100%; margin: .8rem 0 .2rem; }
@@ -268,7 +167,7 @@
 /* Atelier de cartes : mode « Sélectionner » dans la Collection + barre d'actions contextuelle */
 .at-toggle.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 .tcg-grid.at-mode [data-card] { cursor: pointer; }
-.tcg-grid.at-mode [data-card].at-on { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 16px; position: relative; }
+.tcg-grid.at-mode [data-card].at-on { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
 .tcg-grid.at-mode [data-card].at-on::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); font-size: 13px; line-height: 22px; text-align: center; font-weight: 700; z-index: 3; }
 .at-bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bar-h, 72px) + env(safe-area-inset-bottom, 0px) + 18px); z-index: var(--z-selbar); max-width: 640px; margin: 0 auto; padding: .75rem; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); }
 .at-bar[hidden] { display: none; }

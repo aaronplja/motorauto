@@ -13,7 +13,7 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bat h2 { margin: 0; font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 2rem; line-height: 1.05; letter-spacing: -.01em; text-align: center; }
 .bat .tcg-hint, .bat .bt-note { margin: 0; text-align: center; font-size: .88rem; line-height: 1.4; color: var(--color-muted); }
 .bat .tcg-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
-.bat { --bt-win: #3fae78; --bt-lose: #e0584d; --bt-tie: #d9a73a; --bt-chamfer: polygon(0 0, 91% 0, 100% 5.5%, 100% 100%, 9% 100%, 0 94.5%); }
+.bat { --bt-win: #3fae78; --bt-lose: #e0584d; --bt-tie: #d9a73a; }
 
 /* ---------- plateau ---------- */
 .bgm { display: grid; gap: 12px; min-width: 0; }
@@ -46,14 +46,13 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 .bgm-slot .tcg { width: 100%; pointer-events: none; }
 .bgm-slot.flip .tcg { animation: bgmFlip .6s cubic-bezier(.2, .8, .2, 1) both; }
 /* carte vide et dos de carte : même forme que les cartes */
-.bgm-ph, .bgm-back { position: relative; width: 100%; aspect-ratio: 5 / 7; clip-path: var(--bt-chamfer); display: grid; place-items: center; text-align: center; }
+.bgm-ph, .bgm-back { position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: var(--cc-r); overflow: hidden; display: grid; place-items: center; text-align: center; }
 .bgm-ph { background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface)); color: var(--accent); font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-size: 3rem; }
-.bgm-ph::before, .bgm-back::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #000));
-  clip-path: polygon(evenodd, 0 0, 91% 0, 100% 5.5%, 100% 100%, 9% 100%, 0 94.5%, 0 0, 1.5% 1.1%, 90.6% 1.1%, 98.5% 6.4%, 98.5% 98.9%, 9.4% 98.9%, 1.5% 93.6%, 1.5% 1.1%); }
+.bgm-ph::before, .bgm-back::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--accent); }
 .bgm-ph::before { opacity: .55; }
 .bgm-back { background: var(--bg-elevated); }
-.bgm-back::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 22%; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #000)); }
-.bgm-back span { position: relative; z-index: 1; margin-left: 22%; padding: 0 .5rem; font-weight: 800; font-size: clamp(.7rem, 3.6vw, .95rem); letter-spacing: .22em; line-height: 1.7; color: var(--color-ink); }
+.bgm-back::after { content: ""; position: absolute; left: -18%; right: -18%; bottom: 19%; height: 60%; border: solid var(--accent); border-width: 0 0 4px; border-radius: 50%; }
+.bgm-back span { position: relative; z-index: 1; padding: 0 .5rem; font-weight: 800; font-size: clamp(.7rem, 3.6vw, .95rem); letter-spacing: .22em; line-height: 1.7; color: var(--color-ink); }
 .bgm-bub { position: absolute; top: -12px; z-index: 3; padding: .3rem .75rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-weight: 800; font-size: .84rem; white-space: nowrap; animation: bgmBub 3s ease both; }
 .bgm-bub.me { left: 4px; } .bgm-bub.foe { right: 4px; }
 /* comparaison */

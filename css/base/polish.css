@@ -94,7 +94,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 
 /* ---- tactile : pas d'effets de survol « collés » ---- */
 @media (hover: none) {
-  .cta-btn:hover, .btn:hover, .fill-btn:hover, .btn-primary:hover, .pilot-chip:hover, .tcg:hover, .hub-tile:hover, .telemetry-row:hover { transform: none; }
+  .cta-btn:hover, .btn:hover, .fill-btn:hover, .btn-primary:hover, .pilot-chip:hover, .hub-tile:hover, .telemetry-row:hover { transform: none; }
   .fill-btn::before, .btn-primary::before { display: none; }
 }
 
@@ -163,7 +163,6 @@ img[class*="avatar"], img[data-fallback], .pro-id img { font-size: 0; color: tra
 .tcg-flips { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2rem .6rem !important; justify-content: stretch !important; padding: .5rem 0 2rem !important; }
 .tcg-flips .flip { width: 100% !important; min-width: 0 !important; }
 .tcg-flips .flip-front .tcg { font-size: .62em; }
-.tcg-flips .flip-front .tcg .tcg-stats { gap: .1rem; }
 .tcg-tag { bottom: -1.5rem !important; text-align: center; font-size: .75rem !important; white-space: nowrap; }
 .pk3 .tcg-actions, .pk3 #tcg-end { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; padding: .8rem 0 calc(.2rem + var(--safe-bottom, 0px)); background: none; }
 .pk3 .tcg-actions[hidden], .pk3 #tcg-end[hidden], .pk3-sum[hidden] { display: none; }

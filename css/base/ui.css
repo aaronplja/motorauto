@@ -7,7 +7,7 @@ img, video { max-width: 100%; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 
 /* lisibilité : jamais de texte < 11 px, champs à 16 px (pas de zoom iOS) */
-small, .lap-meta, .tcg-brand, .tcg-stats, .badge-tile small { font-size: max(.72rem, 11px); }
+small, .lap-meta, .badge-tile small { font-size: max(.72rem, 11px); }
 input, select, textarea { font-size: max(16px, 1rem); }
 @media (min-width: 900px) { input, select, textarea { font-size: .95rem; } }
 input[type="search"], .tcg-tools input { min-height: 44px; }
@@ -72,8 +72,7 @@ table { max-width: 100%; }
 }
 
 /* texte minimal 11 px partout (étiquettes, tags, mentions) */
-.status-tag-verified, .admin-tag, .car-showcase-kicker, .tcg-rar, .tcg-no, .tcg-dup, .hub-badge { font-size: max(.7rem, 11px); }
-.tcg-rar { padding: .12rem .5rem; } .tcg-stats span { white-space: nowrap; }
+.status-tag-verified, .admin-tag, .car-showcase-kicker, .hub-badge { font-size: max(.7rem, 11px); }
 .pilot-sub small, .stat-tile small, .touch-bar-item span { font-size: max(.7rem, 11px); }
 
 /* cibles tactiles confortables */
@@ -185,11 +184,6 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 @media (max-width:640px){.garage-avatar{width:64px;height:64px;border-radius: 16px}}
 
 /* cartes non débloquées : visuel flouté, point d'interrogation par-dessus */
-.tcg.locked{filter:none!important;border-style:dashed}
-.tcg.locked .tcg-art{position:relative;overflow:hidden}
-.tcg-ghost{filter:blur(7px) grayscale(.55) brightness(.8) contrast(1.1);transform:scale(1.15)}
-.tcg-q-over{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:rgba(255,255,255,.9);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.tcg.locked .tcg-body{opacity:.8}
 
 /* moteurs, archives, histoire, anecdotes */
 .eng-link{display:block;text-decoration:none;color:inherit}
@@ -307,8 +301,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 .sheet-heading-box.after-gallery{margin-top:1rem}
 
 /* cartes à plusieurs images : pastille de progression, courbe et galerie */
-.tcg-pics { position: absolute; z-index: 5; left: 5cqw; top: 14cqw; display: inline-flex; align-items: center; gap: .3em; padding: .1em .55em; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: max(9px, 5.6cqw); font-weight: 800; }
-.tcg-pics i { width: .75em; height: .6em; border: 1.5px solid currentColor; border-radius: 2px; box-sizing: border-box; }
+
 .pic-gal { width: min(92vw, 380px); margin: .6rem auto 0; display: grid; gap: .45rem; text-align: left; }
 .pic-gal .pg-head { display: flex; justify-content: space-between; font-size: .85rem; }
 .pic-gal .pg-bar { position: relative; height: 8px; border-radius: 8px; background: rgba(255,255,255,.16); overflow: visible; }

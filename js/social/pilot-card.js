@@ -14,7 +14,7 @@
   const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
   const cover = (ctx, img, x, y, w, h) => { const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s; ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); };
   const fit = (ctx, text, max) => { let t = String(text); while (t.length > 3 && ctx.measureText(t).width > max) t = t.slice(0, -2); return t === String(text) ? t : t + "…"; };
-  const RC = { common: "#94a3b8", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", shiny: "#ff7ad9", mythic: "#fde047", special: "#fbbf24" };
+  const RC = { common: "#64748b", rare: "#1d63d8", epic: "#7c2fd0", legendary: "#e08a00", shiny: "#00a3ad", mythic: "#8c1535", special: "#6b7783" };
 
   function facts() {
     const doc = M().mine(), uid = C.user.uid, owned = (doc && doc.owned) || {}, cars = M().pool();

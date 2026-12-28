@@ -155,9 +155,8 @@ a.me-card { color: inherit; text-decoration: none; }
   .hero-visual { perspective: none; }
   .gauge-chip { transform: none !important; }
   .gauge-ring { animation: none !important; }
-  .tcg, .flip-in, .gauge-needle, .hero-gauge { will-change: auto; }
+  .flip-in, .gauge-needle, .hero-gauge { will-change: auto; }
   .pulse-optic, .unread-pip, .streak-chip.blaze, .tcg-pack.ready, .empty-ico, .tcg-skeleton > i { animation: none !important; }
-  .tcg-foil, .tcg-holo { mix-blend-mode: normal; }
   [data-reveal], .reveal { opacity: 1 !important; transform: none !important; }
   * { scroll-snap-stop: normal; }
 }
@@ -187,25 +186,9 @@ body::before { position: absolute; inset: 0 0 auto 0; height: 70vh; max-height: 
 .sharecar-dest.on { border-color: var(--accent); background: rgba(239,68,68,.12); }
 
 /* ===== Raretés : Shiny (arc-en-ciel) + couleurs des éditions limitées (Silver, Carbone…) ===== */
-.tcg-shiny { --rc: #ff7ad9; --rc2: #5ac8fa; --glow: rgba(255,122,217,.6); }
-.tcg-shiny::before { background: linear-gradient(120deg, #ff5f6d, #ffc371, #f7ff7d, #7bffb2, #5ac8fa, #a78bfa, #ff7ad9, #ff5f6d) !important; background-size: 300% 300% !important; animation: shinyflow 6s linear infinite; }
-.tcg-shiny .tcg-foil { opacity: .7; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.65) 50%, transparent 70%); }
-.tcg-shiny .tcg-holo { opacity: .5; }
-.tcg-shiny { box-shadow: 0 12px 30px -10px rgba(255,122,217,.7), 0 0 0 1px rgba(255,255,255,.12) inset; }
-.tcg-shiny .tcg-body { background: linear-gradient(180deg, transparent, rgba(30,10,60,.55)); }
+
 @keyframes shinyflow { to { background-position: 300% 0; } }
-.tcg-c-silver { --rc: #e5e7eb; --rc2: #374151; --glow: rgba(229,231,235,.5); }
-.tcg-c-silver .tcg-body { background: linear-gradient(180deg, transparent, rgba(0,0,0,.7)); }
-.tcg-c-silver .tcg-art { filter: grayscale(.35) contrast(1.05); }
-.tcg-c-carbon { --rc: #9ca3af; --rc2: #111827; --glow: rgba(156,163,175,.4); }
-.tcg-c-carbon::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .14; background: repeating-linear-gradient(45deg, #fff 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, #fff 0 1px, transparent 1px 5px); }
-.tcg-c-crimson { --rc: #ef4444; --rc2: #450a0a; --glow: rgba(239,68,68,.55); }
-.tcg-c-bronze { --rc: #d6955b; --rc2: #5b2f10; --glow: rgba(214,149,91,.5); }
-.tcg-c-neon { --rc: #a3e635; --rc2: #0e7490; --glow: rgba(163,230,53,.55); }
-.tcg-c-sunset { --rc: #fb7185; --rc2: #7c3aed; --glow: rgba(251,113,133,.55); }
 .flip[data-r="shiny"] { --ring: #ff7ad9; } .flip[data-r="shiny"] .flip-back { box-shadow: 0 0 0 2px var(--ring) inset, 0 0 26px -2px var(--ring); }
-.tcg-rar-chip.shiny { background: linear-gradient(90deg, #ff5f6d, #ffc371, #7bffb2, #5ac8fa, #a78bfa); color: #111; font-weight: 800; }
-@media (hover: none), (max-width: 999px) { .tcg-shiny::before { animation: none; } }
 
 /* ===== Concours (accueil + page) ===== */
 .hc-ico { font-size: 2rem; } .hc-go { font-style: normal; font-weight: 800; color: var(--accent); white-space: nowrap; }

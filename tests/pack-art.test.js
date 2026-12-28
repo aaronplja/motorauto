@@ -36,7 +36,7 @@ const gen = (h) => /M-10 120 90 -10M14 150 114 20M-34 90 66 -40/.test(h);
 themes.forEach((t) => ok(!gen(A.bg(t.id)), t.id + " : motif dédié"));
 
 // raretés : chaque échelon / rareté interne a son style de carte dans le CSS
-const css = ["css/components/cards.css", "css/components/cards2.css", "css/components/card-style.css", "css/components/cards-dual.css"].map((f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("\n");
+const css = ["css/components/card-face.css"].map((f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("\n");
 Object.keys(G.RAR).forEach((r) => ok(new RegExp("\\.tcg-" + r + "\\b").test(css), "rareté « " + r + " » : style .tcg-" + r + " présent"));
 console.log(fails ? fails + " ÉCHEC(S) sur " + n : "OK " + n + " vérifications (packs et cartes)");
 process.exit(fails ? 1 : 0);

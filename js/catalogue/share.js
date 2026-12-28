@@ -47,24 +47,36 @@
   }
 
   // ------------------------------------------------------------------ carte à collectionner
-  async function shareCard(car, rarityLabel, no) {
-    const W = 1080, H = 1500, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const ctx = cv.getContext("2d"), accent = css("--accent", "#ef4444");
-    const rc = { Commune: "#94a3b8", Rare: "#3b82f6", "Épique": "#a855f7", "Légendaire": "#f59e0b", "Série": "#94a3b8", "Sport": "#3b82f6", "Élite": "#a855f7", "Prestige": "#f59e0b", "Apex": "#ec4899", "Héritage": "#fbbf24", "Édition limitée": "#fbbf24" }[rarityLabel] || accent;
-    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0b0f19"); g.addColorStop(1, "#1f2937"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.lineWidth = 14; ctx.strokeStyle = rc; rr(ctx, 70, 70, W - 140, H - 280, 36); ctx.stroke();
-    ctx.save(); rr(ctx, 84, 84, W - 168, 700, 28); ctx.clip();
-    const img = await loadImg(C.safeUrl(car.image));
-    if (img) cover(ctx, img, 84, 84, W - 168, 700); else { ctx.fillStyle = "#111827"; ctx.fillRect(84, 84, W - 168, 700); }
-    ctx.restore();
-    ctx.fillStyle = rc; rr(ctx, 110, 110, 260, 60, 30); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "800 30px system-ui"; ctx.textAlign = "center"; ctx.fillText(rarityLabel.toUpperCase(), 240, 150);
-    ctx.textAlign = "right"; ctx.fillText("#" + String(no).padStart(3, "0"), W - 110, 150);
-    ctx.textAlign = "left"; ctx.fillStyle = "#9ca3af"; ctx.font = "700 34px system-ui"; ctx.fillText(String(car.brand).toUpperCase(), 120, 870);
-    ctx.fillStyle = "#fff"; ctx.font = "800 64px system-ui"; ctx.fillText(String(car.model).replace(/\s*\(.*$/, "").slice(0, 26), 120, 950);
-    const stats = [[car.stats.power, "ch"], [car.stats.speed, "km/h"], [car.stats.zero || "—", "0-100 s"]];
-    stats.forEach((s, i) => { const x = 120 + i * 290; ctx.fillStyle = "#fff"; ctx.font = "800 84px system-ui"; ctx.fillText(String(s[0]), x, 1100); ctx.fillStyle = "#9ca3af"; ctx.font = "600 30px system-ui"; ctx.fillText(s[1], x, 1145); });
-    ctx.fillStyle = "#9ca3af"; ctx.font = "500 28px system-ui"; ctx.fillText(`${car.years || ""} · ${car.category || ""}`, 120, 1230);
-    brand(ctx, W, H, accent);
+  /** l'image partagée : la même carte que sur le site (photo entière, ligne courbe IC / IP, nom, chiffres) */
+  async function shareCard(car, rarityLabel) {
+    const W = 1080, H = 1500, k = 2.8, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"), M = window.MACards, G = window.MAGameCore, accent = css("--accent", "#0b6477"), U = "Unbounded, 'Arial Black', sans-serif", T = "Inter, system-ui, sans-serif";
+    try { await Promise.all([document.fonts.load("400 60px Unbounded"), document.fonts.load("700 40px Inter")]); } catch (_) { /* polices de secours */ }
+    const m = (M && M.RC && M.RC[M.rarityOf(car)]) || "#6b7783", x = G && G.indexOf && !car.special && !car.circuit && !car.livery ? G.indexOf(car.id) : null, img = await loadImg(C.safeUrl(car.image));
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H); const g0 = ctx.createRadialGradient(W / 2, 560, 80, W / 2, 560, 900); g0.addColorStop(0, "rgba(255,255,255,.28)"); g0.addColorStop(1, "rgba(0,0,0,.3)"); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate((W - 300 * k) / 2, 90); ctx.scale(k, k);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.fillStyle = "#fffdf8"; rr(ctx, 0, 0, 300, 420, 44); ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx, 0, 0, 300, 420, 44); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(150, 0, 354, 340, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = "#1a2426"; ctx.fillRect(0, 0, 300, 342);
+    if (img) {
+      const w = 342, h = Math.max(190, Math.min(342, w * img.height / img.width)), y = (340 - h) * .52, s = Math.max(w / img.width, h / img.height), sw = w / s, sh2 = h / s, sx = (img.width - sw) / 2, sy = (img.height - sh2) / 2, e = Math.max(2, sh2 * .03);
+      const cvs = (a, b) => { const c = document.createElement("canvas"); c.width = a; c.height = b; return c; }, f = h * .12, big = cvs(Math.round(w * k), Math.round(h * k)), bc = big.getContext("2d");
+      // ciel et sol : le bord de la photo réduit à quelques points puis agrandi, ce qui le floute
+      [[sy, -4, y + f + 4], [sy + sh2 - e, y + h - f, 346 - y - h + f]].forEach((q) => { const t = cvs(12, 2); t.getContext("2d").drawImage(img, sx, q[0], sw, e, 0, 0, 12, 2); ctx.imageSmoothingQuality = "high"; ctx.drawImage(t, 0, 0, 12, 2, -21, q[1], w, q[2]); });
+      bc.drawImage(img, sx, sy, sw, sh2, 0, 0, big.width, big.height); const fg = bc.createLinearGradient(0, 0, 0, big.height); [[0, 0], [.12, 1], [.88, 1], [1, 0]].forEach((q) => fg.addColorStop(q[0], `rgba(0,0,0,${q[1]})`)); bc.globalCompositeOperation = "destination-in"; bc.fillStyle = fg; bc.fillRect(0, 0, big.width, big.height); ctx.drawImage(big, -21, y, w, h);
+    }
+    const g1 = ctx.createLinearGradient(0, 0, 0, 84); g1.addColorStop(0, "rgba(10,18,20,.62)"); g1.addColorStop(1, "rgba(10,18,20,0)"); ctx.fillStyle = g1; ctx.fillRect(0, 0, 300, 84); ctx.restore();
+    ctx.lineWidth = 7; const arc = (a, b, c) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(150, 4, 354, 340, 0, a, b, true); ctx.stroke(); }, L = Math.acos(-150 / 354), Rr = Math.acos(150 / 354), mid = Math.PI / 2;
+    if (x && M.IC_COL) { arc(L, mid + .01, M.IC_COL[x.ic]); arc(mid - .01, Rr, M.IP_COL[x.ip]); } else arc(L, Rr, m);
+    ctx.lineWidth = 10; ctx.strokeStyle = m; rr(ctx, 0, 0, 300, 420, 44); ctx.stroke(); ctx.restore();
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff"; ctx.font = "700 13px " + T; const tw = ctx.measureText(rarityLabel).width; ctx.fillText(rarityLabel, 158, 36.5);
+    ctx.save(); ctx.translate(158 - tw / 2 - 12, 32); ctx.rotate(Math.PI / 4); ctx.fillStyle = m; ctx.fillRect(-4.5, -4.5, 9, 9); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.strokeRect(-4.5, -4.5, 9, 9); ctx.restore();
+    let name = String(car.model).replace(/\s*\(.*$/, ""); if (name.toLowerCase().startsWith(String(car.brand).toLowerCase() + " ")) name = name.slice(String(car.brand).length + 1);
+    ctx.fillStyle = "#16231c"; if (x) { ctx.font = "800 15px " + T; ctx.fillText(x.ic, 30, 357); ctx.fillText(x.ip, 270, 357); }
+    let z = 22; do { ctx.font = "400 " + z + "px " + U; z -= .5; } while (ctx.measureText(name).width > 236 && z > 9); ctx.fillText(name, 150, 377);
+    const st = car.stats || {}, line = car.circuit ? [String(car.km).replace(".", ",") + " km", car.countryLabel] : [st.power ? st.power + " ch" : "", st.speed ? st.speed + " km/h" : "", st.zero ? String(st.zero).replace(".", ",") + " s" : ""];
+    ctx.fillStyle = "#3f4f4d"; ctx.font = "700 13px " + T; ctx.fillText(line.filter(Boolean).join(" · "), 150, 399); ctx.restore();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "400 46px " + U; ctx.fillText("MOTORAUTO", W / 2, H - 88); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "600 28px " + T; ctx.fillText("motorauto.fr", W / 2, H - 42);
     shareBlob(await toBlob(cv), "carte-" + car.id + ".png", car.brand + " " + car.model);
   }
 

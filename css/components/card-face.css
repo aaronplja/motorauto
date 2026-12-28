@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Carte du jeu « Croissant » : la photo occupe le haut de la carte, une fine ligne courbe de deux couleurs la sépare du bas.
+   Moitié gauche = IC (matière), moitié droite = IP (du froid au chaud). Rareté = filet et losange. Amélioration = métal du cadre, étoiles et fond.
+   Dessinée sur 300 x 420 : --u = 1 unité du dessin, la carte garde ses proportions à toute taille.
+   Forme commune (cartes, dos, packs, halos) : --cc-r.
+   ========================================================================== */
+:root { --cc-r: 14.67% / 10.48%; --cc-pa: #fffdf8; --cc-ink: #16231c; }
+/* raretés : couleur, pleine, sombre, teinte claire, teinte forte */
+:is(.tcg, .rev, .flip, .scl-pill, .cc-r) { --m: #64748b; --m2: #4d5c70; --m3: #1c2430; --t1: #eef1f5; --t2: #d5dce5; --rc: var(--m); }
+:is(.tcg-rare, [data-r="rare"]) { --m: #1d63d8; --m2: #174fae; --m3: #0a1f4a; --t1: #e6eefc; --t2: #bfd4f8; }
+:is(.tcg-epic, [data-r="epic"]) { --m: #7c2fd0; --m2: #6424ad; --m3: #260c48; --t1: #f1e8fc; --t2: #dcc4f6; }
+:is(.tcg-legendary, [data-r="legendary"]) { --m: #e08a00; --m2: #9a5800; --m3: #3c2100; --t1: #fdf0da; --t2: #f9d79c; }
+:is(.tcg-shiny, [data-r="shiny"]) { --m: #00a3ad; --m2: #00707a; --m3: #00272e; --t1: #dcf6f7; --t2: #a4e5e9; }
+:is(.tcg-mythic, [data-r="mythic"]) { --m: #8c1535; --m2: #7a1230; --m3: #2c0410; --t1: #fae6ea; --t2: #efbcc7; }
+/* hors échelle : éditions limitées (couleur choisie dans l'administration) et « ma voiture » */
+:is(.tcg-special, .tcg-mine, [data-r="special"], [data-r="mine"]) { --m: #6b7783; --m2: color-mix(in srgb, var(--m) 78%, #000); --m3: color-mix(in srgb, var(--m) 30%, #05080a); --t1: color-mix(in srgb, var(--m) 14%, #fff); --t2: color-mix(in srgb, var(--m) 34%, #fff); }
+.tcg.tcg-mine { --m: #0b6477; }
+.tcg.tcg-c-carbon { --m: #30363c; } .tcg.tcg-c-gold { --m: #c98f0a; } .tcg.tcg-c-ice { --m: #3aa9cf; } .tcg.tcg-c-rose { --m: #d64f8c; } .tcg.tcg-c-emerald { --m: #1f9463; }
+.tcg.tcg-c-violet { --m: #7a4be0; } .tcg.tcg-c-crimson { --m: #b81f35; } .tcg.tcg-c-bronze { --m: #a8642c; } .tcg.tcg-c-neon { --m: #6fa800; } .tcg.tcg-c-sunset { --m: #e0604f; }
+
+/* la carte */
+.tcg { --u: .33333cqw; --lv: var(--m); --bg: var(--cc-pa); --ink: var(--cc-ink); --sub: #3f4f4d; --ring: 0; --ln: 5;
+  position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 5 / 7; margin: 0; padding: 0; border: 0; border-radius: var(--cc-r); overflow: hidden; container-type: inline-size; isolation: isolate;
+  background: var(--lv); color: var(--ink); text-align: center; font-family: var(--font-sans, Inter, system-ui, sans-serif); line-height: 1; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 10px rgba(22, 35, 28, .18); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.tcg-mini { width: 96px; } .tcg-big { width: min(260px, 66vw); }
+@media (hover: hover) { .tcg-grid .tcg:hover { transform: translateY(-4px); } }
+.tcg:active { transform: scale(.98); }
+/* améliorations : cadre de métal, puis fond aux couleurs de la rareté */
+.tcg.lvl2 { --ring: 5; --ln: 2; --lv: linear-gradient(135deg, #f0b27a, #b5651d 35%, #f3c496 60%, #8a4510); --bg: var(--t1); --star: #ffb574; }
+.tcg.lvl3 { --ring: 5; --ln: 2; --lv: linear-gradient(135deg, #fff, #8fa0b0 35%, #f4f8fb 60%, #73869a); --bg: var(--t2); --star: #eef4f8; }
+.tcg.lvl4 { --ring: 6; --ln: 2; --lv: linear-gradient(135deg, #fff2b0, #d99a00 35%, #ffe88a 60%, #a86c00); --bg: linear-gradient(160deg, var(--m), var(--m2)); --star: #ffd95a; box-shadow: 0 4px 12px color-mix(in srgb, var(--m) 45%, transparent); }
+.tcg.lvl5 { --ring: 7; --ln: 2; --lv: linear-gradient(135deg, #e8fbff, #7fdcf5 25%, #d9b8ff 50%, #ffc4ea 72%, #a5f0ff); --bg: linear-gradient(160deg, var(--m2), var(--m3)); --star: #c9f3ff; box-shadow: 0 2px 14px color-mix(in srgb, var(--m) 75%, transparent); }
+.tcg.tcg-legendary.lvl4 { --bg: linear-gradient(160deg, #b86f00, var(--m2)); }
+:is(.tcg.lvl4, .tcg.lvl5) { --ink: #fff; --sub: rgba(255, 255, 255, .88); }
+.cc-in { position: absolute; inset: calc(var(--ring) * var(--u)); border-radius: var(--cc-r); overflow: hidden; background: var(--bg); }
+.cc-in::after { content: ""; position: absolute; inset: 0; z-index: 5; border: calc(var(--ln) * var(--u)) solid var(--m); border-radius: inherit; pointer-events: none; }
+.tcg s { text-decoration: none; }
+/* la photo : entière, son ciel et son sol prolongés en flou jusqu'aux bords */
+.cc-ph { position: absolute; inset: 0 0 auto; height: 80.95%; display: flex; flex-direction: column; overflow: hidden; clip-path: ellipse(118% 100% at 50% 0); background: #1a2426; }
+.cc-ph > s { position: relative; flex: 1.05 1 0; min-height: 0; overflow: hidden; margin: 0 0 -8%; }
+.cc-ph > s:last-of-type { flex-grow: 1; margin: -8% 0 0; }
+.cc-ph img { display: block; width: 114%; max-width: none; margin-left: -7%; aspect-ratio: auto 3 / 2; object-fit: cover; }
+.cc-ph > s img { position: absolute; left: 0; height: auto; filter: blur(calc(3 * var(--u))); }
+.cc-ph > s:first-child img { top: calc(100% + 42 * var(--u)); transform-origin: 50% 0; transform: scaleY(-6); }
+.cc-ph > s:last-of-type img { bottom: calc(100% + 42 * var(--u)); transform-origin: 50% 100%; transform: scaleY(-6); }
+.cc-ph > img { position: relative; z-index: 1; flex: none; height: auto; min-height: 56%; max-height: 100%; -webkit-mask: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+.cc-ph::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(rgba(10, 18, 20, .62), transparent 24%, transparent 76%, rgba(10, 18, 20, .42)); }
+/* dans une story, toutes les images et tous les dessins ont une taille imposée : la carte garde les siennes */
+:is(.sty, .sm) .tcg.tcg .cc-ph > s img { position: absolute; } :is(.sty, .sm) .tcg.tcg .cc-ph > img { position: relative; } :is(.sty, .sm) .tcg.tcg.locked .cc-ph > img { position: absolute; }
+/* sans photo entière : circuit dessiné, plusieurs images, carte à débloquer */
+.cc-ph.tr { display: grid; place-items: center; background: linear-gradient(160deg, var(--m2, #333), var(--m3, #111)); color: #fff; } .cc-ph.tr svg { width: 68%; height: auto; aspect-ratio: 1; }
+.cc-ph.mo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); background: var(--cc-pa); } .cc-ph.mo img { width: 100%; height: 100%; min-height: 0; margin: 0; -webkit-mask: none; mask: none; } .cc-ph.mo.m2 { grid-template-columns: 1fr; } .cc-ph.mo.m3 img:first-child { grid-column: 1 / -1; }
+.locked .cc-ph { display: grid; place-items: center; } .locked .cc-ph > img { position: absolute; width: 20%; height: 20%; min-height: 0; margin: 0; filter: blur(1.6px) grayscale(.7) brightness(.8); transform: scale(6.4); -webkit-mask: none; mask: none; }
+.cc-q { position: relative; z-index: 3; color: rgba(255, 255, 255, .85); font: 400 calc(76 * var(--u))/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
+/* la ligne courbe */
+.tcg .cc-v { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; fill: none; stroke-width: 7; pointer-events: none; }
+.cc-l, .cc-p { position: absolute; z-index: 4; top: 82.3%; width: 16%; font-weight: 800; font-size: calc(15 * var(--u)); } .cc-l { left: 2%; } .cc-p { right: 2%; }
+.cc-t { position: absolute; z-index: 4; left: 0; right: 0; top: 83%; bottom: 3.4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+.cc-n { display: block; max-width: 86%; overflow: hidden; white-space: nowrap; font: 400 calc(var(--n, 22) * var(--u))/1.14 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--ink); }
+.cc-2 .cc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 72%; white-space: normal; text-overflow: ellipsis; }
+.cc-2 .cc-t { gap: calc(3 * var(--u)); }
+.cc-s { white-space: nowrap; font-size: calc(13 * var(--u)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; } .cc-s b { font-weight: inherit; }
+/* rareté et étoiles, sur la photo */
+.cc-ra { position: absolute; z-index: 4; top: 6%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); color: #fff; font-size: calc(13 * var(--u)); font-weight: 700; white-space: nowrap; }
+.cc-ra s { width: calc(8.5 * var(--u)); height: calc(8.5 * var(--u)); box-sizing: content-box; border: max(1px, calc(1.3 * var(--u))) solid #fff; background: var(--m); transform: rotate(45deg); }
+.tcg .cc-st { position: absolute; z-index: 4; left: 50%; top: 73.4%; width: 20%; height: auto; transform: translateX(-50%); fill: var(--star, #fff); overflow: visible; } .tcg .cc-st .no { fill: rgba(255, 255, 255, .34); }
+/* éclats du niveau Platine */
+.tcg .cc-sp { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; fill: #fff; pointer-events: none; }
+/* repères de collection : à gauche nouveauté et images, à droite exemplaires, souhait, verrou */
+.cc-x { position: absolute; z-index: 6; top: 15%; left: 5.5%; display: grid; justify-items: start; gap: calc(5 * var(--u)); } .cc-x.r { left: auto; right: 5.5%; justify-items: end; }
+.cc-x > * { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(24 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: 99px; background: rgba(10, 18, 20, .72); color: #fff; font-size: calc(13 * var(--u)); font-weight: 800; font-style: normal; font-variant-numeric: tabular-nums; }
+.cc-x .nw { background: var(--accent); color: var(--on-accent, #fff); } .tcg .cc-x svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); } .cc-x .ic { padding: 0; width: calc(24 * var(--u)); height: calc(24 * var(--u)); } .cc-x .wi { color: #ffd95a; }
+/* reflet qui suit le pointeur ou l'inclinaison du téléphone (raretés hautes, et toute carte ouverte) */
+.cc-gl { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx, var(--hx, 50%)) var(--my, var(--hy, 25%)), rgba(255, 255, 255, .75), rgba(160, 230, 255, .28) 22%, rgba(255, 180, 240, .16) 40%, transparent 58%); }
+:is(.tcg-legendary, .tcg-shiny, .tcg-mythic, .tcg-special):not(.locked) .cc-gl { opacity: .16; } .tcg.tcg-tilting .cc-gl { opacity: .42; }
+/* carte à débloquer : gris ; seul le losange garde la couleur de la rareté */
+.tcg.locked { --lv: #9aa6a8; --cv: #9aa6a8; --bg: #f1efe8; --ink: #55625f; --sub: #6b7774; box-shadow: none; } .locked .cc-in::after { border-color: #9aa6a8; }
+
+/* petites cartes : moins d'informations, plus grandes */
+@container (max-width: 172px) {
+  .cc-n { font-size: calc(var(--ns, 27) * var(--u)); } .cc-l, .cc-p { font-size: calc(22 * var(--u)); top: 81.6%; } .cc-ra { font-size: calc(18 * var(--u)); } .cc-ra s { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+  .cc-s { font-size: calc(20 * var(--u)); } .cc-s s { display: none; } .cc-t { gap: calc(4 * var(--u)); top: 84%; bottom: 3%; } .cc-2 .cc-s { display: none; } .cc-2 .cc-n { max-width: 70%; font-size: calc(21 * var(--u)); line-height: 1.08; } .tcg .cc-st { width: 27%; top: 72.4%; } .tcg .cc-v { stroke-width: 9; }
+  .cc-x > * { height: calc(32 * var(--u)); min-width: calc(34 * var(--u)); font-size: calc(20 * var(--u)); } .cc-x .ic { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .tcg .cc-x svg { width: calc(19 * var(--u)); height: calc(19 * var(--u)); }
+}
+@container (max-width: 92px) { .cc-ra span, .cc-s, .tcg .cc-st { display: none; } .cc-ra s { width: calc(17 * var(--u)); height: calc(17 * var(--u)); } .cc-l, .cc-p { font-size: calc(30 * var(--u)); } .cc-n, .cc-2 .cc-n { max-width: 68%; font-size: calc(max(26, var(--ns, 27)) * var(--u)); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+
+/* dos de la carte : même forme, couleurs sombres de la rareté */
+.tcg-3d-face.rev { padding: 0; border: 0; border-radius: var(--cc-r); box-shadow: inset 0 0 0 3px var(--m), 0 10px 24px color-mix(in srgb, var(--m) 40%, transparent); overflow: hidden; display: block; background: linear-gradient(160deg, var(--m2), var(--m3)); }
+.tcg-3d-face.rev .rev-in { position: absolute; inset: 3px; border-radius: inherit; padding: 11% 10% 12%; overflow: auto; display: grid; align-content: start; gap: .6rem; text-align: left; color: rgba(255, 255, 255, .92); font-size: .8rem; line-height: 1.4; scrollbar-width: none; }
+.tcg-3d-face.rev .rev-in::-webkit-scrollbar { display: none; }
+.tcg-3d-face.rev h3 { margin: 0; color: #fff; font: 400 1rem/1.2 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); } .tcg-3d-face.rev dt { color: rgba(255, 255, 255, .74); } .tcg-3d-face.rev .ab-bar i { background: var(--t2); }
+.scl-pill:is(.tcg-common, .tcg-rare, .tcg-epic, .tcg-legendary, .tcg-shiny, .tcg-mythic) { border-color: var(--m); }
+
+/* étiquettes de rareté : mêmes couleurs que les cartes, lisibles en clair et en sombre */
+.tcg-rar-chip { --m: #64748b; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); font-weight: 700; } html .tcg-rar-chip { color: var(--color-ink); background: var(--bg-elevated); border-color: var(--stroke-line); }
+.tcg-rar-chip::before { content: ""; flex: none; width: .55em; height: .55em; background: var(--m); transform: rotate(45deg); }
+.tcg-rar-chip.rare { --m: #1d63d8; } .tcg-rar-chip.epic { --m: #7c2fd0; } .tcg-rar-chip.legendary { --m: #e08a00; } .tcg-rar-chip.shiny { --m: #00a3ad; } .tcg-rar-chip.mythic { --m: #8c1535; } .tcg-rar-chip.mine { --m: #0b6477; }
+html[data-tone="dark"] .tcg-rar-chip { --m: #8b9ab0; } html[data-tone="dark"] .tcg-rar-chip.rare { --m: #5b93f2; } html[data-tone="dark"] .tcg-rar-chip.epic { --m: #a86bf0; } html[data-tone="dark"] .tcg-rar-chip.legendary { --m: #f2a52b; } html[data-tone="dark"] .tcg-rar-chip.shiny { --m: #22c3cd; } html[data-tone="dark"] .tcg-rar-chip.mythic { --m: #d8486e; }
+@media (prefers-reduced-motion: reduce) { .tcg, .cc-gl { transition: none; } }

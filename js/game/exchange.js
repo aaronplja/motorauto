@@ -14,7 +14,7 @@
   let C = null, tab = "", seq = 0, win = null, winBack = null, pending = null;
   const D = { trades: [], others: [], users: new Map(), wishes: new Map(), at: 0, ready: false, err: "" };   // données partagées par les quatre onglets
   const esc = (s) => C.esc(s), tsMs = (t) => (t && t.toMillis ? t.toMillis() : Number(t) || 0), $ = (id) => document.getElementById(id);
-  const RC = { common: "#94a3b8", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b", shiny: "#22d3ee", mythic: "#ec4899" };
+  const RC = { common: "#64748b", rare: "#1d63d8", epic: "#7c2fd0", legendary: "#e08a00", shiny: "#00a3ad", mythic: "#8c1535" };
   const IC = (n) => (window.MAEmoji ? window.MAEmoji.icon(n) : "");   // dessins communs : js/emoji-icons.js
   const I = { pilots: IC("people"), market: IC("cart"), wish: IC("star_o"), mine: IC("refresh"), x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>' };
   const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;

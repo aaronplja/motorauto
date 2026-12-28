@@ -2,19 +2,6 @@
    Chargé en dernier ; ne touche ni à la barre de navigation ni à la barre haute. */
 
 /* ---- hologramme : bien plus discret (raretés hautes seulement, et un reflet plus doux au toucher) ---- */
-.tcg .tcg-holo{opacity:.14!important}
-.tcg-epic .tcg-holo{opacity:.08!important}
-.tcg-legendary .tcg-holo{opacity:.12!important}
-.tcg-special .tcg-holo{opacity:.12!important}
-.tcg-shiny .tcg-holo{opacity:.16!important}
-.tcg-mythic .tcg-holo{opacity:.16!important}
-.tcg:hover .tcg-holo,.tcg-big .tcg-holo{opacity:.26!important}
-.tcg-tilting .tcg-holo{opacity:.2!important}
-.tcg .tcg-holo{filter:saturate(.55)}
-.tcg-epic .tcg-foil,.tcg-legendary .tcg-foil,.tcg-special .tcg-foil,.tcg[class*="tcg-c-"] .tcg-foil{opacity:.22!important}
-.tcg-shiny .tcg-foil{opacity:.3!important}
-.tcg-mythic .tcg-foil{opacity:.4!important}
-.tcg-big .tcg-foil,.tcg-grid .tcg:hover .tcg-foil,.flip.on .tcg .tcg-foil{animation-duration:5.2s!important}
 
 /* ---- échanges : voile « en cours d'envoi » ---- */
 @keyframes trSwapA{0%,100%{transform:translateX(0) rotate(-6deg)}50%{transform:translateX(50px) rotate(6deg) scale(.96)}}
