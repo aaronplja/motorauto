@@ -559,7 +559,8 @@
       };
       // cartes empilées (packs illustrés) : on révèle la carte du dessus, puis un toucher la fait passer à la suivante ; elles s'ouvrent en éventail à la fin
       const flips = [...o.querySelectorAll(".flip")], stackEl = o.querySelector("#tcg-stack");
-      let stackOn = !!(stackEl && stackEl.classList.contains("stack")), act = 0;
+      let stackOn = !!(stackEl && stackEl.classList.contains("stack")), act = 0, topZ = 0;
+      o.querySelectorAll(".flip-front img").forEach((im) => { im.decoding = "sync"; im.loading = "eager"; });   // pas d'image vide pendant un redessin
       const setDepth = () => flips.forEach((f, i) => { f.classList.toggle("act", stackOn && i === act); f.style.setProperty("--d", Math.max(0, i - act)); if (stackOn) f.tabIndex = i === act ? 0 : -1; });
       /** les cartes s'ouvrent en éventail : chacune part de l'endroit où elle est et rejoint sa place */
       function fan(box) {
@@ -581,7 +582,10 @@
         if (!auto) flips[act].focus({ preventScroll: true });
       };
       const tap = (f) => {
-        if (stackEl.classList.contains("row")) return; if (stackEl.classList.contains("fan")) { const up = f.classList.contains("up"); flips.forEach((x) => x.classList.toggle("up", x === f && !up)); return; }
+        if (stackEl.classList.contains("row")) return; if (stackEl.classList.contains("fan")) {   // la carte touchée passe devant tout de suite ; celle qui se range ne redescend qu'une fois en mouvement, sans saut
+          const up = f.classList.contains("up");
+          flips.forEach((x) => { const was = x.classList.contains("up"), now = x === f && !up; x.classList.toggle("up", now); if (now) x.style.zIndex = String(30 + ++topZ); else if (was) setTimeout(() => { if (!x.classList.contains("up")) x.style.zIndex = ""; }, 150); }); return;
+        }
         if (!stackOn) return reveal(f);
         if (auto || flips.indexOf(f) !== act) return;
         if (!f.classList.contains("on")) return reveal(f);

@@ -98,3 +98,10 @@
 .tcg-rar-chip.rare { --m: #1d63d8; } .tcg-rar-chip.epic { --m: #7c2fd0; } .tcg-rar-chip.legendary { --m: #e08a00; } .tcg-rar-chip.shiny { --m: #00a3ad; } .tcg-rar-chip.mythic { --m: #8c1535; } .tcg-rar-chip.mine { --m: #0b6477; }
 html[data-tone="dark"] .tcg-rar-chip { --m: #8b9ab0; } html[data-tone="dark"] .tcg-rar-chip.rare { --m: #5b93f2; } html[data-tone="dark"] .tcg-rar-chip.epic { --m: #a86bf0; } html[data-tone="dark"] .tcg-rar-chip.legendary { --m: #f2a52b; } html[data-tone="dark"] .tcg-rar-chip.shiny { --m: #22c3cd; } html[data-tone="dark"] .tcg-rar-chip.mythic { --m: #d8486e; }
 @media (prefers-reduced-motion: reduce) { .tcg, .cc-gl { transition: none; } }
+
+/* miniature : seulement la photo et les couleurs (ligne IC | IP, rareté en bas, métal du cadre). Le nom, s'il est utile, s'écrit à côté ou dessous. */
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) :is(.cc-ra, .cc-t, .cc-l, .cc-p, .cc-st) { display: none; } .tcg.tcg-mini .cc-x { display: none; }
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg):not(.locked) .cc-in { background: linear-gradient(100deg, var(--m2), var(--m)); }
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph { height: 90%; } :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph::after { background: linear-gradient(rgba(10, 18, 20, .3), transparent 20%); }
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-v { transform: translateY(9%); stroke-width: 15; }
+.mi-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .4rem; color: var(--color-ink); font: 600 .76rem/1.25 var(--font-sans, Inter, system-ui, sans-serif); text-align: center; }

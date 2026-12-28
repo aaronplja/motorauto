@@ -9,7 +9,7 @@
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), nf = (n) => Number(n || 0).toLocaleString("fr-FR");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; }, gem = (n) => window.MA.dustIcon(n || 16);
-  const pl = (n, one, many) => nf(n) + " " + T(n > 1 ? many : one), short = (c) => esc(c.brand + " " + String(c.model).replace(/\s*\(.*$/, ""));
+  const pl = (n, one, many) => nf(n) + " " + T(n > 1 ? many : one), short = (c) => { const m = String(c.model).replace(/\s*\(.*$/, ""), b = String(c.brand || ""); return esc(m.toLowerCase().startsWith(b.toLowerCase() + " ") ? m : b + " " + m); };   // la marque une seule fois
   let D = null, kind = "tous", host = null, last = "", win = null;
 
   // ------------------------------------------------------------------ packs : une seule liste, quel que soit leur genre

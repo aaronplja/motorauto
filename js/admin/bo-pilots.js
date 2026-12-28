@@ -92,7 +92,7 @@
     const M = window.MACards; await Promise.all([M.loadSpecials().catch(() => {}), M.loadRarOv().catch(() => {})]);
     const all = Array.from(M.specials().values()).map((s) => s.id).concat(M.pool().map((c) => c.id)); let id = preset || "", q = "";
     const w = B.pop(`Carte pour ${u.name}`, `<div class="bo-give"></div>`, { wide: true, click, input: (e) => { if (e.target.id !== "bo-cq") return; q = e.target.value; res(); } });
-    const res = () => { const l = all.filter((x) => { const c = M.cardObj(x); return c && (!q.trim() || window.MA.matchText(`${c.brand} ${c.model}`, q)); }).slice(0, 24); w.querySelector(".bo-cards").innerHTML = l.map((x) => `<button type="button" data-c="${esc(x)}" aria-label="${esc(B.carName(M.cardObj(x)))}">${M.cardHtml(M.cardObj(x), { cls: "tcg-mini" })}</button>`).join("") || `<p class="bo-none">Aucune carte trouvée.</p>`; };
+    const res = () => { const l = all.filter((x) => { const c = M.cardObj(x); return c && (!q.trim() || window.MA.matchText(`${c.brand} ${c.model}`, q)); }).slice(0, 24); w.querySelector(".bo-cards").innerHTML = l.map((x) => `<button type="button" data-c="${esc(x)}" aria-label="${esc(B.carName(M.cardObj(x)))}">${M.cardHtml(M.cardObj(x), { cls: "tcg-mini" })}<small class="mi-n">${esc(B.carName(M.cardObj(x)))}</small></button>`).join("") || `<p class="bo-none">Aucune carte trouvée.</p>`; };
     function draw() {
       const box = w.querySelector(".bo-give"), c = id && M.cardObj(id);
       if (!c) { box.innerHTML = `<label class="fx-search">${window.MAFilters.ico("lens")}<input type="search" id="bo-cq" placeholder="Rechercher une carte…" aria-label="Rechercher une carte" autocomplete="off" value="${esc(q)}"></label><div class="bo-cards"></div>`; res(); return; }
