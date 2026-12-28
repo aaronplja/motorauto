@@ -50,7 +50,9 @@ html .tcg-overlay[data-kind="guide"] > .gu { gap: 1rem; } .gu .fx-quick { margin
 /* choix de la fin d'un pack (Ambiance) */
 .pe-ic { flex: none; display: flex; justify-content: center; align-items: center; gap: 2px; width: 42px; height: 34px; } .pe-ic i { width: 11px; height: 17px; border-radius: 3px; background: var(--accent); } .pe-ic.fan i { width: 14px; height: 21px; margin: 0 -5px; border: 1.5px solid var(--bg-surface); } .pe-ic.fan i:first-child { transform: rotate(-14deg) translateY(2px); } .pe-ic.fan i:last-child { transform: rotate(14deg) translateY(2px); }
 .pk-end .pk3 { grid-template-columns: minmax(0, 1fr); } .pk-end .tcg-flips.row { grid-template-columns: repeat(var(--n), minmax(0, 170px)) !important; justify-content: center !important; gap: 1.8rem .55rem !important; padding: .4rem 0 1.8rem !important; } .tcg-flips.row .flip-front .tcg { font-size: clamp(.5rem, 2.7vw, .8em); } .tcg-flips.row .tcg-tag { white-space: nowrap; font-size: .68rem !important; } .tcg-flips.row .flip { cursor: default; }
-@media (max-width: 350px) { .pk-sh { flex-wrap: wrap; } .cg-ov .pk3 > h2 { padding-inline: 2rem; } }
+@media (max-width: 350px) { .pk-sh { flex-wrap: wrap; } }
+/* fin d'un pack : le nom de la carte ne passe jamais sous la croix */
+html .tcg-overlay[data-kind="pack"] .pk3 > h2 { box-sizing: border-box; width: 100%; padding-inline: 3.4rem; text-align: center; text-wrap: balance; overflow-wrap: anywhere; } @media (max-width: 480px) { html .pk-end .pk3 > h2 { font-size: 1.05rem; line-height: 1.25; } }
 .wh-won > .wh-av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; margin: 6px; } .wh-box .cta-btn + .cta-btn[data-close] { margin-top: .1rem; }
 @media (max-width: 350px) { .al-c b { font-size: .88rem; letter-spacing: -.02em; } }
 @media (prefers-reduced-motion: no-preference) { .pk-end :is(#tcg-sum, #tcg-end, #tcg-hint, .pk3 > h2) { animation: pkEnd .45s .3s ease-out backwards; } } @keyframes pkEnd { from { opacity: 0; transform: translateY(8px); } }

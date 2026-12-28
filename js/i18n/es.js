@@ -3894,5 +3894,10 @@
   "Les messages de modération sont toujours envoyés.": "Los mensajes de moderación siempre se envían.",
   "Compare les fiches.": "Compara las fichas.",
   "Dix questions autos.": "Diez preguntas de coches.",
-  "Remettre les réglages de cet appareil à zéro ?\nTon compte et tes cartes ne changent pas.": "¿Restablecer los ajustes de este dispositivo?\nTu cuenta y tus cartas no cambian."
+  "Remettre les réglages de cet appareil à zéro ?\nTon compte et tes cartes ne changent pas.": "¿Restablecer los ajustes de este dispositivo?\nTu cuenta y tus cartas no cambian.",
+  "Toutes tes cartes, et celles qui te manquent.": "Todas tus cartas, y las que te faltan.",
+  "Lien": "Enlace",
+  "Verrouiller la carte": "Bloquear la carta",
+  "Déverrouiller la carte": "Desbloquear la carta",
+  "Retourner": "Girar"
 }]);

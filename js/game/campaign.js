@@ -20,7 +20,10 @@
   const FLAT_LAT = [84, -58];
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   let C = null, lastDraw = 0, done = {}, sel = "fr", mode = "globe", geo = null, geoLoading = null, pins = [], col = null;
-  let view = { lon: 8, lat: 30, k: 1, fk: 1, fx: 0, fy: 13 }, vel = { x: 0, y: 0 }, tween = null, raf = 0, drag = null, active = false, idleAt = 0;
+  /** vue de départ : l'Europe en grand (la plupart des épingles s'y touchent sur une carte du monde entière), ou le pays choisi s'il est ailleurs */
+  const WORLD = { lon: 8, lat: 30, k: 1, fk: 1, fx: 0, fy: 13 };
+  const homeView = () => { const c = D.byId(sel), eu = !c || (c.lon > -13 && c.lon < 32 && c.lat > 34); return eu ? { lon: 9, lat: 46, k: 2, fk: 4.6, fx: 6, fy: 50 } : { lon: c.lon, lat: Math.max(-60, Math.min(60, c.lat * .8)), k: 1.7, fk: 3, fx: c.lon, fy: c.lat }; };
+  let view = Object.assign({}, WORLD), vel = { x: 0, y: 0 }, tween = null, raf = 0, drag = null, active = false, idleAt = 0;
 
   // ------------------------------------------------------------------ progression
   function loadLocal() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (_) { return {}; } }
@@ -113,14 +116,15 @@
     if (globe) { ctx.beginPath(); ctx.arc(w / 2, h / 2, R, 0, 7); ctx.strokeStyle = col.accent; ctx.globalAlpha = 0.5; ctx.lineWidth = dpr * 1.5; ctx.stroke(); ctx.globalAlpha = 1; }
     // épingles
     pins = [];
-    D.CHAPTERS.forEach((ch) => {
+    D.CHAPTERS.slice().sort((a, b) => (a.id === sel) - (b.id === sel)).forEach((ch) => {   // le pays choisi se dessine en dernier : son nom passe devant les autres épingles
       const q = proj(ch.lon, ch.lat, S); if (!q[2]) return;
       const isSel = ch.id === sel, playable = ch.trials.length > 0, fin = D.chapterDone(ch, done, lvl), r = dpr * (isSel ? 9 : 6.5);
       pins.push({ id: ch.id, x: q[0] / dpr, y: q[1] / dpr, r: Math.max(16, r / dpr + 8) });
       if (isSel) { const t = (performance.now() % 1600) / 1600; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * dpr * 14, 0, 7); ctx.strokeStyle = col.accent; ctx.globalAlpha = 1 - t; ctx.lineWidth = dpr * 2; ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = fin ? "#f5c04a" : playable ? "#fff" : "rgba(255,255,255,.55)"; ctx.fill();
       ctx.lineWidth = dpr * 2.2; ctx.strokeStyle = col.accent; ctx.stroke();
-      if (isSel) { ctx.font = `700 ${Math.round(dpr * 12)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = col.ink; ctx.globalAlpha = 0.95; ctx.fillText(ch.name, q[0], q[1] - r - dpr * 7); ctx.globalAlpha = 1; }
+      if (isSel) { ctx.font = `700 ${Math.round(dpr * 12)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = dpr * 4; ctx.strokeStyle = col.sea; const nm = T(ch.name), tw = ctx.measureText(nm).width / 2 + dpr * 9, hit = pins.some((p) => p.id !== ch.id && Math.abs(p.x * dpr - q[0]) < tw && p.y * dpr < q[1] - r && p.y * dpr > q[1] - r - dpr * 27), ty = hit ? q[1] + r + dpr * 16 : q[1] - r - dpr * 7;   // sous l'épingle quand une voisine est juste au-dessus
+        ctx.strokeText(nm, q[0], ty); ctx.fillStyle = col.ink; ctx.fillText(nm, q[0], ty); ctx.globalAlpha = 1; }
     });
     ctx.restore();
   }
@@ -441,7 +445,7 @@
         <p class="cp-hint" id="cp-hint"></p>
       </section>
       <section class="cp-side" id="cp-panel" aria-live="polite"></section></div></div>`;
-    bindCanvas(cv());
+    Object.assign(view, homeView()); clampFlat(); bindCanvas(cv());
     if (root.dataset.on) { /* déjà à l'écoute : la page est redessinée à chaque arrivée, un clic ne doit compter qu'une fois */ } else { root.dataset.on = "1"; root.addEventListener("click", (ev) => {
       if (ev.target.closest("[data-cp-go]")) {   // reprend l'histoire là où elle s'est arrêtée
         const c0 = D.current(done), ch = c0 ? D.byId(c0.id) : D.byId(sel), lv = c0 ? c0.lv : defaultLevel(ch), i = D.nextTrial(ch, done, lv), tr = i >= 0 && D.trialsOf(ch, lv)[i];
@@ -449,7 +453,7 @@
       }
       const m = ev.target.closest("[data-cpmode]"); if (m) { setMode(m.dataset.cpmode); return; }
       const z = ev.target.closest("[data-cpz]");
-      if (z) { const c = cv(), w = c.clientWidth / 2, h = c.clientHeight / 2; if (z.dataset.cpz === "reset") { view.k = 1; view.fk = 1; view.fx = 0; view.fy = 13; tween = null; } else zoomAt(z.dataset.cpz === "in" ? 1.5 : 1 / 1.5, w, h); kick(); return; }
+      if (z) { const c = cv(), w = c.clientWidth / 2, h = c.clientHeight / 2; if (z.dataset.cpz === "reset") { const far = mode === "flat" ? view.fk <= 1.05 : view.k <= 1.05; Object.assign(view, far ? homeView() : WORLD); clampFlat(); tween = null; } else zoomAt(z.dataset.cpz === "in" ? 1.5 : 1 / 1.5, w, h); kick(); return; }
       const lb = ev.target.closest("[data-cplv]");
       if (lb) { if (!D.levelUnlocked(lb.dataset.cplv, done)) { const k = D.LEVELS.findIndex((l) => l.id === lb.dataset.cplv); C.toast(T("Termine tous les pays en") + " " + T(D.LEVELS[k - 1].label) + " " + T("pour ouvrir cette difficulté."), "err"); return; } lvl = lb.dataset.cplv; try { localStorage.setItem(LV_KEY, lvl); } catch (_) { /* ignoré */ } panel(); draw(); return; }
       const t = ev.target.closest("[data-trial]"); if (!t) return;

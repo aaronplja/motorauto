@@ -32,6 +32,8 @@
   art.globe = () => svg(`<circle cx="540" cy="205" r="205" class="a-paper"/><path d="${LAND}" class="a-light l1"/><circle cx="540" cy="205" r="205" class="n l"/>`, { vb: "330 20 330 220", ar: "330/220", cls: "hub-art-globe", bare: 1 });
   /** Cartes : trois cartes en éventail, la voiture sur la première */
   art.cartes = () => svg(card(52, 64, -16, 1.12, "main") + card(118, 64, 16, 1.12, "light") + card(84, 58, 0, 1.36, "paper"));
+  /** Collection : toutes les cartes rangées dans leur boîte */
+  art.collection = () => svg(card(48, 48, -5, 1.05, "main") + card(74, 44, -2, 1.05, "light") + card(100, 44, 2, 1.05, "hot") + card(126, 48, 5, 1.05, "paper") + R(18, 62, 138, 48, 12, "a-main l") + R(66, 78, 42, 15, 6, "a-paper"));
   /** Entraînement : deux dés (choix du pilote : ne pas les remplacer) */
   const die = (x, y, rot, s, k, pips) => at(x, y, rot, s, R(-24, -24, 48, 48, 11, `a-${k} l`) + pips.map((p) => O(p[0] * 12.5, p[1] * 12.5, 4.6, p[2] ? "a-hot" : k === "main" ? "a-paper" : "a-main")).join(""));
   art.jeux = () => svg(die(54, 50, -14, 1.02, "paper", [[-1, -1], [0, 0, 1], [1, 1]]) + die(108, 66, 12, 1.3, "main", [[-1, -1], [1, -1], [0, 0, 1], [-1, 1], [1, 1]]));

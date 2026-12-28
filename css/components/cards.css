@@ -83,9 +83,8 @@
 /* niveaux de carte : cadre coloré, effets plus riches */
 
 .cg-lvbox { display: flex; align-items: center; justify-content: center; gap: .7rem; flex-wrap: wrap; margin: .5rem 0; }
-.cg-lvpips { display: inline-flex; gap: .2rem; }
-.cg-lvpips i { width: .7rem; height: .7rem; border-radius: 50%; background: color-mix(in srgb, var(--color-muted) 40%, transparent); }
-.cg-lvpips i.on { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+/* niveau : les mêmes étoiles que sur la carte, au métal du niveau */
+.lv-st { width: 6.2rem; height: auto; fill: #e0a21b; } .lv-st .no { fill: color-mix(in srgb, var(--color-ink) 20%, transparent); } .lv-st.lv1 { fill: var(--color-secondary); } .lv-st.lv2 { fill: #b5651d; } .lv-st.lv3 { fill: #7d8ea0; } .lv-st.lv5 { fill: #3aa9cf; }
 
 /* carte Légende : noir et or, reflet qui balaie la carte */
 

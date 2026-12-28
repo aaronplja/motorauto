@@ -670,18 +670,19 @@
       : peek === id && !countOf(id) ? "Carte liée à cette fiche ou partagée par un pilote : tu ne l'as pas encore dans ta collection."
       : n > 0 ? `Tu possèdes cette carte${n > 1 ? " en " + n + " exemplaires" : ""}.` : (R.craft ? `Carte ${R.label.toLowerCase()} · fabrication : ${R.craft} \u0001 (tu en as ${doc ? doc.dust : 0}).` : `Carte ${R.label.toLowerCase()} : elle ne s'achète pas avec des cristaux, elle se gagne en complétant un album.`);
     const lv = lvOf(id), next = lv < G.LV_MAX ? G.upgradeCost(sp ? "special" : rarityOf(car), lv + 1) : 0;
-    const lvBlock = n > 0 ? `<div class="cg-lvbox"><span class="cg-lvpips" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("")}</span><b>Niveau ${lv} · ${G.LV_NAMES[lv]}</b>${lv < G.LV_MAX ? `<button type="button" class="cta-btn fill-btn compact-btn${doc && (doc.frags || 0) < next ? " lack" : ""}" data-upgrade ${doc && (doc.frags || 0) >= next && !peek ? "" : "disabled"}>Améliorer (${next} fragment${next > 1 ? "s" : ""})${doc && (doc.frags || 0) < next ? ` · il manque ${next - (doc.frags || 0)}` : ""}</button>` : `<span class="tcg-hint">niveau maximum</span>`}</div>` : "";
-    const actions = [`<button type="button" class="cta-btn btn-ghost" data-flipcard>↻ Retourner</button>`];
-    if (n > 0 && !sp && !car.circuit && !car.livery) actions.push(`<a class="cta-btn btn-ghost" href="#/voiture/${encodeURIComponent(id)}" data-close>Voir la fiche</a>`);
-    if (n > 1) actions.push(`<button type="button" class="cta-btn fill-btn" data-swap>🔄 Proposer à l'échange</button>`);
-    if (n > 0 && !peek && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-lock aria-pressed="${isLk(id)}">${isLk(id) ? "🔓 Déverrouiller" : "🔒 Verrouiller"}</button>`);
-    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-share>↗ Partager</button>`);
-    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-chatshare>💬 Dans un chat</button>`);
-    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-feedshare>Dans le fil</button>`, `<button type="button" class="cta-btn btn-ghost" data-storyshare>Dans ma story</button>`);
+    const lvBlock = n > 0 ? `<div class="cg-lvbox">${cardStars(lv).replace("cc-st", "lv-st lv" + lv)}<b>Niveau ${lv} · ${G.LV_NAMES[lv]}</b>${lv < G.LV_MAX ? `<button type="button" class="cta-btn fill-btn compact-btn${doc && (doc.frags || 0) < next ? " lack" : ""}" data-upgrade ${doc && (doc.frags || 0) >= next && !peek ? "" : "disabled"}>Améliorer (${next} fragment${next > 1 ? "s" : ""})${doc && (doc.frags || 0) < next ? ` · il manque ${next - (doc.frags || 0)}` : ""}</button>` : `<span class="tcg-hint">niveau maximum</span>`}</div>` : "";
+    const page = !sp && !car.circuit && !car.livery, actions = [];
+    if (n > 0 && page) actions.push(`<a class="cta-btn btn-ghost" href="#/voiture/${encodeURIComponent(id)}" data-close>Voir la fiche</a>`);
+    if (n > 1) actions.push(`<button type="button" class="cta-btn btn-ghost" data-swap>Échanger</button>`);
+    actions.push(`<button type="button" class="cta-btn btn-ghost" data-flipcard>Retourner</button>`);
+    if (n > 0) actions.push(`<button type="button" class="cta-btn btn-ghost" data-sharemenu aria-expanded="false" aria-controls="dt-sh">Partager</button>`);
+    const lk = isLk(id), lockBtn = n > 0 && !peek && !sp ? `<button type="button" class="dt-lk${lk ? " on" : ""}" data-lock aria-pressed="${lk}" aria-label="${tt(lk ? "Déverrouiller la carte" : "Verrouiller la carte")}" title="${tt(lk ? "Déverrouiller la carte" : "Verrouiller la carte")}">${lk ? LOCK : LOCK.replace("V8a4 4 0 0 1 8 0v3", "V8a4 4 0 0 1 7.500 -2")}</button>` : "";
+    const si = (d) => `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i>`;
+    const shBox = n > 0 ? `<div class="dt-sh" id="dt-sh" role="group" aria-label="${tt("Partager")}" hidden>${[["feedshare", "Fil", '<rect x="4" y="4" width="16" height="7" rx="2.500"/><rect x="4" y="14" width="16" height="6" rx="2.500"/>'], ["storyshare", "Story", '<circle cx="12" cy="12" r="8.500" stroke-dasharray="4 2.600"/><path d="M12 8.500v7M8.500 12h7"/>'], ["chatshare", "Chat", '<path d="M4 5.500h16v11H10l-4.500 3.500v-3.500H4z"/>'], ["share", "Image", '<rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4"/>']].concat(page ? [["linkshare", "Lien", '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>']] : []).map((x) => `<button type="button" data-${x[0]}>${si(x[2])}<span>${tt(x[1])}</span></button>`).join("")}</div>` : "";
     if (n === 0 && !sp && R.craft > 0) actions.push(`<button type="button" class="cta-btn fill-btn${doc && doc.dust < R.craft ? " lack" : ""}" data-craft ${doc && doc.dust >= R.craft ? "" : "disabled"}><span>Fabriquer (${R.craft} ${window.MA.dustIcon(14)})${doc && doc.dust < R.craft ? ` · il manque ${R.craft - doc.dust}` : ""}</span></button>`);
     if (n === 0 && !sp) actions.push(`<button type="button" class="cta-btn btn-ghost" data-wish aria-pressed="${inWish}">${inWish ? "★ Dans ma wishlist" : "☆ Wishlist"}</button>`);
     const i = navIds.indexOf(id), nav = i >= 0 && navIds.length > 1 ? `<div class="tcg-nav"><button type="button" data-nav="-1" aria-label="Carte précédente" ${i > 0 ? "" : "disabled"}>‹</button><span class="tcg-hint">${i + 1} / ${navIds.length}</span><button type="button" data-nav="1" aria-label="Carte suivante" ${i < navIds.length - 1 ? "" : "disabled"}>›</button></div>` : "";
-    return `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="tcg-solo"><div class="tcg-3d rest${back ? " back" : ""}" id="tcg-3d"><div class="tcg-3d-in"><div class="tcg-3d-face">${cardHtml(car, { owned: n > 0, count: n, lv: n > 0 && !peek ? lv : 1 })}</div><div class="tcg-3d-face rev tcg-${rarityOf(car)}"><div class="rev-in">${backHtml(car, id)}</div></div></div></div></div>${nav}<p class="tcg-hint" id="tcg-serial">${C.esc(info).replace(/\u0001/g, window.MA.dustIcon(14))}</p>${sp ? "" : pctHtml(id)}${lvBlock}${picGallery(car, n)}${sp && sp.text && sp.power > 0 ? `<p class="tcg-hint">${C.esc(sp.text)}</p>` : ""}${peek ? "" : histHtml(id)}${car.circuit && C.isAdmin ? `<div class="cg-cphoto"><label for="cp-url">Photo du circuit (admin) : adresse https d'une image</label><div class="inline-field"><input type="url" id="cp-url" value="${C.esc(circPhotos[id] || "")}" placeholder="https://…/photo.jpg"><button type="button" class="cta-btn fill-btn compact-btn" data-cphoto>Enregistrer</button></div><small class="tcg-hint">Vide = retirer la photo (le tracé reste affiché).</small></div>` : ""}<div class="tcg-actions">${actions.join("")}</div></div>`;
+    return `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>${lockBtn}<div class="tcg-solo"><div class="tcg-3d rest${back ? " back" : ""}" id="tcg-3d"><div class="tcg-3d-in"><div class="tcg-3d-face">${cardHtml(car, { owned: n > 0, count: n, lv: n > 0 && !peek ? lv : 1 })}</div><div class="tcg-3d-face rev tcg-${rarityOf(car)}"><div class="rev-in">${backHtml(car, id)}</div></div></div></div></div>${nav}<p class="tcg-hint" id="tcg-serial">${C.esc(info).replace(/\u0001/g, window.MA.dustIcon(14))}</p>${sp ? "" : pctHtml(id)}${lvBlock}${picGallery(car, n)}${sp && sp.text && sp.power > 0 ? `<p class="tcg-hint">${C.esc(sp.text)}</p>` : ""}${peek ? "" : histHtml(id)}${car.circuit && C.isAdmin ? `<div class="cg-cphoto"><label for="cp-url">Photo du circuit (admin) : adresse https d'une image</label><div class="inline-field"><input type="url" id="cp-url" value="${C.esc(circPhotos[id] || "")}" placeholder="https://…/photo.jpg"><button type="button" class="cta-btn fill-btn compact-btn" data-cphoto>Enregistrer</button></div><small class="tcg-hint">Vide = retirer la photo (le tracé reste affiché).</small></div>` : ""}<div class="tcg-actions">${actions.join("")}</div>${shBox}</div>`;
   }
   function showDetail(id, ids, opts) {
     peek = opts && opts.peek ? id : "";
@@ -700,6 +701,8 @@
         API("adminGameTool", { action: "circuitPhoto", id, url }).then(() => { if (url) circPhotos[id] = url; else delete circPhotos[id]; C.toast(url ? "Photo enregistrée." : "Photo retirée.", "ok"); refreshDetail(id); renderGrid(); }).catch((ex) => C.toast(ex.message, "err"));
       }
       else if (e.target.closest("[data-lock]")) toggleLock(id);
+      else if (e.target.closest("[data-sharemenu]")) { const b = e.target.closest("[data-sharemenu]"), x = o.querySelector("#dt-sh"); x.hidden = !x.hidden; b.setAttribute("aria-expanded", String(!x.hidden)); if (!x.hidden) { x.scrollIntoView({ block: "nearest", behavior: "smooth" }); x.querySelector("button").focus({ preventScroll: true }); } }
+      else if (e.target.closest("[data-linkshare]") && window.MAShare) window.MAShare.shareLink(car.brand + " " + car.model, `${car.brand} ${car.model} · MOTORAUTO`, window.MAShare.carUrl(id));
       else if (e.target.closest("[data-wish]")) toggleWish(id);
       else if (e.target.closest("[data-flipcard]") || e.target.closest(".tcg-3d")) { const t = o.querySelector("#tcg-3d"); if (t) t.classList.toggle("back"); }
       else if (e.target.closest("[data-pic]")) { const k = e.target.closest("[data-pic]").dataset.pic; try { localStorage.setItem(picPrefKey(id), k); } catch (_) { /* facultatif */ } refreshDetail(id); renderGrid(); }
@@ -896,7 +899,8 @@
     const tile = (cls, href, key, t2, sub, badge) => `<a class="hub-tile hub-art-tile ${cls} bq-tile" href="${href}">${A[key] ? A[key]() : ""}${badge ? `<span class="bq-tag">${badge}</span>` : ""}<span class="hub-txt"><b>${tt(t2)}</b><small>${sub}</small></span></a>`;
     const best = Object.keys(doc.owned).filter((id) => isOwned(id) && cardObj(id)).sort((a, b) => ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b)))).slice(0, 8);
     return `<div class="bq pj ca"><section class="bq-w pj-hero"><div class="bq-wt"><small>${tt("Ta collection")}</small><b>${nf(doc.count)}<i> / ${nf(total)}</i></b><span class="pj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doc.count}"><u style="width:${pct(doc.count, total)}%"></u></span><p>${pct(doc.count, total)} % ${tt("de toutes les cartes")}</p></div>${A.cartes ? A.cartes() : ""}
-        <div class="ca-w"><button type="button" data-dust-log aria-label="${nf(doc.dust)} ${tt("cristaux")}, ${tt("Historique")}"><b>${nf(doc.dust)}</b><small>${window.MA.dustIcon(14)} ${tt("cristaux")}</small></button><button type="button" data-recycle><b>${nf(dups)}</b><small>${tt(dups > 1 ? "doublons" : "doublon")}</small></button><span><b>${nf(doc.frags || 0)}</b><small>${tt((doc.frags || 0) > 1 ? "fragments" : "fragment")}</small></span></div></section>
+        <div class="ca-w"><button type="button" data-dust-log aria-label="${nf(doc.dust)} ${tt("cristaux")}, ${tt("Historique")}"><b>${nf(doc.dust)}</b><small>${window.MA.dustIcon(14)} ${tt("cristaux")}</small></button><button type="button" data-recycle><b>${nf(dups)}</b><small>${tt(dups > 1 ? "doublons" : "doublon")}</small></button><span><b>${nf(doc.frags || 0)}</b><small>${tt((doc.frags || 0) > 1 ? "fragments" : "fragment")}</small></span></div>
+        <a class="ca-col" href="#/jouer/collection">${A.collection ? A.collection() : ""}<span><b>${tt("Collection")}</b><small>${tt("Toutes tes cartes, et celles qui te manquent.")}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></section>
       <section class="bq-s"><div class="hub-grid ca-g">${tile("hub-full ca-shop", "#/jouer/boutique", "boutique", "Boutique", wait ? `${wait} ${tt(wait > 1 ? "cadeaux t'attendent" : "cadeau t'attend")}` : tt("Packs, offres et cadeaux."), wait ? tt("Gratuit") : "")}${tile("hub-art-s", "#/fusion", "fusion", "Fusion", tt("Fusionne tes doublons."))}${tile("hub-art-s", "#/jouer/echanges", "echanges", "Échanges", tt("Échange tes doublons."))}${tile("hub-full", "#/jouer/plus", "plus", "Plus", tt("Albums, raretés, vitrine, aide."))}</div></section>
       ${best.length ? `<section class="bq-s"><header class="bq-h"><h2>${tt("Tes plus belles cartes")}</h2></header><div class="ca-b">${best.map((id) => `<button type="button" data-card="${C.esc(id)}" aria-label="${C.esc(cardObj(id).brand + " " + cardObj(id).model)}">${cardHtml(cardObj(id), { owned: true, count: 0, lv: lvOf(id), cls: "tcg-mini" })}</button>`).join("")}</div></section>` : ""}</div>`;
   }
@@ -1233,15 +1237,16 @@
       <button type="button" class="cg-dust" data-dust-log title="Historique des cristaux"><span class="cg-di">${window.MA.dustIcon(22)}</span><b>${doc.dust}</b><small>cristaux · ${doc.frags || 0} fragment${(doc.frags || 0) > 1 ? "s" : ""}${dups ? " · " + dups + " doublon" + (dups > 1 ? "s" : "") : ""}</small></button>`;
     document.querySelectorAll("#cards-root [data-ctab]").forEach((b) => { const on = b.dataset.ctab === ctab; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
     const shop = document.getElementById("cg-shop"), mine = document.getElementById("cg-mine"), hub = document.getElementById("cg-hub");
-    shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub" && cview !== "more"; mine.hidden = cview === "shop" || cview === "more";
-    const gridOn = cview === "all" || cview === "hub" || (cview === "raretes" && !!rarSel), blk = mine.querySelector('section[aria-label="Collection"]'); if (blk) blk.hidden = !gridOn;
-    top.hidden = cview !== "all";   // les autres pages ont leur propre en-tête
+    shop.hidden = cview !== "shop"; hub.hidden = cview !== "hub" && cview !== "more"; mine.hidden = cview === "shop" || cview === "more" || cview === "hub";
+    const gridOn = cview === "all" || (cview === "raretes" && !!rarSel), blk = mine.querySelector('section[aria-label="Collection"]'); if (blk) blk.hidden = !gridOn;
+    top.hidden = true;   // la progression est sur la page Cartes ; la collection commence par la recherche
+    mine.classList.toggle("only", cview === "all");
     if (cview === "shop") window.MAShop.draw(shop, shopData());
     else {
       if (cview === "hub" || cview === "more") hub.innerHTML = hubHtml(cview === "more");
       const t = document.getElementById("cg-mine-top");
       if (t) {
-        t.innerHTML = cview === "hub" ? "" : cview === "albums" ? albumsHtml() : cview === "vitrine" ? showcaseHtml() : cview === "raretes" ? raretesHtml() : "";
+        t.innerHTML = cview === "albums" ? albumsHtml() : cview === "vitrine" ? showcaseHtml() : cview === "raretes" ? raretesHtml() : "";
       }
     }
   }
@@ -1262,7 +1267,7 @@
             <div id="cards-fx"></div>
             <div class="tcg-grid" id="tcg-grid"></div></section></div></div>`;
     }
-    cardFilters(); renderHero(); if (cview === "all" || cview === "hub" || (cview === "raretes" && rarSel)) renderGrid();
+    cardFilters(); renderHero(); if (cview === "all" || (cview === "raretes" && rarSel)) renderGrid();
     fillTitles();
   }
 
@@ -1310,7 +1315,7 @@
       if (!CARD_TABS[p.tab]) { if (selMode) atOff(); return; }
       cview = CARD_TABS[p.tab]; ctab = cview === "shop" ? "shop" : "mine";
       if (cview !== "raretes" && rarSel) { rarSel = ""; rarFilter = "all"; }
-      if (cview !== "all" && cview !== "hub" && cview !== "raretes" && selMode) atOff();
+      if (cview !== "all" && cview !== "raretes" && selMode) atOff();
       const hint = p.tab === "collection" ? window.MAHint : ""; if (hint) window.MAHint = "";
       render();
       await load().catch(() => {});
@@ -1360,7 +1365,7 @@
       if (atb) { atRun(atb.dataset.at); return; }
       const cd = e.target.closest("#cards-root [data-card]");
       if (cd && selMode && ctab === "mine") { atToggle(cd.dataset.card); return; }
-      if (cd) showDetail(cd.dataset.card, curList.map((c) => c.id));
+      if (cd) { const row = cd.closest(".ca-b"); showDetail(cd.dataset.card, row ? Array.from(row.children).map((x) => x.dataset.card) : curList.map((c) => c.id)); }
     });
     document.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#cards-root [data-card]")) { e.preventDefault(); if (selMode && ctab === "mine") { atToggle(e.target.dataset.card); return; } showDetail(e.target.dataset.card, curList.map((c) => c.id)); }
