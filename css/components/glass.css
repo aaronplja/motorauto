@@ -44,7 +44,7 @@
 .notif-item.unread { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; }
 .notif-av { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: hsl(var(--h, 220) 55% 46%); }
 .notif-av.sys { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #000)); color: var(--on-accent, #fff); }
-.notif-badge-ico { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-surface); color: var(--accent); border: 1px solid var(--glass-line); }
+.notif-badge-ico { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-surface); color: var(--accent-ink, var(--accent)); border: 1px solid var(--glass-line); }
 .notif-badge-ico svg { width: 12px; height: 12px; }
 
 .notif-line { color: var(--color-ink) !important; font-size: .88rem; }

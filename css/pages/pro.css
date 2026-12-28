@@ -114,7 +114,7 @@
 .mpa-mini { display: inline-flex; gap: .25rem; }
 .mpa-mini button { min-width: 40px; min-height: 40px; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-ink); font: inherit; cursor: pointer; }
 .mpa-mini button:disabled { opacity: .4; cursor: default; }
-.mpa-mini .del { color: #ef4444; }
+.mpa-mini .del { color: var(--t-bad); }
 @media (max-width: 480px) { .mp-hero { padding: 1.1rem .95rem; } .mpa-edit-row { grid-template-columns: minmax(0, 1fr); } .mpa-mini button { min-width: 44px; min-height: 44px; } }
 
 /* titre de la page : « MOTORAUTO » ne se coupe jamais, même à 320 px */
@@ -125,7 +125,7 @@
 .mpa-tab:hover { color: var(--color-ink); }
 .mpa-tab.on { background: var(--accent); color: var(--on-accent); }
 .mpa-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 .3rem; border-radius: 999px; background: var(--color-ink); color: var(--bg-core); font-size: .75rem; }
-.mpa-tab.on .mpa-n { background: var(--on-accent); color: var(--accent); }
+.mpa-tab.on .mpa-n { background: var(--on-accent); color: var(--accent-ink, var(--accent)); }
 .mpa-pane { display: grid; gap: 1rem; min-width: 0; }
 .mpa-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 .mpa-stats > div { display: grid; gap: .1rem; justify-items: center; padding: .6rem .3rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }
@@ -146,7 +146,7 @@
 .mpa-steps li.on { color: var(--color-ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .mpa-hint { color: var(--color-muted); font-size: .76rem; line-height: 1.35; }
 .mpa-count { float: right; margin-left: .5rem; white-space: nowrap; opacity: .85; }
-.mpa-req { color: #ef4444; }
+.mpa-req { color: var(--t-bad); }
 .mpa-restored { margin: 0; padding: .55rem .75rem; border-radius: 12px; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: .85rem; }
 .mpa-prev { display: grid; gap: .4rem; padding: .6rem; border-radius: 12px; border: 1px dashed var(--stroke-line); }
 .mpa-copy { display: grid; gap: .4rem; padding: .6rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); }

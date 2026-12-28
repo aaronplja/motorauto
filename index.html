@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=1e70d80470","quiz":"js/lazy-quiz.min.js?v=ccd9d4562b","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=6ba1b22ca9"></script>
+  <script defer src="js/bundle1.min.js?v=457f00b53a"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=07b4afc408"></script>
+  <script defer src="js/bundle3.min.js?v=9e0d74c50f"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=b4933d61a7">
+  <link rel="stylesheet" href="css/bundle.min.css?v=5410aa3d6d">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -298,10 +298,11 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <div class="pfl-av"><img id="pub-profile-avatar" src="" alt="Avatar du pilote" class="profile-avatar" data-fallback="avatar"></div>
         <div class="pfl-id">
           <h2 id="pub-profile-name">Pilote</h2>
-          <p class="pfl-l"><span id="pub-profile-subtitle">Pilote</span><span id="pub-profile-car"></span><span class="presence-line" id="pub-presence" hidden></span></p>
+          <p class="pfl-l"><span id="pub-profile-subtitle">Pilote</span><span class="presence-line" id="pub-presence" hidden></span></p>
         </div>
       </div>
       <p id="pub-profile-bio" class="profile-bio pfl-bio"></p>
+      <dl class="pfl-f" id="pub-facts"><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3l2-5a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 8l2 5v3M3.500 13h17M4 16h16v2.500h-2.500V16M6.500 16v2.500H4V16"/></svg><span>Voiture actuelle</span></dt><dd id="pub-profile-car" data-no-i18n></dd></div></dl>
       <div id="pub-socials"></div>
       <div class="pfl-st" id="pub-social">
         <button type="button" class="social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><span>abonnés</span></button>

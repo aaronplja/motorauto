@@ -6,7 +6,7 @@
 .page-head.hd.hd-main .page-title { font-size: clamp(2.3rem, 11vw, 3.7rem); line-height: 1.05; letter-spacing: -.035em; }
 .page-head.hd.hd-main { padding-bottom: 1.1rem; }
 .page-head.hd.hd-main::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.4rem; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
-.hd-back { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid color-mix(in srgb, #fff 45%, transparent); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 10px 22px -12px rgba(0,0,0,.4), 0 2px 5px rgba(0,0,0,.08); text-decoration: none; transition: transform .2s var(--ease-out, ease); }
+.hd-back { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--accent-ink, var(--accent)); background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid color-mix(in srgb, #fff 45%, transparent); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 10px 22px -12px rgba(0,0,0,.4), 0 2px 5px rgba(0,0,0,.08); text-decoration: none; transition: transform .2s var(--ease-out, ease); }
 :where(:root[data-tone="dark"]) .hd-back { background: color-mix(in srgb, var(--bg-surface) 80%, transparent); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 22px -12px rgba(0,0,0,.7); }
 .hd-back[hidden] { display: none; }
 .hd-back svg { width: 21px; height: 21px; margin-left: -2px; }

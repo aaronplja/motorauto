@@ -106,8 +106,8 @@
 .ssn-cta-bar{display:block;height:5px;border-radius: 999px;background:color-mix(in srgb,var(--color-ink) 10%,transparent);overflow:hidden;margin-top:4px}
 .ssn-cta-bar u{display:block;height:100%;border-radius: 999px;background:linear-gradient(90deg,#a36a35,#e0a96d);text-decoration:none}
 .ssn-cta-badge{min-width:26px;height:26px;border-radius: 999px;background:linear-gradient(135deg,#c98a4b,#e0a96d);color:#2a1604;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 7px}
-.ssn-cta-go{font-size:26px;color:#d79a5c}
-.ssn-back{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--color-secondary);text-decoration:none}.ssn-back:hover{color:var(--accent)}
+.ssn-cta-go{font-size:26px;color:var(--t-warn)}
+.ssn-back{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--color-secondary);text-decoration:none}.ssn-back:hover{color: var(--accent-ink, var(--accent))}
 
 /* Profil public : distinctions (titre, cadre, meilleurs succès) */
 .ph-honors{display:flex;flex-direction:column;gap:.6rem;margin-top:-.2rem}
@@ -115,7 +115,7 @@
 .ph-badges{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
 .ph-badge{width:38px;height:38px;border-radius: 12px;display:grid;place-items:center;font-size:1.25rem;background:color-mix(in srgb,var(--color-ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent)}
 .ph-badge.gold{border-color:#f59e0b;background:rgba(245,158,11,.12)} .ph-badge.silver{border-color:#94a3b8} .ph-badge.bronze{border-color:#b45309}
-.ph-more{border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;cursor:pointer;padding:.3rem .4rem}
+.ph-more{border:0;background:none;color: var(--accent-ink, var(--accent));font-weight:700;font-size:.8rem;cursor:pointer;padding:.3rem .4rem}
 .ph-cosm{margin-top:1.2rem}
 .ph-h{margin:1rem 0 .5rem;font-size:.95rem}.ph-h small{opacity:.6;font-weight:500;margin-left:.3rem}
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem}
@@ -141,7 +141,7 @@
 .ssn-pick.on{opacity:1}
 .ssn-pick-box{width:min(760px,100%);display:grid;gap:12px;text-align:center;transform:translateY(14px) scale(.98);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .ssn-pick.on .ssn-pick-box{transform:none}
-.ssn-pick-box h3{margin:0;font-size:1.3rem;color:#ffb300}.ssn-pick-box p{margin:0;opacity:.75}
+.ssn-pick-box h3{margin:0;font-size:1.3rem;color:var(--t-warn)}.ssn-pick-box p{margin:0;opacity:.75}
 .ssn-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:560px){.ssn-pick-grid{grid-template-columns:1fr 1fr 1fr;gap:6px}}
 .ssn-pick-card{border:2px solid transparent;border-radius: 16px;background:none;padding:4px;cursor:pointer;transition:transform .2s,border-color .2s}

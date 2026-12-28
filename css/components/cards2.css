@@ -146,7 +146,7 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
 .dustlog ul { list-style: none; margin: 0 0 1rem; padding: 0; }
 .dustlog li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--stroke-line); }
 .dustlog li small { display: block; color: var(--color-muted); font-size: .75rem; }
-.dustlog li.gain b { color: #16a34a; } .dustlog li.spend b { color: #dc2626; }
+.dustlog li.gain b { color: var(--t-ok); } .dustlog li.spend b { color: var(--t-bad); }
 .dustlog li b { display: inline-flex; align-items: center; gap: .25rem; }
 @media (prefers-reduced-motion: reduce) { .pk3-wait { animation: none; } }
 

@@ -25,12 +25,12 @@
 
 /* ---- UI-14 : états vides lisibles (cadre pointillé) ; les messages d'erreur et de chargement restent discrets */
 .empty-note:not(.error):not(.small) { border: 1px dashed var(--stroke-line); background: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
-.empty-note a { display: inline-flex; align-items: center; min-height: var(--btn-h-sm); padding: 0 .9rem; margin-top: .4rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--accent); font-weight: 700; text-decoration: none; }
+.empty-note a { display: inline-flex; align-items: center; min-height: var(--btn-h-sm); padding: 0 .9rem; margin-top: .4rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--accent-ink, var(--accent)); font-weight: 700; text-decoration: none; }
 
 /* ---- UI-15 : fiche voiture, six essentiels (3 chiffres clés + production, catégorie, motorisations) */
 
 /* ---- UX-09 : un seul bouton retour (pilule), identique partout */
-.back-link, .play-back { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--btn-h-sm); padding: .35rem 1rem; border-radius: 999px; font-weight: 700; font-size: .88rem; text-decoration: none; color: var(--accent); background: var(--bg-surface); border: 1px solid var(--stroke-line); width: fit-content; }
+.back-link, .play-back { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--btn-h-sm); padding: .35rem 1rem; border-radius: 999px; font-weight: 700; font-size: .88rem; text-decoration: none; color: var(--accent-ink, var(--accent)); background: var(--bg-surface); border: 1px solid var(--stroke-line); width: fit-content; }
 
 /* ---- UX-12 : durées et courbes d'animation homogènes */
 @media (hover: hover) { .cta-btn, .chip, .back-link, .play-back { transition-duration: var(--d-base); transition-timing-function: var(--ease-out); } }
@@ -77,10 +77,10 @@ button.is-busy::after { content: ""; display: inline-block; width: .95em; height
 
 /* Lot 3 : partage d'un chrono, sécurité du compte */
 .lap-share-btn { color: var(--color-secondary); }
-.lap-share-btn:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.lap-share-btn:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink, var(--accent)); }
 .telemetry-row .lap-share-btn { flex: none; }
 
-.ok-txt { color: #16a34a; }
+.ok-txt { color: var(--t-ok); }
 
 /* UI-206 / TECH-208 : la marge négative du hero (-70px) remontait toute la zone de pages au premier affichage (CLS 0,08).
    flow-root contient la marge dans #page-home : même rendu, mais #page-main ne bouge plus. */

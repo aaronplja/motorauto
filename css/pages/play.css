@@ -52,7 +52,7 @@
 .pk-logo { font-weight: 900; letter-spacing: .08em; }
 .wish-list { display: flex; flex-wrap: wrap; gap: .4rem; }
 .wish-chip { display: inline-flex; align-items: center; padding: .25rem .65rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); font-size: .78rem; }
-.wish-chip.match { border-color: #10b981; color: #10b981; }
+.wish-chip.match { border-color: #10b981; color: var(--t-ok); }
 
 /* ---- échanges ---- */
 .pick { flex: none; padding: 3px; border-radius: 16px; border: 2px solid transparent; background: none; cursor: pointer; scroll-snap-align: start; transition: border-color .2s, transform .2s; }
@@ -68,14 +68,14 @@
 
 /* ---- concours ---- */
 
-.contest-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.contest-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
 .contest-prize { font-size: .88rem; color: var(--color-secondary); }
 
 .contest-form { display: grid; gap: .8rem; border-style: solid; }
 
 .vote-pill { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-elevated); color: var(--color-secondary); font: inherit; font-weight: 700; flex: none; }
 
-.vote-pill.own { color: var(--accent); }
+.vote-pill.own { color: var(--accent-ink, var(--accent)); }
 .hall { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
 
 .lightbox { position: fixed; inset: 0; z-index: var(--z-overlay-2); display: grid; place-items: center; align-content: center; gap: .6rem; padding: 1rem; background: rgba(0,0,0,.9); color: #fff; animation: ovin .2s; }

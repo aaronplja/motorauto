@@ -107,7 +107,7 @@ select, .custom-select { min-height: 44px; }
 .ic-svg{width:1.1em;height:1.1em;flex:none}
 .ic-fill .ic-svg,.ic.ic-fill svg{fill:currentColor}
 .ic-ok{color:var(--ok,#16a34a)}.ic-bad{color:var(--bad,#dc2626)}
-.ic-gold{color:#d4a017}.ic-silver{color:#8b95a5}.ic-bronze{color:#b4693a}
+.ic-gold{color:var(--t-warn)}.ic-silver{color:var(--t-silver)}.ic-bronze{color:var(--t-bronze)}
 .ic-gold svg,.ic-silver svg,.ic-bronze svg{fill:currentColor;fill-opacity:.18}
 
 /* ---- notifications : une ligne = message + corbeille ---- */
@@ -154,7 +154,7 @@ button.pro-stat{cursor:pointer}button.pro-stat:hover{border-color:var(--accent)}
 .soc-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);color:inherit;text-decoration:none;font-weight:700;font-size:.82rem;max-width:100%;transition:transform .15s,border-color .15s}
 .soc-btn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14ch}
 .soc-btn:hover{transform:translateY(-1px);border-color:var(--accent)}
-.soc-instagram .ic-svg{color:#d6249f}.soc-tiktok .ic-svg{color:#111}.soc-snapchat .ic-svg{color:#e0b400}
+.soc-instagram .ic-svg{color:#d6249f}.soc-tiktok .ic-svg{color:var(--color-ink)}.soc-snapchat .ic-svg{color:var(--t-warn)}
 html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 
 .pro-vitrine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.9rem}
@@ -165,7 +165,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 /* ---- pages légales, suppression de compte, consentement ---- */
 .legal-nav{margin-bottom:.4rem}
 .consent-row{align-items:flex-start;font-size:.82rem}
-.consent-row a{color:var(--accent);font-weight:700}
+.consent-row a{color: var(--accent-ink, var(--accent));font-weight:700}
 
 /* événements saisonniers */
 .event-banner-wrap{display:grid;gap:12px;margin-bottom:16px}
@@ -187,7 +187,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 
 /* moteurs, archives, histoire, anecdotes */
 .eng-link{display:block;text-decoration:none;color:inherit}
-.eng-link:hover{color:var(--accent)}
+.eng-link:hover{color: var(--accent-ink, var(--accent))}
 
 .engine-car{display:flex;gap:.8rem;align-items:center;padding:.6rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-surface) 70%,transparent);text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
 .engine-car:hover{transform:translateY(-2px);border-color:var(--accent)}
@@ -202,25 +202,25 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 .history-prose{display:grid;gap:.7rem;line-height:1.65;max-width:70ch}
 .anecdote-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.7rem}
 .anecdote-card{padding:.9rem 1rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-surface) 70%,transparent)}
-.anecdote-card b{display:block;margin-bottom:.25rem;color:var(--accent)}
+.anecdote-card b{display:block;margin-bottom:.25rem;color: var(--accent-ink, var(--accent))}
 .anecdote-card p{margin:0;line-height:1.55;font-size:.92rem}
 .archives-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.8rem}
 .archive-card{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:inherit;padding:.5rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated)}
 .archive-card:hover{border-color:var(--accent)}
 .archive-thumb{aspect-ratio:3/4;border-radius: 12px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--bg-core) 80%,transparent)}
 .archive-thumb img{width:100%;height:100%;object-fit:cover}
-.archive-doc{font-style:normal;font-weight:900;letter-spacing:.1em;color:var(--accent)}
+.archive-doc{font-style:normal;font-weight:900;letter-spacing:.1em;color: var(--accent-ink, var(--accent))}
 .archive-card small{color:var(--color-muted)}
 .archives-admin{margin-top:1rem}
 .admin-engine-dup{position:absolute;top:.5rem;right:2.6rem;font-size:.75rem;padding:.2rem .55rem;border-radius:8px;border:1px solid var(--stroke-line);background:var(--bg-elevated);cursor:pointer}
 
 /* mentions @pseudo dans les commentaires */
-.mention{padding:0 .25em;border-radius:6px;font-weight:700;color:var(--accent);background:var(--glow-soft)}
+.mention{padding:0 .25em;border-radius:6px;font-weight:700;color: var(--accent-ink, var(--accent));background:var(--glow-soft)}
 .mention.me{color:var(--on-accent);background:var(--accent)}
 .cmt-mention-pop{display:flex;flex-direction:column;gap:.15rem;padding:.35rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-surface);box-shadow:var(--shadow-pop)}
 .cmt-mention-pop[hidden]{display:none}
 .cmt-mention-pop button{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border:0;border-radius: 12px;background:none;color:inherit;text-align:left;cursor:pointer}
-.cmt-mention-pop button.on,.cmt-mention-pop button:hover{background:var(--glow-soft);color:var(--accent)}
+.cmt-mention-pop button.on,.cmt-mention-pop button:hover{background:var(--glow-soft);color: var(--accent-ink, var(--accent))}
 .cmt-mention-pop img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 
 /* parrainage */
@@ -240,7 +240,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 .page-tabs.fit{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:2px;overflow:visible;-webkit-mask-image:none;mask-image:none;border-bottom:0}
 .page-tabs.fit .page-tab{display:flex;align-items:center;justify-content:center;height:auto;min-height:44px;padding:6px 2px;text-align:center;line-height:1.1;border-radius: 12px;border-bottom:0;white-space:nowrap}
 .page-tabs.fit .page-tab .tl{font-size:.75rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.page-tabs.fit .page-tab.active{background:var(--glow-soft);color:var(--accent)}
+.page-tabs.fit .page-tab.active{background:var(--glow-soft);color: var(--accent-ink, var(--accent))}
 @media (max-width:480px){
   .page-tabs.fit .page-tab .tl{font-size:0}
   .page-tabs.fit .page-tab .tl{overflow:visible}
@@ -253,12 +253,12 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 }
 
 /* badges à débloquer */
-.badge-pill.locked{opacity:.6;filter:grayscale(1);cursor:help;background:transparent;border-style:dashed}
+.badge-pill.locked{opacity:.8;filter:grayscale(1);cursor:help;background:transparent;border-style:dashed}
 .badge-pill.locked small{opacity:.8;font-weight:700;margin-left:2px}
 .badge-todo{flex-basis:100%;margin-top:6px}
 .badge-todo>summary{cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px dashed var(--glass-line,rgba(255,255,255,.2));list-style:none}
 .badge-todo>summary::-webkit-details-marker{display:none}
-.badge-todo[open]>summary{border-color:var(--accent);color:var(--accent)}
+.badge-todo[open]>summary{border-color:var(--accent);color: var(--accent-ink, var(--accent))}
 .badge-todo .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 
 /* ===== Administration : sections repliables, cartes homogènes ===== */

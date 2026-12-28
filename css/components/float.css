@@ -46,7 +46,7 @@ html .brand-mark { display: none; }
 html .desktop-navigation { padding: 4px; gap: .1rem; border-radius: 999px; }
 html .nav-link { height: calc(var(--hb) - 10px); padding: 0 1rem; border-radius: 999px; border: 1px solid transparent; }
 html .nav-link:hover { background: color-mix(in srgb, #fff 22%, transparent); }
-html .nav-link.active { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)); border-color: var(--fl-line); box-shadow: var(--fl-shadow-sm); color: var(--accent); }
+html .nav-link.active { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)); border-color: var(--fl-line); box-shadow: var(--fl-shadow-sm); color: var(--accent-ink, var(--accent)); }
 html[data-tone="dark"] .nav-link.active { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)) !important; }
 
 html .app-header .header-actions { gap: .4rem; flex: none; --hb: inherit; }
@@ -54,11 +54,11 @@ html .app-header .header-actions { gap: .4rem; flex: none; --hb: inherit; }
 html .app-header .header-actions .icon-btn, html .app-header .header-actions .pilot-chip.is-gear { width: var(--hb) !important; min-width: var(--hb) !important; max-width: var(--hb) !important; border-radius: 50% !important; padding: 0; }
 html .app-header .header-actions .mp-chip { color: var(--color-ink) !important; font-weight: 800; letter-spacing: .08em; display: inline-flex; align-items: center; justify-content: center; padding: 0 calc(var(--hb) * .3) !important; font-size: calc(var(--hb) * .29); }
 html .app-header .header-actions .icon-btn, html .app-header .header-actions .pilot-chip.is-gear { color: var(--color-ink) !important; }
-html .app-header .header-actions .mp-chip:hover { color: var(--accent) !important; transform: translateY(-1px); }
+html .app-header .header-actions .mp-chip:hover { color: var(--accent-ink, var(--accent)) !important; transform: translateY(-1px); }
 html .app-header .header-actions .mp-chip:active { transform: scale(.92); }
 html .app-header .header-actions > *, html .brand-link, html .desktop-navigation { transition: transform .32s var(--dock-spring, cubic-bezier(.34,1.45,.56,1)), opacity .28s ease, color .2s, box-shadow .25s; }
 html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigation, html .app-header.hide-up .header-actions > * { transition: transform .38s cubic-bezier(.22,.9,.3,1), opacity .28s ease; }
-html .app-header .header-actions .icon-btn:hover, html .app-header .header-actions .pilot-chip:hover { color: var(--accent) !important; transform: translateY(-1px); }
+html .app-header .header-actions .icon-btn:hover, html .app-header .header-actions .pilot-chip:hover { color: var(--accent-ink, var(--accent)) !important; transform: translateY(-1px); }
 html .app-header .header-actions .icon-btn:active, html .app-header .header-actions .pilot-chip:active { transform: scale(.92); }
 html .app-header .header-actions .icon-btn svg { width: calc(var(--hb) * .44); height: calc(var(--hb) * .44); }
 
@@ -79,7 +79,7 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 
 /* états « actif / sélectionné » : verre teinté de la couleur d'accent */
 .seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, button.on:not(.icon-btn) {
-  background: var(--fl-on) !important; color: var(--accent) !important; border-color: color-mix(in srgb, var(--accent) 38%, var(--fl-line)) !important; }
+  background: var(--fl-on) !important; color: var(--accent-ink, var(--accent)) !important; border-color: color-mix(in srgb, var(--accent) 38%, var(--fl-line)) !important; }
 
 /* boutons principaux : accent translucide, même liseré et reflet */
 .cta-btn.fill-btn, .btn-primary, .btn.primary, button.fill-btn, a.fill-btn {
@@ -90,13 +90,13 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 /* ---------- 3. onglets et barres de sélection : une pilule de verre, l'onglet actif est une pilule qui épouse la barre ---------- */
 html .page-tabs { border-radius: 999px !important; padding: 4px !important; height: 52px; box-sizing: border-box; align-items: stretch; background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow) !important; -webkit-backdrop-filter: var(--fl-blur) !important; backdrop-filter: var(--fl-blur) !important; overflow-y: hidden; }
 html .page-tabs .page-tab, html .page-tabs.fit .page-tab { border-radius: 999px !important; border: 0 !important; margin: 0 !important; min-height: 0 !important; height: auto !important; align-self: stretch; padding-block: 0 !important; background: none !important; box-shadow: none; }
-html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active { background: var(--fl-pill) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; color: var(--accent); }
+html .page-tabs .page-tab.active, html .page-tabs.fit .page-tab.active { background: var(--fl-pill) !important; box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; color: var(--accent-ink, var(--accent)); }
 html[data-tone="dark"] .page-tabs .page-tab.active, html[data-tone="dark"] .page-tabs.fit .page-tab.active { box-shadow: var(--fl-shadow-sm), 0 0 0 1px var(--fl-line) inset; }
 html .page-tabs .page-tab.has-dot::after { top: 8px; right: 12px; }
 /* jamais « :has(> .seg-btn) » sans classe devant : chaque bloc ajouté ferait recalculer les styles de tout le site */
 :is(.seg-switch):not(.seg-btn) { padding: 4px; border-radius: 999px; background: var(--fl-bg); border: 1px solid var(--fl-line); box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); gap: 2px; align-items: stretch; }
 .seg-btn { border-color: transparent !important; box-shadow: none; background: none !important; border-radius: 999px !important; }
-.seg-btn.active { background: var(--fl-pill) !important; border-color: var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); color: var(--accent) !important; }
+.seg-btn.active { background: var(--fl-pill) !important; border-color: var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); color: var(--accent-ink, var(--accent)) !important; }
 
 /* ---------- 4. champs de recherche et listes déroulantes : pilules de verre ---------- */
 input[type="search"], select, .custom-select { background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); }

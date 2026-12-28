@@ -433,15 +433,14 @@
     const root = document.getElementById("campaign-root"); if (!root) return;
     const [got, total] = globalStars();
     const HA = window.MAEmoji && window.MAEmoji.hubArt, cur = D.current(done), pct = total ? Math.max(got ? 1 : 0, Math.round(100 * got / total)) : 0;
-    const hero = `<section class="bq-w pj-hero cp-hero"><div class="bq-wt"><small>${T("Étoiles gagnées")}</small><b class="cp-global" data-no-i18n>${got}<i>/ ${total}</i></b><span class="pj-bar"><u style="width:${pct}%"></u></span><p>${cur ? `${T("Histoire en cours")} : <b>${C.esc(T(cur.name))}</b>` : T("Choisis un pays et commence ton voyage.")}</p><div class="bq-wa"><button type="button" data-cp-go>${T(got ? "Continuer" : "Commencer")}</button></div></div>${HA && HA.drapeau ? HA.drapeau() : ""}</section>`;
-    const minis = `<div class="hub-grid cp-minis"><a class="hub-tile hub-art-tile hub-full" href="#/jouer/minijeux">${HA && HA.jeux ? HA.jeux() : ""}<span class="hub-txt"><b>${T("Entraînement")}</b><small>${T("Devine, Duel et Bataille.")}</small></span></a></div>`;
+    const hero = `<section class="bq-w pj-hero cp-hero"><div class="bq-wt"><small>${T("Étoiles gagnées")}</small><b class="cp-global" data-no-i18n>${got}<i>/ ${total}</i></b><span class="pj-bar"><u style="width:${pct}%"></u></span><p>${cur ? `${T("Histoire en cours")} : <b>${C.esc(T(cur.name))}</b>` : T("Choisis un pays et commence ton voyage.")}</p><div class="bq-wa"><button type="button" data-cp-go>${T(got ? "Continuer" : "Commencer")}</button><a href="#/jouer/minijeux">${T("Entraînement")}</a></div></div>${HA && HA.drapeau ? HA.drapeau() : ""}</section>`;
     root.innerHTML = `<div class="bq cp">${hero}<div class="cp-layout">
       <section class="cp-stage-wrap" aria-label="${T("Carte du monde")}">
         <div class="cp-bar"><div class="fx-quick" role="group" aria-label="${T("Affichage")}"><button type="button" class="fx-chip" data-cpmode="globe" aria-pressed="false">${T("Globe")}</button><button type="button" class="fx-chip" data-cpmode="flat" aria-pressed="false">${T("Carte plate")}</button></div></div>
         <div class="cp-stage" id="cp-stage" data-mode="${mode}"><canvas id="cp-canvas" tabindex="0" role="img" aria-label="${T("Globe interactif : touche une épingle pour ouvrir un chapitre")}"></canvas><div class="cp-zoom" role="group" aria-label="${T("Zoom")}"><button type="button" data-cpz="in" aria-label="${T("Zoom avant")}">+</button><button type="button" data-cpz="out" aria-label="${T("Zoom arrière")}">&minus;</button><button type="button" data-cpz="reset" aria-label="${T("Réinitialiser le zoom")}">&#8634;</button></div><p class="cp-load" id="cp-load">${T("Chargement de la carte…")}</p></div>
         <p class="cp-hint" id="cp-hint"></p>
       </section>
-      <section class="cp-side" id="cp-panel" aria-live="polite"></section></div>${minis}</div>`;
+      <section class="cp-side" id="cp-panel" aria-live="polite"></section></div></div>`;
     bindCanvas(cv());
     if (root.dataset.on) { /* déjà à l'écoute : la page est redessinée à chaque arrivée, un clic ne doit compter qu'une fois */ } else { root.dataset.on = "1"; root.addEventListener("click", (ev) => {
       if (ev.target.closest("[data-cp-go]")) {   // reprend l'histoire là où elle s'est arrêtée

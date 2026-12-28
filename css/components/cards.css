@@ -19,7 +19,7 @@
 .cg-pt { display: flex; align-items: baseline; gap: .35rem; flex-wrap: wrap; }
 .cg-pt b { font-size: 1.7rem; line-height: 1; font-weight: 900; }
 .cg-pt span { color: var(--color-muted); font-size: .85rem; }
-.cg-pt em { margin-left: auto; font-style: normal; font-weight: 800; color: var(--accent); }
+.cg-pt em { margin-left: auto; font-style: normal; font-weight: 800; color: var(--accent-ink, var(--accent)); }
 .cg-gauge { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--color-muted) 22%, transparent); overflow: hidden; }
 .cg-gauge i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #fff)); transition: width .45s cubic-bezier(.2,.8,.2,1); }
 .cg-gauge.full i { background: linear-gradient(90deg, #22c55e, #86efac); }
@@ -64,7 +64,7 @@
 .cg-album-ov { max-width: 920px; }
 .cg-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 56vh; overflow: auto; }
 @media (min-width: 720px) { .cg-album-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.cg-legend-title { margin: .6rem 0 0; font-size: .95rem; color: #fbbf24; }
+.cg-legend-title { margin: .6rem 0 0; font-size: .95rem; color: var(--t-warn); }
 .cg-legend-slot { width: min(46%, 170px); margin: 0 auto; }
 
 /* collection */
@@ -119,9 +119,9 @@
 
 /* Titres de succès */
 .ttl { display: inline-block; margin-left: .45rem; padding: .08rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 800; letter-spacing: .02em; vertical-align: middle; line-height: 1.5; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
-.ttl-silver { color: #cbd5e1; background: color-mix(in srgb, #94a3b8 14%, transparent); }
-.ttl-gold { color: #fbbf24; background: color-mix(in srgb, #fbbf24 14%, transparent); }
-.ttl-master { color: #34d399; background: color-mix(in srgb, #34d399 14%, transparent); }
+.ttl-silver { color: var(--t-silver); background: color-mix(in srgb, #94a3b8 14%, transparent); }
+.ttl-gold { color: var(--t-warn); background: color-mix(in srgb, #fbbf24 14%, transparent); }
+.ttl-master { color: var(--t-ok); background: color-mix(in srgb, #34d399 14%, transparent); }
 .ttl-legend { color: #1a1204; background: linear-gradient(120deg, #fde68a, #f59e0b 55%, #fcd34d); border-color: #b45309; }
 .cg-titles { margin: .2rem 0 .8rem; }
 .ttl-pick { display: flex; flex-direction: column; gap: .4rem; }

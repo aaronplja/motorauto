@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Lisibilité : règles communes aux six thèmes, chargées en dernier.
+   Squelettes de chargement : la couleur du texte en transparence. Ils se voient donc sur n'importe quel fond, clair ou sombre
+   (avant, ils prenaient la couleur du fond des cartes et disparaissaient dès qu'ils étaient posés dessus).
+   ========================================================================== */
+:root { --sk-c: color-mix(in srgb, var(--color-ink) 55%, var(--accent)); --sk: color-mix(in srgb, var(--sk-c) 12%, transparent); --sk-hi: color-mix(in srgb, var(--sk-c) 21%, transparent); }
+:root:is([data-theme="studio-nuit"], [data-theme="neutre-sombre"], [data-theme="neon-noir"]) { --sk: color-mix(in srgb, var(--sk-c) 17%, transparent); --sk-hi: color-mix(in srgb, var(--sk-c) 30%, transparent); }
+html :is(.skel, .tcg-skeleton > i, .tk-skel i, .gh-skel .gh-tile, .gh-skel .gh-cta) { background: linear-gradient(100deg, var(--sk) 30%, var(--sk-hi) 50%, var(--sk) 70%) 0 0 / 220% 100%; box-shadow: none; }
+
+/* accent en texte sur un fond teinté d'accent : un ton plus clair dans les thèmes sombres, plus foncé en néon sur blanc */
+html:root[data-theme="studio-nuit"] { --accent-ink: #62bfd1; }
+html:root[data-theme="neon-noir"][data-neon] { --accent-ink: color-mix(in srgb, var(--accent) 72%, #fff); }
+html:root[data-theme="neon-blanc"][data-neon] { --accent-ink: color-mix(in srgb, var(--accent) 86%, #000); }
+/* couleurs de sens (erreur, réussite, attention, métaux, j'aime) : une version lisible par thème, à la place d'une couleur figée */
+:root { --t-bad: #b91c1c; --t-ok: #14713a; --t-warn: #855600; --t-silver: #566171; --t-bronze: #8f4e25; --t-dia: #0e7490; --t-like: #cf2a2e; }
+:root:is([data-theme="studio-nuit"], [data-theme="neutre-sombre"], [data-theme="neon-noir"]) { --t-bad: #ff8a7d; --t-ok: #4ade80; --t-warn: #fbbf24; --t-silver: #cbd5e1; --t-bronze: #dd9c69; --t-dia: #67e8f9; --t-like: #ff6b6b; }
+:root:is([data-theme="studio-creme"], [data-theme="neon-blanc"]) { --ic-warm: #ad7605; }
+html:is([data-theme="studio-creme"], [data-theme="neutre-clair"], [data-theme="neon-blanc"]) :is(.badge-tile, .ph-badge, .sx-b, .ac-card, .su-m, .su-t).gold { --tier: #a8730f; }
+html:is([data-theme="studio-creme"], [data-theme="neutre-clair"], [data-theme="neon-blanc"]) :is(.badge-tile, .ph-badge, .sx-b, .ac-card, .su-m, .su-t).diamond { --tier: #1d859b; }
+/* paliers à venir : plus discrets, mais lisibles */
+.lv-list li.todo { opacity: 1; color: var(--color-secondary); }
+html .notif-av.sys { background: var(--accent); }
+/* bouton du jour : le dégradé fonce moins quand le texte est foncé, et le petit texte est plein */
+html.ma-garage a.gh-cta2.ready .gh-cta-t small { color: inherit; }
+html:is([data-theme="studio-nuit"], [data-theme="neutre-sombre"], [data-theme="neon-noir"]).ma-garage a.gh-cta.gh-cta2.ready { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 95%, #000)); }
+/* compteurs dans les filtres */
+.fx-chip.on :is(em, small) { opacity: 1; }
+/* boutons inactifs : à plat et gris, mais leur texte se lit (« Il manque 1 000 », « Choisis d'abord »…) */
+html .cta-btn:is(:disabled, .lack):not(.ma-busy) { opacity: 1 !important; border-color: transparent !important; background: color-mix(in srgb, var(--color-ink) 9%, var(--bg-surface)) !important; color: var(--color-muted) !important; box-shadow: none !important; filter: none !important; text-shadow: none !important; }
+html :is(.notif-clear, .notif-all, .tcg-nav button):disabled { opacity: .6; }
+html .ct-prize svg { color: color-mix(in srgb, var(--art-hot) 62%, #000); } html:is([data-theme="studio-nuit"], [data-theme="neutre-sombre"], [data-theme="neon-noir"]) .ct-prize svg { color: var(--art-hot); }
+html:root[data-theme="studio-creme"] { --accent-ink: #095a6b; }
+/* jauges : la partie vide se voit sur tous les fonds */
+html :is(.xp-bar, .pj-bar) { background: color-mix(in srgb, var(--color-ink) 15%, transparent); }
+/* rien ne défile de côté : ni la page, ni les fenêtres (cartes en éventail, ondes et étincelles d'un pack débordaient de l'écran).
+   Les rangées faites pour glisser (stories, filtres, cartes) gardent leur défilement à elles. */
+html :is(.tcg-overlay, .modal-layer, .fx-pop, .dc-pop, .x-pop, .ac-sheet, .pe-layer, .guide-ov, .cp-run, .evalb-layer, .ma-year-ov) { overflow-x: hidden; overscroll-behavior-x: none; }
+html :is(.tcg-stage, .modal-dialog, .dialog-body, .fx-win, .dc-win, .x-win, .ac-card, .pe-sheet, .me-sheet, .guide-card, .evalb-box, .gu-in) { overflow-x: hidden; }
+html .tcg-overlay[data-kind="pack"] { touch-action: pan-y; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+html:is([data-theme="studio-creme"], [data-theme="neutre-clair"], [data-theme="neon-blanc"]) :is(.badge-tile, .ph-badge, .sx-b, .ac-card, .su-m, .su-t).silver { --tier: #66727f; }

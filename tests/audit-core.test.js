@@ -163,7 +163,7 @@ ok("bouton PRO en verre, navigation compacte en dock, menu roue en verre, filtre
 console.log(n + " vérifications audit OK");
 ok("homogénéité et animations : feuille finale, sorties animées, nouveautés structurées", () => {
   const h = read("index.src.html"), n = read("js/news.js"), a = read("js/anim-out.js"), last = [...h.matchAll(/href="(css\/[^"]+\.css)"/g)].pop()[1];
-  assert.strictEqual(last, "css/components/harmony.css", "dernière feuille chargée"); assert(/js\/anim-out\.js/.test(h) && /ma-ghost/.test(a) && /prefers-reduced-motion/.test(a));
+  assert.strictEqual(last, "css/components/legible.css", "dernière feuille chargée"); assert(/js\/anim-out\.js/.test(h) && /ma-ghost/.test(a) && /prefers-reduced-motion/.test(a));
   assert(/nw-old/.test(n) && /id: "s-2026-12-23"/.test(read("js/news-seed.js")) && /tx = t \+ \(n \? ","/.test(read("js/home-stories.js")));
 });
 ok("accueil : salutation selon l'heure ; défis et succès : tout récupérer ; mini-jeux renommés Entraînement", () => {

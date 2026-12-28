@@ -16,7 +16,7 @@
   content: ""; display: block; width: 16px; height: 16px; background: currentColor;
   -webkit-mask: var(--x-mask) center / contain no-repeat; mask: var(--x-mask) center / contain no-repeat;
 }
-.dialog-close-btn:hover, .ov-x:hover, .ac-x:hover, .guide-x:hover, .me-close:hover, .pe-x:hover, .vt-x:hover, .lightbox-x:hover, .lightbox-close:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+.dialog-close-btn:hover, .ov-x:hover, .ac-x:hover, .guide-x:hover, .me-close:hover, .pe-x:hover, .vt-x:hover, .lightbox-x:hover, .lightbox-close:hover { border-color: var(--accent) !important; color: var(--accent-ink, var(--accent)) !important; }
 .dialog-close-btn:active, .ov-x:active, .ac-x:active, .guide-x:active, .me-close:active, .pe-x:active, .vt-x:active, .lightbox-x:active, .lightbox-close:active { transform: scale(.92); }
 .dialog-close-btn:focus-visible, .ov-x:focus-visible, .ac-x:focus-visible, .guide-x:focus-visible, .me-close:focus-visible, .pe-x:focus-visible, .vt-x:focus-visible, .lightbox-x:focus-visible, .lightbox-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* dans une fenêtre ou une carte : coin haut droit, même retrait partout */

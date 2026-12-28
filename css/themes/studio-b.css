@@ -262,7 +262,7 @@ html:not(.ma-garage) #home-feed-sec{display:none}
 :where(a,button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* profils : chiffres en serif, onglets en pilule, badges verrouillés grisés */
 .pro-stat b{font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif);font-weight:400;font-size:2.1rem;line-height:1}
-#pub-badges-slot :where(.locked,.is-locked,.badge-tile.off,.badge-tile:not(.on):not(.got)){filter:grayscale(1);opacity:.5}
+#pub-badges-slot :where(.locked,.is-locked,.badge-tile.off,.badge-tile:not(.on):not(.got)){filter:grayscale(1);opacity:.72}
 #pub-badges-slot :where(.badge-grid,.badges-grid){display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.8rem}
 #pub-social .pro-stat[data-follow],.follow-btn{border-radius:var(--r-pill)}
 /* squelettes de chargement */

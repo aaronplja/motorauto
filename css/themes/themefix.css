@@ -4,14 +4,14 @@
 :root{--bronze-ink:#d79a5c;--ice-ink:#7fd0ff}
 
 /* quiz : réponses multiples */
-.qz-multi{margin:.1rem 0 .7rem;font-size:.85rem;font-weight:700;color:var(--accent)}
+.qz-multi{margin:.1rem 0 .7rem;font-size:.85rem;font-weight:700;color: var(--accent-ink, var(--accent))}
 .qz-opt{display:flex;align-items:center;gap:.7rem}
 .qz-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--stroke-line);display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:900;color:var(--on-accent);transition:background .15s,border-color .15s}
 .qz-opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg-surface))}
 .qz-opt.sel .qz-box{background:var(--accent);border-color:var(--accent)}
 .qz-opt.good .qz-box{background:#22c55e;border-color:#22c55e;color:#fff}
 .qz-opt.miss{border-color:#22c55e;border-style:dashed}
-.qz-opt.miss .qz-box{border-color:#22c55e;color:#22c55e}
+.qz-opt.miss .qz-box{border-color:#22c55e;color:var(--t-ok)}
 .qz-opt.bad .qz-box{background:#ef4444;border-color:#ef4444}
 /* pass de saison : 3 onglets */
 .ssn-tabs{display:flex;gap:.3rem;padding:.3rem;border-radius:999px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);margin:.2rem 0 .4rem;overflow-x:auto;scrollbar-width:none}
@@ -25,7 +25,7 @@
 @media (max-width:480px){.ssn-tab{flex:1 1 0;min-width:0;padding:.3rem .4rem;font-size:.76rem;white-space:normal;line-height:1.1;text-align:center}}
 /* coûts : en rouge quand il manque des cristaux */
 
-.cta-btn.lack,.cta-btn.lack:disabled{color:#ef4444!important;border-color:color-mix(in srgb,#ef4444 60%,transparent)!important;background:color-mix(in srgb,#ef4444 10%,var(--bg-surface))!important;opacity:1}
+.cta-btn.lack,.cta-btn.lack:disabled{color:var(--t-bad)!important;border-color:color-mix(in srgb,#ef4444 60%,transparent)!important;background:color-mix(in srgb,#ef4444 10%,var(--bg-surface))!important;opacity:1}
 
 .pity.legendary .pity-bar u{background:#f5b301}
 
@@ -69,19 +69,19 @@
 .qz-explain{margin:.8rem 0 .2rem;padding:.8rem .9rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated);display:grid;gap:.4rem;font-size:.9rem}
 .qz-ex{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
 .qz-ex li{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--stroke-line);padding:.2rem 0}
-.qz-ex li small{color:var(--color-muted)}.qz-ex li.good a{color:#22c55e;font-weight:700}
+.qz-ex li small{color:var(--color-muted)}.qz-ex li.good a{color:var(--t-ok);font-weight:700}
 .qz-note{margin:0}
-.qz-explain a{color:var(--accent)}
+.qz-explain a{color: var(--accent-ink, var(--accent))}
 .qz-clock{display:flex;align-items:baseline;gap:.3rem;position:relative;margin:.2rem 0 .4rem}
-.qz-clock b{font-size:2.4rem;font-family:var(--font-tech,inherit);color:var(--accent)}
+.qz-clock b{font-size:2.4rem;font-family:var(--font-tech,inherit);color: var(--accent-ink, var(--accent))}
 .qz-fl{position:absolute;right:0;top:0;font-style:normal;font-weight:800;font-size:1.3rem;animation:qzFl .6s ease-out forwards}
-.qz-fl.good{color:#22c55e}.qz-fl.bad{color:#ef4444}
+.qz-fl.good{color:var(--t-ok)}.qz-fl.bad{color:var(--t-bad)}
 @keyframes qzFl{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-8px);opacity:.9}}
 
 /* ---- cartes Circuit */
 
-.cg-realpct b{color:var(--accent)}
-.pilot-mention{color:var(--accent);font-weight:700;text-decoration:none}
+.cg-realpct b{color: var(--accent-ink, var(--accent))}
+.pilot-mention{color: var(--accent-ink, var(--accent));font-weight:700;text-decoration:none}
 .pilot-mention:hover{text-decoration:underline}
 .evalb-layer{position:fixed;inset:0;z-index:var(--z-top);background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
 .evalb-layer[hidden]{display:none}
@@ -97,7 +97,7 @@
 
 /* ---- badges rares (diamant) */
 .badge-tile.on.diamond,.ph-badge.diamond,.sx-b.diamond,.ac-card.on.diamond{border-color:#67e8f9;background:linear-gradient(135deg,color-mix(in srgb,#67e8f9 14%,var(--bg-surface)),color-mix(in srgb,#c084fc 12%,var(--bg-surface)));box-shadow:0 0 12px color-mix(in srgb,#67e8f9 35%,transparent)}
-.badge-pill.diamond{color:#67e8f9;border-color:color-mix(in srgb,#67e8f9 60%,transparent)}
+.badge-pill.diamond{color:var(--t-dia);border-color:color-mix(in srgb,#67e8f9 60%,transparent)}
 /* ---- cadres animés (niveaux 20 et 30, saison rare) */
 .cosm-f.cf-aurora{animation:cfHue 5s linear infinite}
 .cosm-f.cf-prism{animation:cfHue 3.2s linear infinite,cosmGlow 2.4s ease-in-out infinite;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--cf),0 0 14px 4px color-mix(in srgb,var(--cf) 60%,transparent)}
@@ -127,7 +127,7 @@ button .mi,.btn .mi,a .mi{pointer-events:none}
 
 /* ===== Accueil « Garage » (js/garage-home.js) — uniquement les couleurs des thèmes ===== */
 .gh{padding-top:1.1rem;padding-bottom:.4rem}
-.gh-k{font-size:.75rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase;color:var(--accent)}
+.gh-k{font-size:.75rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase;color: var(--accent-ink, var(--accent))}
 .gh-title{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:900;letter-spacing:-.03em;margin:.15rem 0 .8rem;color:var(--color-ink)}
 .gh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
 @media(min-width:760px){.gh-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -166,7 +166,7 @@ html.ma-garage #page-home>#cod-home{width:min(var(--st-w,1360px),100% - 2rem);ma
 .bs{display:flex;gap:.5rem;overflow-x:auto;padding:.2rem 0 .6rem;margin:.2rem 0 .3rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}.bs::-webkit-scrollbar{display:none}
 .bs-chip{flex:none;display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem .35rem .35rem;border-radius: 999px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:var(--color-ink);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
 .bs-chip:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--stroke-line))}.bs-chip:active{transform:scale(.97)}
-.bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--bg-elevated));color:var(--accent);font-size:.75rem;font-weight:900;letter-spacing:.02em}
+.bs-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--bg-elevated));color: var(--accent-ink, var(--accent));font-size:.75rem;font-weight:900;letter-spacing:.02em}
 .bs-chip.on{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}.bs-chip.on .bs-ini{background:color-mix(in srgb,var(--on-accent,#fff) 22%,transparent);color:inherit}
 .car-thumb-wrap{position:relative}
 @keyframes adv-fade{to{opacity:1}}
@@ -290,7 +290,7 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 .bl-user:hover,.bl-user:focus-visible{border-color:var(--accent)}
 .bl-user img,.bl-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--bg-surface);flex:none}
 .bl-user span{display:grid;min-width:0}.bl-user b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl-user small{color:var(--color-muted)}
-.bl-clock{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.bl-clock{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;color: var(--accent-ink, var(--accent))}
 .bt-hand.dim{opacity:.55}.bt-hand .pick.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius: 12px}
 .bt-hand .pick:disabled{cursor:default}
 @media (max-width:640px){.bl-modes{grid-template-columns:1fr}@media (prefers-reduced-motion:reduce){
@@ -316,7 +316,7 @@ html.on-chat #compare-tray{display:none!important}
 .cod-notif input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* fenêtre de connexion : la raison de l'ouverture (« Connecte-toi pour… ») */
-.auth-reason { margin: .5rem 0 0; padding: .55rem .8rem; border-radius: 16px; background: var(--glow-soft); color: var(--accent); font-size: .85rem; font-weight: 600; line-height: 1.35; }
+.auth-reason { margin: .5rem 0 0; padding: .55rem .8rem; border-radius: 16px; background: var(--glow-soft); color: var(--accent-ink, var(--accent)); font-size: .85rem; font-weight: 600; line-height: 1.35; }
 
 /* Bataille entre joueurs : composition du deck */
 .dk-size{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:.2rem 0 .6rem}
