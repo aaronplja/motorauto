@@ -42,20 +42,15 @@
         ${dups.length ? `<div class="fz-grid">${dups.map((d) => { const n = ids.filter((x) => x === d.id).length; return `<button type="button" class="fz-pick${n ? " on" : ""}" data-fz-pick="${C.esc(d.id)}" data-r="${r}" aria-pressed="${n > 0}" aria-label="${C.esc(label(d.id))}">${mini(d.id)}<small class="mi-n" data-no-i18n>${C.esc(label(d.id))}</small><span class="fz-x">×${d.spare}</span>${n ? `<span class="fz-sel">${n}</span>` : ""}</button>`; }).join("")}</div>` : `<div class="empty-note"><b>${T("Aucun doublon ici")}</b><span>${T("Ouvre des packs : chaque carte en double arrive dans cet atelier.")}</span></div>`}
         <p class="pj-lead">${T("Tu gardes toujours un exemplaire de chaque carte. Les cartes Apex et Héritage ne se fusionnent pas : elles se gagnent en packs et en albums.")}</p></section></div>`;
   }
+  /** les cinq cartes se rejoignent au centre, puis la carte obtenue se dévoile comme à l'ouverture d'un pack */
   function fzOverlay(res, usedIds) {
     return new Promise((resolve) => {
-      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const ov = document.createElement("div"); ov.className = "fz-overlay"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", T("Résultat de la fusion"));
-      const RAR = MC().RAR, r = rarOf(res.got);
-      ov.innerHTML = `<div class="fz-stage"><div class="fz-ring">${usedIds.map((id, i) => `<span class="fz-fly" style="--a:${i * 72}deg">${mini(id)}</span>`).join("")}</div><i class="fz-flash"></i>
-        <div class="fz-result rar-${r}" hidden>${cardOf(res.got) ? MC().cardHtml(cardOf(res.got), { owned: true, count: 0 }) : ""}<h3>${res.isNew ? T("Nouvelle carte !") : T("Un doublon de plus…")}</h3><p>${C.esc(label(res.got))} · ${RAR[r].label}</p><button type="button" class="cta-btn fill-btn" data-fz-close>${T("Continuer")}</button></div></div>`;
-      document.body.appendChild(ov);
-      const show = () => { ov.classList.add("done"); const rs = ov.querySelector(".fz-result"); rs.hidden = false; const b = ov.querySelector("[data-fz-close]"); if (b) b.focus(); };
-      const close = () => { document.removeEventListener("keydown", esc); ov.remove(); resolve(); };
-      const esc = (e) => { if (e.key === "Escape") close(); };
-      document.addEventListener("keydown", esc);
-      ov.addEventListener("click", (e) => { if (e.target.closest("[data-fz-close]") || (e.target === ov && ov.classList.contains("done"))) close(); });
-      if (reduce) show(); else { requestAnimationFrame(() => ov.classList.add("go")); setTimeout(show, 1300); }
+      const end = () => { MC().unveil({ id: res.got, fresh: res.isNew, title: "Résultat de la fusion" }); resolve(); };
+      if (document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches) { end(); return; }
+      const ov = document.createElement("div"); ov.className = "fz-overlay"; ov.setAttribute("aria-hidden", "true");
+      ov.innerHTML = `<div class="fz-stage"><div class="fz-ring">${usedIds.map((id, i) => `<span class="fz-fly" style="--a:${Number(i) * 72}deg">${mini(id)}</span>`).join("")}</div><i class="fz-flash"></i></div>`;
+      document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("go"));
+      setTimeout(() => { end(); ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = () => ov.remove(); }, 1300);
     });
   }
   async function fzGo(r) {

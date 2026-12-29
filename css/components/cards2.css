@@ -75,7 +75,6 @@
 .flip-back { background: linear-gradient(150deg, #1f2937, #090c14 70%); border: 0; box-shadow: 0 0 0 2px var(--accent) inset; overflow: hidden; }
 .flip-back::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 8px, transparent 8px 16px); }
 .flip[data-r="rare"] { --ring: #3b82f6; } .flip[data-r="epic"] { --ring: #a855f7; } .flip[data-r="legendary"] { --ring: #f59e0b; } .flip[data-r="special"] { --ring: #f472b6; }
-.flip[data-r="rare"] .flip-back, .flip[data-r="epic"] .flip-back, .flip[data-r="legendary"] .flip-back, .flip[data-r="special"] .flip-back { box-shadow: 0 0 0 2px var(--ring) inset, 0 0 22px -4px var(--ring); }
 .flip-ring { position: absolute; inset: -6%; border-radius: 22px; pointer-events: none; opacity: 0; border: 3px solid var(--ring, transparent); }
 .flip.on .flip-ring { animation: ring .9s ease-out; }
 @keyframes ring { 0% { opacity: .95; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.35); } }

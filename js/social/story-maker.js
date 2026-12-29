@@ -26,7 +26,7 @@
     R = document.createElement("div"); R.className = "sm"; R.setAttribute("role", "dialog"); R.setAttribute("aria-modal", "true"); R.setAttribute("aria-label", T("Nouvelle story"));
     R.innerHTML = `<div class="sm-stage" tabindex="-1"></div><div class="sm-bar"></div><input type="file" data-smf="any" accept="image/*,video/*" hidden><input type="file" data-smf="layer" accept="image/*" hidden><input type="file" data-smf="cell" accept="image/*" multiple hidden><input type="file" data-smf="shot" accept="image/*" capture="environment" hidden><input type="file" data-smf="film" accept="video/*" capture="environment" hidden>`;
     document.body.appendChild(R); document.documentElement.classList.add("sty-on");
-    R.addEventListener("click", click); R.addEventListener("change", picked); gestures(q(".sm-stage")); start(); if (o && o.share) { S.share = Object.assign({ y: 46 }, o.share); edit(); } q(".sm-stage").focus({ preventScroll: true });
+    R.addEventListener("click", click); R.addEventListener("change", picked); gestures(q(".sm-stage")); start(); if (o && o.share) { S.share = Object.assign({ y: 46 }, o.share); edit(); } if (o && o.image) setImage(o.image); q(".sm-stage").focus({ preventScroll: true });
   }
   const savedAud = () => { try { return localStorage.getItem("ma_story_aud") === "fol" ? "fol" : "all"; } catch (_) { return "all"; } };
   function shut() {

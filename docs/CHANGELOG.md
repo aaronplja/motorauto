@@ -2,16 +2,33 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-29 — La photo s'ouvre en fiche, les packs mis en scène
+## 2026-12-29 — Ton année 2026, nouvelle fiche voiture et packs à déchirer
 
-- Touche une voiture : sa photo grandit et devient celle de la fiche. Au retour, elle reprend sa place dans la liste.
-- Packs : chaque rareté a sa révélation, et les plus belles annoncent leur nom avant de montrer la voiture.
-- Envoyer une carte ou une fiche dans un chat : le message et le bouton « Envoyer » restent toujours visibles.
+- « Ton année » : une bulle sur l'accueil raconte ton année 2026, jusqu'au 1er janvier. À partager en story, dans le fil ou en image.
+- La fiche voiture se lit comme un magazine : grande photo, couleur tirée de la photo, et la voiture suivante d'un glissement du doigt.
+- Packs : déchire-les au doigt. Chaque rareté a sa révélation.
+
+## Fiche voiture
+- Glisse sur la photo ou sur le titre pour passer à la voiture suivante, dans l'ordre de ta liste.
+- Histoire, palmarès, moteurs, rivales : tout se lit à la suite. Les pastilles mènent directement à une partie.
+- Touche une voiture dans une liste : sa photo grandit et devient celle de la fiche.
+
+## Accueil
+- Le fil s'actualise quand tu veux : tire la page vers le bas, ou touche la flèche à côté de « Le fil ».
+- « Tu es à jour » s'affiche après les posts parus depuis ta dernière visite.
+- Sur ordinateur, une colonne montre la voiture du jour, le pack du jour et le concours photo.
+
+## Profil
+- Ta carte de pilote est redessinée comme les cartes du jeu. Elle se partage depuis le menu de ton profil.
+- Réglages, Mon année : ton récapitulatif reste disponible toute l'année.
 
 ## Packs
+- Glisse le doigt sur le pack pour déchirer la bande du haut, ou touche-le.
+- La carte du jour, la fusion et la carte gagnée à la roue ont la même mise en scène qu'un pack.
 - Élite : la carte s'avance et s'illumine en violet.
 - Prestige, Apex et Héritage : l'écran s'assombrit, la lumière monte derrière la carte et le nom de la rareté s'écrit lettre par lettre.
 - Un deuxième toucher révèle la carte sans attendre.
+- Le dos des cartes ne montre plus aucune couleur : la rareté reste une surprise jusqu'au toucher.
 
 ## Sur ordinateur
 - Catalogue : les dernières voitures que tu as vues.
@@ -20,6 +37,7 @@
 - Une fiche s'ouvre directement en haut.
 
 ## Chat
+- Choisis le fond de tes conversations : sept motifs ou ta propre photo, avec le bouton palette.
 - La fenêtre d'envoi est la même pour les cartes, les fiches, les posts et les packs, avec tes conversations en premier et jusqu'à 10 destinataires.
 - Quand le clavier s'ouvre, la fenêtre se place au-dessus.
 

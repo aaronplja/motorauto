@@ -28,7 +28,8 @@
 .tcg-flips .flip-back.pkback { background: none; box-shadow: none; border-radius: 0; overflow: visible; display: block; padding: 0; }
 .tcg-flips .flip-back.pkback::before, .tcg-flips .flip-back.pkback::after { content: none; }
 .tcg-flips .flip-back.pkback .pkw { position: absolute; inset: 0; }
-.tcg-flips .flip[data-r="rare"] .pkback .pkw, .tcg-flips .flip[data-r="epic"] .pkback .pkw, .tcg-flips .flip[data-r="legendary"] .pkback .pkw, .tcg-flips .flip[data-r="special"] .pkback .pkw, .tcg-flips .flip[data-r="shiny"] .pkback .pkw, .tcg-flips .flip[data-r="mythic"] .pkback .pkw { filter: drop-shadow(0 0 10px var(--ring, transparent)) drop-shadow(0 12px 16px rgba(0, 0, 0, .55)); }
+/* dos de carte : la même ombre pour toutes, aucune couleur ne trahit la rareté avant la révélation */
+.tcg-flips .pkback .pkw { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .55)); }
 
 /* fond de la page d'ouverture : le décor du pack, flou et sombre */
 .tcg-overlay.pk-themed { background: #05060c; }
@@ -52,3 +53,12 @@
 @keyframes pkStackIn { from { opacity: 0; transform: translateY(60px) scale(.7) rotate(-8deg); } }
 @media (prefers-reduced-motion: reduce) { .tcg-flips.stack .flip, .tcg-flips.stack.enter .flip { transition: none; animation: none; } }
 .tcg-flips .flip-back.pkback > :not(.pkw) { display: none; }
+/* pack qui se déchire au doigt (js/game/pack-tear.js) : la bande du haut, la lumière dans la fente, et l'invitation à glisser */
+.pkt { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; } .pkt.held { cursor: grabbing; } .pkt.arrive .pkt-flap .pkw { animation: none; }
+.pkt-flap { position: absolute; inset: 0; z-index: 3; visibility: hidden; pointer-events: none; will-change: transform; } .pkt-flap .pkw { filter: none; }
+.pkt-glow { position: absolute; left: calc(var(--a, 0%) - 2%); top: 13.5%; z-index: 2; width: calc(var(--w, 0%) + 4%); height: 26%; margin-top: -13%; visibility: hidden; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, #fff, color-mix(in srgb, var(--wk, #fff) 70%, #fff) 34%, transparent); transform: scaleY(var(--h, .4)); }
+.pkt-glow.burst { animation: pktBurst .62s cubic-bezier(.2, .7, .3, 1) both; } @keyframes pktBurst { 0% { transform: scaleY(1.2); opacity: 1; } 45% { transform: scale(1.5, 4.6); opacity: .95; } 100% { transform: scale(2.1, 6); opacity: 0; } }
+.pkt-hint { position: absolute; left: 0; right: 0; top: 13.5%; z-index: 4; height: 3px; margin-top: -1.5px; pointer-events: none; border-radius: 9px; background: linear-gradient(90deg, transparent, #fff 40%, #fff 60%, transparent) 0 0 / 38% 100% no-repeat, repeating-linear-gradient(90deg, rgba(255, 255, 255, .75) 0 6px, transparent 6px 12px); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); animation: pktHint 1.9s ease-in-out .7s infinite; } .pkt:is(.held, .opened) .pkt-hint { opacity: 0; animation: none; } @keyframes pktHint { from { background-position: -70% 0, 0 0; } 70%, to { background-position: 180% 0, 0 0; } }
+.pkt.opened .pkwave { display: none; } @media (prefers-reduced-motion: reduce) { .pkt-hint { animation: none; } }
+.pk3-solo .tcg-flips.stack .flip-back .pkw { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .55)); }
+html .pkt:is(.held, .opened) { outline: 0 !important; box-shadow: none !important; } .pk3:has(> .pkt.opened) > .tcg-hint { opacity: 0; transition: opacity .2s; }

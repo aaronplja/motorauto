@@ -31,7 +31,7 @@
 @keyframes cineFlash { 0% { opacity: 0; transform: scale(.7); } 16% { opacity: .95; } 100% { opacity: 0; transform: scale(1.7); } }
 @keyframes cineDust { 0% { opacity: 0; transform: translateY(calc(var(--cb) * .8)); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(calc(var(--cb) * -1.15)); } }
 /* la carte s'avance pendant que la lumière monte, sans trembler */
-.tcg-flips .flip.pend { animation: cineLift var(--pw, .7s) cubic-bezier(.45, 0, .4, 1) both; z-index: 3; } @keyframes cineLift { to { transform: scale(1.07); } }
+.tcg-flips .flip.pend { animation: cineLift var(--pw, .7s) cubic-bezier(.45, 0, .4, 1) both; } .tcg-flips .flip.pend, .tcg-flips.stack .flip.pend, .tcg-flips.stack .flip.on.act { z-index: 12; } @keyframes cineLift { to { transform: scale(1.07); } }
 .tcg-flips .flip.pend .flip-halo { --gl: var(--rc); animation: haloUp var(--pw, .7s) ease-in both; } @keyframes haloUp { from { opacity: 0; } to { opacity: 1; } }
 /* le nom de la rareté se lève lettre par lettre à la place du titre */
 .pk-name { position: fixed; left: 0; right: 0; top: var(--ny); z-index: 30; display: grid; justify-items: center; gap: .3rem; padding: 0 3.4rem; pointer-events: none; text-align: center; transition: opacity .36s ease; }

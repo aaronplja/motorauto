@@ -325,7 +325,7 @@
           go.dataset.done = "1"; go.disabled = false; const card = pr.k === "card" && pr.cardId && cardObj(pr.cardId);
           const cos = pr.cosm && window.MACosm ? { k: pr.cosm[0] === "f" ? "frame" : "title", id: pr.cosm.slice(2) } : null;
           if (cos && cos.k === "frame") { const i = o.querySelector(".wh-won > i"), im = document.createElement("img"); im.className = "wh-av " + G.frameCls(cos.id); im.setAttribute("style", G.frameVars(cos.id)); im.alt = ""; im.dataset.fallback = "avatar"; im.src = C.safeUrl((C.profile && C.profile.avatar) || "") || window.MA.FALLBACK_AVATAR || ""; i.replaceWith(im); }
-          go.textContent = card ? "Voir la carte" : cos ? tt("L'équiper") : "Super !"; go.onclick = () => { closeOverlay(); if (card) setTimeout(() => showDetail(pr.cardId), 200); if (cos) window.MACosm.equip(C.user.uid, { [cos.k]: cos.id }).then(() => C.toast(tt(cos.k === "frame" ? "Cadre équipé." : "Titre équipé."), "ok"), (er) => C.toast(er.message, "err")); };
+          go.textContent = card ? tt("Découvrir la carte") : cos ? tt("L'équiper") : "Super !"; go.onclick = () => { closeOverlay(); if (card) setTimeout(() => unveil({ id: pr.cardId, fresh: countOf(pr.cardId) === 1, title: "Roue du jour" }), 200); if (cos) window.MACosm.equip(C.user.uid, { [cos.k]: cos.id }).then(() => C.toast(tt(cos.k === "frame" ? "Cadre équipé." : "Titre équipé."), "ok"), (er) => C.toast(er.message, "err")); };
           if (cos) go.insertAdjacentHTML("afterend", `<button type="button" class="cta-btn btn-ghost" data-close>${tt("Plus tard")}</button>`);
           render();
         });
@@ -474,32 +474,34 @@
   const packEndPaint = () => document.querySelectorAll("[data-set-packend]").forEach((b) => { const on = b.dataset.setPackend === packEnd(); b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-set-packend]"); if (!b) return; store.set("ma_pack_end", b.dataset.setPackend); packEndPaint(); if (window.MA.toast) window.MA.toast(tt(packEnd() === "row" ? "Fin des packs : cartes côte à côte." : "Fin des packs : cartes en éventail."), "ok"); });
   document.addEventListener("DOMContentLoaded", packEndPaint); packEndPaint();
-  function showPack(results, dust, kind, bonus, shopId) {
+  /** une seule carte (carte du jour, fusion, roue) : même mise en scène qu'un pack, sans sachet à ouvrir
+   *  o : { id, fresh, dust (cristaux du doublon), title } */
+  function unveil(o) { const car = cardObj(o.id); if (!car) return false; showPack([{ car, fresh: !!o.fresh }], Number(o.dust) || 0, "solo", 0, "", o); return true; }
+  function showPack(results, dust, kind, bonus, shopId, solo) {
     const theme = shopId && shopId !== "world" ? packTheme(shopId) : null;
     results.forEach((r) => { const u = r.image || (r.car && r.car.image); if (u && C.safeUrl(u)) { const im = new Image(); im.decoding = "async"; im.src = C.safeUrl(u); if (im.decode) im.decode().catch(() => {}); } });
     const pa = PA(), pkId = pa ? pa.idFor(shopId || "", kind) : "";
     // dernier pack ouvert : proposé tel quel dans l'écran « Nouveau post »
-    try { localStorage.setItem("ma_last_pack", JSON.stringify({ uid: C.user.uid, at: Date.now(), cards: results.map((r) => r.car.id).slice(0, 12), label: theme ? "Pack " + theme.label : shopId && G.PACKS[shopId] && G.PACKS[shopId].label ? "Pack " + G.PACKS[shopId].label.replace(/^Pack /, "") : kind === "bonus" ? "Pack bonus" : "Pack du jour" })); } catch (_) { /* ignoré */ }
+    if (!solo) try { localStorage.setItem("ma_last_pack", JSON.stringify({ uid: C.user.uid, at: Date.now(), cards: results.map((r) => r.car.id).slice(0, 12), label: theme ? "Pack " + theme.label : shopId && G.PACKS[shopId] && G.PACKS[shopId].label ? "Pack " + G.PACKS[shopId].label.replace(/^Pack /, "") : kind === "bonus" ? "Pack bonus" : "Pack du jour" })); } catch (_) { /* ignoré */ }
     const rank = (r) => (r === "special" ? ORDER.length + 2 : ORDER.length - ORDER.indexOf(r));
     const best = results.reduce((b, r) => (rank(rarityOf(r.car)) > rank(rarityOf(b.car)) ? r : b), results[0]);
-    const html0 = `<div class="pk3" id="pk3"><h2>${theme ? C.esc("Pack " + theme.label) : "Ton pack"}</h2><button type="button" class="pk3-pack ${C.esc(kind || "daily")}${pa ? " pkx-btn arrive" : theme ? " country" : ""}" id="pk3-open" ${pa ? `style="--wk:${pa.color(pkId)}"` : theme ? `style="${theme.style}"` : ""} aria-label="Ouvrir le pack">${pa ? pa.face(pkId) + `<i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i>` : theme ? packInner(shopId) : `<b>MOTOR<span>AUTO</span></b>`}</button><p class="tcg-hint">Touche le pack pour l'ouvrir</p></div>`;
+    const html0 = `<div class="pk3" id="pk3"><h2>${theme ? C.esc("Pack " + theme.label) : "Ton pack"}</h2><button type="button" class="pk3-pack ${C.esc(kind || "daily")}${pa ? " pkx-btn arrive" : theme ? " country" : ""}" id="pk3-open" ${pa ? `style="--wk:${pa.color(pkId)}"` : theme ? `style="${theme.style}"` : ""} aria-label="Ouvrir le pack">${pa ? pa.face(pkId) + `<i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i><i class="pkwave" aria-hidden="true"></i>` : theme ? packInner(shopId) : `<b>MOTOR<span>AUTO</span></b>`}</button><p class="tcg-hint">${tt(pa ? "Déchire le haut du pack avec le doigt, ou touche-le" : "Touche le pack pour l'ouvrir")}</p></div>`;
     // l'écran « Préparation du pack… » est réutilisé : on ne remplace que le pack, sans fermer ni rouvrir l'écran (plus de flash)
     const keep = overlay && overlay.dataset.kind === "pack" && overlay.querySelector("#pk3.pk3-loading");
-    let o; if (keep) { keep.outerHTML = html0; o = overlay; } else o = mountOverlay("pack", "Ouverture de pack", html0);
+    let o; if (solo) o = mountOverlay("pack", solo.title || "Carte", `<div class="pk3 pk3-solo" id="pk3"></div>`); else if (keep) { keep.outerHTML = html0; o = overlay; } else o = mountOverlay("pack", "Ouverture de pack", html0);
     if (pa) { o.classList.add("pk-themed"); if (!o.querySelector(".pkbg")) o.insertAdjacentHTML("afterbegin", `<div class="pkbg" aria-hidden="true">${pa.bg(pkId)}</div>`); }
-    const openBtn = o.querySelector("#pk3-open"); openBtn.focus();
-    let started = false;
-    openBtn.addEventListener("click", () => {
-      if (started) return; started = true; buzz(20);
-      openBtn.classList.add("shake");
-      setTimeout(() => { openBtn.classList.remove("shake"); openBtn.classList.add("gone"); }, 560);
-      setTimeout(stage, 980);
-    });
+    const openBtn = o.querySelector("#pk3-open");
+    if (solo) stage();
+    else {
+      openBtn.focus(); let started = false;
+      const plain = () => { if (started) return; started = true; buzz(20); openBtn.classList.add("shake"); setTimeout(() => { openBtn.classList.remove("shake"); openBtn.classList.add("gone"); }, 560); setTimeout(stage, 980); };
+      if (window.MAPackTear && pa) window.MAPackTear(openBtn, { buzz, done: stage }); else openBtn.addEventListener("click", plain);
+    }
     function stage() {
       const box = o.querySelector("#pk3"); if (!box || overlay !== o) return;
-      box.innerHTML = `<h2>Ton pack</h2><p class="tcg-hint" id="tcg-hint">${pa ? "Touche la carte pour la révéler" : "Touche chaque carte pour la révéler"}</p>
-        <div class="tcg-flips${pa ? " stack enter" : ""}" id="tcg-stack">${results.map((r, i) => `<div class="flip${pa ? "" : " deal"}" style="--i:${i}${flipCol(r.car)}" data-i="${i}" data-r="${rarityOf(r.car)}" role="button" tabindex="0" aria-label="Révéler la carte ${i + 1}"><i class="flip-halo" aria-hidden="true"></i><div class="flip-in"><div class="flip-face flip-back${pa ? " pkback" : ""}">${pa ? pa.face(pkId, { back: true }) : ""}<span class="fb-frame" aria-hidden="true"></span><svg class="fb-mark" viewBox="180 280 660 466" aria-hidden="true"><polygon points="415,288 544,288 320,736 192,736"/><polygon points="703,288 832,288 608,736 480,736"/></svg><b>MOTOR<span>AUTO</span></b><small>Révéler</small><i class="fb-shine" aria-hidden="true"></i></div><div class="flip-face flip-front">${cardHtml(r.car, r.newPic ? { image: r.image } : null)}<span class="tcg-tag ${r.fresh || r.newPic ? "new" : "dup"}">${r.fresh ? "NOUVELLE" : r.newPic ? "NOUVELLE IMAGE " + r.picN + "/" + r.picTotal + (r.reward ? " · +" + r.reward : "") : "DOUBLON +" + RAR[rarityOf(r.car)].dust}</span></div></div><i class="flip-ring" aria-hidden="true"></i></div>`).join("")}</div>
-        <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" id="tcg-all">Tout révéler</button></div>
+      box.innerHTML = `<h2>${solo ? C.esc(tt(solo.title || "Ta carte")) : "Ton pack"}</h2><p class="tcg-hint" id="tcg-hint">${pa ? "Touche la carte pour la révéler" : "Touche chaque carte pour la révéler"}</p>
+        <div class="tcg-flips${pa ? " stack enter" : ""}" id="tcg-stack">${results.map((r, i) => `<div class="flip${pa ? "" : " deal"}" style="--i:${i}${flipCol(r.car)}" data-i="${i}" data-r="${rarityOf(r.car)}" role="button" tabindex="0" aria-label="Révéler la carte ${i + 1}"><i class="flip-halo" aria-hidden="true"></i><div class="flip-in"><div class="flip-face flip-back${pa ? " pkback" : ""}">${pa ? pa.face(pkId, { back: true }) : ""}<span class="fb-frame" aria-hidden="true"></span><svg class="fb-mark" viewBox="180 280 660 466" aria-hidden="true"><polygon points="415,288 544,288 320,736 192,736"/><polygon points="703,288 832,288 608,736 480,736"/></svg><b>MOTOR<span>AUTO</span></b><small>Révéler</small><i class="fb-shine" aria-hidden="true"></i></div><div class="flip-face flip-front">${cardHtml(r.car, r.newPic ? { image: r.image } : null)}<span class="tcg-tag ${r.fresh || r.newPic ? "new" : "dup"}">${r.fresh ? "NOUVELLE" : r.newPic ? "NOUVELLE IMAGE " + r.picN + "/" + r.picTotal + (r.reward ? " · +" + r.reward : "") : solo ? (dust ? "DOUBLON +" + Number(dust) : "DOUBLON") : "DOUBLON +" + RAR[rarityOf(r.car)].dust}</span></div></div><i class="flip-ring" aria-hidden="true"></i></div>`).join("")}</div>
+        <div class="tcg-actions"${solo ? " hidden" : ""}><button type="button" class="cta-btn btn-ghost" id="tcg-all">Tout révéler</button></div>
         <div class="pk3-sum" id="tcg-sum" hidden></div>
         <div class="pk-end-b" id="tcg-end" hidden></div>`;
       let shown = 0;
@@ -550,9 +552,9 @@
         const box = stackEl.getBoundingClientRect(); o.classList.add("pk-end");
         const news = results.filter((r) => r.fresh).length, pics = results.filter((r) => r.newPic).length, dups = results.length - news - pics, gem = window.MA.dustIcon(15), end = o.querySelector("#tcg-end"), sum = o.querySelector("#tcg-sum");
         sum.innerHTML = `<span><b>${news}</b> ${tt(news > 1 ? "nouvelles" : "nouvelle")}</span>${pics ? `<span><b>${pics}</b> ${tt(pics > 1 ? "nouvelles images" : "nouvelle image")}</span>` : ""}${dups ? `<span><b>${dups}</b> ${tt(dups > 1 ? "doublons" : "doublon")}</span>` : ""}${bonus + dust ? `<span><b>+${(bonus || 0) + (dust || 0)}</b> ${gem}</span>` : ""}`;
-        const again = kind === "shop" ? "" : doc && (doc.lastPack !== day() ? "daily" : doc.bonus > 0 ? "bonus" : ""), rebuy = kind === "shop" && doc && shopId && G.PACKS[shopId] && doc.dust >= G.PACKS[shopId].cost ? shopId : "";
+        const again = solo || kind === "shop" ? "" : doc && (doc.lastPack !== day() ? "daily" : doc.bonus > 0 ? "bonus" : ""), rebuy = kind === "shop" && doc && shopId && G.PACKS[shopId] && doc.dust >= G.PACKS[shopId].cost ? shopId : "";
         end.innerHTML = `${again || rebuy ? `<button type="button" class="cta-btn fill-btn" id="tcg-again">${again ? tt("Ouvrir un autre pack") : `${tt("Racheter ce pack")} · ${G.PACKS[rebuy].cost} ${gem}`}</button>` : ""}<button type="button" class="cta-btn ${again || rebuy ? "btn-ghost" : "fill-btn"}" id="tcg-done">${tt("Terminer")}</button>
-          ${window.MAComposer ? `<div class="pk-sh"><button type="button" class="fx-chip" id="tcg-feed">${tt("Dans le fil")}</button><button type="button" class="fx-chip" id="tcg-story">${tt("Dans ma story")}</button>${window.MAShareSheet ? `<button type="button" class="fx-chip" id="tcg-chat">${tt("Dans un chat")}</button>` : ""}</div>` : ""}`;
+          ${solo ? `<button type="button" class="cta-btn btn-ghost" id="tcg-see">${tt("Voir la carte")}</button>` : window.MAComposer ? `<div class="pk-sh"><button type="button" class="fx-chip" id="tcg-feed">${tt("Dans le fil")}</button><button type="button" class="fx-chip" id="tcg-story">${tt("Dans ma story")}</button>${window.MAShareSheet ? `<button type="button" class="fx-chip" id="tcg-chat">${tt("Dans un chat")}</button>` : ""}</div>` : ""}`;
         sum.hidden = false; end.hidden = false; o.querySelector("#tcg-all").parentNode.hidden = true;
         o.querySelector("#pk3 > h2").textContent = rank(rarityOf(best.car)) > 1 ? (best.car.brand + " " + String(best.car.model).replace(best.car.brand + " ", "")).replace(/\s*\(.*$/, "") : tt("Tes cartes");
         o.querySelector("#tcg-hint").textContent = rank(rarityOf(best.car)) > 1 ? `${tt("Meilleure carte")} · ${tt(RAR[rarityOf(best.car)].label)}` : packEnd() === "row" ? "" : tt("Touche une carte pour la voir de près.");
@@ -560,7 +562,9 @@
         on("#tcg-done", closeOverlay); on("#tcg-again", () => later(() => (again ? openPack(again) : openPack("shop", rebuy)))); on("#tcg-feed", () => later(() => window.MAComposer.open({ type: "pack" })));
         on("#tcg-chat", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à envoyer */ } if (p && p.cards) later(() => window.MAShareSheet.open({ kind: "pack", id: window.MAPosts.newId(), name: C.pilotName(), text: p.label || "Pack", cards: p.cards, share: window.MAStoryShare.of.pack(p.cards, p.label) })); });
         on("#tcg-story", () => { let p = null; try { p = JSON.parse(localStorage.getItem("ma_last_pack") || "null"); } catch (_) { /* rien à partager */ } if (p && p.cards) later(() => window.MAStoryShare.start(window.MAStoryShare.of.pack(p.cards, p.label))); });
-        fan(box); o.querySelector("#tcg-done").focus({ preventScroll: true });
+        if (solo) { sum.innerHTML = `<span>${results[0].fresh ? tt("Nouvelle dans ta collection !") : dust ? `${tt("Doublon")} <b>+${Number(dust)}</b> ${gem}` : tt("Un doublon de plus…")}</span>`; o.querySelector("#tcg-hint").textContent = tt(RAR[rarityOf(best.car)].label); o.querySelector("#pk3 > h2").textContent = (best.car.brand + " " + String(best.car.model).replace(best.car.brand + " ", "")).replace(/\s*\(.*$/, ""); on("#tcg-see", () => later(() => showDetail(best.car.id))); }
+        else fan(box);
+        o.querySelector("#tcg-done").focus({ preventScroll: true });
       };
       // cartes empilées (packs illustrés) : on révèle la carte du dessus, puis un toucher la fait passer à la suivante ; elles s'ouvrent en éventail à la fin
       const flips = [...o.querySelectorAll(".flip")], stackEl = o.querySelector("#tcg-stack");
@@ -1316,7 +1320,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { unveil, redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

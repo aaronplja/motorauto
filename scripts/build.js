@@ -54,7 +54,7 @@ const LAZY = {
   marques: ["js/marques/mag-1.js", "js/marques/mag-2.js"],
   story: ["js/social/story-maker.js"],
   map: ["js/vendor/leaflet.js", "js/social/outing-map.js"],
-  chat: ["store", "view", "list", "room", "write", "main"].map((n) => "js/chat/tk-" + n + ".js")
+  chat: ["store", "view", "list", "room", "write", "bg", "main"].map((n) => "js/chat/tk-" + n + ".js")
 };
 const lazyOf = new Map(); Object.keys(LAZY).forEach((k) => LAZY[k].forEach((f) => lazyOf.set(f, k)));
 const mainFiles = jsFiles.filter((f) => !lazyOf.has(f));

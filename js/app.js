@@ -445,26 +445,27 @@
     const act = (ic, l, attr, on) => `<button type="button" class="fv-act${on ? " on" : ""}" ${attr}><i>${fvIcon(ic)}</i><span>${l}</span></button>`;
     const row = (l, attr) => `<button type="button" class="fv-more-b" ${attr} data-id="${esc(car.id)}">${l}</button>`;
     const chips = [car.category].concat(carGenres(car).map((k) => GENRE_NAMES[k])).filter(Boolean).map((c) => `<span class="fv-chip">${esc(c)}</span>`).join("") + (window.MATrack && car.drives.length ? window.MATrack.driveChips(car) : "");
-    $("vehicle-detail-content").innerHTML = `<div class="fv">
+    $("vehicle-detail-content").innerHTML = `<div class="fv fv-m">
       <section class="fv-hero">
-        <div class="fv-photo${many ? " multi" : ""}">${slidesHtml(car, false)}</div>
+        <div class="fv-cover"><div class="fv-photo${many ? " multi" : ""}">${slidesHtml(car, false)}</div></div>
+        <button type="button" class="fv-sh" data-sheet-share data-id="${esc(car.id)}" aria-label="Partager" title="Partager">${fvIcon("share")}</button>
         ${car.imageCredit ? `<p class="img-credit">${esc(car.imageCredit)}</p>` : ""}
         <header class="fv-head">
           <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" data-brand="${esc(car.brand)}" title="Toutes les ${esc(car.brand)} du catalogue"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i>${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
           <h2 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h2>
+          <div class="fv-nums" aria-label="Chiffres clés">
+            ${num(s.power, "ch", "puissance maxi", fvLog(s.power))}${num(s.speed, "km/h", "vitesse maxi", pct(s.speed, SCALE.speed))}${num(s.zero, "s", "0 à 100 km/h", s.zero ? pct(Math.max(0.5, 16 - s.zero), 14) : 0)}
+          </div>
+          <div class="fv-nx" data-fv-nx></div>
           ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
           <div class="fv-chips">${chips}</div>
         <div class="fv-acts">
           ${act("star", fvFav(fav), `id="sheet-fav-btn" data-action="sheet-fav" data-id="${esc(car.id)}" aria-pressed="${fav}"`, fav)}
           ${act("cmp", fvCmp(inCmp), `id="sheet-compare-btn" data-action="toggle-compare" data-id="${esc(car.id)}" aria-pressed="${inCmp}"`, inCmp)}
-          ${act("share", "Partager", `data-sheet-share data-id="${esc(car.id)}"`)}
           ${act("bell", "Suivre", `data-follow="car" data-val="${esc(car.id)}" aria-pressed="false"`)}
         </div></header>
       </section>
       <section class="fv-data">
-        <div class="fv-nums" aria-label="Chiffres clés">
-          ${num(s.power, "ch", "puissance maxi", fvLog(s.power))}${num(s.speed, "km/h", "vitesse maxi", pct(s.speed, SCALE.speed))}${num(s.zero, "s", "0 à 100 km/h", s.zero ? pct(Math.max(0.5, 16 - s.zero), 14) : 0)}
-        </div>
         ${specsHtml(car, engs.length)}
         ${car.approx ? `<p class="fv-approx">Chiffres de référence arrondis (indicatifs) : ils varient selon l'année, le marché et le règlement.</p>` : ""}
         ${window.MACards && window.MACards.sheetBadge ? window.MACards.sheetBadge(car) : ""}
@@ -2773,7 +2774,7 @@
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },
       get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady,
       toast: (m, k) => MA.toast(m, k), openProfile: openPublicProfile, requireLogin, avatarImg, pilotName,
-      openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog()
+      openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
     }),
     reloadCommunity: () => { communityCache.at = 0; if (Router.is("community", { tab: "voitures" })) loadCommunity(); },
     getCommunityCars: () => communityCache.list,

@@ -14,7 +14,7 @@
 
   function mount(el) {
     R.el = el;
-    el.innerHTML = `<header class="tk-head"><button type="button" class="tk-round tk-back" data-tk="back" aria-label="${T("Retour")}">${K.ic.back}</button><button type="button" class="tk-who" data-tk="who"><span class="tk-pic"></span><span class="tk-rt"><b data-no-i18n></b><small></small></span></button><button type="button" class="tk-round" data-tk="find" aria-label="${T("Rechercher dans la conversation")}">${K.ic.search}</button></header>
+    el.innerHTML = `<header class="tk-head"><button type="button" class="tk-round tk-back" data-tk="back" aria-label="${T("Retour")}">${K.ic.back}</button><button type="button" class="tk-who" data-tk="who"><span class="tk-pic"></span><span class="tk-rt"><b data-no-i18n></b><small></small></span></button><button type="button" class="tk-round" data-tk="bg" aria-label="${T("Changer le fond")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.400 0 2-.9 2-1.900 0-1.500-1-1.700-1-2.900 0-1 .8-1.700 1.900-1.700H17a3.500 3.500 0 0 0 3.500-3.500c0-3.900-3.800-7-8.500-7z"/><circle cx="7.800" cy="11.500" r=".9" fill="currentColor"/><circle cx="11" cy="7.800" r=".9" fill="currentColor"/><circle cx="15.500" cy="8.800" r=".9" fill="currentColor"/></svg></button><button type="button" class="tk-round" data-tk="find" aria-label="${T("Rechercher dans la conversation")}">${K.ic.search}</button></header>
       <div class="tk-top"></div><div class="tk-stage"><button type="button" class="tk-jump" data-tk="down" aria-label="${T("Aller au dernier message")}" hidden>${K.ic.down}<span></span></button></div><footer class="tk-foot"></footer>`;
     stage = q(".tk-stage"); head = q(".tk-head"); top = q(".tk-top"); jumpBtn = q(".tk-jump"); K.write.mount(q(".tk-foot"));
     K.when("room", (r) => draw(r)); K.when("seen", (r) => draw(r)); K.when("people", () => { header(); draw(R.room); }); K.when("lists", header);
@@ -42,7 +42,7 @@
 
   // ------------------------------------------------------------------ en-tête
   function header() {
-    const r = R.room; if (!r) return; const c = r.c, dm = c.type === "private", who = q(".tk-who"), pic = who.querySelector(".tk-pic"), small = who.querySelector("small"), name = K.name(c);
+    const r = R.room; if (!r) return; if (K.bg) K.bg.paint(R.el, r.key); const c = r.c, dm = c.type === "private", who = q(".tk-who"), pic = who.querySelector(".tk-pic"), small = who.querySelector("small"), name = K.name(c);
     const h = dm ? `<img class="tk-av" src="${esc(K.avatar(c.id))}" alt="" data-fallback="avatar" data-uid="${esc(c.id)}">` : K.art[c.type]; if (pic.__h !== h) { pic.__h = h; pic.innerHTML = h; } pic.classList.toggle("art", !dm);
     who.querySelector("b").textContent = name; who.disabled = !(dm || c.type === "club"); who.setAttribute("aria-label", dm ? name + " : " + T("voir le profil") : name);
     const k = c.type === "club" ? K.club(c.id) : null, sub = dm ? T("Message privé") : c.type === "global" ? T("Tous les pilotes") : c.type === "club" ? T("Réservé au club") + (k && k.viceName ? " · " + k.viceName : "") : T("Canal thématique");

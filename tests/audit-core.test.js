@@ -129,7 +129,7 @@ ok("chat : partie du site (plus de page dans la page), chargé à la demande, an
   const ix = read("index.src.html"), rt = read("js/router.js"), h = read("chat.html"), bd = read("scripts/build.js"), m = read("js/chat/tk-main.js"), c = read("css/pages/talk.css");
   assert(/name: "chat", re:/.test(rt) && /chat: "page-chat"/.test(rt) && /id="page-chat"/.test(ix) && /data-nav="chat"/.test(ix) && !/href="chat\.html"/.test(ix), "route #/chat");
   assert(!/<iframe/.test(read("pages/chat.html")) && !/createElement\("iframe"\)/.test(read("js/chat/chat-boot.js") + m), "aucun cadre intégré");
-  assert(/chat: \["store", "view", "list", "room", "write", "main"\]/.test(bd) && /js\/chat\/chat-boot\.js/.test(ix), "chargement à la demande");
+  assert(/chat: \["store", "view", "list", "room", "write", "bg", "main"\]/.test(bd) && /js\/chat\/chat-boot\.js/.test(ix), "chargement à la demande");
   assert(/location\.replace\("index\.html#\/chat"/.test(h) && !/<script defer/.test(h), "chat.html ne fait que rediriger");
   assert(/flex-direction: column-reverse/.test(c) && /@media \(min-width: 1000px\)/.test(c) && /visualViewport/.test(m), "fil ancré en bas, deux colonnes sur ordinateur, clavier du téléphone");
   assert(/id="chat-input-message"/.test(read("js/chat/tk-write.js")) && /\.tk-txt/.test(read("js/chat/mentions.js")) && /\.tk-txt/.test(read("js/chat/pilot-mentions.js")), "mentions de voitures et de pilotes");

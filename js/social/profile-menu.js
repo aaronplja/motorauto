@@ -17,6 +17,7 @@
     img: IC("picture"),
     medal: IC("medal"),
     bar: IC("chart"),
+    card: IC("cards"),
     swap: IC("refresh"),
     ban: IC("ban"),
     shield: IC("shield"),
@@ -27,7 +28,7 @@
   function items() {
     const ok = (el) => (el && !el.hidden ? el : null), txt = (el) => (el ? el.textContent.trim() : "");
     const st = $("pub-carac-btn");
-    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Caractéristiques")]];
+    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Caractéristiques")], ["card", { click: () => window.MAPilotCard && window.MAPilotCard.open() }, T("Partager ma carte de pilote")]];
     const bl = ok($("pub-block-btn")), ad = ok($("pub-admin-btn")), mu = ok($("pub-mute-btn"));
     return [["bar", st, T("Caractéristiques")], ["swap", document.querySelector("#pub-challenge [data-trade-with]"), T("Proposer un échange")], ["ban", bl, txt(bl), 1], ["mute", mu, txt(mu), 1], ["shield", ad, txt(ad)]].filter((x) => x[1]);
   }

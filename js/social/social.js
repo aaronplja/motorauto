@@ -352,7 +352,7 @@
         if (sl) sl.scrollTo({ left: Number(b.dataset.gal) * sl.clientWidth, behavior: "smooth" });
         strip.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
       });
-      hero.insertAdjacentElement("afterend", strip);
+      (hero.closest(".fv-cover") || hero).insertAdjacentElement("afterend", strip);
       const sl = hero.querySelector("[data-slides]");
       if (sl) sl.addEventListener("scroll", () => {
         const i = Math.round(sl.scrollLeft / sl.clientWidth);

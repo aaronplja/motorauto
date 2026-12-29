@@ -147,12 +147,29 @@
   }
   // deux vues : en longueur (un post sous l'autre) ou en grille ; le choix est gardé sur l'appareil
   const view = () => { try { return localStorage.getItem(VIEW) === "grid" ? "grid" : "list"; } catch (_) { return "list"; } };
-  function foot() { const b = $("posts-end"); if (b) { b.hidden = feed.end || !feed.ids.length; b.disabled = feed.busy; } const bar = $("feed-bar"); if (bar) { bar.hidden = !feed.ids.length; const v = view(); bar.querySelectorAll("[data-fv]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.fv === v))); } }
+  function foot() { const b = $("posts-end"); if (b) { b.hidden = feed.end || !feed.ids.length; b.disabled = feed.busy; } const z = $("posts-all"); if (z) z.hidden = !feed.end || feed.ids.length < 4; const bar = $("feed-bar"); if (bar) { bar.hidden = !feed.ids.length; const v = view(); bar.querySelectorAll("[data-fv]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.fv === v))); } }
   /** add : seulement les nouveaux posts (vue en longueur) ; sinon tout le fil est redessiné */
+  /** « Tu es à jour » : posé juste après les posts parus depuis la dernière visite ; tout en haut s'il n'y a rien de nouveau */
+  const SEENP = "ma_feed_seen"; let seenAt = null, marked = false;
+  const upto = (n) => `<div class="po-upto" role="status"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span><b>${T("Tu es à jour")}</b><small>${n ? (n > 1 ? nf(n) + " " + T("nouveaux posts depuis ta dernière visite.") : T("1 nouveau post depuis ta dernière visite.")) : T("Rien de nouveau depuis ta dernière visite.")}</small></span></div>`;
+  function markSeen(all, box, from) {
+    const top = all.length ? Math.max(...all.slice(0, 5).map((p) => tsMs(p.createdAt))) : 0, key = SEENP + "_" + me();
+    if (seenAt === null) { try { seenAt = Number(localStorage.getItem(key)) || 0; } catch (_) { seenAt = 0; } }
+    if (top) try { localStorage.setItem(key, String(Math.max(top, seenAt))); } catch (_) { /* pas de mémoire : pas de repère */ }
+    if (!seenAt || marked) return; const i = all.findIndex((p) => p.uid !== me() && tsMs(p.createdAt) <= seenAt || p.uid === me() && tsMs(p.createdAt) <= seenAt); if (i < 0 || i >= all.length) return;
+    const el = box.querySelector(`[data-post="${all[i].id}"], [data-po-tile="${all[i].id}"]`); if (!el || (i && view() === "grid")) return; marked = true; el.insertAdjacentHTML("beforebegin", upto(i));
+  }
+  /** actualiser à la demande : bouton du fil, ou tirer la page vers le bas sur téléphone */
+  async function refreshHome() {
+    const b = $("feed-refresh"); if (!C.user || feed.busy) return; if (b) b.classList.add("spin"); const before = new Set(feed.ids); try { seenAt = Number(localStorage.getItem(SEENP + "_" + me())) || seenAt; } catch (_) { /* ignoré */ }
+    document.dispatchEvent(new CustomEvent("ma:home-refresh")); await Promise.all([more(true), new Promise((r) => setTimeout(r, 650))]); if (b) b.classList.remove("spin");
+    if (!feed.err) { const n = feed.ids.filter((x) => !before.has(x)).length; C.toast(n ? (n > 1 ? nf(n) + " " + T("nouveaux posts") : T("1 nouveau post")) : T("Le fil est à jour."), "ok"); }
+  }
   function paintFeed(add) {
+    if (!add) marked = false;
     const box = $("posts-feed"); if (!box) return; const g = view() === "grid", all = feed.ids.map((id) => posts.get(id)).filter((p) => p && !hidden(p)); box.classList.toggle("posts-grid", g); box.classList.toggle("posts-list", !g);
-    if (g) { const n = feed.end ? all.length : Math.max(3, Math.floor(all.length / 3) * 3); box.innerHTML = all.slice(0, n).map(tile).join(""); return; }   // rangées toujours pleines : le reste arrive avec « Plus »
-    if (!add) box.innerHTML = ""; mount(box, add || all);
+    if (g) { const n = feed.end ? all.length : Math.max(3, Math.floor(all.length / 3) * 3); box.innerHTML = all.slice(0, n).map(tile).join(""); markSeen(all, box); return; }   // rangées toujours pleines : le reste arrive avec « Plus »
+    if (!add) box.innerHTML = ""; mount(box, add || all); markSeen(all, box);
   }
   function enterHome() {
     const box = $("posts-feed"), sec = $("home-posts"); if (!box || !sec) return;
@@ -375,13 +392,14 @@
     R.register("home", { enter: () => { Promise.resolve(C.authReady).catch(() => null).then(() => { if (R.is("home")) enterHome(); }); }, leave: () => document.querySelectorAll(".po-vid video").forEach((v) => v.pause()) });
     R.register("post", { enter: enterPost, leave: () => { const b = $("post-one"); if (b) b.innerHTML = ""; } });
     R.register("posts", { enter: enterPosts }); R.register("tag", { enter: enterTag });
-    document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
+    document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; seenAt = null; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
+    document.addEventListener("ma:pull-refresh", () => { if (R.is("home")) refreshHome(); });
     document.addEventListener("ma:blocks", () => { document.querySelectorAll(".po[data-post]").forEach((el) => { const p = posts.get(el.dataset.post); if (p && hidden(p)) el.remove(); }); });
     document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
     let tapT = 0, tapEl = null;
     document.addEventListener("click", (e) => {
       const t = e.target; if (!t.closest) return;
-      if (t.closest("[data-posts-retry]")) { more(true); return; } if (t.closest("#posts-end")) { $("posts-end").disabled = true; more(false); return; }
+      if (t.closest("#feed-refresh")) { refreshHome(); return; } if (t.closest("[data-posts-retry]")) { more(true); return; } if (t.closest("#posts-end")) { $("posts-end").disabled = true; more(false); return; }
       const fv = t.closest("[data-fv]"); if (fv) { if (fv.dataset.fv !== view()) { try { localStorage.setItem(VIEW, fv.dataset.fv); } catch (_) { /* gardé pour cette page seulement */ } document.querySelectorAll("#posts-feed video").forEach((v) => v.pause()); paintFeed(); foot(); } return; }
       const g = t.closest("[data-pg]"); if (g) { gr.mode = g.dataset.pg; enterPosts({ uid: gr.uid }); return; }
       if (t.closest("#posts-grid-more")) { grid(false); return; }

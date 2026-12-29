@@ -1,7 +1,7 @@
 /**
  * MOTORAUTO — onglets en pastilles : une rangée de pastilles, une seule partie affichée à la fois.
  *   • MA.panels(clé, [[id, libellé, html], …]) : balisage des onglets (page d'une marque) ; la partie choisie est retenue par clé pendant la visite ;
- *   • fiche voiture : les sections (Histoire, Moteurs, Palmarès, Rivales, Avis…) sont regroupées après le rendu, sans toucher à leur contenu.
+ *   • fiche voiture : les sections (Histoire, Palmarès, Moteurs, Rivales, Avis…) sont regroupées après le rendu et se lisent à la suite.
  * Le doigt passe d'une partie à l'autre en glissant (js/sheet-swipe.js).
  */
 (function () {
@@ -26,7 +26,7 @@
 
   // ------------------------------------------------------------ fiche voiture
   // chaque titre de section porte data-part="…" (js/app.js, js/social/social.js, js/data/data-track.js) : indépendant de la langue affichée
-  const PARTS = [["histoire", "Histoire"], ["moteurs", "Moteurs"], ["palmares", "Palmarès"], ["rivales", "Rivales"], ["avis", "Avis"], ["photos", "Photos"], ["chrono", "Chrono"], ["plus", "Plus"]];
+  const PARTS = [["histoire", "Histoire"], ["palmares", "Palmarès"], ["moteurs", "Moteurs"], ["rivales", "Rivales"], ["avis", "Avis"], ["photos", "Photos"], ["chrono", "Chrono"], ["plus", "Plus"]];
   const partOf = (el) => el.dataset.part || (el.firstElementChild && el.firstElementChild.dataset.part) || "";
   function build() {
     const body = document.querySelector("#vehicle-detail-content .sheet-core-body"); if (!body || body.dataset.acc) return;
@@ -37,12 +37,16 @@
       if (cur) by.get(cur).push(el);
     });
     const list = PARTS.filter((p) => by.has(p[0])).map((p) => [p[0], p[1]]); if (!list.length) return;
-    body.classList.add("pn", "sheet-tabbed"); body.insertAdjacentHTML("afterbegin", bar("fiche", list, list[0][0]));
-    list.forEach(([id], i) => {
-      const s = document.createElement("section"); s.className = "pn-p"; s.dataset.pn = id; s.hidden = i > 0; s.setAttribute("role", "tabpanel"); s.setAttribute("aria-labelledby", "pn-fiche-" + id);
+    body.classList.add("pn", "sheet-tabbed"); body.insertAdjacentHTML("afterbegin", `<nav class="fx-quick fv-go" aria-label="${esc(T("Parties de la fiche"))}">${list.map((x) => `<button type="button" class="fx-chip" data-fv-go="${x[0]}">${esc(T(x[1]))}</button>`).join("")}</nav>`);
+    list.forEach(([id]) => {   // tout se lit à la suite, comme un article ; les pastilles emmènent à une partie
+      const s = document.createElement("section"); s.className = "pn-p"; s.dataset.pn = id;
       by.get(id).forEach((e) => s.appendChild(e)); body.appendChild(s);
     });
   }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-fv-go]"), s = b && b.closest(".pn").querySelector(`:scope > [data-pn="${b.dataset.fvGo}"]`); if (!s) return;
+    s.scrollIntoView({ block: "start", behavior: document.documentElement.dataset.anim === "reduced" ? "auto" : "smooth" });
+  });
   // tout de suite après les modules qui complètent la fiche (avis, générations) : rien ne bouge ensuite à l'écran
   document.addEventListener("ma:car-rendered", () => setTimeout(build, 0));
 })();

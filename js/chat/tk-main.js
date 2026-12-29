@@ -73,7 +73,7 @@
   function click(e) {
     const b = e.target.closest("[data-tk]"); if (!b) return; const a = b.dataset.tk, r = K.view.room, id = b.closest(".tk-m") ? b.closest(".tk-m").dataset.id : "";
     if (a === "back") back(); else if (a === "new") newMessage(); else if (a === "chan-new") newChannel(); else if (a === "chan-del") { e.preventDefault(); e.stopPropagation(); dropChannel(b.dataset.id); }
-    else if (!r) return; else if (a === "who") K.C.Router.go((r.c.type === "club" ? "/club/" : "/pilote/") + encodeURIComponent(r.c.id)); else if (a === "find") K.view.find(); else if (a === "down") K.view.toEnd(true); else if (a === "retry") { r.start(); K.view.draw(r); }
+    else if (!r) return; else if (a === "who") K.C.Router.go((r.c.type === "club" ? "/club/" : "/pilote/") + encodeURIComponent(r.c.id)); else if (a === "bg") K.bg.open(r.key, b.closest(".tk-room")); else if (a === "find") K.view.find(); else if (a === "down") K.view.toEnd(true); else if (a === "retry") { r.start(); K.view.draw(r); }
     else if (a === "pilot") K.C.Router.go("/pilote/" + encodeURIComponent(b.dataset.uid)); else if (a === "photo") lightbox(b.dataset.src); else if (a === "react") r.react(id, b.dataset.emo); else if (a === "menu") openMenu(id, b.closest(".tk-m")); else if (a === "voice") playVoice(b.parentNode); else if (a === "trade") tradeDo(b);
     else if (a === "battle") { if (window.MABattleLive) window.MABattleLive.watch(b.dataset.id); } else if (a === "goto") K.view.jump(b.dataset.id); else if (a === "unpin") K.view.pin(b.dataset.id, false);
     else if (a === "pack") window.MAPosts.sheet(b.dataset.name || "Pack", `<div class="tk-packv po-cards">${b.dataset.cards.split(",").map((c) => `<div class="po-card">${window.MAPosts.cardEl(c)}</div>`).join("")}</div>`);

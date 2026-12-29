@@ -134,6 +134,7 @@
   // ------------------------------------------------------------------ bulles
   function build() {
     const day = G.dayKey(), out = [], car = window.MACarOfDay && window.MACarOfDay.today();
+    if (C.user && window.MAYear && window.MAYear.on()) out.push(window.MAYear.story());   // du 29 décembre au 1er janvier
     if (car) { const p = picsOf(car)[0]; out.push({ id: "car", key: day + car.id, title: T("Voiture du jour"), sub: nameOf(car), label: T("Voiture du jour"), thumb: p ? `<img src="${esc(p)}" alt="" data-fallback="car">` : `<span class="hs-art">${art("vehicules")}</span>`, slides: async () => carSlides(car) }); }
     if (C.user) { const n = streak && !streak.wait ? streak.days : streak && streak.days ? streak.days : null; out.push({ id: "streak", key: day, title: T("Ma série"), sub: n === null ? "" : nf(n) + " " + T(n > 1 ? "jours" : "jour"), label: n === null ? T("Ma série") : nf(n) + " " + T(n > 1 ? "jours" : "jour"), thumb: `<span class="hs-fire">${flame()}${n === null ? "" : `<b>${nf(n)}</b>`}</span>`, slides: async () => { await loadStreak(true); if (window.MACards && window.MACards.load && !window.MACards.mine()) await Promise.race([window.MACards.load(false).catch(() => null), new Promise((r) => setTimeout(r, 2500))]); return streakSlides(); } }); }
     if (contest && contest.contest) { const c = contest.contest; out.push({ id: "contest", key: c.id + ":" + c.status + ":" + contest.entries.length, title: T("Concours photo"), sub: c.theme || "", label: T("Concours photo"), thumb: `<span class="hs-cam">${CAM}</span>`, slides: contestSlides }); }
@@ -185,6 +186,7 @@
     hello(); setInterval(hello, 60000); document.addEventListener("ma:auth", hello); document.addEventListener("visibilitychange", hello);
     document.addEventListener("ma:auth", () => { streak = null; last = ""; if (ctx.Router.is("home")) refresh(); });
     document.addEventListener("ma:cards", () => { if (ctx.Router.is("home")) draw(); }); document.addEventListener("ma:pstories", draw); document.addEventListener("ma:storyclose", () => { draw(); const b = document.getElementById("home-stories"); if (b) b.scrollTo({ left: 0, behavior: calm() ? "auto" : "smooth" }); });
+    document.addEventListener("ma:home-refresh", () => { cAt = 0; refresh(); });
     document.addEventListener("ma:contest", () => { cAt = 0; refreshVotes(); });
     document.addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("[data-story]"); if (b) { const L = ordered(), i = L.findIndex((s) => s.id === b.dataset.story); if (i >= 0) window.MAStories.open(L, i); return; }

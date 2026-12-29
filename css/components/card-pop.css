@@ -24,3 +24,5 @@ html .tcg-overlay:is([data-kind="rates"], [data-kind="guide"]) .gd { max-width: 
   .tcg-overlay[data-kind="detail"] .tcg-solo { grid-column: 1; grid-row: 1 / span 9; margin: 0; } .tcg-overlay[data-kind="detail"] .tcg-3d { width: 250px; } .tcg-overlay[data-kind="detail"] > .tcg-stage > :not(.tcg-solo, .dc-x, .dt-lk) { grid-column: 2; } .tcg-overlay[data-kind="detail"] .tcg-nav { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { html .tcg-overlay:is([data-kind="detail"], [data-kind="reward"], [data-kind="pilotcard"], [data-kind="rates"], [data-kind="dustlog"], [data-kind="recycle"], [data-kind="guide"]), html .tcg-overlay > .tcg-stage { animation: none !important; } }
+
+html .tcg-overlay[data-kind="pilotcard"] .pc-sh { width: min(100%, 340px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .pc-sh .cta-btn:first-child { grid-column: 1 / -1; } html .pc-sh .cta-btn { width: 100%; }

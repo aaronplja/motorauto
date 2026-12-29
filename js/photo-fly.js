@@ -53,7 +53,8 @@
       im.style.visibility = "hidden"; const an = el.animate([p0, p1], { duration: MS, easing: EASE });
       if (after === "in") { const f = document.querySelector("#vehicle-detail-content > .fv"); if (f) f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }); document.querySelectorAll("#vehicle-detail-content .fv-head, #vehicle-detail-content .fv-data, #vehicle-detail-content .fv-body").forEach((e, i) => e.animate([{ transform: `translate3d(0, ${22 + i * 8}px, 0)` }, { transform: "none" }], { duration: 520, easing: EASE })); }
       else { const pg = page(); if (pg) pg.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); }
-      const end = () => { im.style.visibility = ""; if (after === "out") { const v = im.closest(".vc-ph, .en-p"); if (v) Array.from(v.children).forEach((x) => { if (!x.contains(im)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }); } const bye = () => requestAnimationFrame(() => requestAnimationFrame(() => el.remove())); if (im.complete) bye(); else { im.addEventListener("load", bye, { once: true }); setTimeout(() => el.remove(), 1500); } };
+      // la fiche du catalogue coupe sa photo en courbe : les coins s'effacent en douceur
+      const end = () => { im.style.visibility = ""; if (after === "out") { const v = im.closest(".vc-ph, .en-p"); if (v) Array.from(v.children).forEach((x) => { if (!x.contains(im)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }); } const curved = after === "in" && im.closest(".fv-cover"), bye = () => requestAnimationFrame(() => requestAnimationFrame(() => (curved ? drop(el) : el.remove()))); if (im.complete) bye(); else { im.addEventListener("load", bye, { once: true }); setTimeout(() => el.remove(), 1500); } };
       an.finished.then(end, end);
     };
     queueMicrotask(step);

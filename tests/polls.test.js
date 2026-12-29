@@ -14,7 +14,7 @@ ok(/resource\.data\.type != 'poll'\s+&& request\.resource\.data\.diff/.test(R), 
 ok(/match \/votes\/\{uid\}/.test(R) && /pollStep\(storyVote\(sid\)/.test(R), "votes des stories");
 ok(/"post_votes"/.test(rd("functions/delete-account.js")), "votes effacés avec le compte");
 for (const f of ["functions/index.js", "functions/game.js", "functions/game-core.js", "js/game/cards.js", "js/admin/bo-game.js", "css/components/cards.css"]) ok(!/openAdvent|adventHtml|adventToday|gs-advent|cg-advent/.test(rd(f)), "Avent retiré : " + f);
-const S = rd("js/game/shop-plus.js"); ok(/class="dc-win"|className = "dc-pop"/.test(S) && !/tcg-stage/.test(S), "carte du jour : fenêtre au centre");
+const S = rd("js/game/shop-plus.js"); ok(/M\(\)\.unveil\(/.test(S) && /unveil\(o\)/.test(rd("js/game/cards.js")), "carte du jour : même mise en scène qu'un pack");
 const cat = require("../functions/catalog-static.json"); ok(cat.some((c) => c.id === "peugeot-104" && c.power === 93), "Peugeot 104 au catalogue");
 const F = rd("css/pages/fiche.css"); ok(!/repeat\(\d+, 1fr\)|minmax\(\d+px/.test(F), "fiche : aucune colonne ne peut dépasser l'écran");
 console.log(`✓ polls.test.js : ${n} vérifications`);

@@ -74,9 +74,9 @@ html .tcg-overlay[data-kind="album"] { background: var(--bg-core); }
 /* choix de la vitrine : une seule croix, emplacements vides clairs */
 html .vt-top .vt-x { display: none !important; } 
 /* fusion, visionneuse photo, choix d'une carte */
-html .fz-result, html .lightbox, html .ssn-pick-box h3 { color: var(--color-ink); } html .ssn-pick-card:hover, html .ssn-pick-card:focus-visible { border-color: var(--accent); } html .lightbox img { box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .5); }
+html .lightbox, html .ssn-pick-box h3 { color: var(--color-ink); } html .ssn-pick-card:hover, html .ssn-pick-card:focus-visible { border-color: var(--accent); } html .lightbox img { box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .5); }
 /* voile derrière les fenêtres : léger et teinté de pétrole en clair */
-html[data-tone="light"] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .cp-run, .ma-confirm, .ma-year-ov, .tr-sending, #spotlight, #report-sheet, .ui-more-back) { background-color: rgba(12, 52, 62, .3) !important; }
+html[data-tone="light"] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .cp-run, .ma-confirm, .tr-sending, #spotlight, #report-sheet, .ui-more-back) { background-color: rgba(12, 52, 62, .3) !important; }
 /* 14. cadre autour de la photo, sur la page d'un pilote : les anneaux (double, triple, pointillés…) passaient sous l'ombre de la photo */
 html .pfl-av > .profile-avatar.cosm-f { border-color: var(--bg-surface); box-shadow: 0 0 0 4px var(--cf), 0 0 14px 5px color-mix(in srgb, var(--cf) 45%, transparent); }
 html .pfl-av > .profile-avatar.cosm-f:is(.cfx-duo, .cfx-swap) { box-shadow: 0 0 0 4px var(--cf), 0 0 0 7px var(--cf2, var(--cf)), 0 0 16px 8px color-mix(in srgb, var(--cf) 45%, transparent); }

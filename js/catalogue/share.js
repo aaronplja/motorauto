@@ -126,20 +126,32 @@
 
 
   // ------------------------------------------------------------------ « Mon année » (ADD-209)
-  async function yearImage(y) {
-    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const ctx = cv.getContext("2d"), accent = css("--accent", "#ef4444");
-    ctx.fillStyle = "#0b0f19"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center"; ctx.fillStyle = accent; ctx.font = "900 150px system-ui"; ctx.fillText(String(y.year), W / 2, 230);
-    ctx.fillStyle = "#fff"; ctx.font = "800 58px system-ui"; ctx.fillText(String(y.name || "Pilote").slice(0, 24), W / 2, 320);
-    ctx.fillStyle = "#9ca3af"; ctx.font = "600 36px system-ui"; ctx.fillText("Mon année sur la piste", W / 2, 375);
-    const rows = [[y.laps, "chronos enregistrés"], [y.records, "records personnels"], [y.cars, "voitures différentes"], [y.cards, "cartes collectionnées"]];
-    rows.forEach((r, i) => { const yy = 520 + i * 170; ctx.fillStyle = "#fff"; ctx.font = "900 112px system-ui"; ctx.fillText(String(r[0]), W / 2, yy); ctx.fillStyle = "#9ca3af"; ctx.font = "600 38px system-ui"; ctx.fillText(r[1], W / 2, yy + 52); });
-    if (y.track) { ctx.fillStyle = accent; ctx.font = "800 44px system-ui"; ctx.fillText("Circuit favori : " + String(y.track).slice(0, 26), W / 2, 1215); }
-    brand(ctx, W, H, accent);
-    shareBlob(await toBlob(cv), "mon-annee-motorauto.png", "Mon année MOTORAUTO");
+  const FU = "Unbounded, 'Arial Black', sans-serif", FT = "Inter, system-ui, sans-serif", nfr = (n) => Number(n || 0).toLocaleString("fr-FR");
+  const fonts = () => Promise.all([document.fonts.load("400 60px Unbounded"), document.fonts.load("700 40px Inter")]).catch(() => null);
+  const line = (ctx, t, x, y, max, z, font) => { let k = z; do { ctx.font = font(k); k -= 2; } while (ctx.measureText(t).width > max && k > 14); ctx.fillText(t, x, y); };
+  /** fond commun aux images de pilote : la couleur du thème, avec de grands arcs de compte-tours */
+  function stage(ctx, W, H, accent) {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H); const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "rgba(255,255,255,.16)"); g.addColorStop(.5, "rgba(0,0,0,.12)"); g.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.09)"; ctx.lineWidth = 46; [420, 560, 700, 840].forEach((r) => { ctx.beginPath(); ctx.arc(W, H * .06, r, 0, Math.PI * 2); ctx.stroke(); });
   }
-  window.MAShare = { yearImage, shareLink, carUrl, shareBlob, shareCard, duelImage, gaugeImage, origin };
+  /** récapitulatif de l'année, au format story */
+  async function yearCanvas(y) {
+    const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d"); await fonts(); stage(ctx, W, H, css("--accent", "#0b6477"));
+    const av = await loadImg(C.safeUrl(y.avatar)), car = y.brandCar || y.best, img = car ? await loadImg(C.safeUrl(car.image)) : null; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+    ctx.font = "400 210px " + FU; ctx.fillText(String(y.year), W / 2, 330); ctx.font = "400 46px " + FU; ctx.fillText("Mon année MOTORAUTO", W / 2, 415);
+    if (img) { ctx.save(); rr(ctx, 90, 490, 900, 560, 56); ctx.clip(); cover(ctx, img, 90, 490, 900, 560); const v = ctx.createLinearGradient(0, 780, 0, 1050); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.72)"); ctx.fillStyle = v; ctx.fillRect(90, 490, 900, 560); ctx.restore(); ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "700 32px " + FT; ctx.fillText(y.brandCar ? "Ma marque de l'année" : "Ma plus belle carte", 140, 950); line(ctx, y.brandCar ? y.brand : car.brand + " " + car.model, 140, 1012, 800, 54, (k) => "400 " + k + "px " + FU); ctx.textAlign = "center"; }
+    const cells = [[y.cards, "cartes"], [y.days, "jours d'affilée"], [y.laps, "chronos"], [y.posts, "posts"], [y.badges, "succès"], [y.wins, "victoires"]].filter((c) => c[0] > 0).slice(0, 4), y0 = img ? 1100 : 620;
+    cells.forEach((c, i) => { const x = 90 + (i % 2) * 460, yy = y0 + Math.floor(i / 2) * 250; ctx.fillStyle = "rgba(0,0,0,.24)"; rr(ctx, x, yy, 440, 230, 48); ctx.fill(); ctx.fillStyle = "#fff"; line(ctx, nfr(c[0]), x + 220, yy + 128, 380, 92, (k) => "400 " + k + "px " + FU); ctx.font = "600 34px " + FT; ctx.fillText(c[1], x + 220, yy + 186); });
+    const by = 1690; ctx.save(); ctx.beginPath(); ctx.arc(170, by, 66, 0, 7); ctx.clip(); if (av) cover(ctx, av, 104, by - 66, 132, 132); else { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(104, by - 66, 132, 132); } ctx.restore(); ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(170, by, 66, 0, 7); ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; line(ctx, String(y.name || "Pilote"), 266, by - 2, 700, 46, (k) => "400 " + k + "px " + FU); ctx.font = "600 32px " + FT; ctx.fillText(y.rank ? `${nfr(y.rank)}${y.rank === 1 ? "er" : "e"} sur ${nfr(y.pilots)} pilotes · motorauto.fr` : "motorauto.fr", 266, by + 46);
+    return cv;
+  }
+  async function yearImage(y) { shareBlob(await toBlob(await yearCanvas(y)), "mon-annee-motorauto.png", "Mon année MOTORAUTO"); }
+  /** une image déjà dessinée, posée dans une nouvelle story ou un nouveau post */
+  async function toStory(cv) { if (window.MALazy) await window.MALazy.load("story"); if (window.MAStoryMaker) window.MAStoryMaker.open({ image: cv }); else C.toast("Chargement impossible : vérifie ta connexion.", "err"); }
+  async function toFeed(cv, text) { const b = await new Promise((r) => cv.toBlob(r, "image/jpeg", .92)); window.MAComposer.open({ type: "photo", blob: b, text }); }
+
+  window.MAShare = { yearImage, yearCanvas, toStory, toFeed, kit: { stage, line, fonts, cover, rr, loadImg, FU, FT },  shareLink, carUrl, shareBlob, shareCard, duelImage, gaugeImage, origin };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

@@ -106,11 +106,3 @@ img[id*="avatar"], .avatar-preview img { aspect-ratio: 1 / 1; }
 /* ADD-205 : bandeau « Vérifie ton e-mail » (nouvel élément, sous l'en-tête) */
 
 /* ADD-209 : « Mon année » */
-.ma-year-ov { position: fixed; inset: 0; z-index: var(--z-year); display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.55); }
-.ma-year-card { width: min(94vw, 420px); padding: 1.4rem; border-radius: 22px; background: var(--bg-elevated); color: var(--color-ink); border: 1px solid var(--stroke-line); box-shadow: var(--shadow-pop); }
-.ma-year-h { margin: 0 0 1rem; font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; }
-.ma-year-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: 1rem; }
-.ma-year-grid div { padding: .8rem; border-radius: 16px; background: color-mix(in srgb, var(--accent) 8%, transparent); display: grid; gap: .1rem; }
-.ma-year-grid b { font-size: 1.8rem; line-height: 1; }
-.ma-year-grid span { font-size: .8rem; color: var(--color-muted); }
-.ma-year-act { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }

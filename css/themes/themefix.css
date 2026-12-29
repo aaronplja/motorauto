@@ -45,7 +45,7 @@
 .rc-q output{min-width:20px;text-align:center;font-weight:700}
 .rc-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .flip.susp-epic{--burst:#b86bff}.flip.susp-legendary{--burst:#f5b301}.flip.susp-shiny,.flip.susp-special,.flip.susp-mythic{--burst:#ff4fd8}
-.dim .flip:not(.pend){opacity:.45;transition:opacity .3s}
+.dim .tcg-flips:not(.stack) .flip:not(.pend){opacity:.45;transition:opacity .3s}
 
 /* roue du jour + Avent */
 

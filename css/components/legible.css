@@ -34,7 +34,7 @@ html:root[data-theme="studio-creme"] { --accent-ink: #095a6b; }
 html :is(.xp-bar, .pj-bar) { background: color-mix(in srgb, var(--color-ink) 15%, transparent); }
 /* rien ne défile de côté : ni la page, ni les fenêtres (cartes en éventail, ondes et étincelles d'un pack débordaient de l'écran).
    Les rangées faites pour glisser (stories, filtres, cartes) gardent leur défilement à elles. */
-html :is(.tcg-overlay, .modal-layer, .fx-pop, .dc-pop, .x-pop, .ac-sheet, .pe-layer, .guide-ov, .cp-run, .evalb-layer, .ma-year-ov) { overflow-x: hidden; overscroll-behavior-x: none; }
+html :is(.tcg-overlay, .modal-layer, .fx-pop, .dc-pop, .x-pop, .ac-sheet, .pe-layer, .guide-ov, .cp-run, .evalb-layer) { overflow-x: hidden; overscroll-behavior-x: none; }
 html :is(.tcg-stage, .modal-dialog, .dialog-body, .fx-win, .dc-win, .x-win, .ac-card, .pe-sheet, .me-sheet, .guide-card, .evalb-box, .gu-in) { overflow-x: hidden; }
 html .tcg-overlay[data-kind="pack"] { touch-action: pan-y; }
 @supports not (overflow: clip) { html, body { overflow-x: hidden; } }

@@ -186,7 +186,7 @@ body::before { position: absolute; inset: 0 0 auto 0; height: 70vh; max-height: 
 /* ===== Raretés : Shiny (arc-en-ciel) + couleurs des éditions limitées (Silver, Carbone…) ===== */
 
 @keyframes shinyflow { to { background-position: 300% 0; } }
-.flip[data-r="shiny"] { --ring: #ff7ad9; } .flip[data-r="shiny"] .flip-back { box-shadow: 0 0 0 2px var(--ring) inset, 0 0 26px -2px var(--ring); }
+.flip[data-r="shiny"] { --ring: #ff7ad9; }
 
 /* ===== Concours (accueil + page) ===== */
 .hc-ico { font-size: 2rem; } .hc-go { font-style: normal; font-weight: 800; color: var(--accent-ink, var(--accent)); white-space: nowrap; }

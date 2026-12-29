@@ -24,49 +24,39 @@
     const high = have.filter((c) => ["legendary", "shiny", "mythic"].indexOf(M().rarityOf(c)) >= 0).length;
     return { name: (C.profile && C.profile.username) || (C.user.displayName) || "Pilote", avatar: (C.profile && C.profile.avatar) || "", total: have.length, of: cars.length, high, wins: Number(bt.w) || 0, streak: Number(bt.best) || 0, best, lvl, frame: cosm.frame && G.FRAMES[cosm.frame] ? G.FRAMES[cosm.frame] : null, title: cosm.title && G.TITLES[cosm.title] ? G.TITLES[cosm.title].name : "", dream: (window.MAProfileExtra && window.MAProfileExtra.mine().dreamCar) || "", city: (window.MAProfileExtra && window.MAProfileExtra.mine().city) || "" };
   }
+  /** même dessin que les cartes du jeu : grande photo, ligne courbe, nom, puis les chiffres et les trois plus belles cartes */
   async function draw() {
-    const f = facts(), W = 1080, H = 1500, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const ctx = cv.getContext("2d"), accent = css("--accent", "#ef4444"), ring = f.frame ? f.frame.color : accent, ink = css("--color-ink", "#fff"), soft = css("--color-muted", "#9ca3af"), panel = css("--bg-elevated", "#111827"), onAcc = css("--on-accent", "#fff");   // mêmes couleurs que le thème choisi, clair ou sombre
-    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, css("--bg-surface", "#1f2937")); g.addColorStop(1, css("--bg-core", "#0b0f19")); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.lineWidth = 14; ctx.strokeStyle = ring; rr(ctx, 60, 60, W - 120, H - 120, 40); ctx.stroke();
-    ctx.fillStyle = ring; ctx.globalAlpha = .14; ctx.beginPath(); ctx.arc(W / 2, 470, 330, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-    // photo
-    const img = await loadImg(f.avatar), cx = W / 2, cy = 470, R = 250;
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
-    if (img) cover(ctx, img, cx - R, cy - R, R * 2, R * 2); else { ctx.fillStyle = panel; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); ctx.fillStyle = soft; ctx.font = "800 260px system-ui"; ctx.textAlign = "center"; ctx.fillText(f.name.charAt(0).toUpperCase(), cx, cy + 90); }
-    ctx.restore(); ctx.lineWidth = 16; ctx.strokeStyle = ring; ctx.beginPath(); ctx.arc(cx, cy, R + 4, 0, 7); ctx.stroke();
-    // badge niveau
-    if (f.lvl) { ctx.fillStyle = accent; rr(ctx, cx - 130, cy + R - 40, 260, 70, 35); ctx.fill(); ctx.fillStyle = onAcc; ctx.font = "800 34px system-ui"; ctx.textAlign = "center"; ctx.fillText("NIVEAU " + f.lvl.n, cx, cy + R + 8); }
-    // pseudo + titre
-    ctx.textAlign = "center"; ctx.fillStyle = ink; ctx.font = "800 84px system-ui"; ctx.fillText(fit(ctx, f.name, W - 200), cx, 850);
-    if (f.title) { ctx.fillStyle = accent; ctx.font = "700 38px system-ui"; ctx.fillText(fit(ctx, f.title, W - 200), cx, 905); }
-    const sub = [f.dream ? "Voiture de rêve : " + f.dream : "", f.city ? "📍 " + f.city : ""].filter(Boolean).join("  ·  ");
-    if (sub) { ctx.fillStyle = soft; ctx.font = "500 30px system-ui"; ctx.fillText(fit(ctx, sub, W - 220), cx, 950); }
-    // chiffres
-    const stats = [[f.total + " / " + f.of, "CARTES"], [String(f.high), "LÉGENDAIRES +"], [String(f.wins), "VICTOIRES"]];
-    stats.forEach((s, i) => { const x = 235 + i * 305; let px = 64; ctx.font = "800 " + px + "px system-ui"; while (px > 34 && ctx.measureText(s[0]).width > 270) { px -= 4; ctx.font = "800 " + px + "px system-ui"; } ctx.fillStyle = ink; ctx.fillText(s[0], x, 1060); ctx.fillStyle = soft; px = 26; ctx.font = "600 26px system-ui"; while (px > 16 && ctx.measureText(s[1]).width > 270) { px -= 2; ctx.font = "600 " + px + "px system-ui"; } ctx.fillText(s[1], x, 1105); });
-    // meilleures cartes
-    ctx.textAlign = "left"; ctx.fillStyle = soft; ctx.font = "700 26px system-ui"; ctx.fillText("MES MEILLEURES CARTES", 120, 1180);
-    f.best.forEach((c, i) => { const y = 1228 + i * 56; ctx.fillStyle = RC[M().rarityOf(c)] || "#94a3b8"; ctx.beginPath(); ctx.arc(136, y - 10, 11, 0, 7); ctx.fill(); ctx.fillStyle = ink; ctx.font = "600 34px system-ui"; ctx.fillText(fit(ctx, (c.brand + " " + String(c.model).replace(/\s*\(.*$/, "")), 820), 166, y); });
-    // logo MOTORAUTO
-    ctx.font = "800 34px system-ui"; const w1 = ctx.measureText("MOTOR").width, w2 = ctx.measureText("AUTO").width, x0 = W / 2 - (w1 + w2) / 2;
-    ctx.fillStyle = ink; ctx.fillText("MOTOR", x0, H - 90); ctx.fillStyle = accent; ctx.fillText("AUTO", x0 + w1, H - 90);
-    ctx.textAlign = "center"; ctx.fillStyle = soft; ctx.font = "500 22px system-ui"; ctx.fillText("motorauto.fr", W / 2, H - 62);
+    const f = facts(), K = window.MAShare.kit, W = 1080, H = 1500, cv = document.createElement("canvas"); cv.width = W; cv.height = H; await K.fonts();
+    const ctx = cv.getContext("2d"), accent = css("--accent", "#0b6477"), ring = f.frame ? f.frame.color : accent, U = K.FU, I = K.FT, x0 = 90, y0 = 70, w = 900, h = 1300, uni = (k) => "400 " + k + "px " + U;
+    K.stage(ctx, W, H, accent);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.fillStyle = "#fffdf8"; rr(ctx, x0, y0, w, h, 110); ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx, x0, y0, w, h, 110); ctx.clip();
+    const img = await loadImg(C.safeUrl(f.avatar) || f.avatar); ctx.save(); ctx.beginPath(); ctx.ellipse(W / 2, y0, 1060, 720, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = "#1a2426"; ctx.fillRect(x0, y0, w, 760);
+    if (img) cover(ctx, img, x0, y0, w, 740); else { ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.textAlign = "center"; ctx.font = uni(380); ctx.fillText(f.name.charAt(0).toUpperCase(), W / 2, y0 + 500); }
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + 190); g.addColorStop(0, "rgba(10,18,20,.62)"); g.addColorStop(1, "rgba(10,18,20,0)"); ctx.fillStyle = g; ctx.fillRect(x0, y0, w, 190); ctx.restore();
+    ctx.lineWidth = 20; [[Math.PI, Math.PI / 2 + .006, ring], [Math.PI / 2 - .006, 0, f.frame && f.frame.c2 ? f.frame.c2 : accent]].forEach((a) => { ctx.strokeStyle = a[2]; ctx.beginPath(); ctx.ellipse(W / 2, y0 + 8, 1060, 720, 0, a[0], a[1], true); ctx.stroke(); }); ctx.restore();
+    ctx.lineWidth = 26; ctx.strokeStyle = ring; rr(ctx, x0 + 13, y0 + 13, w - 26, h - 26, 98); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "700 36px " + I; if (f.lvl) ctx.fillText("Niveau " + f.lvl.n + " · " + f.lvl.name, W / 2, y0 + 92);
+    ctx.fillStyle = "#16231c"; K.line(ctx, f.name, W / 2, y0 + 850, 760, 74, uni); const sub = [f.title, f.city].filter(Boolean).join(" · "); ctx.fillStyle = "#3f4f4d"; if (sub) K.line(ctx, sub, W / 2, y0 + 906, 740, 34, (k) => "600 " + k + "px " + I);
+    [[f.total, f.total > 1 ? "cartes" : "carte"], [f.streak || f.high, f.streak ? "victoires de suite" : "cartes rares"], [f.wins, f.wins > 1 ? "victoires" : "victoire"]].forEach((s, i) => { const x = W / 2 + (i - 1) * 262; ctx.fillStyle = "#eef1ec"; rr(ctx, x - 122, y0 + 944, 244, 128, 34); ctx.fill(); ctx.fillStyle = "#16231c"; K.line(ctx, Number(s[0]).toLocaleString("fr-FR"), x, y0 + 1010, 210, 48, uni); ctx.fillStyle = "#3f4f4d"; K.line(ctx, s[1], x, y0 + 1050, 216, 27, (k) => "600 " + k + "px " + I); });
+    const pics = await Promise.all(f.best.map((c) => loadImg(C.safeUrl(c.image)))); f.best.forEach((c, i) => { const x = W / 2 + (i - (f.best.length - 1) / 2) * 262 - 122, y = y0 + 1094; ctx.save(); rr(ctx, x, y, 244, 138, 34); ctx.clip(); ctx.fillStyle = "#1a2426"; ctx.fillRect(x, y, 244, 138); if (pics[i]) cover(ctx, pics[i], x, y, 244, 138); ctx.restore(); ctx.lineWidth = 9; ctx.strokeStyle = RC[M().rarityOf(c)] || "#6b7783"; rr(ctx, x + 4.5, y + 4.5, 235, 129, 30); ctx.stroke(); });
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = uni(44); ctx.fillText("MOTORAUTO", W / 2, H - 58); ctx.font = "600 26px " + I; ctx.fillText("motorauto.fr", W / 2, H - 20);
     return { cv, name: f.name };
   }
   const T = (s) => (window.MAI18n && window.MAI18n.t ? window.MAI18n.t(s) : s);
   async function open() {
-    if (busy || !C || !C.user || !M() || !M().mine()) return; busy = true;
-    try {
+    if (busy || !C || !C.user || !M()) return; busy = true;
+    try { if (!M().mine()) await M().load(false); if (window.MAGame) await window.MAGame.loadAll(false).catch(() => null);
       const { cv, name } = await draw(), url = cv.toDataURL("image/png");
-      const o = document.createElement("div"); o.className = "tcg-overlay on"; o.dataset.kind = "pilotcard"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Ma carte pilote"));
-      o.innerHTML = `<div class="tcg-stage"><button type="button" class="dc-x" data-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="pk3" style="text-align:center"><h2>${T("Ma carte pilote")}</h2><img alt="${T("Ma carte pilote")}" src="${url}" style="max-width:min(86vw,380px);max-height:62vh;border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)">
-        <div class="tcg-actions"><button type="button" class="cta-btn fill-btn" data-share>${T("Partager / enregistrer")}</button></div></div></div>`;
+      const o = document.createElement("div"); o.className = "tcg-overlay on"; o.dataset.kind = "pilotcard"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", T("Ma carte de pilote"));
+      o.innerHTML = `<div class="tcg-stage"><button type="button" class="dc-x" data-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="pk3" style="text-align:center"><h2>${T("Ma carte de pilote")}</h2><img alt="${T("Ma carte de pilote")}" src="${url}" style="max-width:min(78vw,340px);max-height:58vh;border-radius:26px">
+        <div class="tcg-actions pc-sh"><button type="button" class="cta-btn fill-btn" data-to="story">${T("Dans ma story")}</button><button type="button" class="cta-btn btn-ghost" data-to="feed">${T("Dans le fil")}</button><button type="button" class="cta-btn btn-ghost" data-share>${T("Image")}</button></div></div></div>`;
       document.body.appendChild(o); document.body.classList.add("tcg-open");
       const close = () => { o.remove(); document.body.classList.remove("tcg-open"); document.removeEventListener("keydown", k); }, k = (e) => { if (e.key === "Escape") close(); };
       document.addEventListener("keydown", k);
       o.addEventListener("click", async (e) => {
         if (e.target === o || e.target.closest("[data-x]")) return close();
+        const to = e.target.closest("[data-to]"); if (to) { close(); if (to.dataset.to === "story") window.MAShare.toStory(cv); else window.MAShare.toFeed(cv, T("Ma carte de pilote") + " #motorauto"); return; }
         if (e.target.closest("[data-share]")) { const blob = await new Promise((r) => cv.toBlob(r, "image/png")); if (window.MAShare) window.MAShare.shareBlob(blob, "carte-pilote-" + name.replace(/[^\w-]+/g, "_") + ".png", T("Ma carte pilote MOTORAUTO")); }
       });
     } catch (e) { C.toast("Impossible de créer l'image (photo non autorisée ?). Réessaie.", "err"); }
