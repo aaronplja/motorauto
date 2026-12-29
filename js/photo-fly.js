@@ -1,118 +1,154 @@
 /**
  * MOTORAUTO — la photo touchée grandit et devient celle de la fiche voiture ; au retour, elle reprend sa place dans la liste.
- * Une seule image passe au-dessus des deux pages : même centre et même échelle au départ et à l'arrivée, donc aucune coupure.
- * Marche partout où une photo mène à #/voiture/… (catalogue, marques, moteurs, accueil). Rien si les animations sont réduites
- * ou si le téléphone anime déjà le retour lui-même (glisser depuis le bord).
+ *
+ *   • une image de l'ancienne page (le « voile ») reste affichée et s'efface pendant que la photo voyage : jamais d'écran vide ;
+ *   • la photo est un cadre qui a déjà la forme de la fiche (courbe comprise). Le cadre et l'image bougent uniquement par
+ *     transform, calculé d'avance : le mouvement reste fluide même si la page travaille au même moment ;
+ *   • l'arrivée n'est mesurée qu'une fois la page posée (liste redessinée, défilement rendu), et le tout est accroché au document.
+ *
+ * Marche partout où une photo mène à #/voiture/… . Rien si les animations sont réduites ou si le téléphone anime déjà le retour.
  */
 (function () {
   "use strict";
-  const EASE = "cubic-bezier(.3, .82, .2, 1)", MS = 440;
-  let from = null, uiBack = 0, uaBack = false, run = 0, calmed = null;
+  const IN = 480, OUT = 420, STEPS = 36;
+  let from = null, uiBack = 0, uaBack = false, run = 0, calmed = null, veil = null, pack = null;
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const idOf = (r) => (r && r.name === "car" ? r.params.id : "");
-  const seen = (r) => { const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return w > 0 && h > 0 ? (w * h) / (r.width * r.height) : 0; };
-  const usable = (im) => { if (!im || !im.complete || !im.naturalWidth || getComputedStyle(im).objectFit !== "cover") return false; const r = im.getBoundingClientRect(); return r.width > 60 && r.height > 45; };
-  /** arrondis réellement visibles : ceux du premier bloc qui coupe l'image, coin par coin */
-  function corners(im) {
-    const b = im.getBoundingClientRect(), out = [0, 0, 0, 0]; let e = im;
-    for (let n = 0; e && n < 6; n++, e = e.parentElement) {
-      const c = getComputedStyle(e); if (e !== im && c.overflowX === "visible") continue; const r = e.getBoundingClientRect(), near = (x, y) => Math.abs(x) < 3 && Math.abs(y) < 3;
-      [[r.left - b.left, r.top - b.top, c.borderTopLeftRadius], [r.right - b.right, r.top - b.top, c.borderTopRightRadius], [r.right - b.right, r.bottom - b.bottom, c.borderBottomRightRadius], [r.left - b.left, r.bottom - b.bottom, c.borderBottomLeftRadius]].forEach((k, i) => { if (near(k[0], k[1])) out[i] = Math.max(out[i], parseFloat(k[2]) || 0); });
-    }
-    return out;
+  const page = () => document.querySelector(".page.page-on");
+  const mix = (a, b, t) => a + (b - a) * t;
+  /** courbe d'accélération (.32, .72, 0, 1) : départ franc, arrivée très douce */
+  function ease(x) { let lo = 0, hi = 1, t = x; const f = (p, q, u) => 3 * p * u * (1 - u) ** 2 + 3 * q * u * u * (1 - u) + u ** 3; for (let i = 0; i < 18; i++) { if (f(.32, 0, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } return f(.72, 1, t); }
+
+  // ------------------------------------------------------------------ mesures
+  const usable = (im) => { if (!im || !im.naturalWidth || getComputedStyle(im).objectFit !== "cover") return false; const r = im.getBoundingClientRect(); return r.width > 60 && r.height > 45; };
+  /** ce qu'on voit vraiment d'une photo : son cadre (coupé par les blocs qui l'entourent) et l'image entière derrière ce cadre */
+  function shot(im) {
+    const r = im.getBoundingClientRect(), ratio = im.naturalWidth / im.naturalHeight; let x = r.left, y = r.top, X = r.right, Y = r.bottom, e = im.parentElement;
+    for (let n = 0; e && n < 6; n++, e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX === "visible") continue; const b = e.getBoundingClientRect(); x = Math.max(x, b.left); y = Math.max(y, b.top); X = Math.min(X, b.right); Y = Math.min(Y, b.bottom); }
+    return { src: im.currentSrc || im.src, ratio, x, y, w: X - x, h: Y - y, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, I: Math.max(r.width, r.height * ratio) };
   }
-  /** courbe de la fiche (clip-path: ellipse(…)), ramenée au cadre de la photo : rayons et centre, de 0 à 1 */
-  function curve(im) {
-    const b = im.closest(".fv-m .fv-photo"), m = b && /ellipse\(([\d.]+)% ([\d.]+)% at ([\d.]+)(%|px) ([\d.]+)(%|px)\)/.exec(getComputedStyle(b).clipPath); if (!m) return null;
-    const pos = (v, u, size) => (u === "%" ? v / 100 : v / size); return { rx: m[1] / 100, ry: m[2] / 100, cx: pos(m[3], m[4], b.offsetWidth), cy: pos(m[5], m[6], b.offsetHeight) };
+  const seen = (s) => { const w = Math.min(s.x + s.w, innerWidth) - Math.max(s.x, 0), h = Math.min(s.y + s.h, innerHeight) - Math.max(s.y, 0); return w > 0 && h > 0 ? (w * h) / (s.w * s.h) : 0; };
+
+  // ------------------------------------------------------------------ voile : l'ancienne page, telle qu'elle était, posée au-dessus de la nouvelle
+  /** même fond que le site : le voile est opaque, les textes des deux pages ne se mélangent jamais */
+  function ground(v) {
+    const b = getComputedStyle(document.body), h = getComputedStyle(document.body, "::before"), g = document.createElement("i");
+    ["backgroundColor", "backgroundImage", "backgroundSize", "backgroundPosition", "backgroundRepeat"].forEach((k) => { v.style[k] = b[k]; });
+    if (h.content === "none" || h.display === "none") return;
+    ["left", "width", "height", "backgroundColor", "backgroundImage", "backgroundSize", "backgroundPosition", "backgroundRepeat", "opacity", "filter", "maskImage", "webkitMaskImage"].forEach((k) => { g.style[k] = h[k]; });
+    g.style.position = "absolute"; g.style.top = (parseFloat(h.top) || 0) + (h.position === "fixed" ? scrollY : 0) + "px"; v.appendChild(g);
   }
-  const SIDE = 20;
-  /** contour du cadre s en 80 points, toujours dans le même ordre : un rectangle arrondi se transforme en courbe sans à-coup */
-  function outline(s) {
-    const w = s.w / 2, h = s.h / 2, out = [];
-    for (let i = 0; i < 4 * SIDE; i++) {
-      const f = (i % SIDE) / SIDE * 2 - 1, q = Math.floor(i / SIDE); let x = q === 0 ? f * w : q === 1 ? w : q === 2 ? -f * w : -w, y = q === 0 ? -h : q === 1 ? f * h : q === 2 ? h : -f * h, k = 1;
-      const c = s.c[y < 0 ? (x < 0 ? 0 : 1) : (x < 0 ? 3 : 2)], ox = Math.sign(x) * (w - c), oy = Math.sign(y) * (h - c);
-      const cut = (px, py, rx, ry) => { const A = (x / rx) ** 2 + (y / ry) ** 2, B = -2 * (x * px / rx ** 2 + y * py / ry ** 2), D = (px / rx) ** 2 + (py / ry) ** 2 - 1, d = B * B - 4 * A * D; return d < 0 ? 1 : (-B + Math.sqrt(d)) / (2 * A); };
-      if (c > 0 && Math.abs(x) > w - c && Math.abs(y) > h - c) { const t = cut(ox, oy, c, c); if (Math.abs(x * t) > w - c - .5 && Math.abs(y * t) > h - c - .5) k = Math.min(k, t); }
-      if (s.e) k = Math.min(k, cut(s.e.cx * s.w - w, s.e.cy * s.h - h, s.e.rx * s.w, s.e.ry * s.h));
-      out.push([x * k, y * k]);
-    }
-    return out;
+  function cover(hide) {
+    dropVeil(); const pg = page(); if (!pg) return; const r = pg.getBoundingClientRect(), v = document.createElement("div"), c = pg.cloneNode(true);
+    v.className = "ph-veil"; v.setAttribute("aria-hidden", "true"); v.inert = true; ground(v); c.style.cssText += `;position:absolute;left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;margin:0;display:block !important`;   // le routeur éteint toutes les pages, copie comprise
+
+    const q = "[data-slides], .fx-quick, .gallery-strip", A = pg.querySelectorAll(q), B = c.querySelectorAll(q); v.appendChild(c); document.body.appendChild(v); v.scrollTop = scrollY; A.forEach((x, i) => { if (x.scrollLeft && B[i]) { B[i].style.scrollBehavior = "auto"; B[i].scrollLeft = x.scrollLeft; } });
+    if (hide) c.querySelectorAll(hide).forEach((x) => { x.style.visibility = "hidden"; });
+    veil = v;
   }
-  const shot = (im) => { const r = im.getBoundingClientRect(); return { e: curve(im), src: im.currentSrc || im.src, ratio: im.naturalWidth / im.naturalHeight, x: r.left, y: r.top, w: r.width, h: r.height, c: corners(im) }; };
-  const cover = (s) => Math.max(s.w, s.h * s.ratio);   // largeur de la photo entière quand elle remplit ce cadre
-  /** la photo entière (largeur W), placée et coupée pour montrer exactement le cadre s */
-  function pose(s, W) {
-    const H = W / s.ratio, k = cover(s) / W;
-    return { transform: `translate3d(${s.x + s.w / 2 - W / 2}px, ${s.y + s.h / 2 - H / 2}px, 0) scale(${k})`, clipPath: "polygon(" + outline(s).map((q) => `${(W / 2 + q[0] / k).toFixed(1)}px ${(H / 2 + q[1] / k).toFixed(1)}px`).join(",") + ")" };
+  function dropVeil(ms) { const v = veil; veil = null; if (!v) return; if (!ms) { v.remove(); return; }
+    // en deux temps : le contenu de l'ancienne page s'éteint, puis la nouvelle apparaît ; jamais deux textes l'un sur l'autre
+    v.lastElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .42, easing: "ease-out", fill: "forwards" });
+    v.animate([{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0 }], { duration: ms, fill: "forwards" }).onfinish = () => v.remove();
   }
-  /** du départ à l'arrivée en dix étapes : la courbe se creuse (ou s'efface) peu à peu, nette à chaque image */
-  function steps(a, b, W) {
-    const mix = (x, y, t) => x + (y - x) * t, e = a.e || b.e;
-    return Array.from({ length: 11 }, (_, i) => { const t = i / 10, open = 1 + (a.e ? (b.e ? 0 : t) : 1 - t) * 1.3; return pose({ ratio: a.ratio, x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t), c: a.c.map((v, n) => mix(v, b.c[n], t)), e: e && { rx: e.rx * open, ry: e.ry * open, cx: e.cx, cy: e.cy } }, W); });
+
+  // ------------------------------------------------------------------ le cadre qui voyage
+  /** F : la photo côté fiche ; form : sa forme (courbe et arrondis) */
+  function box(F, form) {
+    const o = document.createElement("div"), im = new Image(); o.className = "ph-fly"; o.setAttribute("aria-hidden", "true"); im.alt = ""; im.decoding = "sync"; im.src = F.src;
+    o.style.cssText = `width:${F.w}px;height:${F.h}px;clip-path:${form.clip};border-radius:${form.radius}`; im.style.cssText = `width:${F.I}px;height:${F.I / F.ratio}px;left:${(F.w - F.I) / 2}px;top:${(F.h - F.I / F.ratio) / 2}px`;
+    o.appendChild(im); return { o, im, F };
   }
-  function lift(s, W) {
-    document.querySelectorAll(".ph-fly").forEach((x) => x.remove());
-    const el = new Image(); el.className = "ph-fly"; el.alt = ""; el.setAttribute("aria-hidden", "true"); el.decoding = "sync"; el.src = s.src; el.style.width = W + "px"; el.style.height = W / s.ratio + "px";
-    Object.assign(el.style, pose(s, W)); document.body.appendChild(el); return el;
+  /** place du cadre et de l'image pour montrer exactement ce que montre s : l'image n'est jamais déformée */
+  function pose(k, s) {
+    const sx = s.w / k.F.w, sy = s.h / k.F.h, z = s.I / k.F.I;
+    return [`translate3d(${s.x}px, ${s.y}px, 0) scale(${sx}, ${sy})`, `translate3d(${(s.cx - s.x - s.w / 2) / sx}px, ${(s.cy - s.y - s.h / 2) / sy}px, 0) scale(${z / sx}, ${z / sy})`];
   }
+  const between = (a, b, t) => { const o = {}; ["x", "y", "w", "h", "cx", "cy", "I"].forEach((n) => { o[n] = mix(a[n], b[n], t); }); return o; };
+  function set(k, s) { const p = pose(k, s); k.o.style.transform = p[0]; k.im.style.transform = p[1]; }
+  function travel(k, a, b, ms) {
+    const O = [], I = []; for (let i = 0; i <= STEPS; i++) { const p = pose(k, between(a, b, ease(i / STEPS))); O.push({ transform: p[0] }); I.push({ transform: p[1] }); }
+    set(k, b); k.o.style.top = scrollY + "px"; k.o.style.left = scrollX + "px"; k.o.style.position = "absolute";   // accroché à la page : un défilement en route ne le décale pas
+    k.im.animate(I, { duration: ms }); return k.o.animate(O, { duration: ms }).finished;
+  }
+  const lift = (k, s) => { set(k, s); document.body.appendChild(k.o); pack = k; };
+  function clear() { document.querySelectorAll(".ph-fly").forEach((x) => x.remove()); pack = null; }
   /** la page d'arrivée n'anime pas ses blocs : c'est la photo qui bouge, et sa place doit être mesurée au repos */
   function still(pg) { if (!pg) return; calmed = pg; pg.style.animation = "none"; pg.classList.remove("rv-go"); pg.querySelectorAll(".rv1, .rv2").forEach((e) => e.classList.remove("rv1", "rv2")); }
-  const page = () => document.querySelector(".page.page-on");
-  const drop = (el) => { if (el && el.isConnected) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).onfinish = () => el.remove(); };
+  const formOf = (im) => { const c = getComputedStyle(im.closest(".fv-photo")); return { clip: c.clipPath, radius: c.borderRadius }; };
+  /** la page qui arrive finit de se dessiner : on part quand deux images de suite sont rapides (140 ms au plus) */
+  function quiet(fn) { const t0 = performance.now(); let last = t0, ok = 0; const f = (t) => { ok = t - last < 26 ? ok + 1 : 0; last = t; if (ok >= 2 || t - t0 > 140) fn(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  const twoFrames = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
 
-  /** find() rend l'image d'arrivée dès qu'elle est en place ; la photo attend sur place entre-temps */
-  function fly(a, find, tries, after) {
-    const my = ++run, W = Math.ceil(cover(a)), el = lift(a, W); let last = "", n = 0;
+  // ------------------------------------------------------------------ ouverture : la liste s'efface, la photo rejoint la fiche
+  function open(a, id) {
+    const my = ++run; let n = 0;
+    const find = () => { const f = document.querySelector("#sheet-fav-btn"), sl = document.querySelector("#vehicle-detail-content .car-slides"); if (!f || f.dataset.id !== id || !sl || !sl.clientWidth) return null; const i = Math.min(a.i, sl.children.length - 1); if (i > 0) { sl.style.scrollBehavior = "auto"; sl.scrollLeft = i * sl.clientWidth; } return sl.children[i]; };
     const step = () => {
-      if (my !== run) { el.remove(); return; }
-      still(page()); if (after === "in" && scrollY) scrollTo({ top: 0, behavior: "instant" });   // une fiche s'ouvre en haut, tout de suite
-      const im = find(), r = im && im.getBoundingClientRect(), key = r ? [r.left, r.top, r.width, r.height].map(Math.round).join() : "";
-      if (!im || !r.width || (after !== "in" && key !== last)) { last = key; if (n++ > tries) { drop(el); return; } requestAnimationFrame(step); return; }
-      if (seen(r) < .2) { last = ""; if (n++ > tries) { drop(el); return; } requestAnimationFrame(step); return; }   // la page n'est pas encore remontée (ou redescendue) à sa place
-      const b = Object.assign(shot(im), { ratio: a.ratio });
-      // l'image volante est dessinée à sa plus grande taille : nette à l'arrivée, sans redessin en route
-      const big = Math.ceil(Math.max(W, cover(b))); el.style.width = big + "px"; el.style.height = big / a.ratio + "px"; const p1 = pose(b, big); Object.assign(el.style, p1);
-      const cov = im.closest(".fv-cover"), sh = cov && document.querySelector(".fv-sh"); if (cov) { cov.classList.add("flying"); el.style.zIndex = "4"; if (sh) sh.style.visibility = "hidden"; }   // le liseré et le bouton n'apparaissent qu'à l'arrivée
-      im.style.visibility = "hidden"; const an = el.animate(steps(a, b, big), { duration: MS, easing: EASE });
-      if (after === "in") { const f = document.querySelector("#vehicle-detail-content > .fv"); if (f) f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }); document.querySelectorAll("#vehicle-detail-content .fv-head, #vehicle-detail-content .fv-data, #vehicle-detail-content .fv-body").forEach((e, i) => e.animate([{ transform: `translate3d(0, ${22 + i * 8}px, 0)` }, { transform: "none" }], { duration: 520, easing: EASE })); }
-      else { const pg = page(); if (pg) pg.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); }
-      const end = () => { im.style.visibility = ""; if (cov) { cov.classList.remove("flying"); if (sh) { sh.style.visibility = ""; sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); } } if (after === "out") { const v = im.closest(".vc-ph, .en-p"); if (v) Array.from(v.children).forEach((x) => { if (!x.contains(im)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }); } const bye = () => requestAnimationFrame(() => requestAnimationFrame(() => el.remove())); if (im.complete) bye(); else { im.addEventListener("load", bye, { once: true }); setTimeout(() => el.remove(), 1500); } };
-      an.finished.then(end, end);
+      if (my !== run) return; still(page()); if (scrollY) scrollTo({ top: 0, behavior: "instant" });
+      const im = find(); if (!im || !im.getBoundingClientRect().width) { if (n++ > 40) { dropVeil(200); return; } requestAnimationFrame(step); return; }
+      const box0 = im.closest(".fv-photo").getBoundingClientRect(), F = { src: a.src, ratio: a.ratio, x: box0.left, y: box0.top, w: box0.width, h: box0.height, cx: box0.left + box0.width / 2, cy: box0.top + box0.height / 2, I: Math.max(box0.width, box0.height * a.ratio) };
+      const cov = im.closest(".fv-cover"), sh = document.querySelector(".fv-sh"), k = box(F, formOf(im)); lift(k, a); cov.classList.add("flying"); im.style.visibility = "hidden"; if (sh) sh.style.visibility = "hidden";
+      const go = () => {
+        if (my !== run) { im.style.visibility = ""; if (sh) sh.style.visibility = ""; cov.classList.remove("flying"); return; } const done = travel(k, a, F, IN); dropVeil(340);
+        document.querySelectorAll("#vehicle-detail-content :is(.fv-head, .fv-data, .fv-body)").forEach((e, i) => e.animate([{ transform: `translate3d(0, ${18 + i * 8}px, 0)` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.32, .72, 0, 1)" }));
+        const end = () => {
+          im.style.visibility = ""; if (sh) { sh.style.visibility = ""; if (my === run) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); } cov.classList.remove("flying");
+          const bye = () => twoFrames(() => k.o.remove()); if (im.complete) (im.decode ? im.decode() : Promise.resolve()).then(bye, bye); else { im.addEventListener("load", bye, { once: true }); setTimeout(bye, 1500); }
+        };
+        done.then(end, end);
+      };
+      const ready = k.im.decode ? k.im.decode().catch(() => {}) : Promise.resolve();
+      Promise.all([Promise.race([ready, new Promise((r) => setTimeout(r, 90))]), new Promise(quiet)]).then(go);
     };
-    queueMicrotask(step);
+    step();
   }
 
-  // ------------------------------------------------------------------ départ
+  // ------------------------------------------------------------------ retour : la photo de la fiche rejoint sa vignette
+  function close(b) {
+    const my = ++run, k = pack, q = `[data-action="open-car"][data-id="${CSS.escape(b.id)}"], a[href="#/voiture/${CSS.escape(encodeURIComponent(b.id))}"]`; let last = "", n = 0, moved = false, same = 0;
+    const find = () => { const pg = page(); if (!pg) return null; for (const o of pg.querySelectorAll(q)) { const bx = o.closest(BOX) || o; bx.querySelectorAll('img[loading="lazy"]').forEach((x) => { x.loading = "eager"; }); const im = imgIn(bx, true); if (im) return im; } return null; };
+    const give = () => { dropVeil(200); if (k) k.o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).onfinish = () => k.o.remove(); };
+    const step = () => {
+      if (my !== run) return; still(page()); const im = find(), s = im && shot(im), key = s ? [s.x, s.y, s.w, s.h].map(Math.round).join() : "";
+      if (n++ > (im ? 40 : 14)) { give(); return; }   // la voiture n'est pas dans cette page : simple fondu
+      same = key && key === last ? same + 1 : 0; last = key; if (same < 2) { requestAnimationFrame(step); return; }   // liste redessinée et défilement rendu : la place ne bouge plus
+      if (seen(s) < .6) { if (moved) { give(); return; } moved = true; same = 0; im.scrollIntoView({ block: "center", behavior: "instant" }); requestAnimationFrame(step); return; }
+      const vis = im.closest("[data-slides], .vc-ph, .en-p") || im; k.o.style.position = "fixed"; dropVeil(320); document.documentElement.classList.add("ph-back");
+      const fade = vis.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: OUT, fill: "backwards" });
+      travel(k, b, s, OUT).then(() => { document.documentElement.classList.remove("ph-back"); fade.cancel(); twoFrames(() => k.o.remove()); }, () => { document.documentElement.classList.remove("ph-back"); k.o.remove(); });
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ------------------------------------------------------------------ départs
   const OPEN = 'a[href^="#/voiture/"], [data-action="open-car"]', BOX = ".vc, .en-c, article, li";
-  const imgIn = (box) => Array.from(box.querySelectorAll("img")).filter(usable).map((im) => ({ im, s: seen(im.getBoundingClientRect()), a: im.offsetWidth * im.offsetHeight, in: (() => { const p = im.parentElement.getBoundingClientRect(), r = im.getBoundingClientRect(); return Math.abs(p.left - r.left) < 4 || !im.closest("[data-slides]"); })() })).filter((x) => x.s > .2 && x.in).sort((x, y) => y.a - x.a).map((x) => x.im)[0];
+  const imgIn = (bx, any) => Array.from(bx.querySelectorAll("img")).filter(usable).map((im) => { const s = shot(im); return { im, v: s.w > 40 && s.h > 30 ? (any ? 1 : seen(s)) : 0, a: im.offsetWidth * im.offsetHeight }; }).filter((x) => x.v > .2).sort((x, y) => y.a - x.a).map((x) => x.im)[0];
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     if (t.closest("a[data-back]")) uiBack = Date.now();
     const o = t.closest(OPEN), b = t.closest("button"); if (!o || (b && b !== o && o.contains(b)) || e.metaKey || e.ctrlKey || e.shiftKey || calm() || o.closest("[role=dialog], .tcg-overlay, .sty")) return;
-    const id = o.dataset.id || decodeURIComponent((o.getAttribute("href") || "").slice(10)), im = usable(o.querySelector("img")) && !o.querySelector("[data-slides]") ? o.querySelector("img") : imgIn(o.closest(BOX) || o); if (!im) return;
-    const sl = im.closest("[data-slides]"); from = Object.assign(shot(im), { id, i: sl ? Array.from(sl.children).indexOf(im) : 0, at: Date.now() });
+    const id = o.dataset.id || decodeURIComponent((o.getAttribute("href") || "").slice(10)), im = imgIn(o.closest(BOX) || o); if (!im) return;
+    const sl = im.closest("[data-slides]"); from = { im, id, i: sl ? Array.from(sl.children).indexOf(im) : 0, at: Date.now() };
   }, true);
   window.addEventListener("popstate", (e) => { uaBack = "hasUAVisualTransition" in e ? e.hasUAVisualTransition : Date.now() - uiBack > 900; });
 
-  // ------------------------------------------------------------------ juste avant le changement de page : la photo de la fiche qu'on quitte
+  // juste avant le changement de page : on mesure la photo et on garde l'image de la page qu'on quitte
   let leaving = null;
   window.addEventListener("hashchange", () => {
-    leaving = null; const id = idOf(window.Router && window.Router.current()); if (!id || calm()) return;
-    const sl = document.querySelector("#vehicle-detail-content .car-slides"); if (!sl) return; const im = sl.children[sl.clientWidth ? Math.round(sl.scrollLeft / sl.clientWidth) : 0]; if (!usable(im) || seen(im.getBoundingClientRect()) < .35) return;
-    leaving = Object.assign(shot(im), { id, back: Date.now() - uiBack < 900 || !uaBack });
+    leaving = null; if (calm()) { from = null; return; } const was = idOf(window.Router && window.Router.current()), to = (location.hash.match(/^#\/voiture\/([^/?]+)/) || [])[1];
+    if (from && to && decodeURIComponent(to) === from.id && Date.now() - from.at < 1500 && from.im.isConnected) { from = Object.assign({ id: from.id, i: from.i, at: from.at, ok: true }, shot(from.im)); run++; clear(); cover(); return; }
+    from = null; if (!was || to || !(Date.now() - uiBack < 900 || !uaBack)) return;
+    const sl = document.querySelector("#vehicle-detail-content .car-slides"), im = sl && sl.children[sl.clientWidth ? Math.round(sl.scrollLeft / sl.clientWidth) : 0]; if (!usable(im) || !im.closest(".fv-photo")) return;
+    const s = shot(im); if (seen(s) < .35) return;
+    run++; clear(); leaving = Object.assign(s, { id: was }); lift(box(s, formOf(im)), s); cover(".fv-cover, .fv-sh");
   });
 
   document.addEventListener("ma:route", (e) => {
-    run++; document.querySelectorAll(".ph-fly").forEach((x) => x.remove()); if (calmed) { calmed.style.animation = ""; calmed = null; }
+    if (calmed) { calmed.style.animation = ""; calmed = null; }
     const id = idOf(e.detail), a = from, b = leaving; from = leaving = null;
-    if (id) {
-      if (!a || a.id !== id || Date.now() - a.at > 1500) return;
-      fly(a, () => { const f = document.querySelector("#sheet-fav-btn"), sl = document.querySelector("#vehicle-detail-content .car-slides"); if (!f || f.dataset.id !== id || !sl) return null; const i = Math.min(a.i, sl.children.length - 1); if (i > 0) { sl.style.scrollBehavior = "auto"; sl.scrollLeft = i * sl.clientWidth; } return sl.children[i]; }, 40, "in");
-    } else if (b && b.back) {
-      const q = `[data-action="open-car"][data-id="${CSS.escape(b.id)}"], a[href="#/voiture/${CSS.escape(encodeURIComponent(b.id))}"]`;
-      fly(b, () => { const pg = page(); if (!pg) return null; for (const o of pg.querySelectorAll(q)) { const im = imgIn(o.closest(BOX) || o); if (im) return im; } return null; }, 24, "out");
-    }
+    if (id && a && a.ok && a.id === id) { open(a, id); return; }
+    if (!id && b) { still(page()); close(b); return; }
+    run++; clear(); dropVeil();
   });
 })();

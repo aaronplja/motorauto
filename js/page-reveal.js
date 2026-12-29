@@ -40,9 +40,9 @@
     Array.from(list).filter((e) => e && e.animate && e.offsetWidth).slice(0, 8).forEach((e, i) => e.animate([{ opacity: 0, transform: "translate3d(0, 12px, 0)" }, { opacity: 1, transform: "none" }], { duration: 340, delay: i * 40, easing: "cubic-bezier(.22, .9, .3, 1)", fill: "backwards" }));
   }
   const all = (sel) => document.querySelectorAll(".page.page-on " + sel);
-  /** [bouton touché, blocs à faire remonter] */
+  /** [bouton touché, blocs à faire remonter] ; « button » : chaque page porte aussi data-page, sinon tout clic dans le catalogue refaisait apparaître la grille */
   const VIEWS = [
-    ["[data-fx-k], [data-fx-view], [data-page], [data-gpage], .pagination-bar button", () => all(":is(#vehicles-grid, #tcg-grid, .x-grid)")],
+    ["[data-fx-k], [data-fx-view], button[data-page], button[data-gpage], .pagination-bar button", () => all(":is(#vehicles-grid, #tcg-grid, .x-grid)")],
     ["[data-x-tab]", () => all("#x-body")], ["[data-x-box]", () => all("#x-body .x-rows")],
     [".qz-tabs button", () => all("#quizgame-root > :not(.qz-tabs)")], ["[data-fz-tab]", () => all(".fz2 .bq-s:nth-child(n+2)")],
     ["[data-bq-kind]", () => all(".bq-grid")], ["[data-rar-pick], [data-rar-back], [data-akind]", () => all("#cg-mine")], ["[data-cr]", () => all("#club-rankbox .cl-card")]
