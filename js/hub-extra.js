@@ -61,29 +61,11 @@
       list("Cartes", "#/classement/collection", cards.map((x) => ({ n: who(x.uid), s: "", v: nf(x.n) + " " + T(x.n > 1 ? "cartes" : "carte"), href: pilot(x.uid) })))].join("")}</div></section>`);
   }
 
-  // ------------------------------------------------------------------ Accueil : colonne de droite (voiture du jour, pack du jour, concours photo)
-  let sideT = 0, contest = null, cAt = 0;
-  const SIDE = window.matchMedia("(min-width: 1180px)");
-  function wait(ms) { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + " h " + String(m % 60).padStart(2, "0") : m + " min"; }
-  function sideDraw() {
-    const el = $("home-side"), G = window.MAGameCore; if (!el || !G || !C.user || !SIDE.matches) return; const out = [], car = window.MACarOfDay && window.MACarOfDay.today(), d = window.MACards && window.MACards.mine();
-    if (car) { const u = C.safeUrl(car.image) || "", s = car.stats || {}; out.push(`<a class="hs-car" href="#/voiture/${encodeURIComponent(car.id)}">${u ? `<img src="${esc(u)}" alt="" data-fallback="car">` : ""}<span><small>${T("Voiture du jour")}</small><b data-no-i18n>${esc(nameOf(car))}</b><em>${esc([s.power ? nf(s.power) + " ch" : "", car.years].filter(Boolean).join(" · "))}</em></span></a>`); }
-    if (d) { const on = d.lastPack !== G.dayKey(); let nx = 0; for (let h = 1; h <= 30 && !nx; h++) { const t = Date.now() + h * 3600000; if (G.dayKey(t) !== G.dayKey()) nx = G.parisMidnight(G.dayKey(t)); } out.push(`<a class="hx-i" href="#/jouer/boutique">${art("packJour")}<span><b>${T("Pack du jour")}</b><small>${on ? T("3 cartes à ouvrir.") : T("Prochain dans") + " " + wait(nx - Date.now())}</small></span></a>`); }
-    const c = contest && contest.contest; if (c) { const n = (contest.entries || []).length; out.push(`<a class="hx-i" href="#/jouer/communautaires">${art("commu")}<span><b>${T("Concours photo")}</b><small><i data-no-i18n>« ${esc(c.theme || "")} »</i> · ${nf(n)} ${T(n > 1 ? "participants" : "participant")}</small></span></a>`); }
-    put(el, out.length ? `<div>${out.join("")}</div>` : "");
-  }
-  async function side() {
-    if (!SIDE.matches || !C.user) { put($("home-side"), ""); return; } clearInterval(sideT); sideT = setInterval(sideDraw, 60000); sideDraw();
-    await Promise.all([Promise.resolve(C.catReady).catch(() => null), window.MACarOfDay ? window.MACarOfDay.ready() : null, window.MACards ? window.MACards.load(false).catch(() => null) : null]); sideDraw();
-    if (window.MAContest && Date.now() - cAt > 60000) { try { contest = await window.MAContest.peek(); cAt = Date.now(); } catch (_) { contest = null; } sideDraw(); }
-  }
-
   window.MA.register("HubExtra", { day, cars, tops });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     // adresse /notifications : l'accueil, avec le panneau de la cloche ouvert
-    document.addEventListener("ma:cards", () => { if (ctx.Router.is("home")) sideDraw(); }); document.addEventListener("ma:auth", () => { if (ctx.Router.is("home")) side(); }); document.addEventListener("ma:home-refresh", () => { cAt = 0; side(); });
-    ctx.Router.register("home", { leave: () => clearInterval(sideT), enter: () => { ctx.authReady.then(side); if (window.MAHint !== "bell") return; window.MAHint = ""; ctx.authReady.then(() => setTimeout(() => { const b = $("notif-btn"); if (b && !b.hidden) b.click(); }, 500)); } });
+    ctx.Router.register("home", { enter: () => { if (window.MAHint !== "bell") return; window.MAHint = ""; ctx.authReady.then(() => setTimeout(() => { const b = $("notif-btn"); if (b && !b.hidden) b.click(); }, 500)); } });
     ctx.Router.register("car", { enter: (p) => saw(p.id) });
     ctx.Router.register("cathub", { enter: () => { ctx.catReady.then(cars).catch(cars); } });
     ctx.Router.register("leaderboard", { enter: (p) => { if (p.tab === "apercu") tops().catch(() => { const el = $("hx-tops"); if (el && !el.dataset.h) el.innerHTML = ""; }); } });

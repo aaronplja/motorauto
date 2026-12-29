@@ -16,7 +16,6 @@
 ## Accueil
 - Le fil s'actualise quand tu veux : tire la page vers le bas, ou touche la flèche à côté de « Le fil ».
 - « Tu es à jour » s'affiche après les posts parus depuis ta dernière visite.
-- Sur ordinateur, une colonne montre la voiture du jour, le pack du jour et le concours photo.
 
 ## Profil
 - Ta carte de pilote est redessinée comme les cartes du jeu. Elle se partage depuis le menu de ton profil.
