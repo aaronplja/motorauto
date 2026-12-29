@@ -1,5 +1,5 @@
 /**
- * MOTORAUTO — catalogue : l'entrée (#/catalogue) propose trois tuiles, Véhicules, Moteurs et Magazine des marques (js/catalogue/brand-page.js) ; les revues d'époque s'ajoutent dès qu'il y en a une ;
+ * MOTORAUTO — catalogue : l'entrée (#/catalogue) propose quatre tuiles, Véhicules, Moteurs, Circuits et Magazine des marques (js/catalogue/brand-page.js) ; les revues d'époque s'ajoutent dès qu'il y en a une ;
  * liste des moteurs (#/catalogue/moteurs) et des magazines d'époque (#/catalogue/magazines).
  *
  * Pour ajouter un magazine : ajouter une ligne à MAGAZINES ci-dessous (voir le format) ; la couverture est une URL https:// ou un fichier img/….
@@ -23,6 +23,7 @@
     root.innerHTML = `<div class="hub-grid">
       ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", "Toutes les voitures.", "vehicules")}
       ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Tous les moteurs.", "moteurs")}
+      ${tile("#/catalogue/circuits", ICO.eng, "Circuits", "Histoire et records.", "circuits")}
       ${tile("#/catalogue/marques", ICO.mag, "Magazine des marques", "Histoire et palmarès.", "magazines")}
       ${MAGAZINES.length ? tile("#/catalogue/magazines", ICO.mag, "Magazines", "Revues d'époque.", "magazines") : ""}
     </div>`;

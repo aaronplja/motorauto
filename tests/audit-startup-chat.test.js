@@ -102,7 +102,7 @@ ok("traductions : les libellés de jeu, de marque et d'accueil ajoutés existent
   ["en", "es", "de", "it"].forEach((l) => { const d = dict(l); keys.forEach((k) => assert.ok(d[k] && d[k].trim(), l + " : manque « " + k + " »")); });
   assert.ok(Object.keys(dict("en")).length === Object.keys(dict("es")).length && Object.keys(dict("de")).length === Object.keys(dict("it")).length && Object.keys(dict("en")).length === Object.keys(dict("de")).length, "mêmes clés dans les 4 langues");
 });
-ok("frise : pastilles hors écran non dessinées (content-visibility), pastilles-points exclues", () => assert.ok(/\.fr-chip:not\(\.fr-mini\)\{content-visibility:auto;contain-intrinsic-size:128px 52px\}/.test(read("css/components/plus.css"))));
+ok("frise : quatre voitures par année au départ, photos chargées à l'approche", () => { const f = read("js/game/frise.js"); assert.ok(/MAX = 4/.test(f) && /loading="lazy"/.test(f) && /data-fr-more/.test(f)); });
 ok("quiz, chrono, survie : le site joue les questions envoyées par le serveur (plus de reconstruction côté site), repli prévu si le serveur n'est pas à jour", () => {
   const m = read("js/game/minigames.js"), q = read("js/game/quiz-plus.js"), g = read("functions/game.js"), i = read("functions/index.js");
   assert.ok(/MAGameAPI\.call\("quizSubmit", \{ op: "start", cat, level, lang: lang\(\) \}\)/.test(m), "partie notée lancée par le serveur");

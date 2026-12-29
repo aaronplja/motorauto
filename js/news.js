@@ -48,12 +48,23 @@
     }).join("");
   }
   const day = (n, o) => { try { return new Date(n.date + "T12:00:00").toLocaleDateString(lang(), o || { day: "numeric", month: "long", year: "numeric" }); } catch (_) { return n.date || ""; } };
-  /** dernière mise à jour : le bandeau, une phrase, puis un menu dépliable par thème */
-  function latest(n) {
-    const t = pick(n), P = String(t.body).split(/\n{2,}/), th = P.filter((x) => /^## /.test(x)), intro = P.filter((x) => !/^## /.test(x)).join("\n\n");
-    return window.MA.rankHero({ small: "Dernière mise à jour", big: C.esc(day(n, { day: "numeric", month: "short" })), text: C.esc(t.title), art: "magazines" })
-      + `<section class="bq-s nw-last">${intro ? `<div class="nw-body nw-in">${body(intro)}</div>` : ""}${themes(th)}</section>`;
+  /** une ligne : l'idée en gras, le détail dessous (coupé au premier « : » ou à la première phrase) */
+  function line(x) {
+    const s = x.replace(/^- /, ""), m = /^(.{4,64}?)(?:\s*: |\. )(.+)$/s.exec(s);
+    return m && !/^(#|http)/.test(m[2]) ? `<li><b>${C.esc(m[1])}</b><span>${C.esc(m[2].charAt(0).toUpperCase() + m[2].slice(1))}</span></li>` : `<li><b>${C.esc(s.replace(/\.$/, ""))}</b></li>`;
   }
+  const art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && (A[k] || A.comprendre) ? (A[k] || A.comprendre)() : ""; };
+  const ARTS = { "Fiche voiture": "vehicules", Accueil: "carteJour", Profil: "pilotes", Packs: "packJour", "Sur ordinateur": "modeles", Chat: "commu", Site: "globe", Catalogue: "moteurs", Circuits: "circuits", "Frise chronologique": "historique", "Clubs et voitures des pilotes": "clubs", Clubs: "clubs", Jeux: "jeux", "Stories des pilotes": "membres", "Chat et partage": "commu", Style: "vitrine", PRO: "boutique", Compte: "pilotes", "Équipe": "membres" };
+  const parts = (s) => String(s).split(/\n{2,}/).filter((x) => /^## /.test(x)).map((x) => x.split("\n"));
+  /** dernière mise à jour : une grande image, l'essentiel en trois lignes, puis une tuile par thème (elle s'ouvre au centre) */
+  function latest(n) {
+    const t = pick(n), P = String(t.body).split(/\n{2,}/), intro = P.filter((x) => !/^## /.test(x)).join("\n").split("\n").filter(Boolean), fr = parts((n.fr || {}).body || "");
+    return `<section class="nw-top"><div class="nw-img" aria-hidden="true">${art(n.art || "vehicules")}</div><div class="nw-tt"><time>${C.esc(day(n, { day: "numeric", month: "long" }))}</time><h2>${C.esc(t.title)}</h2></div></section>
+      ${intro.length ? `<section class="bq-s nw-last"><header class="bq-h"><h2>${T("L'essentiel")}</h2></header><ul class="nw-ln">${intro.map(line).join("")}</ul></section>` : ""}
+      <section class="bq-s"><header class="bq-h"><h2>${T("En détail")}</h2></header><div class="nw-g">${parts(t.body).map((L, i) => { const nb = L.length - 1; return `<button type="button" class="nw-c" data-nw-th="${i}">${art(ARTS[fr[i] ? fr[i][0].slice(3) : ""])}<b>${C.esc(L[0].slice(3))}</b><small>${nb} ${T(nb > 1 ? "nouveautés" : "nouveauté")}</small></button>`; }).join("")}</div></section>`;
+  }
+  /** la fenêtre d'un thème */
+  function openTheme(i) { const n = all().find((x) => x.seed), L = n && parts(pick(n).body)[i]; if (L) window.MAShop.pop(L[0].slice(3), `<h2>${C.esc(L[0].slice(3))}</h2><ul class="nw-ln">${L.slice(1).map(line).join("")}</ul>`, "wide nw-pop"); }
   /** un menu fermé par thème */
   const themes = (th) => th.map((x) => { const L = x.split("\n"), nb = L.filter((l) => /^- /.test(l)).length; return `<details class="nw-old"><summary><span><b>${C.esc(L[0].slice(3))}</b>${nb ? `<small>${nb} ${T(nb > 1 ? "nouveautés" : "nouveauté")}</small>` : ""}</span>${CHEV}</summary><div class="nw-body">${body(L.slice(1).join("\n"))}</div></details>`; }).join("");
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -133,7 +144,8 @@
       catch (err) { C.toast(T("Enregistrement impossible (règles Firestore à publier ?)"), "err"); }
     });
     document.addEventListener("click", async (e) => {
-      let b = e.target.closest("[data-nw-del]");
+      let b = e.target.closest("[data-nw-th]"); if (b) { openTheme(Number(b.dataset.nwTh)); return; }
+      b = e.target.closest("[data-nw-del]");
       if (b) { if (!await window.MA.confirm(T("Supprimer cette annonce ?"), { ok: "Supprimer" })) return; try { await C.db.collection("news").doc(b.dataset.nwDel).delete(); render(); } catch (_) { C.toast(T("Suppression impossible."), "err"); } return; }
       b = e.target.closest("[data-nw-toggle]");
       if (b) { const n = remote.find((x) => x.id === b.dataset.nwToggle); if (!n) return; try { await C.db.collection("news").doc(n.id).update({ published: n.published === false, notified: false }); render(); } catch (_) { C.toast(T("Action impossible."), "err"); } return; }

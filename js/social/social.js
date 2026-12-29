@@ -382,31 +382,26 @@
     if (!car) { root.innerHTML = `<div class="empty-note error">Cette voiture n'existe pas (ou plus).</div>`; return; }
     document.title = (car.name || "Voiture") + " | MOTORAUTO";
     const photos = (car.photos || []).filter((u) => C.safeUrl(u));
-    const dec = (v) => String(v).replace(".", ","), facts = [["Année", car.year], ["Moteur", car.engine], ["Puissance", car.power && car.power + " ch"], ["0 à 100 km/h", car.zero && dec(car.zero) + " s"], ["Vitesse maxi", car.speed && car.speed + " km/h"]].filter((f) => f[1]);
-    const mods = String(car.mods || "").split("\n").map((x) => x.trim()).filter(Boolean);
-    root.innerHTML = `
-      <div class="fv fv-pilot"><section class="fv-hero"><div class="fv-photo${photos.length > 1 ? " multi" : ""}"><div class="car-slides${photos.length > 1 ? "" : " single"}" ${photos.length > 1 ? "data-slides" : ""}>${(photos.length ? photos : [""]).map((u, i) => `<img src="${esc(C.safeUrl(u) || "")}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div>
-        ${photos.length > 1 ? `<button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : ""}</div>
-      <header class="fv-head">
-        <button type="button" class="comm-owner" data-action="open-profile" data-uid="${esc(car.uid)}">${C.avatarImg(car.avatar, "pilot-row-avatar")}<span>${esc(car.pilot || "Pilote")}${C.MA.admins.tag(car.uid)}</span></button>
-        <h2 class="fv-title${String(car.name || "").length > 26 ? " long" : ""}">${esc(car.name || "Voiture")}</h2>
-        ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
-        <div class="fv-links"><button type="button" class="cta-btn btn-ghost compact-btn" data-action="copy-link">Copier le lien</button><button type="button" class="cta-btn btn-ghost compact-btn" data-pcar-story>Dans ma story</button>${window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-action="mycar-edit" data-id="${esc(id)}">Modifier (admin)</button>` : ""}</div>
-      </header></section>
-      <section class="fv-data">${facts.length ? `<dl class="en-k">${facts.map((f) => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl>` : ""}
-        ${mods.length ? `<div class="fv-box"><div class="sheet-section-head">Modifications</div><ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}
-        <div class="car-history fv-box" data-car-history hidden><div class="sheet-section-head">Historique des modifications</div><ul class="mods-list car-history-list"></ul></div></section>
-      <section class="fv-body"><div class="sheet-section-head">Avis de la communauté</div><div class="social-mount"></div></section></div>`;
+    const dec = (v) => String(v).replace(".", ","), Z = window.MAFicheMag, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x);
+    const mods = String(car.mods || "").split("\n").map((x) => x.trim()).filter(Boolean), admin = window.MAApp.ctx().isAdmin && C.user && car.uid !== C.user.uid;
+    const slides = photos.length > 1 ? `<div class="car-slides" data-slides>${photos.map((u, i) => `<img src="${esc(C.safeUrl(u))}" alt="${esc(car.name || "Voiture")} (${i + 1})" data-fallback="car" draggable="false">`).join("")}</div><button type="button" class="slide-arrow prev" data-action="slide" data-dir="-1" aria-label="Photo précédente">‹</button><button type="button" class="slide-arrow next" data-action="slide" data-dir="1" aria-label="Photo suivante">›</button>` : "";
+    root.innerHTML = `<div class="fv fv-m fv-pilot">
+      ${Z.hero({ slides, src: photos[0], alt: car.name || "Voiture", lead: `<button type="button" class="comm-owner" data-action="open-profile" data-uid="${esc(car.uid)}">${C.avatarImg(car.avatar, "pilot-row-avatar")}<span>${esc(car.pilot || "Pilote")}${C.MA.admins.tag(car.uid)}</span></button>`, title: car.name || "Voiture",
+        nums: [car.power && [car.power, "ch", "puissance"], car.zero && [dec(car.zero), "s", "0 à 100"], car.speed && [car.speed, "km/h", "vitesse maxi"]].filter(Boolean), text: car.description || "", chips: [],
+        acts: [["star", "Avis", 'data-fv-go="avis"'], ["plus", "Dans ma story", "data-pcar-story"]].concat(admin ? [["tune", "Modifier (admin)", `data-action="mycar-edit" data-id="${esc(id)}"`]] : []), share: "data-pcar-share" })}
+      ${Z.facts([["Année", car.year], ["Moteur", car.engine], ["Pilote", car.pilot]].filter((f) => f[1]))}
+      ${Z.body([["mods", "Modifications", mods.length ? `<ul class="fv-mods">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""], ["histo", "Historique", '<ul class="fv-mods car-history-list" data-car-history></ul>'], ["avis", "Avis de la communauté", '<div class="social-mount"></div>']])}</div>`;
+    const histo = root.querySelectorAll('[data-pn="histo"], [data-fv-go="histo"]'); histo.forEach((e) => { e.hidden = true; });
+    const l = window.MAApp.getCommunityCars() || [], at = l.findIndex((c) => c.id === id), pic = (c) => C.safeUrl((c.photos || [])[0] || "") || "";
+    Z.show({ key: id, page: "page-commcar", src: photos[0] || "", words: ["Voiture précédente", "Voiture suivante"], near: (d) => { if (at < 0 || l.length < 2) return null; const c = l[(at + d + l.length) % l.length]; return { path: "/voiture-pilote/" + encodeURIComponent(c.id), src: pic(c), title: c.name || "" }; } });
     C.db.collection("community_cars").doc(id).collection("history").orderBy("at", "desc").limit(8).get().then((hs) => {
       const box = root.querySelector("[data-car-history]"); if (!box || hs.empty) return;
       const fmt = (t) => { try { return (t && t.toDate ? t.toDate() : new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (_) { return ""; } };
-      box.querySelector("ul").innerHTML = hs.docs.map((d) => { const x = d.data(); return `<li><b>${esc(fmt(x.at))}</b> · ${esc(x.by || "Pilote")} : ${(x.changes || []).map(esc).join(", ")}</li>`; }).join("");
-      box.hidden = false;
+      box.innerHTML = hs.docs.map((d) => { const x = d.data(); return `<li><b>${esc(fmt(x.at))}</b> · ${esc(x.by || "Pilote")} : ${(x.changes || []).map(esc).join(", ")}</li>`; }).join("");
+      histo.forEach((e) => { e.hidden = false; });
     }).catch(() => { /* historique indisponible */ });
     root.querySelector("[data-pcar-story]").addEventListener("click", () => window.MAStoryShare.start(window.MAStoryShare.of.pcar(Object.assign({}, car, { id }))));
-    root.querySelector('[data-action="copy-link"]').addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(location.origin + location.pathname + "#/voiture-pilote/" + id); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(location.href); }
-    });
+    root.querySelector("[data-pcar-share]").onclick = () => Z.share(car.name || "Voiture", "/voiture-pilote/" + encodeURIComponent(id));
     mount(root.querySelector(".social-mount"), "com", id, { ownerUid: car.uid, title: car.name || "Voiture", link: "index.html#/voiture-pilote/" + encodeURIComponent(id) });
     loadStats();
   }

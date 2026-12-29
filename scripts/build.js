@@ -52,6 +52,7 @@ const LAZY = {
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
   marques: ["js/marques/mag-1.js", "js/marques/mag-2.js"],
+  circuits: ["js/circuits/circ-data.js"],
   story: ["js/social/story-maker.js"],
   map: ["js/vendor/leaflet.js", "js/social/outing-map.js"],
   chat: ["store", "view", "list", "room", "write", "bg", "main"].map((n) => "js/chat/tk-" + n + ".js")

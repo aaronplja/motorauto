@@ -33,7 +33,8 @@
   const face = (c, cls) => `<span class="cl-face ${cls || ""}" ${c.kind === "brand" ? `data-brand="${esc(c.key)}"` : ""}>${imgOk(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : c.kind === "brand" ? `<i class="brand-dot" aria-hidden="true">${esc(String(c.key || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>`}</span>`;
   const carPic = (c) => { if (c.kind !== "brand") return ""; const x = C.cars.find((k) => k.brand === c.key && k.image); return x ? C.safeUrl(x.image) || "" : ""; };
   /** bannière ; à défaut une voiture de la marque, sinon les couleurs du thème */
-  const cover = (c) => { const u = imgOk(c.banner) ? c.banner : carPic(c); return `<span class="cl-ban${u ? " pic" : ""}" aria-hidden="true">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span>`; };
+  const coverSrc = (c) => (imgOk(c.banner) ? c.banner : carPic(c)), hueOf = (n) => { let h = 5; for (const x of String(n)) h = (h * 31 + x.charCodeAt(0)) >>> 0; return [204, 14, 152, 34, 268, 344, 186, 226][h % 8]; };
+  const cover = (c) => { const u = coverSrc(c); return `<span class="cl-ban${u ? " pic" : ""}" aria-hidden="true">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span>`; };
 
   // ------------------------------------------------------------------ liste des clubs
   const F0 = { kind: "all", query: "", sort: "xp" }, f = Object.assign({}, F0);
@@ -86,7 +87,7 @@
 
   // ------------------------------------------------------------------ page d'un club
   async function renderClub(id) {
-    const root = $("club-root"), title = document.querySelector("#page-club .page-title"); if (!root) return; const again = cur === id && root.querySelector(".cl-hero");
+    const root = $("club-root"), title = document.querySelector("#page-club .page-title"); if (!root) return; const again = cur === id && root.querySelector(".fv-m");
     if (!again) root.innerHTML = skel(); cur = id;
     try { await loadAll(); } catch (_) { root.innerHTML = `<div class="empty-note error">${T("Club indisponible.")}</div>`; return; }
     const club = clubs.find((c) => c.id === id); if (cur !== id) return;
@@ -97,10 +98,13 @@
     const ms = membersOf(id), mem = isMember(id), me = rowsOf().find((c) => c.id === id), cars = club.kind === "brand" ? C.cars.filter((c) => c.brand === club.key) : [], own = owner(club), pres = ms.find((m) => m.uid === club.ownerUid);
     const team = [[pres, "Président"], [club.viceUid && ms.find((m) => m.uid === club.viceUid), "Modérateur"]].filter((x) => x[0]);
     const canChat = club.chatEnabled && (mem || C.isAdmin);
-    root.innerHTML = `<div class="bq pj cl"><section class="cl-hero">${cover(club)}<div class="cl-hb">${face(club, "big")}<div class="cl-ht"><h2 data-no-i18n>${esc(club.name)}</h2><p>${kindOf(club)}${me ? ` · ${me.rank}${me.rank === 1 ? T("er") : T("e")} ${T("au classement")}` : ""}</p></div>${own ? `<button type="button" class="cl-edit" data-club-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>${T("Personnaliser")}</button>` : ""}</div>
-        ${club.desc ? `<p class="cl-desc" data-no-i18n>${esc(club.desc)}</p>` : ""}
-        <div class="cl-st"><div><b>${nf(ms.length)}</b><small>${T(ms.length > 1 ? "membres" : "membre")}</small></div><div><b>${nf(me ? me.xp : 0)}</b><small>XP</small></div>${cars.length ? `<div><b>${nf(cars.length)}</b><small>${T(cars.length > 1 ? "fiches" : "fiche")}</small></div>` : `<div><b>${nf(posts.length)}</b><small>${T(posts.length > 1 ? "messages" : "message")}</small></div>`}</div>
-        <div class="cl-a">${mem ? "" : `<button type="button" class="cta-btn fill-btn" data-club-join="${esc(id)}">${T("Rejoindre le club")}</button>`}${canChat ? `<a class="cta-btn ${mem ? "fill-btn" : "btn-ghost"}" href="#/chat/club/${encodeURIComponent(id)}">${T("Discussion du club")}</a>` : own && !club.chatEnabled ? `<button type="button" class="cta-btn fill-btn" data-club-chat-create="${esc(id)}">${T("Créer la discussion du club")}</button>` : ""}${mem ? `<button type="button" class="cta-btn btn-ghost" data-club-join="${esc(id)}">${T("Quitter le club")}</button>` : ""}</div></section>
+    const Z = window.MAFicheMag, src = coverSrc(club), top = ms.slice().sort((a, b) => XP(b.uid) - XP(a.uid));
+    const chat = `data-cl-go="#/chat/club/${encodeURIComponent(id)}"`, ranked = rowsOf(), at = ranked.findIndex((c) => c.id === id);
+    const acts = [mem ? null : ["plus", "Rejoindre", `data-club-join="${esc(id)}"`], canChat ? ["chat", "Discussion", chat] : own && !club.chatEnabled ? ["chat", "Créer la discussion", `data-club-chat-create="${esc(id)}"`] : null, own ? ["tune", "Personnaliser", "data-club-edit"] : null, mem ? ["out", "Quitter", `data-club-join="${esc(id)}"`] : null].filter(Boolean);
+    root.innerHTML = `<div class="fv fv-m cl">
+      ${Z.hero({ src, art: src ? "" : face(club, "big"), alt: club.name, lead: `${src ? face(club) : ""}<span>${kindOf(club)}${me ? ` · ${me.rank}${me.rank === 1 ? T("er") : T("e")} ${T("au classement")}` : ""}</span>`, title: club.name,
+        nums: [[nf(ms.length), "", ms.length > 1 ? "membres" : "membre"], [nf(me ? me.xp : 0), "", "XP"], cars.length ? [nf(cars.length), "", cars.length > 1 ? "fiches" : "fiche"] : [nf(posts.length), "", posts.length > 1 ? "messages" : "message"]], text: club.desc || "", chips: [], acts, share: "data-club-share" })}
+      ${top.length ? `<section class="cl-mb" aria-label="${T("Membres")}"><h2 class="sheet-section-head">${T("Membres")}</h2><div class="cl-mr">${top.slice(0, 24).map((m, i) => `<a href="#/pilote/${encodeURIComponent(m.uid)}">${C.avatarImg(m.avatar, "cl-av")}${i < 3 && XP(m.uid) ? `<i>${i + 1}</i>` : ""}<b data-no-i18n>${esc(m.name || "Pilote")}</b><small>${nf(XP(m.uid))} XP</small></a>`).join("")}${top.length > 24 ? `<span class="cl-mo">+${nf(top.length - 24)}</span>` : ""}</div></section>` : ""}
       <div class="cl-cols"><div class="cl-main"><div id="club-week" class="cl-week"></div>
         <section class="bq-s"><header class="bq-h"><h2>${T("Fil du club")}</h2></header>
           ${mem ? `<form id="club-post-form" class="cl-post">${C.avatarImg((C.profile || {}).avatar, "cl-av")}<textarea id="club-post-text" maxlength="500" rows="1" placeholder="${T("Écris au club…")}" aria-label="${T("Message au club")}"></textarea><button type="submit" class="cta-btn fill-btn">${T("Publier")}</button></form>` : `<p class="pj-lead">${T("Rejoins le club pour publier dans son fil.")}</p>`}
@@ -110,6 +114,9 @@
           ${club.rules ? `<section class="bq-s"><header class="bq-h"><h2>${T("Règles du club")}</h2></header><div class="cl-card cl-rules" data-no-i18n>${esc(club.rules).replace(/\n/g, "<br>")}</div></section>` : ""}
           ${cars.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Fiches")} ${esc(club.key)}</h2></header><div class="cl-cars">${cars.filter((c) => c.image).slice(0, 8).map((c) => `<a href="#/voiture/${encodeURIComponent(c.id)}"><img src="${esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car"><b data-no-i18n>${esc(String(c.model).replace(/\s*\(.*$/, ""))}</b></a>`).join("")}</div></section>` : ""}
         </aside></div></div>`;
+    Z.show({ key: id, page: "page-club", src, hue: src ? null : hueOf(club.name), words: ["Club précédent", "Club suivant", "Suivant"], near: (d) => { if (at < 0 || ranked.length < 2) return null; const c = ranked[(at + d + ranked.length) % ranked.length], u = coverSrc(c); return { path: "/club/" + encodeURIComponent(c.id), src: u, art: u ? "" : face(c), title: c.name }; } });
+    root.querySelector("[data-club-share]").onclick = () => Z.share(club.name, "/club/" + encodeURIComponent(id));
+    root.querySelectorAll("[data-cl-go]").forEach((b) => { b.onclick = () => { location.hash = b.dataset.clGo; }; });
     const fm = $("club-post-form"); if (fm) fm.addEventListener("submit", post);
     const ta = $("club-post-text"); if (ta) ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; });
     document.dispatchEvent(new CustomEvent("ma:club", { detail: { id } }));

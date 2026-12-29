@@ -13,6 +13,7 @@
     { name: "cathub", re: /^\/catalogue\/?$/, keys: [] },
     { name: "catalog", re: /^\/catalogue\/vehicules\/?$/, keys: [] },
     { name: "engines", re: /^\/catalogue\/moteurs\/?$/, keys: [] },
+    { name: "circuits", re: /^\/catalogue\/circuits\/?$/, keys: [] },
     { name: "brands", re: /^\/catalogue\/marques\/?$/, keys: [] },
     { name: "magazines", re: /^\/catalogue\/magazines\/?$/, keys: [] },
     { name: "car", re: /^\/voiture\/([^/]+)\/?$/, keys: ["id"] },
@@ -41,7 +42,7 @@
     { name: "plusmoins", re: /^\/plusmoins\/?$/, keys: [] },
     { name: "quizgame", re: /^\/quiz(?:\/(devine|vraifaux))?\/?$/, keys: ["mode"] },
     { name: "achievements", re: /^\/succes\/?$/, keys: [] },
-    { name: "timeline", re: /^\/frise\/?$/, keys: [] },
+    { name: "timeline", re: /^\/frise(?:\/(\d{4}))?\/?$/, keys: ["dec"] },
     { name: "campaign", re: /^\/campagne\/?$/, keys: [] },
     { name: "news", re: /^\/nouveautes\/?$/, keys: [] },
     { name: "contact", re: /^\/contact\/?$/, keys: [] },
@@ -52,16 +53,16 @@
     { name: "legal", re: /^\/legal(?:\/([^/]+))?\/?$/, keys: ["doc"] }
   ];
   const PAGE_ID = {
-    welcome: "page-welcome", post: "page-post", posts: "page-posts", tag: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", magazines: "page-magazines", brands: "page-brands", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
+    welcome: "page-welcome", post: "page-post", posts: "page-posts", tag: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", circuits: "page-circuits", magazines: "page-magazines", brands: "page-brands", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
     leaderboard: "leaderboard-modal", circuit: "page-circuit", pilot: "public-profile-modal",
     pilotes: "page-pilotes", chat: "page-chat", garage: "garage-modal", settings: "page-settings", pro: "page-pro", engine: "page-engine", brand: "page-brand", admin: "admin-panel-modal", contact: "page-contact", dons: "page-dons", legal: "page-legal",
     duel: "page-duel", compare: "page-catalog", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
     fusion: "page-fusion", plusmoins: "page-plusmoins", quizgame: "page-quizgame", achievements: "page-achievements", timeline: "page-timeline", campaign: "page-campaign", news: "page-news"
   };
   // entrée de menu mise en avant pour chaque page
-  const NAV_OF = { post: "home", tag: "home", posts: "pilotes", settings: "pilotes", garage: "pilotes", admin: "pilotes", pro: "home", contact: "home", dons: "home", legal: "home", about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", magazines: "catalog", brands: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "pilotes", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
+  const NAV_OF = { post: "home", tag: "home", posts: "pilotes", settings: "pilotes", garage: "pilotes", admin: "pilotes", pro: "home", contact: "home", dons: "home", legal: "home", about: "home", notfound: "home", compare: "catalog", home: "home", catalog: "catalog", cathub: "catalog", engines: "catalog", circuits: "catalog", magazines: "catalog", brands: "catalog", car: "catalog", engine: "catalog", brand: "catalog", commcar: "pilotes", community: "pilotes", pilot: "pilotes", chat: "chat", leaderboard: "pilotes", circuit: "catalog", duel: "play", quiz: "play", play: "play", club: "pilotes", clubs: "pilotes", market: "pilotes", fusion: "play", plusmoins: "play", quizgame: "play", achievements: "play", timeline: "catalog", campaign: "play", news: "home" };
   const TITLES = {
-    welcome: "MOTORAUTO | Archive automobile & communauté de pilotes", post: "Post | MOTORAUTO", tag: "Posts | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", magazines: "Magazines | MOTORAUTO", brands: "Magazine des marques | MOTORAUTO", community: "Communauté | MOTORAUTO",
+    welcome: "MOTORAUTO | Archive automobile & communauté de pilotes", post: "Post | MOTORAUTO", tag: "Posts | MOTORAUTO", posts: "Posts du pilote | MOTORAUTO", about: "À propos | MOTORAUTO", notfound: "Page introuvable | MOTORAUTO", home: "MOTORAUTO | Archive automobile & communauté de pilotes", catalog: "Véhicules | MOTORAUTO", cathub: "Catalogue | MOTORAUTO", engines: "Moteurs | MOTORAUTO", circuits: "Circuits | MOTORAUTO", magazines: "Magazines | MOTORAUTO", brands: "Magazine des marques | MOTORAUTO", community: "Communauté | MOTORAUTO",
     play: "Jouer | MOTORAUTO", chat: "Chat | MOTORAUTO", leaderboard: "Classements | MOTORAUTO", circuit: "Circuit | MOTORAUTO", pilot: "Pilote | MOTORAUTO", garage: "Mon garage | MOTORAUTO", settings: "Réglages | MOTORAUTO",
     admin: "Administration | MOTORAUTO", pro: "MOTORAUTO PRO | Modifications voiture par voiture", legal: "Informations légales | MOTORAUTO", engine: "Moteur | MOTORAUTO", brand: "Marque | MOTORAUTO", contact: "Contact | MOTORAUTO", dons: "Dons | MOTORAUTO", commcar: "Voiture de pilote | MOTORAUTO", compare: "Comparateur | MOTORAUTO", duel: "Duel | MOTORAUTO", quiz: "Quiz | MOTORAUTO", club: "Club | MOTORAUTO", clubs: "Clubs | MOTORAUTO", market: "Annonces | MOTORAUTO", car: "Fiche véhicule | MOTORAUTO",
     fusion: "Fusion de cartes | MOTORAUTO", plusmoins: "Plus ou moins | MOTORAUTO", quizgame: "Quiz | MOTORAUTO", achievements: "Succès | MOTORAUTO", campaign: "Histoire | MOTORAUTO", campaign: "Histoire | MOTORAUTO", timeline: "Frise chronologique | MOTORAUTO", news: "Nouveautés | MOTORAUTO"
@@ -111,6 +112,7 @@
       case "cathub": return "/catalogue";
       case "catalog": return "/catalogue/vehicules";
       case "engines": return "/catalogue/moteurs";
+      case "circuits": return "/catalogue/circuits";
       case "brands": return "/catalogue/marques";
       case "magazines": return "/catalogue/magazines";
       case "car": return "/voiture/" + e(params.id);
@@ -143,7 +145,7 @@
       case "plusmoins": return "/plusmoins";
       case "quizgame": return "/quiz" + (params.mode ? "/" + e(params.mode) : "");
       case "achievements": return "/succes";
-      case "timeline": return "/frise";
+      case "timeline": return "/frise" + (params.dec ? "/" + e(params.dec) : "");
       case "campaign": return "/campagne";
       case "news": return "/nouveautes";
       default: return "/";
@@ -176,10 +178,10 @@
   const CARTES = "/jouer/cartes", PLUS = "/jouer/plus", DEFIS = "/jouer/communaute", MINI = "/jouer/minijeux";
   /** [titre, page de retour] ; titre null = écrit par la page elle-même (nom du club, du circuit, document légal…) ; pas de retour sur les pages de la barre du bas */
   const HEADS = {
-    home: back(null), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), magazines: back("Magazines", "/catalogue"), brands: back("Magazine des marques", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
+    home: back(null), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), circuits: back("Circuits", "/catalogue"), magazines: back("Magazines", "/catalogue"), brands: back("Magazine des marques", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
     car: back("Fiche voiture", "/catalogue/vehicules"), brand: back("Marque", "/catalogue/marques"), engine: back("Moteur", "/catalogue/moteurs"),
     fusion: back("Fusion", CARTES), campaign: back("Histoire", "/jouer"), duel: back("Duel", MINI), plusmoins: back("Plus ou moins", MINI), quizgame: back(null, MINI), achievements: back("Succès", DEFIS),
-    clubs: back("Clubs", "/communaute"), club: back(null, "/clubs"), market: back("Annonces", "/communaute"), commcar: back("Voiture de pilote", "/communaute/voitures"), circuit: back(null, "/classement/circuits"),
+    clubs: back("Clubs", "/communaute"), club: back(null, "/clubs"), market: back("Annonces", "/communaute"), commcar: back("Voiture de pilote", "/communaute/voitures"), circuit: back("Circuit", "/catalogue/circuits"),
     garage: back("Suivi de ma voiture", "/pilotes"), pro: back("MOTORAUTO PRO", "/"), contact: back("Contact", "/"), dons: back("Dons", "/"), news: back("Nouveautés", "/reglages"), about: back("À propos", "/"), legal: back(null, "/"), notfound: back("Page introuvable", "/")
   };
   const TAB_HEADS = {

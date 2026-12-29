@@ -41,5 +41,4 @@ html .fx-tg label { display: flex; align-items: center; justify-content: space-b
 @media (prefers-reduced-motion: reduce) { .fx-win { animation: none; } } html[data-anim="reduced"] .fx-win { animation: none; }
 .fx[hidden] { display: none; } 
 /* classements et frise : mêmes champs que la barre de filtres */
-html .fr-zoom { display: flex; align-items: center; gap: .8rem; margin: 0 0 .8rem; color: var(--color-ink); font-weight: 600; } .fr-zoom input { flex: 1; max-width: 22rem; accent-color: var(--accent); }
 .chip-row + .chip-row { margin-top: .45rem; } 

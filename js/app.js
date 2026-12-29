@@ -2538,7 +2538,7 @@
         if (modalStack.length) closeModal(modalStack[modalStack.length - 1]);
         else if (["car", "pilot", "commcar", "circuit"].includes((Router.current() || {}).name) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
           const c = Router.current();
-          Router.back(c.name === "car" ? "/catalogue" : c.name === "circuit" ? "/classement/circuits" : c.name === "commcar" ? "/communaute/voitures" : "/communaute/pilotes");
+          Router.back(c.name === "car" ? "/catalogue" : c.name === "circuit" ? "/catalogue/circuits" : c.name === "commcar" ? "/communaute/voitures" : "/communaute/pilotes");
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

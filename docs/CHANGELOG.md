@@ -2,11 +2,27 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-29 — Ton année 2026, nouvelle fiche voiture et packs à déchirer
+## 2026-12-29 — 92 circuits, nouvelles fiches et packs à déchirer
 
+- Circuits : 92 fiches dans le catalogue, avec le tracé, l'histoire, le palmarès et les records.
 - « Ton année » : une bulle sur l'accueil raconte ton année 2026, jusqu'au 1er janvier. À partager en story, dans le fil ou en image.
 - Les fiches voiture, marque et moteur se lisent comme un magazine : grande photo, couleur tirée de la photo, et la suivante d'un glissement du doigt.
 - Packs : déchire-les au doigt. Chaque rareté a sa révélation.
+
+## Circuits
+- Catalogue, Circuits : cherche par nom ou par pays, et trie par longueur ou par ancienneté.
+- Chaque fiche montre les derniers vainqueurs, les pilotes les plus titrés et le record du tour en course.
+- Les chronos des pilotes se lisent sur la même page.
+
+## Frise chronologique
+- Entièrement refaite : une décennie à la fois, année par année.
+- Glisse sur la photo pour changer d'époque.
+- La plus puissante et la plus rapide de chaque décennie s'ouvrent d'un toucher.
+
+## Clubs et voitures des pilotes
+- Même présentation que les fiches voiture, avec la couleur de la photo.
+- Club : les membres passent en haut de la page.
+- Glisse pour passer au club suivant ou à la voiture suivante.
 
 ## Fiche voiture
 - Glisse sur la photo ou sur le titre pour passer à la voiture suivante, dans l'ordre de ta liste.
@@ -42,7 +58,7 @@
 
 ## Site
 - Échanges : les pilotes apparaissent dès l'arrivée sur la page, avec un seul bouton pour les filtres et le tri.
-- Nouveautés : tout est replié, avec l'essentiel en haut.
+- Nouveautés : l'essentiel en haut, puis une tuile par thème.
 - Les adresses courtes comme motorauto.fr/profil, /notifications ou /comparateur mènent à la bonne page.
 
 ## 2026-12-28 — Le nouveau MOTORAUTO est là

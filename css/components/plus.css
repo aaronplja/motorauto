@@ -74,21 +74,6 @@
     /* lisibles sur fond clair comme sur fond sombre */
 .ac-desc { display: block; font-style: normal; font-size: .75rem; color: var(--color-muted); line-height: 1.25; margin-top: .2rem; }
 /* ---------- frise ---------- */
-.fr-zoom { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-muted); font-size: .85rem; }
-.fr-scroll { overflow: auto; max-height: 68vh; overscroll-behavior: contain; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); padding-bottom: .8rem; scroll-behavior: smooth; }
-.fr-ruler { position: relative; height: 28px; border-bottom: 2px solid var(--stroke-line); }
-.fr-tick { position: absolute; bottom: 0; transform: translateX(-50%); font-size: .75rem; color: var(--color-muted); padding-bottom: 6px; }
-.fr-tick::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 5px; background: var(--color-muted); }
-.fr-tick.big { color: var(--color-ink); font-weight: 700; } .fr-tick.big::after { height: 9px; background: var(--accent); }
-.fr-lanes { position: relative; margin-top: 10px; }
-.fr-chip { position: absolute; width: 138px; height: 52px; display: flex; align-items: center; gap: .45rem; padding: .25rem .4rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-elevated, var(--bg-surface)); color: inherit; text-decoration: none; overflow: hidden; transition: transform .2s, border-color .2s, z-index 0s; }
-.fr-chip:hover, .fr-chip:focus-visible { transform: translateY(-3px) scale(1.04); border-color: var(--accent); z-index: 5; }
-.fr-chip img { width: 44px; height: 38px; object-fit: cover; border-radius: 8px; flex: none; }
-.fr-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
-.fr-chip span { display: grid; min-width: 0; line-height: 1.15; }
-.fr-chip b { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fr-chip small { font-size: .75rem; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fr-chip.cat-lemans { border-left: 3px solid #f59e0b; } .fr-chip.cat-supercar { border-left: 3px solid #ef4444; } .fr-chip.cat-coup { border-left: 3px solid #6366f1; } .fr-chip.cat-berline { border-left: 3px solid #22c55e; } .fr-chip.cat-break { border-left: 3px solid #0ea5e9; }
 /* ---------- nouveautés ---------- */
 .nw-list { display: grid; gap: .9rem; max-width: 760px; }
 .nw-item { padding: 1.1rem 1.2rem; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); display: grid; gap: .5rem; }
@@ -126,9 +111,6 @@ a.car-mention:hover, a.car-mention:focus-visible { background: color-mix(in srgb
 .news-btn .news-dot{top:-3px;right:-3px;min-width:12px;width:12px;height:12px;padding:0;font-size:0;line-height:0;box-shadow:0 0 0 2.5px var(--bg-core)}
 body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var(--accent);color: var(--accent-ink, var(--accent))}
 
-.fr-chip.fr-mini{width:12px;height:12px;padding:0;border-radius:50%;background:var(--accent);border:0;box-shadow:0 0 0 1px var(--bg-surface)}
-.fr-chip.fr-mini:hover,.fr-chip.fr-mini:focus-visible{transform:scale(1.9);z-index:6}
-.fr-ruler{position:sticky;top:0;z-index:3;background:var(--bg-surface)}
 
 /* Jouer : onglets + sous-onglets */
 .play-bar{display:grid;gap:.55rem;margin:.2rem 0 1rem}
@@ -191,7 +173,6 @@ body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var
 
 .img-credit { margin: .35rem 0 0; font-size: .75rem; color: var(--color-muted); text-align: right; }
 /* frise : les pastilles hors de la zone visible ne sont ni mesurées ni dessinées (page de ~1 600 éléments) */
-.fr-chip:not(.fr-mini){content-visibility:auto;contain-intrinsic-size:128px 52px}
 
 /
 .dv-card { display: grid; gap: 12px; }

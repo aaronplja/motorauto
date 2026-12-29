@@ -3,7 +3,7 @@
  *   • la page prend la couleur de la photo (calculée sur l'appareil ; si la photo refuse la lecture, on garde la couleur du thème) ;
  *   • on passe à la suivante en glissant sur la photo ou le titre, avec la pastille « Suivante » ou les flèches du clavier.
  * Voiture : dans l'ordre de la liste d'où l'on vient (filtres compris), sinon celui de la marque, par année.
- * Marque et moteur (js/catalogue/brand-page.js, engines.js) : window.MAFicheMag.hero(…) dessine le haut de page, .show(…) pose couleur et navigation.
+ * Marque, moteur, circuit, club, voiture de pilote et frise : window.MAFicheMag.hero(…) dessine le haut de page, .show(…) pose couleur et navigation.
  */
 (function () {
   "use strict";
@@ -51,7 +51,7 @@
   const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
   const srcOf = (car) => (car ? C.safeUrl((car.images && car.images[0]) || car.image) || "" : "");
   function tint() {
-    const k = K, p = page(), now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
+    const k = K, p = page(); if (k.hue != null) { paint(p, tones({ h: k.hue, s: .55 })); return; } const now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
     paint(p, null); colorOf(k.src).then((c) => { if (K === k) paint(p, c); });
   }
 
@@ -68,7 +68,7 @@
   function pill() {
     const k = K, r = root() || document, box = r.querySelector("[data-fv-nx]"), a = k.near(-1), b = k.near(1); if (!box || !a || !b) return;
     const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T(k.words[0])}" title="${C.esc(a.title)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T(k.words[1])}" title="${C.esc(b.title)}"><img src="${C.esc(b.src || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car"><span>${T(k.words[2] || "Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
+    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T(k.words[0])}" title="${C.esc(a.title)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T(k.words[1])}" title="${C.esc(b.title)}">${b.art ? `<i class="fv-nart" aria-hidden="true">${b.art}</i>` : `<img src="${C.esc(b.src || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car">`}<span>${T(k.words[2] || "Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
     setTimeout(() => { if (K === k) [a, b].forEach((x) => { if (x.src) { load(x.src); colorOf(x.src); } }); }, 700);   // prêtes avant le geste
   }
   function to(dir, dx) {
@@ -109,12 +109,12 @@
     K = o; const d = going, el = root(); going = 0; tint(); pill();
     if (d && el && !calm()) el.animate([{ transform: `translate3d(${d * 30}%, 0, 0)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2, .85, .25, 1)" });
   }
-  const ICON = { star: "m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z", share: "M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z", bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4", car: "M4 15.500v-3l2-5h12l2 5v3zM4 12.500h16M6.500 15.500v2M17.500 15.500v2", tune: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5", plus: "M12 5v14M5 12h14" };
+  const ICON = { star: "m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z", share: "M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z", bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4", car: "M4 15.500v-3l2-5h12l2 5v3zM4 12.500h16M6.500 15.500v2M17.500 15.500v2", tune: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5", plus: "M12 5v14M5 12h14", chat: "M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500h-7l-4.500 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5z", out: "M10 4.500H6A1.500 1.500 0 0 0 4.500 6v12A1.500 1.500 0 0 0 6 19.500h4M14.500 8l4 4-4 4M18.500 12H9.500" };
   const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-  /** haut de page commun. o : { src, alt, lead (balisage), title, nums: [[valeur, unité, libellé]], text, chips: [texte], acts: [[icône, libellé, attribut]], share: attribut } */
+  /** haut de page commun. o : { src, alt, art (dessin à la place de la photo), slides (balisage de plusieurs photos), lead (balisage), title, nums: [[valeur, unité, libellé]], text, chips: [texte], acts: [[icône, libellé, attribut]], share: attribut } */
   function hero(o) {
     const e = C.esc;
-    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo"><div class="car-slides single"><img src="${e(o.src || window.MA.FALLBACK_CAR)}" alt="${e(o.alt || "")}" draggable="false" data-fallback="car"></div></div></div>
+    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo${o.slides ? " multi" : ""}">${o.slides ? o.slides : o.art ? `<div class="fv-art">${o.art}</div>` : `<div class="car-slides single"><img src="${e(o.src || window.MA.FALLBACK_CAR)}" alt="${e(o.alt || "")}" draggable="false" data-fallback="car"></div>`}</div></div>
       <button type="button" class="fv-sh" ${o.share} aria-label="${T("Partager")}" title="${T("Partager")}">${icon("share")}</button>
       <header class="fv-head"><p class="fv-brand">${o.lead}</p><h1 class="fv-title${String(o.title).length > 26 ? " long" : ""}" data-no-i18n>${e(o.title)}</h1>
         ${o.nums.length ? `<div class="fv-nums n${o.nums.length}" aria-label="${T("Chiffres clés")}">${o.nums.map((x) => `<div class="fv-num"><b data-no-i18n>${e(x[0])}${x[1] ? `<i>${e(x[1])}</i>` : ""}</b><small>${T(x[2])}</small></div>`).join("")}</div>` : ""}
@@ -136,8 +136,8 @@
   window.MA.register("FicheMag", { hero, facts, body, show, share, from: () => from });   // window.MAFicheMag
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    C = ctx; const MINE = { car: 1, brand: 1, engine: 1 };
-    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name, k = K; if (!MINE[n]) { from = n || ""; list = []; } if (k && !(n === "car" && k.page === "vehicle-modal" || n === "brand" && k.page === "page-brand" || n === "engine" && k.page === "page-engine")) { paint(page(), null); K = null; if (n === "car") from = ""; } });
+    C = ctx; const MINE = { car: "vehicle-modal", brand: "page-brand", engine: "page-engine", circuit: "page-circuit", commcar: "page-commcar", club: "page-club", timeline: "page-timeline" };
+    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name, k = K; if (!MINE[n]) { from = n || ""; list = []; } if (k && MINE[n] !== k.page) { paint(page(), null); K = null; if (n === "car") from = ""; } });
     document.addEventListener("ma:car-rendered", (e) => {
       const car = e.detail.car; show({ key: car.id, page: "vehicle-modal", src: srcOf(car), words: ["Voiture précédente", "Voiture suivante"], near: (d) => { const c = around(car, d); return c && { path: "/voiture/" + encodeURIComponent(c.id), src: srcOf(c), title: c.model }; } });
     });
