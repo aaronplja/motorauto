@@ -193,6 +193,7 @@
       if (col) { st.cards = `${col.count} / ${C.cars.length + window.MAGameCore.CIRCUIT_CARDS.length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs, offres et roue"; st.shopBadge = canDaily(col) ? "1" : ""; }
       st.trade = trades ? `${trades} proposition${trades > 1 ? "s" : ""} à traiter` : "Échange tes doublons avec les pilotes"; st.tradeBadge = trades ? String(trades) : "";
       if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = readyCount(); st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
+      if (window.MAHubExtra) window.MAHubExtra.day(col, trades, readyCount());
       if (C.Router.is("play", { tab: "apercu" })) { draw(st); renderEvents(); if (window.MAReferral) window.MAReferral.mount(root); }
       return;
     }

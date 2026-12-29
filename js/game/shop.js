@@ -33,7 +33,7 @@
       ${tile(D.daily ? 'data-pack="daily"' : dis, "packJour", T("Pack du jour"), D.daily ? T("3 cartes à ouvrir.") : T("Déjà ouvert."), D.daily, D.daily ? ok : "")}
       ${gift ? tile(!gift.done ? "data-daycard" + (gift.busy ? " disabled" : "") : got ? `data-card="${esc(gift.id)}"` : dis, "carteJour", T("Carte du jour"), !gift.done ? T("À révéler.") : got ? short(got) : T("Déjà récupérée."), !gift.done, !gift.done ? ok : "", got ? `<span class="bq-got" aria-hidden="true">${D.cardHtml(got, { owned: true, count: 0, cls: "tcg-mini" })}</span>` : "") : ""}
       ${tile(D.wheel ? "data-wheel" : dis, "roueJour", T("Roue du jour"), D.wheel ? T("Un tour à jouer.") : T("Déjà tournée."), D.wheel, D.wheel ? ok : "")}
-      ${tile(b ? 'data-pack="bonus"' : dis, "packBonus", T("Packs bonus"), b ? T("À ouvrir quand tu veux.") : T("Gagnés en jouant."), b > 0, b ? "×" + b : "")}
+      ${tile(b ? 'data-pack="bonus"' : dis, "packBonus", T("Packs bonus"), b ? T("Prêts à ouvrir.") : T("Gagnés en jouant."), b > 0, b ? "×" + b : "")}
     </div></section>`;
   }
   function missions() {

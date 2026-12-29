@@ -99,7 +99,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 }
 
 /* ---- défilement des fenêtres et listes internes ---- */
-.modal-dialog, .dialog-body, .chat-scroll, .suggestions-list, .picker-list, #engine-picker-list, #sharecar-results { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.modal-dialog, .dialog-body, .chat-scroll, .suggestions-list, .picker-list, #engine-picker-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 body.modal-open { overflow: hidden; }
 
 /* ---- fiche voiture : sections ---- */

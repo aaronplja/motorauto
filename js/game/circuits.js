@@ -168,6 +168,7 @@
     body.querySelectorAll("[data-circ-profile]").forEach((x) => x.addEventListener("click", () => C.openProfile(x.dataset.circProfile)));
   }
 
+  window.MA.register("CircuitsPage", { group: groupTracks });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx); C.app = window.MAApp;
     ctx.Router.register("leaderboard", { enter: (p) => { if (p.tab === "circuits") renderList(); } });

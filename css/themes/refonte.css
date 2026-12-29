@@ -182,8 +182,6 @@ body::before { position: absolute; inset: 0 0 auto 0; height: 70vh; max-height: 
 
 /* ===== Duel v2 ===== */
 
-.sharecar-prev { display: grid; grid-template-columns: 72px 1fr; gap: .1rem .7rem; align-items: center; margin-top: .4rem; } .sharecar-prev img { grid-row: span 2; width: 72px; height: 48px; object-fit: cover; border-radius: 8px; } .sharecar-prev small { color: var(--color-muted); }
-.sharecar-dest.on { border-color: var(--accent); background: rgba(239,68,68,.12); }
 
 /* ===== Raretés : Shiny (arc-en-ciel) + couleurs des éditions limitées (Silver, Carbone…) ===== */
 

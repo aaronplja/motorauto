@@ -128,6 +128,7 @@ const files = { "index.html": html, "css/bundle.min.css": cssOut };
   // photos du site : gardées un jour par le téléphone, puis revérifiées en arrière-plan ; fichiers à la demande (?v=…) : gardés un an
   const vo = JSON.parse(vjNew), put = (source, value) => { if (!vo.headers.some((h) => h.source === source)) vo.headers.splice(2, 0, { source, headers: [{ key: "Cache-Control", value }] }); };
   put("/img/(.*)", "public, max-age=86400, stale-while-revalidate=2592000"); put("/js/lazy-(.*)\\.min\\.js", "public, max-age=31536000, immutable");
+  const own = html.match(/\/\^\\\/\(([a-z|-]+)\)/); if (own && vo.rewrites && vo.rewrites[0]) vo.rewrites[0].source = `/(${own[1]})(/.*)?`;   // mêmes adresses propres que le script en tête de index.src.html
   const vjOut = JSON.stringify(vo, null, 2) + (/\n$/.test(vj) ? "\n" : ""); if (vjOut !== vj) files["vercel.json"] = vjOut;
 }
 // ADD-208 : flux RSS des Nouveautés, généré depuis js/news-seed.js (20 dernières entrées, en français)

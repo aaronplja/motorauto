@@ -147,9 +147,9 @@
   }
   function pilots(host) {
     host.innerHTML = window.MA.rankHero({ small: "Tes doublons à échanger", big: String(spares().length), text: T("Choisis un pilote, puis une de ses cartes en double contre une des tiennes."), art: "echanges", actions: `<a href="#/jouer/boutique">${T("Ouvrir la boutique")}</a>` }) + `<div id="x-pf"></div><div id="x-list" class="x-rows"></div>`;
-    pfx = window.MAFilters.mount($("x-pf"), { search: { id: "x-pq", ph: "Un pilote ou une carte…" }, quick: "kind", noun: ["pilote", "pilotes"], count: () => pCount,
-      get: () => pf, set: (k, v, quiet) => { pf[k] = v; pf.n = 12; if (!quiet) pilotList(); }, apply: () => pilotList(), sort: { opts: [["best", "Meilleures correspondances"], ["many", "Le plus de cartes pour toi"], ["name", "Nom (A-Z)"]] },
-      groups: [{ key: "kind", label: "Correspondances", opts: [["all", "Tous"], ["has", "Ont une carte que tu cherches"], ["asks", "Cherchent une de tes cartes"]] }] });
+    pfx = window.MAFilters.mount($("x-pf"), { search: { id: "x-pq", ph: "Un pilote ou une carte…" }, noun: ["pilote", "pilotes"], count: () => pCount, def: { sort: "best" },
+      get: () => pf, set: (k, v, quiet) => { pf[k] = v; pf.n = 12; if (!quiet) pilotList(); }, apply: () => pilotList(),
+      groups: [{ key: "kind", label: "Correspondances", opts: [["all", "Tous"], ["has", "Ont une carte que tu cherches"], ["asks", "Cherchent une de tes cartes"]] }, { key: "sort", label: "Trier par", opts: [["best", "Meilleures correspondances"], ["many", "Le plus de cartes pour toi"], ["name", "Nom (A-Z)"]] }] });
     pilotList();
   }
   function pilotList() {

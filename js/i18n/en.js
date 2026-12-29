@@ -3899,5 +3899,16 @@
   "Lien": "Link",
   "Verrouiller la carte": "Lock the card",
   "Déverrouiller la carte": "Unlock the card",
-  "Retourner": "Flip"
+  "Retourner": "Flip",
+  "Dernières voitures vues": "Recently viewed cars",
+  "Voitures du jour": "Cars of the day",
+  "À récupérer aujourd'hui": "To collect today",
+  "à ouvrir": "to open",
+  "Défis réussis": "Challenges completed",
+  "à récupérer": "to collect",
+  "Échanges reçus": "Trades received",
+  "à traiter": "to answer",
+  "Tout est récupéré. Reviens demain.": "Everything is collected. Come back tomorrow.",
+  "En tête du classement": "Leading the rankings",
+  "Prêts à ouvrir.": "Ready to open."
 }]);

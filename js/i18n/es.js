@@ -3899,5 +3899,16 @@
   "Lien": "Enlace",
   "Verrouiller la carte": "Bloquear la carta",
   "Déverrouiller la carte": "Desbloquear la carta",
-  "Retourner": "Girar"
+  "Retourner": "Girar",
+  "Dernières voitures vues": "Últimos coches vistos",
+  "Voitures du jour": "Coches del día",
+  "À récupérer aujourd'hui": "Para recoger hoy",
+  "à ouvrir": "por abrir",
+  "Défis réussis": "Retos superados",
+  "à récupérer": "por recoger",
+  "Échanges reçus": "Intercambios recibidos",
+  "à traiter": "por responder",
+  "Tout est récupéré. Reviens demain.": "Todo recogido. Vuelve mañana.",
+  "En tête du classement": "En cabeza de la clasificación",
+  "Prêts à ouvrir.": "Listos para abrir."
 }]);

@@ -2,6 +2,25 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
+## 2026-12-29 — Le partage dans un chat refait, et des menus plus remplis
+
+- Envoyer une carte ou une fiche dans un chat : le message et le bouton « Envoyer » restent toujours visibles.
+- Échanges : les pilotes apparaissent dès l'arrivée sur la page, avec un seul bouton pour les filtres et le tri.
+- Sur ordinateur, Catalogue, Jeux et Classement montrent enfin quelque chose sous les tuiles.
+
+## Sur ordinateur
+- Catalogue : les dernières voitures que tu as vues.
+- Jeux : ce qu'il y a à récupérer aujourd'hui.
+- Classement : les trois premiers de chaque catégorie.
+
+## Chat
+- La fenêtre d'envoi est la même pour les cartes, les fiches, les posts et les packs, avec tes conversations en premier et jusqu'à 10 destinataires.
+- Quand le clavier s'ouvre, la fenêtre se place au-dessus.
+
+## Site
+- Nouveautés : tout est replié, avec l'essentiel en haut.
+- Les adresses courtes comme motorauto.fr/profil, /notifications ou /comparateur mènent à la bonne page.
+
 ## 2026-12-28 — Le nouveau MOTORAUTO est là
 
 Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.

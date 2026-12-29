@@ -3899,5 +3899,16 @@
   "Lien": "Link",
   "Verrouiller la carte": "Karte sperren",
   "Déverrouiller la carte": "Karte entsperren",
-  "Retourner": "Umdrehen"
+  "Retourner": "Umdrehen",
+  "Dernières voitures vues": "Zuletzt angesehene Autos",
+  "Voitures du jour": "Autos des Tages",
+  "À récupérer aujourd'hui": "Heute abzuholen",
+  "à ouvrir": "zu öffnen",
+  "Défis réussis": "Geschaffte Herausforderungen",
+  "à récupérer": "abzuholen",
+  "Échanges reçus": "Erhaltene Tauschangebote",
+  "à traiter": "zu beantworten",
+  "Tout est récupéré. Reviens demain.": "Alles abgeholt. Komm morgen wieder.",
+  "En tête du classement": "An der Spitze",
+  "Prêts à ouvrir.": "Bereit zum Öffnen."
 }]);

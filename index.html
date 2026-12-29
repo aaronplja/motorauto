@@ -3,7 +3,7 @@
 <head>
 <!-- FICHIER GÉNÉRÉ par scripts/build.js — ne pas modifier : éditer index.src.html puis relancer « node scripts/build.js » -->
   <meta charset="UTF-8">
-  <script>/* ADD-201 : adresses propres à l'ouverture (motorauto.fr/catalogue -> catalogue) ; la navigation interne reste en #/ */(function(){try{var m=/^\/(a-propos|admin|annonces|catalogue|chat|circuit|classement|club|clubs|communaute|comparer|contact|duel|frise|fusion|garage|jouer|legal|marche|moteur|nouveautes|pass|pilote|pilotes|plusmoins|pro|quiz|reglages|souhaits|succes|voiture-pilote)(\/.*)?$/.exec(location.pathname);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#"+location.pathname.replace(/\/$/,""))}catch(e){}})()</script>
+  <script>/* ADD-201 : adresses propres à l'ouverture (motorauto.fr/catalogue -> catalogue) ; la navigation interne reste en #/ */(function(){try{var m=/^\/(a-propos|accueil|admin|annonces|boutique|campagne|cartes|catalogue|chat|circuit|classement|classements|club|clubs|collection|communaute|comparateur|comparer|compte|concours|contact|defis|duel|echanges|fil|frise|fusion|garage|histoire|jeux|jouer|legal|marche|moteur|moteurs|notifications|nouveautes|parametres|pass|pilote|pilotes|plusmoins|pro|profil|quiz|reglages|souhaits|succes|voiture-pilote|voitures)(\/.*)?$/.exec(location.pathname);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#"+location.pathname.replace(/\/$/,""))}catch(e){}})()</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <script>/* Android : le clavier redimensionne la page (mesure faite par Chrome, juste aussi en bord à bord) ; ailleurs, la hauteur du clavier est mesurée par le site */if(/Android/i.test(navigator.userAgent)){document.querySelector('meta[name="viewport"]').content+=", interactive-widget=resizes-content";document.documentElement.classList.add("kb-resize")}</script>
   <meta name="referrer" content="no-referrer">
@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=79fc614d5a","quiz":"js/lazy-quiz.min.js?v=ccd9d4562b","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","story":"js/lazy-story.min.js?v=1f2925610a","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=4d1466c236"};</script>
-  <script defer src="js/bundle1.min.js?v=06b49c762e"></script>
+  <script defer src="js/bundle1.min.js?v=572013cab0"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=4612ce313b"></script>
+  <script defer src="js/bundle3.min.js?v=b5e9298019"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=71d0235d7f">
+  <link rel="stylesheet" href="css/bundle.min.css?v=98b81b64ea">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -125,6 +125,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Catalogue</h1></header>
     <div id="cathub-root"></div>
+    <div class="hx" id="hx-cars"></div>
     <section class="brand-marquee" aria-label="Marques du catalogue">
       <div class="marquee-track" id="brand-marquee"></div>
     </section>
@@ -255,7 +256,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="leaderboard-modal" data-page="leaderboard">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/communaute" data-back="#/communaute" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Classement</h1></header>
-    <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-classements"></div></section>
+    <section class="tab-panel" data-tab="apercu" hidden><div id="comm-hub-classements"></div><div class="hx" id="hx-tops"></div></section>
     <section class="tab-panel rk" data-tab="chronos" hidden><div id="lb-hero"></div><div id="lb-fx"></div><div id="global-leaderboard-list"></div></section>
     <section class="tab-panel rk" data-tab="circuits" hidden><div id="circuits-hero"></div><div id="circuits-fx"></div><div id="circuits-list"></div></section>
     <section class="tab-panel rk" data-tab="voitures" hidden><div id="top-cars-hero"></div><div class="fx-quick" id="top-cars-modes" role="tablist" aria-label="Critère"></div><div id="top-cars-list"></div></section>
@@ -432,7 +433,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="page page-layer" id="page-play" data-page="play">
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Jeux</h1></header>
-        <section class="tab-panel" data-tab="apercu" hidden><div id="play-hub-apercu"></div></section>
+        <section class="tab-panel" data-tab="apercu" hidden><div id="play-hub-apercu"></div><div class="hx" id="hx-day"></div></section>
     <section class="tab-panel" data-tab="cartes plus albums raretes vitrine collection boutique" hidden><div id="cards-root"></div></section>
     <section class="tab-panel" data-tab="echanges" hidden><div id="exchange-root"></div></section>
     <section class="tab-panel" data-tab="minijeux" hidden><div id="play-hub-minijeux"></div></section>
@@ -467,18 +468,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   </div>
   </div>
 
-  <div class="modal-layer" id="sharecar-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sharecar-title">
-    <div class="modal-dialog">
-      <div class="dialog-header"><div><span class="status-tag-verified">Chat</span><h2 class="dialog-title" id="sharecar-title">Envoyer cette fiche</h2><p class="dialog-sub" id="sharecar-sub"></p></div><button type="button" class="dialog-close-btn" id="close-sharecar-modal" aria-label="Fermer">&times;</button></div>
-      <div class="dialog-body">
-        <div class="input-stack"><label for="sharecar-q">Destination</label><input type="search" id="sharecar-q" autocomplete="off" placeholder="Salon, canal ou pseudo d'un pilote…"></div>
-        <div id="sharecar-list" class="engine-picker-list"></div>
-        <div class="input-stack mt"><label for="sharecar-note">Message (facultatif)</label><input type="text" id="sharecar-note" maxlength="300" placeholder="Regarde cette fiche !"></div>
-        <div class="form-feedback error-txt" id="sharecar-err" role="alert"></div>
-        <button type="button" class="cta-btn fill-btn w-100" id="sharecar-send" disabled>Envoyer dans le chat</button>
-      </div>
-    </div>
-  </div>
 
   <div class="modal-layer" id="archives-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="archives-title">
     <div class="modal-dialog wide-box">

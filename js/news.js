@@ -52,13 +52,15 @@
   function latest(n) {
     const t = pick(n), P = String(t.body).split(/\n{2,}/), th = P.filter((x) => /^## /.test(x)), intro = P.filter((x) => !/^## /.test(x)).join("\n\n");
     return window.MA.rankHero({ small: "Dernière mise à jour", big: C.esc(day(n, { day: "numeric", month: "short" })), text: C.esc(t.title), art: "magazines" })
-      + `<section class="bq-s nw-last">${intro ? `<div class="nw-body nw-in">${body(intro)}</div>` : ""}${th.map((x, i) => { const L = x.split("\n"), nb = L.filter((l) => /^- /.test(l)).length; return `<details class="nw-old"${i ? "" : " open"}><summary><span><b>${C.esc(L[0].slice(3))}</b>${nb ? `<small>${nb} ${T(nb > 1 ? "nouveautés" : "nouveauté")}</small>` : ""}</span>${CHEV}</summary><div class="nw-body">${body(L.slice(1).join("\n"))}</div></details>`; }).join("")}</section>`;
+      + `<section class="bq-s nw-last">${intro ? `<div class="nw-body nw-in">${body(intro)}</div>` : ""}${themes(th)}</section>`;
   }
+  /** un menu fermé par thème */
+  const themes = (th) => th.map((x) => { const L = x.split("\n"), nb = L.filter((l) => /^- /.test(l)).length; return `<details class="nw-old"><summary><span><b>${C.esc(L[0].slice(3))}</b>${nb ? `<small>${nb} ${T(nb > 1 ? "nouveautés" : "nouveauté")}</small>` : ""}</span>${CHEV}</summary><div class="nw-body">${body(L.slice(1).join("\n"))}</div></details>`; }).join("");
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   /** entrée plus ancienne : repliée, titre et date */
   function old(n) {
-    const t = pick(n);
-    return `<details class="nw-old"><summary><span><b>${C.esc(t.title)}</b><small>${C.esc(day(n))}</small></span>${CHEV}</summary><div class="nw-body">${body(t.body)}</div></details>`;
+    const t = pick(n), P = String(t.body).split(/\n{2,}/), th = P.filter((x) => /^## /.test(x));   // une grosse mise à jour garde ses menus par thème
+    return `<details class="nw-old"><summary><span><b>${C.esc(t.title)}</b><small>${C.esc(day(n))}</small></span>${CHEV}</summary><div class="nw-body">${th.length > 2 ? body(P.filter((x) => !/^## /.test(x)).join("\n\n")) + `<div class="nw-th">${themes(th)}</div>` : body(t.body)}</div></details>`;
   }
   function item(n) {
     const k = KINDS[n.kind] || KINDS.site, t = pick(n), fresh = String(n.date || "") > (window.__maNewsSeen || "");
