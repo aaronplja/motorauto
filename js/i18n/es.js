@@ -4051,5 +4051,9 @@
   "Couleur du thème": "Color del tema",
   "Autre couleur": "Otro color",
   "On roule dimanche ?": "¿Salimos el domingo?",
-  "Je suis partant !": "¡Me apunto!"
+  "Je suis partant !": "¡Me apunto!",
+  "Les premiers circuits arrivent bientôt.": "Los primeros circuitos llegan pronto.",
+  "Tracé": "Trazado",
+  "Ma carte": "Mi tarjeta",
+  "Défier": "Retar"
 }]);

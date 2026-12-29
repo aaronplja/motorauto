@@ -4051,5 +4051,9 @@
   "Couleur du thème": "Designfarbe",
   "Autre couleur": "Andere Farbe",
   "On roule dimanche ?": "Ausfahrt am Sonntag?",
-  "Je suis partant !": "Bin dabei!"
+  "Je suis partant !": "Bin dabei!",
+  "Les premiers circuits arrivent bientôt.": "Die ersten Strecken kommen bald.",
+  "Tracé": "Streckenverlauf",
+  "Ma carte": "Meine Karte",
+  "Défier": "Herausfordern"
 }]);

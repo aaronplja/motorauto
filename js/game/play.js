@@ -190,7 +190,7 @@
         C.db.collection("trades").where("toUid", "==", C.user.uid).limit(60).get().then((s) => s.docs.filter((d) => d.data().status === "open").length).catch(() => 0),
         loadWeekly().catch(() => null)
       ]);
-      if (col) { st.cards = `${col.count} / ${C.cars.length + window.MAGameCore.CIRCUIT_CARDS.length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs, offres et roue"; st.shopBadge = canDaily(col) ? "1" : ""; }
+      if (col) { st.cards = `${window.MAGameCore.seenCount(col.owned)} / ${C.cars.length + window.MAGameCore.circuitRows().length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs, offres et roue"; st.shopBadge = canDaily(col) ? "1" : ""; }
       st.trade = trades ? `${trades} proposition${trades > 1 ? "s" : ""} à traiter` : "Échange tes doublons avec les pilotes"; st.tradeBadge = trades ? String(trades) : "";
       if (wk) { const done = wk.items.filter((x) => x.claimed).length, ready = readyCount(); st.chal = `${done} / ${wk.items.length} validés · fin dans ${remaining(wk.endsAt - Date.now())}`; st.chalBadge = ready ? String(ready) : ""; }
       if (window.MAHubExtra) window.MAHubExtra.day(col, trades, readyCount());
@@ -208,7 +208,7 @@
     if (group === "cartes") {
       if (!C.user) return;
       const col = await window.MACards.load().catch(() => null);
-      if (col) { st.cards = `${col.count} / ${C.cars.length + window.MAGameCore.CIRCUIT_CARDS.length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs par pays et offres du jour"; st.shopBadge = canDaily(col) ? "1" : col.bonus ? String(col.bonus) : ""; }
+      if (col) { st.cards = `${window.MAGameCore.seenCount(col.owned)} / ${C.cars.length + window.MAGameCore.circuitRows().length + window.MAGameCore.LIVERIES.length} cartes · ${window.MA.dustIcon(13)} ${col.dust}`; st.shop = canDaily(col) ? "Ton pack du jour t'attend !" : "Packs par pays et offres du jour"; st.shopBadge = canDaily(col) ? "1" : col.bonus ? String(col.bonus) : ""; }
       if (C.Router.is("play", { tab: "cartes" })) draw(st);
       return;
     }

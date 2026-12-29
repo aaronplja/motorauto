@@ -9,7 +9,7 @@ const { FakeDb } = require("./fake-admin-db");
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL:", m); } else console.log("  ok - " + m); };
 let NOW = Date.parse("2026-11-16T10:00:00+01:00");
-const db = new FakeDb(() => NOW);
+const db = new FakeDb(() => NOW); db.seed("config", "circuitPhotos", { map: Object.fromEntries(core.CIRCUIT_CARDS.map((r) => [r[0], "https://x/" + r[0] + ".jpg"])) });   // tous les circuits ont une photo
 let seed = 4242; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const stat = JSON.parse(fs.readFileSync(path.join(__dirname, "../functions/catalog-static.json"), "utf8"));
 // catalogue du serveur : catalogue local + 3 voitures ajoutées en ligne et une fiche modifiée

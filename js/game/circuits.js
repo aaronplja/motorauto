@@ -96,14 +96,13 @@
     t.laps.forEach((l) => { const k = l.carId || l.carName; if (!k) return; const e = cars.get(k) || { name: l.carName || k, id: l.carId, n: 0 }; e.n++; cars.set(k, e); });
     const carList = Array.from(cars.values()).sort((a, b) => b.n - a.n).slice(0, 14);
     const winRows = String(info.winners || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 80).map((l) => { const m = /^(\d{4}(?:\s*[-–]\s*\d{4})?)\s*[—–:|-]\s*(.+)$/.exec(l); return m ? { year: m[1], text: m[2] } : { year: "", text: l }; });
-    const ph = C.safeUrl(info.photo);
+    const ph = window.MA.circBook.get(key) ? "" : C.safeUrl(info.photo);
     const edit = C.isAdmin ? `<details class="circ-edit"><summary class="cta-btn btn-ghost compact-btn">Éditer la fiche du circuit</summary><form id="circ-info-form" class="maint-form" novalidate>
       <div class="input-stack"><label for="ci-length">Longueur (km)</label><input type="text" id="ci-length" inputmode="decimal" value="${esc(info.length || "")}"></div>
       <div class="input-stack"><label for="ci-turns">Virages</label><input type="number" id="ci-turns" min="0" max="99" value="${esc(info.turns || "")}"></div>
       <div class="input-stack"><label for="ci-record">Record absolu (temps)</label><input type="text" id="ci-record" maxlength="20" placeholder="1:32.4" value="${esc(info.record || "")}"></div>
       <div class="input-stack"><label for="ci-by">Détenteur / voiture</label><input type="text" id="ci-by" maxlength="80" value="${esc(info.recordBy || "")}"></div>
       <div class="input-stack"><label for="ci-year">Année du record</label><input type="number" id="ci-year" min="1900" max="2100" value="${esc(info.recordYear || "")}"></div>
-      <div class="input-stack"><label for="ci-photo">Photo (https://…)</label><input type="url" id="ci-photo" maxlength="400" value="${esc(info.photo || "")}"></div>
       <div class="input-stack wide"><label for="ci-text">Présentation</label><textarea id="ci-text" rows="4" maxlength="1200">${esc(info.text || "")}</textarea></div>
       <div class="input-stack wide"><label for="ci-winners">Palmarès : un vainqueur par ligne (ex. « 2023 — Ferrari 499P · Fuoco / Molina / Nielsen »)</label><textarea id="ci-winners" rows="6" maxlength="4000" placeholder="2023 — Ferrari 499P · Fuoco / Molina / Nielsen">${esc(info.winners || "")}</textarea></div>
       <div class="wide"><div class="form-feedback error-txt" id="ci-error" role="alert"></div><button type="submit" class="cta-btn fill-btn">Enregistrer</button></div></form></details>` : "";
@@ -115,10 +114,9 @@
     if (f) f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const v = (id) => document.getElementById(id).value.trim(), n = (id) => { const x = parseFloat(v(id).replace(",", ".")); return Number.isFinite(x) && x >= 0 ? x : 0; };
-      const photo = v("ci-photo"), err = document.getElementById("ci-error"); err.textContent = "";
-      if (photo && !C.safeUrl(photo)) { err.textContent = "L'adresse de la photo doit commencer par https://"; return; }
+      const err = document.getElementById("ci-error"); err.textContent = "";
       try {
-        await C.db.collection("circuit_info").doc(key).set({ length: n("ci-length"), turns: Math.round(n("ci-turns")), record: v("ci-record").slice(0, 20), recordBy: v("ci-by").slice(0, 80), recordYear: Math.round(n("ci-year")), photo: photo.slice(0, 400), text: v("ci-text").slice(0, 1200), winners: v("ci-winners").slice(0, 4000), updatedAt: C.FieldValue.serverTimestamp() });
+        await C.db.collection("circuit_info").doc(key).set({ length: n("ci-length"), turns: Math.round(n("ci-turns")), record: v("ci-record").slice(0, 20), recordBy: v("ci-by").slice(0, 80), recordYear: Math.round(n("ci-year")), photo: String(info.photo || "").slice(0, 400), text: v("ci-text").slice(0, 1200), winners: v("ci-winners").slice(0, 4000), updatedAt: C.FieldValue.serverTimestamp() });
         if (window.MALog) window.MALog.log("circuit-edit", { target: key, detail: "fiche circuit modifiée" });
         C.toast("Fiche du circuit enregistrée.", "ok"); renderInfo(key, t);
       } catch (ex) { err.textContent = "Enregistrement impossible : " + ex.message; }
@@ -133,7 +131,7 @@
   async function renderCircuit(key) {
     const body = document.getElementById("circuit-body"), esc = C.esc, Z = window.MAFicheMag, B = window.MA.circBook;
     if (body.dataset.k !== key) body.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:320px"></i><i class="skel" style="height:64px"></i></div>`; body.dataset.k = key;
-    await B.load().catch(() => {}); const book = B.get(key), k = book ? book.key : key;
+    await B.load().catch(() => {}); const hit = B.get(key), k = hit ? hit.key : key, shot = hit ? B.photo(hit) : "", book = hit && (shot || C.isAdmin) ? hit : null;   // sans photo : seulement pour l'administrateur
     let t = null, down = false; try { t = groupTracks(await laps()).find((x) => x.key === k) || null; } catch (e) { down = true; }
     if (!C.Router.is("circuit") || body.dataset.k !== key) return;
     if (!t && !book) { body.innerHTML = `<div class="empty-note${down ? " error" : ""}">${T(down ? "Circuit indisponible." : "Ce circuit n'a pas encore de fiche ni de chrono.")} <a href="#/catalogue/circuits">${T("Tous les circuits")}</a></div>`; return; }
@@ -153,16 +151,17 @@
       : `<div class="empty-note"><b>${T("Aucun chrono pour l'instant")}</b><span>${T("Enregistre le premier depuis la fiche d'une voiture.")}</span></div>`;
     const art = (id) => B.trace(id) || B.art();
     body.innerHTML = `<div class="fv fv-m fv-ck">
-      ${Z.hero({ art: book ? art(book.id) : trace(k), alt: name, lead: `<span>${esc(T(country) || T("Circuit"))}</span>`, title: name, nums, text: "", chips: [], acts: [["tune", "Chronos des pilotes", 'data-fv-go="chronos"']].concat(races.length || d.e ? [["star", "Palmarès", 'data-fv-go="palmares"']] : []), share: "data-circ-share" })}
+      ${Z.hero({ src: shot, art: shot ? "" : book ? art(book.id) : trace(k), alt: name, lead: `<span>${esc(T(country) || T("Circuit"))}</span>`, title: name, nums, text: book && !shot ? "Sans photo : ce circuit et sa carte sont invisibles pour les pilotes. Ajoute une photo dans Administration, Voitures, Circuits." : "", chips: [], acts: [["tune", "Chronos des pilotes", 'data-fv-go="chronos"']].concat(races.length || d.e ? [["star", "Palmarès", 'data-fv-go="palmares"']] : []), share: "data-circ-share" })}
       ${Z.facts([["Ouverture", d.o || ""], ["Pays", T(country)], ["Record du tour", r ? r[0] : ""], ["Grands Prix de F1", g ? String(g[0]) : ""], ["Chronos des pilotes", t.laps.length ? String(t.laps.length) : ""]].filter((x) => x[1]))}
       ${Z.body([
         ["histoire", "Histoire", d.h ? `<div class="history-prose">${d.h.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""],
         ["palmares", "Palmarès", recs(races.concat(d.e || []))],
+        ["trace", "Tracé", book && B.trace(book.id) ? `<div class="fv-trace">${B.trace(book.id)}</div>` : ""],
         ["records", "Records", r || d.f ? `<div class="fv-notes">${r ? `<div><b>${esc(r[0])}</b><p>${T("Record du tour en course")} : ${esc(r[1])}, ${esc(r[2])}, ${esc(r[3])}.</p></div>` : ""}${(d.f || []).map((x) => `<div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join("")}</div>` : ""],
         ["chronos", "Chronos des pilotes", lap + '<div id="circ-info"></div>']
       ])}</div>`;
-    const l = book ? B.list() : [], at = l.indexOf(book), near = (n) => { if (at < 0) return null; const x = l[(at + n + l.length) % l.length]; return { path: "/circuit/" + encodeURIComponent(x.key), art: art(x.id), src: "", title: x.name }; };
-    Z.show({ key: k, page: "page-circuit", src: "", hue: hueOf(book ? book.id : k), words: ["Circuit précédent", "Circuit suivant", "Suivant"], near });
+    const l = book ? B.list() : [], at = l.findIndex((x) => x.id === (book || {}).id), near = (n) => { if (at < 0) return null; const x = l[(at + n + l.length) % l.length]; return { path: "/circuit/" + encodeURIComponent(x.key), src: B.photo(x), title: x.name }; };
+    Z.show({ key: k, page: "page-circuit", src: shot, hue: shot ? null : hueOf(book ? book.id : k), words: ["Circuit précédent", "Circuit suivant", "Suivant"], near });
     body.querySelector("[data-circ-share]").onclick = () => Z.share(name, "/circuit/" + encodeURIComponent(k));
     renderInfo(k, t);
     if (!plist.length) return;

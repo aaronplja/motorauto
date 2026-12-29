@@ -4051,5 +4051,9 @@
   "Couleur du thème": "Colore del tema",
   "Autre couleur": "Altro colore",
   "On roule dimanche ?": "Giro domenica?",
-  "Je suis partant !": "Ci sto!"
+  "Je suis partant !": "Ci sto!",
+  "Les premiers circuits arrivent bientôt.": "I primi circuiti arrivano presto.",
+  "Tracé": "Tracciato",
+  "Ma carte": "La mia carta",
+  "Défier": "Sfida"
 }]);

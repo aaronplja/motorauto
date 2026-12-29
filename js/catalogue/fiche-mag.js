@@ -37,7 +37,9 @@
   function tones(o) {
     let l = .44, d = .6; while (l > .1 && 1.05 / (lum(rgb(o.h, o.s, l)) + .05) < 6.6) l -= .01;   // assez foncé pour du texte sur fond clair
     while (d < .92 && (lum(rgb(o.h, o.s, d)) + .05) / .062 < 7.6) d += .01;   // assez clair pour du texte sur fond sombre
-    return { l: hsl(o.h, o.s, l), d: hsl(o.h, o.s, d), c: hsl(o.h, Math.min(.8, o.s * 1.1), .5) };
+    const s = Math.min(.82, o.s * 1.15), h2 = o.h + (o.s < .2 ? 0 : 34); let l2 = .5; while (l2 > .1 && 1.05 / (lum(rgb(h2 % 360, s, l2)) + .05) < 6.6) l2 -= .01;
+    // g : le dégradé de la courbe, trois teintes voisines ; p : la fin du panneau sur ordinateur, assez foncée pour du texte blanc
+    return { l: hsl(o.h, o.s, l), d: hsl(o.h, o.s, d), c: hsl(o.h, s, .5), g: `linear-gradient(96deg, ${hsl((o.h + 330) % 360, s, .4)}, ${hsl(o.h, s, .5)} 46%, ${hsl(h2 % 360, s, .62)})`, p: hsl(h2 % 360, s, l2) };
   }
   const load = (src, cors) => new Promise((res) => { const i = new Image(); if (cors) i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   /** photo d'un autre site : si l'appareil a gardé une copie sans autorisation de lecture, on la redemande une fois */
@@ -48,7 +50,7 @@
     if (!colors.has(src)) colors.set(src, read(src).then((im) => { try { return im ? tones(hueOf(im)) : null; } catch (_) { return null; } }).then((c) => { colors.set(src, c); return c; }));
     return Promise.resolve(colors.get(src));
   }
-  const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
+  const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"], ["--fv-g", "g"], ["--fv-p", "p"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
   const srcOf = (car) => (car ? C.safeUrl((car.images && car.images[0]) || car.image) || "" : "");
   function tint() {
     const k = K, p = page(); if (k.hue != null) { paint(p, tones({ h: k.hue, s: .55 })); return; } const now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
@@ -136,8 +138,8 @@
   window.MA.register("FicheMag", { hero, facts, body, show, share, from: () => from });   // window.MAFicheMag
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    C = ctx; const MINE = { car: "vehicle-modal", brand: "page-brand", engine: "page-engine", circuit: "page-circuit", commcar: "page-commcar", club: "page-club", timeline: "page-timeline" };
-    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name, k = K; if (!MINE[n]) { from = n || ""; list = []; } if (k && MINE[n] !== k.page) { paint(page(), null); K = null; if (n === "car") from = ""; } });
+    C = ctx; const MINE = { car: "vehicle-modal", brand: "page-brand", engine: "page-engine", circuit: "page-circuit", commcar: "page-commcar", club: "page-club", timeline: "page-timeline", pilot: "public-profile-modal" };
+    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name, k = K; if (!MINE[n] || n === "pilot") { from = n || ""; list = []; } if (k && MINE[n] !== k.page) { paint(page(), null); const cv = document.getElementById("pub-cover"); if (cv) delete cv.dataset.tint; K = null; if (n === "car") from = ""; } });
     document.addEventListener("ma:car-rendered", (e) => {
       const car = e.detail.car; show({ key: car.id, page: "vehicle-modal", src: srcOf(car), words: ["Voiture précédente", "Voiture suivante"], near: (d) => { const c = around(car, d); return c && { path: "/voiture/" + encodeURIComponent(c.id), src: srcOf(c), title: c.model }; } });
     });

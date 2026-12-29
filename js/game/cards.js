@@ -24,12 +24,11 @@
     rarityMap = G.computeRarities(cars.map((c) => ({ id: c.id, power: c.stats.power, speed: c.stats.speed || 0, zero: c.stats.zero || 0, name: (c.brand + " " + c.model).trim(), brand: c.brand, category: c.category, year: G.yearOf(c), ic: c.indexIC || "", ip: c.indexIP || "" })));
     cars.forEach((c, i) => numbering.set(c.id, i + 1));
   }
-  let rarOv = {}, rarAuto = {}, circPhotos = {};
+  let rarOv = {}, rarAuto = {};
   let cardPct = {}, pctTotal = 0;
   async function loadCardPct() { try { const s = await C.db.collection("config").doc("cardStats").get(); if (s.exists) { cardPct = s.data().map || {}; pctTotal = s.data().total || 0; } } catch (_) { /* pas de stats */ } }
   const pctHtml = (id) => pctTotal >= 5 ? `<p class="tcg-hint cg-realpct">Possédée par <b>${String(cardPct[id] || 0).replace(".", ",")} %</b> des pilotes</p>` : "";
-  async function loadCircPhotos() { try { const s = await C.db.collection("config").doc("circuitPhotos").get(); circPhotos = s.exists && s.data().map ? s.data().map : {}; } catch (_) { /* pas de photos */ } }
-  async function loadRarOv() { loadCircPhotos(); loadCardPct(); try { const a = await C.db.collection("config").doc("rarityAuto").get(); rarAuto = a.exists && a.data().map ? a.data().map : {}; } catch (_) { /* calcul local */ } try { const s = await C.db.collection("config").doc("rarities").get(); rarOv = s.exists && s.data().map ? s.data().map : {}; } catch (_) { /* pas de surcharge */ } }
+  async function loadRarOv() { const circ = window.MA.circBook ? window.MA.circBook.photos() : null; loadCardPct(); await circ; try { const a = await C.db.collection("config").doc("rarityAuto").get(); rarAuto = a.exists && a.data().map ? a.data().map : {}; } catch (_) { /* calcul local */ } try { const s = await C.db.collection("config").doc("rarities").get(); rarOv = s.exists && s.data().map ? s.data().map : {}; } catch (_) { /* pas de surcharge */ } }
   const rarityOf = (car) => { if (car.mine) return "mine"; if (car.special) return "special"; if (car.circuit || car.livery) { const o = rarOv[car.id]; return o && ORDER.indexOf(o) >= 0 ? o : car.rar; } indexCars(); const o = rarOv[car.id]; if (o && ORDER.indexOf(o) >= 0) return o; const sv = rarAuto[car.id]; if (sv && ORDER.indexOf(sv) >= 0) return sv; return rarityMap.get(car.id) || "common"; };
   const numberOf = (car) => { indexCars(); return numbering.get(car.id) || 0; };
   /** une carte, qu'elle vienne du catalogue ou d'une édition limitée */
@@ -37,7 +36,7 @@
     const sp = specials.get(id);
     if (sp) return { id, brand: sp.edition || "Édition limitée", model: sp.name || id, image: sp.image || "", images: Array.isArray(sp.images) ? sp.images.slice(0, 12) : [], category: "", years: "", stats: { power: Number(sp.power) || 0, speed: Number(sp.speed) || 0, zero: Number(sp.zero) || null }, special: sp };
     if (G.isLivery && G.isLivery(id)) { const r = G.LIVERIES.find((x) => x[0] === id), base = r && C.carsById.get(r[1]); return base ? Object.assign({}, base, { id, livery: true, baseId: r[1], liveryName: r[2], rar: r[3], model: String(base.model || "").replace(/\s*\(.*$/, "") + " · " + r[2] }) : null; }
-    if (G.isCircuit && G.isCircuit(id)) { const c = G.CIRCUIT_BY_ID.get(id); return c ? Object.assign({}, c, { image: circPhotos[id] || "", images: [], category: "Circuit", years: String(c.since), stats: { power: 0, speed: 0, zero: null } }) : null; }
+    if (G.isCircuit && G.isCircuit(id)) { const c = G.CIRCUIT_BY_ID.get(id), ph = G.circuitPhoto(id); return c && ph ? Object.assign({}, c, { image: ph, images: [], category: "Circuit", years: String(c.since), stats: { power: 0, speed: 0, zero: null } }) : null; }
     return C.carsById.get(id) || null;
   }
   const circNo = (car) => { const i = G.CIRCUIT_CARDS.findIndex((r) => r[0] === car.id); return "C" + String(i + 1).padStart(2, "0"); };
@@ -354,7 +353,7 @@
   // ------------------------------------------------------------------ recyclage manuel des doublons
   function recycleOpen() {
     if (!doc || !C.requireLogin()) return;
-    const miss = G.missingOf(doc, C.cars.map((c) => c.id).concat(G.CIRCUIT_CARDS.map((r) => r[0]), G.LIVERIES.map((r) => r[0])));   // même calcul que le serveur : le prix affiché est le vrai
+    const miss = G.missingOf(doc, C.cars.map((c) => c.id).concat(G.circuitRows().map((r) => r[0]), G.LIVERIES.map((r) => r[0])));   // même calcul que le serveur : le prix affiché est le vrai
     const rows = Object.keys(doc.owned || {}).filter((id) => countOf(id) > 1 && !isLk(id) && !G.isSpecial(id) && cardObj(id)).map((id) => ({ id, car: cardObj(id), spare: countOf(id) - 1, unit: G.recycleDust(rarityOf(cardObj(id)), miss) })).filter((r) => r.unit > 0)
       .sort((a, b) => b.unit - a.unit || a.car.brand.localeCompare(b.car.brand));
     const sel = {};
@@ -711,7 +710,7 @@
       else if (e.target.closest("[data-cphoto]")) {
         const url = (o.querySelector("#cp-url").value || "").trim();
         if (url && !C.safeUrl(url)) { C.toast("L'adresse doit commencer par https://", "err"); return; }
-        API("adminGameTool", { action: "circuitPhoto", id, url }).then(() => { if (url) circPhotos[id] = url; else delete circPhotos[id]; C.toast(url ? "Photo enregistrée." : "Photo retirée.", "ok"); refreshDetail(id); renderGrid(); }).catch((ex) => C.toast(ex.message, "err"));
+        API("adminGameTool", { action: "circuitPhoto", id, url }).then(() => { window.MA.circBook.put(id, url); C.toast(url ? "Photo enregistrée." : "Photo retirée.", "ok"); if (url) refreshDetail(id); else closeOverlay(); renderGrid(); }).catch((ex) => C.toast(ex.message, "err"));
       }
       else if (e.target.closest("[data-lock]")) toggleLock(id);
       else if (e.target.closest("[data-sharemenu]")) { const b = e.target.closest("[data-sharemenu]"), x = o.querySelector("#dt-sh"); x.hidden = !x.hidden; b.setAttribute("aria-expanded", String(!x.hidden)); if (!x.hidden) { x.scrollIntoView({ block: "nearest", behavior: "smooth" }); x.querySelector("button").focus({ preventScroll: true }); } }
@@ -815,10 +814,10 @@
   function packRows() {
     indexCars();
     const cars = C.cars;
-    const circ = { id: "circuit", label: "Circuit", cost: G.PACKS.circuit.cost, total: G.CIRCUIT_CARDS.length, have: G.CIRCUIT_CARDS.filter((r) => countOf(r[0]) > 0).length };
+    const circ = { id: "circuit", label: "Circuit", cost: G.PACKS.circuit.cost, total: G.circuitRows().length, have: G.circuitRows().filter((r) => countOf(r[0]) > 0).length };
     const pres = cars.filter((c) => G.isPrestige && G.isPrestige(c) && rarityOf(c) !== "mythic");
     const prestige = { id: "prestige", label: "Prestige", cost: G.PACKS.prestige.cost, total: pres.length, have: pres.filter((c) => countOf(c.id) > 0).length };
-    return [{ id: "world", label: "Monde", cost: G.PACKS.world.cost, total: cars.length, have: cars.filter((c) => countOf(c.id) > 0).length }, circ, prestige].concat((G.COUNTRIES || []).map((k) => {
+    return [{ id: "world", label: "Monde", cost: G.PACKS.world.cost, total: cars.length, have: cars.filter((c) => countOf(c.id) > 0).length }].concat(circ.total >= 3 ? [circ] : [], [prestige], (G.COUNTRIES || []).map((k) => {
       const list = cars.filter((c) => G.countryOf(c.brand) === k.id && rarityOf(c) !== "mythic");
       return { id: k.id, label: k.label, cost: k.cost, total: list.length, have: list.filter((c) => countOf(c.id) > 0).length };
     }));
@@ -872,7 +871,7 @@
     const t = day(), of = doc.offerToday && doc.offerToday.day === t ? doc.offerToday : G.dailyOffers(t, C.cars, rarityMap), used = doc.offers && doc.offers.day === t ? doc.offers : { pack: 0, card: 0 };
     const m = doc.mis && doc.mis.day === t ? doc.mis : { p: {}, done: [] };
     return {
-      C, doc, busy, notice, rows: packRows(), left: leftToday(), total: C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, dups: Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length,
+      C, doc, busy, notice, rows: packRows(), left: leftToday(), total: C.cars.length + G.circuitRows().length + G.LIVERIES.length, dups: Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length,
       daily: doc.lastPack !== t, wheel: doc.wheelDay !== t, offer: { pack: of.pack, packCost: of.pack ? G.offerPackCost(of.pack) : 0, packUsed: !!used.pack, card: of.card, cardCost: of.cardCost, cardFull: of.cardFull, cardUsed: !!used.card },
       missions: G.dailyMissions(t).map((x) => Object.assign({}, x, { n: Math.min(x.goal, m.p[x.id] || 0), ok: (m.done || []).indexOf(x.id) >= 0 })),
       gauge, cardHtml, cardObj, countOf, rarityOf, RAR, pityBars: pityBarsHtml, rates: ratesOpen, face: (id) => packInner(id, id === "prestige" ? "Élite ou mieux" : ""), faceStyle: (id) => packTheme(id).style
@@ -906,12 +905,12 @@
   /** écran Cartes : Boutique, Fusion et Échanges côte à côte, puis « Plus » ; page Plus (more) : Albums, Raretés, Ma vitrine, Comprendre les cartes */
   /** page « Cartes » : la collection, les quatre rubriques, les plus belles cartes ; la collection complète suit (cg-mine) */
   function cardsHtml(A) {
-    const nf = (n) => Number(n || 0).toLocaleString("fr-FR"), total = C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, t = day();
+    const nf = (n) => Number(n || 0).toLocaleString("fr-FR"), total = C.cars.length + G.circuitRows().length + G.LIVERIES.length, t = day();
     const dups = Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length, gift = window.MADayCard ? window.MADayCard.state(doc) : null;
     const wait = (doc.lastPack !== t ? 1 : 0) + (doc.wheelDay !== t ? 1 : 0) + (gift && !gift.done ? 1 : 0) + (Number(doc.bonus) || 0);
     const tile = (cls, href, key, t2, sub, badge) => `<a class="hub-tile hub-art-tile ${cls} bq-tile" href="${href}">${A[key] ? A[key]() : ""}${badge ? `<span class="bq-tag red">${badge}</span>` : ""}<span class="hub-txt"><b>${tt(t2)}</b><small>${sub}</small></span></a>`;
     const best = Object.keys(doc.owned).filter((id) => isOwned(id) && cardObj(id)).sort((a, b) => ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b)))).slice(0, 8);
-    return `<div class="bq pj ca"><section class="bq-w pj-hero"><div class="bq-wt"><small>${tt("Ta collection")}</small><b>${nf(doc.count)}<i> / ${nf(total)}</i></b><span class="pj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doc.count}"><u style="width:${pct(doc.count, total)}%"></u></span><p>${pct(doc.count, total)} % ${tt("de toutes les cartes")}</p></div>${A.cartes ? A.cartes() : ""}
+    return `<div class="bq pj ca"><section class="bq-w pj-hero"><div class="bq-wt"><small>${tt("Ta collection")}</small><b>${nf(G.seenCount(doc.owned))}<i> / ${nf(total)}</i></b><span class="pj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${G.seenCount(doc.owned)}"><u style="width:${pct(G.seenCount(doc.owned), total)}%"></u></span><p>${pct(doc.count, total)} % ${tt("de toutes les cartes")}</p></div>${A.cartes ? A.cartes() : ""}
         <div class="ca-w"><button type="button" data-dust-log aria-label="${nf(doc.dust)} ${tt("cristaux")}, ${tt("Historique")}"><b>${nf(doc.dust)}</b><small>${window.MA.dustIcon(14)} ${tt("cristaux")}</small></button><button type="button" data-recycle><b>${nf(dups)}</b><small>${tt(dups > 1 ? "doublons" : "doublon")}</small></button><span><b>${nf(doc.frags || 0)}</b><small>${tt((doc.frags || 0) > 1 ? "fragments" : "fragment")}</small></span></div>
         <a class="ca-col" href="#/jouer/collection">${A.collection ? A.collection() : ""}<span><b>${tt("Collection")}</b><small>${tt("Toutes tes cartes, et celles qui te manquent.")}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></section>
       <section class="bq-s"><div class="hub-grid ca-g">${tile("hub-full ca-shop", "#/jouer/boutique", "boutique", "Boutique", wait ? `${wait} ${tt(wait > 1 ? "cadeaux t'attendent" : "cadeau t'attend")}` : tt("Packs, offres et cadeaux."), wait ? tt("Gratuit") : "")}${tile("hub-art-s", "#/fusion", "fusion", "Fusion", tt("Fusionne tes doublons."))}${tile("hub-art-s", "#/jouer/echanges", "echanges", "Échanges", tt("Échange tes doublons."))}${tile("hub-full", "#/jouer/plus", "plus", "Plus", tt("Albums, raretés, vitrine, aide."))}</div></section>
@@ -1088,7 +1087,7 @@
   function visibleList() {
     indexCars();
     const q = C.normalize(query);
-    const base = filter === "circuits" ? G.CIRCUIT_CARDS.map((r) => cardObj(r[0])).concat(G.LIVERIES.map((r) => cardObj(r[0]))).filter(Boolean) : C.cars;
+    const base = filter === "circuits" ? G.circuitRows().map((r) => cardObj(r[0])).concat(G.LIVERIES.map((r) => cardObj(r[0]))).filter(Boolean) : C.cars;
     const list = base.filter((c) => {
       const n = countOf(c.id);
       if (filter === "owned" && !n) return false;
@@ -1245,7 +1244,7 @@
   function renderHero() {
     const top = document.getElementById("cg-top"); if (!top || !doc) return;
     indexCars();
-    const total = C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length, owned = doc.count, dups = Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length;
+    const total = C.cars.length + G.circuitRows().length + G.LIVERIES.length, owned = G.seenCount(doc.owned), dups = Object.keys(doc.owned).filter((k) => doc.owned[k] > 1).length;
     top.innerHTML = `<div class="cg-prog"><div class="cg-pt"><b>${owned}</b><span> / ${total} cartes</span><em>${pct(owned, total)} %</em></div>${gauge(owned, total, "big")}</div>
       <button type="button" class="cg-dust" data-dust-log title="Historique des cristaux"><span class="cg-di">${window.MA.dustIcon(22)}</span><b>${doc.dust}</b><small>cristaux · ${doc.frags || 0} fragment${(doc.frags || 0) > 1 ? "s" : ""}${dups ? " · " + dups + " doublon" + (dups > 1 ? "s" : "") : ""}</small></button>`;
     document.querySelectorAll("#cards-root [data-ctab]").forEach((b) => { const on = b.dataset.ctab === ctab; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
@@ -1308,7 +1307,7 @@
       const pubCars = carDocs.filter(Boolean);
       if (!ids.length && !wl.length && !vit.length && !give.length) return;
       const vitHtml = vit.length || pubCars.length ? `<div class="panel-section-title">Vitrine</div><div class="cg-pshow" data-bg="${sc.bg || ""}">${vit.map((id) => `<div class="cg-pshow-i"><a href="${G.isSpecial(id) ? "#/jouer/collection" : "#/voiture/" + encodeURIComponent(id)}" class="tcg-mini-link">${cardHtml(cardObj(id), { owned: true, count: 0, lv: pubLv[id] || 1 })}</a>${mine && !(mine.owned[id] > 0) ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-wish-add="${C.esc(id)}">★ Je cherche cette carte</button>` : ""}</div>`).join("")}${pubCars.map((c) => `<div class="cg-pshow-i">${cardHtml(myCarObj(c), { owned: true, count: 0 })}<small class="tcg-hint">Sa voiture</small></div>`).join("")}</div>` : "";
-      el.innerHTML = `${vitHtml}${ids.length ? `<div class="panel-section-title">Collection de cartes <span class="lap-meta">${G.recount(Object.assign({}, d)).count} / ${C.cars.length + G.CIRCUIT_CARDS.length + G.LIVERIES.length}${d.specials ? " · ✦ " + d.specials : ""}</span></div>
+      el.innerHTML = `${vitHtml}${ids.length ? `<div class="panel-section-title">Collection de cartes <span class="lap-meta">${G.seenCount(d.owned)} / ${C.cars.length + G.circuitRows().length + G.LIVERIES.length}${d.specials ? " · ✦ " + d.specials : ""}</span></div>
         <div class="tcg-strip" id="pub-cards-strip">${profPage(ids, 0)}</div>` : ""}
         ${give.length ? `<div class="panel-section-title">🔁 Je donne <span class="lap-meta">${give.length} doublon${give.length > 1 ? "s" : ""}</span></div><div class="wish-list give-list">${give.slice(0, 12).map((id) => { const c = cardObj(id); return `<span class="wish-chip give">${C.esc(String(c.model).replace(/\s*\(.*$/, "").slice(0, 26))} ×${(d.owned || {})[id]}</span>`; }).join("")}</div>` : ""}
         ${wl.length ? `<div class="panel-section-title">★ Je cherche <span class="lap-meta">${wl.length}</span></div>

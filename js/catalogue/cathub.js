@@ -23,7 +23,7 @@
     root.innerHTML = `<div class="hub-grid">
       ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", "Toutes les voitures.", "vehicules")}
       ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Tous les moteurs.", "moteurs")}
-      ${tile("#/catalogue/circuits", ICO.eng, "Circuits", "Histoire et records.", "circuits")}
+      ${window.MAGameCore.circuitRows().length || C.isAdmin ? tile("#/catalogue/circuits", ICO.eng, "Circuits", "Histoire et records.", "circuits") : ""}
       ${tile("#/catalogue/marques", ICO.mag, "Magazine des marques", "Histoire et palmarès.", "magazines")}
       ${MAGAZINES.length ? tile("#/catalogue/magazines", ICO.mag, "Magazines", "Revues d'époque.", "magazines") : ""}
     </div>`;

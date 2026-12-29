@@ -350,6 +350,12 @@
     else inner = `<span class="pst-cards">${(p.type === "pack" ? (d.cards || []).slice(0, 3) : [d.card]).map((id) => `<i>${cardEl(id)}</i>`).join("")}</span>`;
     return `<a class="pst-t" href="#/post/${encodeURIComponent(p.id)}" data-po-tile="${esc(p.id)}" aria-label="${T("Voir le post")}">${inner}${p.type === "photo" && p.media.length > 1 ? `<em>${svg("multi")}</em>` : p.type === "video" ? `<em>${svg("play")}</em>` : ""}</a>`;
   }
+  /** derniers posts d'un pilote, sur son profil */
+  async function mini(uid, box) {
+    if (!box) return; const my = box.dataset.uid = uid; let L = []; try { await ready(); L = (await C.db.collection("posts").where("uid", "==", uid).limit(6).get()).docs.map(keep).filter((p) => !hidden(p)); } catch (_) { /* fil indisponible */ }
+    if (box.dataset.uid !== my || !box.isConnected) return;
+    box.innerHTML = L.length ? L.map(tile).join("") : `<div class="empty-note">${T(uid === me() ? "Tu n'as encore rien publié." : "Ce pilote n'a encore rien publié.")}</div>`;
+  }
   const gr = { uid: "", tag: "", mode: "mine", last: null, tok: 0 };
   async function grid(reset) {
     const box = $("posts-grid"), btn = $("posts-grid-more"); if (!box) return; const my = reset ? ++gr.tok : gr.tok; if (reset) { gr.last = null; box.innerHTML = Array(6).fill('<i class="skel pst-t"></i>').join(""); btn.hidden = true; }
@@ -385,7 +391,7 @@
   const reveal = (e) => { const i = e.target; if (!i || i.tagName !== "IMG" || !("fade" in i.dataset) || i.classList.contains("in")) return; const ok = () => { i.classList.add("in"); const l = i.parentElement && i.parentElement.querySelector(":scope > .ld"); if (l) l.classList.add("off"); }; if (e.type === "load" && i.decode) i.decode().then(ok, ok); else ok(); };
   document.addEventListener("load", reveal, true); document.addEventListener("error", reveal, true);
 
-  window.MA.register("Posts", { tagsOf, tagKey, published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
+  window.MA.register("Posts", { mini, tagsOf, tagKey, published, newId, body, cardEl, nameOf, delComment, shared, sheet, closeSheet, svg, report });
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const R = ctx.Router;
     window.MAPolls.source("post", { get: (id) => { const p = posts.get(id); return p ? pollOf(p) : null; }, ref: (id) => C.db.collection("posts").doc(id), vote: (id, u) => C.db.collection("post_votes").doc(id + "_" + u), step: (id, i, n) => { const p = posts.get(id); if (p) p["v" + i] = Math.max(0, (Number(p["v" + i]) | 0) + n); } });
@@ -395,7 +401,7 @@
     document.addEventListener("ma:auth", () => { const r = R.current(), m = $("pub-msg-btn"); if (m && r && r.name === "pilot" && r.params.uid === me()) m.hidden = true; feed.ids = []; feed.last = null; feed.end = false; feed.at = 0; seenAt = null; liked.clear(); savedFor = ""; saved.clear(); if (R.is("home")) enterHome(); });
     document.addEventListener("ma:pull-refresh", () => { if (R.is("home")) refreshHome(); });
     document.addEventListener("ma:blocks", () => { document.querySelectorAll(".po[data-post]").forEach((el) => { const p = posts.get(el.dataset.post); if (p && hidden(p)) el.remove(); }); });
-    document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts du pilote"); } closeSheet(); });
+    document.addEventListener("ma:route", (e) => { const r = e.detail, b = $("pub-posts-btn"); if (r.name === "pilot") { const m = $("pub-msg-btn"), u = r.params.uid; if (m) { m.hidden = !u || u === me() || !!(window.MABlocks && window.MABlocks.has(u)); m.href = "#/chat/dm/" + encodeURIComponent(u); } } if (b && r.name === "pilot") { b.href = "#/posts/" + encodeURIComponent(r.params.uid); b.querySelector("span").textContent = T(r.params.uid === me() ? "Mes posts" : "Posts"); $("pub-stat-cards").href = r.params.uid === me() ? "#/jouer/collection" : "#/classement/collection"; } closeSheet(); });
     let tapT = 0, tapEl = null;
     document.addEventListener("click", (e) => {
       const t = e.target; if (!t.closest) return;

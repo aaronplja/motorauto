@@ -22,11 +22,11 @@
     return all().filter(needs).map((c) => c.id);
   });
 
-  const TABS = [["all", "Fiches"], ["photo", "Photos"], ["logo", "Logos"], ["miss", "Recherches"]];
+  const TABS = [["all", "Fiches"], ["photo", "Photos"], ["circ", "Circuits"], ["logo", "Logos"], ["miss", "Recherches"]];
   function render(host) {
     host.innerHTML = `<div class="bo-tools"><button type="button" class="cta-btn fill-btn" data-c-new>${B.ico("plus")}<span>Ajouter une voiture</span></button><button type="button" class="cta-btn btn-ghost" data-action="admin-open-import">${B.ico("dl")}<span>Importer</span></button></div>
       <div class="x-seg" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}" data-ctab="${k}">${l}</button>`).join("")}</div><div class="bo-sub"></div>`;
-    ({ all: cars, photo: photos, logo: logos, miss: misses })[st.tab](host.querySelector(".bo-sub"));
+    ({ all: cars, photo: photos, circ: circuits, logo: logos, miss: misses })[st.tab](host.querySelector(".bo-sub"));
   }
 
   // ---- toutes les fiches
@@ -73,6 +73,16 @@
     h.querySelector("#bo-lcount").textContent = left ? `${B.pl(left, "voiture")} sans photo.` : "Toutes les voitures ont une photo.";
     h.querySelector(".bo-lines").innerHTML = l.slice(0, more).map((c) => line(c.id, B.thumb(c.image), B.carName(c), [c.years, c.category].filter(Boolean).join(" · "), B.carName(c) + " " + (c.years || ""), "Coller le lien, puis Entrée")).join("") + moreBtn(l.length);
   }
+  /** circuits : comme les voitures, un circuit (et sa carte) reste invisible tant qu'il n'a pas de photo */
+  const ROWS = window.MAGameCore.CIRCUIT_CARDS, land = (k) => { try { return new Intl.DisplayNames("fr", { type: "region" }).of(k.toUpperCase()); } catch (_) { return ""; } };
+  function circuits(h) { B.use(h, ["circuits"], () => { if (!h.querySelector(".bo-lines")) h.innerHTML = `<p class="bo-lead">Un circuit et sa carte apparaissent sur le site dès qu'ils ont une photo. Les packs suivent en 5 minutes au plus.</p>` + head("Rechercher un circuit…", true, "Afficher aussi les circuits qui ont une photo"); drawCircuits(h); }); }
+  function drawCircuits(h) {
+    const m = B.get("circuits"), none = ROWS.filter((r) => !m[r[0]]).length, l = ROWS.filter((r) => (all2 || q2.trim() || !m[r[0]] || done.has(r[0])) && (!q2.trim() || window.MA.matchText(r[1], q2))).sort((a, b) => a[1].localeCompare(b[1], "fr"));
+    h.querySelector("#bo-lcount").textContent = none ? `${B.pl(none, "circuit")} sans photo.` : "Tous les circuits ont une photo.";
+    h.querySelector(".bo-lines").innerHTML = l.slice(0, more).map((r) => line(r[0], m[r[0]] ? B.thumb(m[r[0]]) : `<i class="bo-lg">${B.ico("photo")}</i>`, r[1], [land(r[2]), m[r[0]] ? "en ligne" : "invisible"].filter(Boolean).join(" · "), "circuit " + r[1], m[r[0]] ? "Remplacer : coller un autre lien" : "Coller le lien, puis Entrée", m[r[0]] ? `<button type="button" class="cta-btn btn-ghost" data-ldel>Retirer</button>` : "")).join("") + moreBtn(l.length);
+  }
+  async function saveCircuit(id, u) { await B.tool("circuitPhoto", { id, url: u }); const m = Object.assign({}, B.get("circuits")); if (u) m[id] = u; else delete m[id]; B.put("circuits", m); window.MA.circBook.put(id, u); B.log("circuit-photo", { target: id, targetName: (ROWS.find((r) => r[0] === id) || [])[1] || id }); }
+  const paintSub = (h) => ({ photo: drawPhotos, circ: drawCircuits, logo: drawLogos })[st.tab](h);
   const key = (b) => window.MABrandLogos.key(b);
   B.source("logos", async () => { const m = await window.MABrandLogos.load(true); let files = []; try { files = await fetch(new URL("assets/brands/index.json", document.baseURI).href).then((r) => (r.ok ? r.json() : [])); } catch (_) { files = []; } return { map: Object.assign({}, m), files: new Set(files) }; });
   function brands() { const m = new Map(); all().forEach((c) => { if (c.special || !c.brand) return; const k = key(c.brand); if (!k) return; const o = m.get(k) || { k, name: String(c.brand).split(/\s*[/&]\s*/)[0].trim(), n: 0 }; o.n++; m.set(k, o); }); return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name, "fr")); }
@@ -86,9 +96,9 @@
   async function addLine(row) {
     const k = row.dataset.key, i = row.querySelector("input"), er = row.querySelector(".bo-err"), u = i.value.trim(), bad = (t) => { er.textContent = t; er.hidden = false; i.focus(); }; er.hidden = true;
     if (!/^https:\/\//i.test(u) || u.length > 500) { bad("Le lien doit commencer par https://"); return; }
-    const logo = k.startsWith("logo:"), r = await B.run(row.querySelector("[data-ladd]"), async () => { if (!await ok(u)) return { bad: 1 }; if (logo) await saveLogo(k.slice(5), u); else if (!await C().quickAddPhoto(k, u, { noReload: true })) return { bad: 2 }; return {}; });
+    const logo = k.startsWith("logo:"), ci = k.startsWith("ci-"), r = await B.run(row.querySelector("[data-ladd]"), async () => { if (!await ok(u)) return { bad: 1 }; if (logo) await saveLogo(k.slice(5), u); else if (ci) await saveCircuit(k, u); else if (!await C().quickAddPhoto(k, u, { noReload: true })) return { bad: 2 }; return {}; });
     if (!r) return; if (r.bad) { bad(r.bad === 1 ? "Ce lien ne mène pas à une image." : "La photo n'a pas été enregistrée."); return; }
-    done.add(k); row.classList.add("ok"); i.disabled = true; const b = row.querySelector("[data-ladd]"); b.disabled = true; b.textContent = "Fait"; row.querySelector(".bo-lim").innerHTML = logo ? `<i class="bo-lg" style="background-image:url('${esc(u)}')"></i>` : B.thumb(u); if (!logo) photosAdded = true;
+    done.add(k); row.classList.add("ok"); i.disabled = true; const b = row.querySelector("[data-ladd]"); b.disabled = true; b.textContent = "Fait"; row.querySelector(".bo-lim").innerHTML = logo ? `<i class="bo-lg" style="background-image:url('${esc(u)}')"></i>` : B.thumb(u); if (!logo && !ci) photosAdded = true;
     const c = document.getElementById("bo-lcount"); if (c) c.textContent = c.textContent.replace(/^\d+/, (n) => Math.max(0, n - 1));
     let n = row.nextElementSibling; while (n && n.querySelector && !n.querySelector("input:not(:disabled)")) n = n.nextElementSibling; const f = n && n.querySelector && n.querySelector("input:not(:disabled)"); if (f) { f.focus(); n.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
@@ -101,21 +111,21 @@
   document.addEventListener("click", async (e) => {
     const t = e.target; if (!t.closest || !t.closest("#bo-view") || B.at() !== "catalogue") return; const h = document.querySelector("#bo-view .bo-sub");
     if (t.closest("[data-c-new]")) { newCar(); return; }
-    const k = t.closest("[data-ctab]"); if (k) { flush(); st.tab = k.dataset.ctab; q2 = ""; more = 40; B.again(); return; }
-    if (t.closest("[data-cmore]")) { st.n += 40; list(); return; } if (t.closest("[data-lmore]")) { more += 40; (st.tab === "photo" ? drawPhotos : drawLogos)(h); return; }
+    const k = t.closest("[data-ctab]"); if (k) { flush(); st.tab = k.dataset.ctab; q2 = ""; all2 = false; more = 40; B.again(); return; }
+    if (t.closest("[data-cmore]")) { st.n += 40; list(); return; } if (t.closest("[data-lmore]")) { more += 40; paintSub(h); return; }
     const c = t.closest("[data-car]"); if (c) { car(c.dataset.car); return; }
     const a = t.closest("[data-ladd]"); if (a) { addLine(a.closest(".bo-lrow")); return; }
-    const d = t.closest("[data-ldel]"); if (d) { const r = d.closest(".bo-lrow"); if (await B.ask("Retirer ce logo ?", "Retirer") && await B.run(d, () => saveLogo(r.dataset.key.slice(5), ""), "Logo retiré.")) { done.delete(r.dataset.key); drawLogos(h); } return; }
+    const d = t.closest("[data-ldel]"); if (d) { const r = d.closest(".bo-lrow"), cid = r.dataset.key; if (cid.startsWith("ci-")) { if (await B.ask("Retirer la photo de ce circuit ?\nLe circuit et sa carte disparaissent du site.", "Retirer") && await B.run(d, () => saveCircuit(cid, ""), "Photo retirée.")) { done.delete(cid); drawCircuits(h); } return; } if (await B.ask("Retirer ce logo ?", "Retirer") && await B.run(d, () => saveLogo(r.dataset.key.slice(5), ""), "Logo retiré.")) { done.delete(r.dataset.key); drawLogos(h); } return; }
     const m = t.closest("[data-miss]"); if (m) { const x = (B.get("misses") || []).find((y) => y.id === m.dataset.miss); if (t.closest("[data-madd]")) { const w = x.q.split(" "); newCar({ brand: w[0].charAt(0).toUpperCase() + w[0].slice(1), model: w.slice(1).join(" ") }); } if (t.closest("[data-mdel]")) { if (await B.run(null, () => db().collection("search_misses").doc(x.id).delete())) { B.put("misses", B.get("misses").filter((y) => y !== x)); misses(h); } } return; }
     const ma = t.closest("[data-mall]"); if (ma && await B.ask("Effacer toutes les recherches de la liste ?", "Tout effacer")) { const l = B.get("misses"); if (await B.run(ma, () => Promise.all(l.map((x) => db().collection("search_misses").doc(x.id).delete())), "Liste effacée.")) { B.put("misses", []); misses(h); } }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches && e.target.matches(".bo-lrow input")) { e.preventDefault(); addLine(e.target.closest(".bo-lrow")); } });
-  document.addEventListener("input", (e) => { if (e.target.id !== "bo-lq") return; q2 = e.target.value; more = 40; (st.tab === "photo" ? drawPhotos : drawLogos)(document.querySelector("#bo-view .bo-sub")); });
-  document.addEventListener("change", (e) => { if (e.target.id === "bo-lall") { all2 = e.target.checked; drawLogos(document.querySelector("#bo-view .bo-sub")); } });
+  document.addEventListener("input", (e) => { if (e.target.id !== "bo-lq") return; q2 = e.target.value; more = 40; paintSub(document.querySelector("#bo-view .bo-sub")); });
+  document.addEventListener("change", (e) => { if (e.target.id === "bo-lall") { all2 = e.target.checked; paintSub(document.querySelector("#bo-view .bo-sub")); } });
   document.addEventListener("ma:route", (e) => { if (!(e.detail && e.detail.name === "admin" && /\/catalogue/.test(location.hash))) flush(); });
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#import-paste-go")) { const t = document.getElementById("import-paste").value; if (t.trim()) window.MAApp.previewImport(t); else C().toast("Colle d'abord le tableau.", "err"); } });
   const openTab = (t) => { st.tab = t; q2 = ""; if (B.at() === "catalogue") B.again(); else location.hash = "#/admin/catalogue"; };
-  Object.assign(B, { car, edit, newCar, photos: () => openTab("photo") });
-  B.act("Ajouter une voiture", "nouvelle fiche creer vehicule", "plus", () => newCar()); B.act("Ajouter les photos manquantes", "image sans photo", "photo", () => openTab("photo")); B.act("Logos de marques", "logo marque", "photo", () => openTab("logo"));
-  B.view("catalogue", { group: "Au quotidien", order: 3, icon: "car", title: "Voitures", desc: "Fiches, photos, logos, import", lead: "Toutes les fiches du catalogue. Touche une voiture pour la modifier, lui ajouter une photo ou la mettre à l'affiche.", words: "catalogue vehicule fiche image photo logo import csv recherche", sub: () => B.pl(C().carsById.size, "fiche"), render });
+  Object.assign(B, { car, edit, newCar, photos: () => openTab("photo"), circuitPhotos: () => openTab("circ") });
+  B.act("Ajouter une voiture", "nouvelle fiche creer vehicule", "plus", () => newCar()); B.act("Ajouter les photos manquantes", "image sans photo", "photo", () => openTab("photo")); B.act("Photos des circuits", "circuit carte image sans photo", "photo", () => openTab("circ")); B.act("Logos de marques", "logo marque", "photo", () => openTab("logo"));
+  B.view("catalogue", { group: "Au quotidien", order: 3, icon: "car", title: "Voitures et circuits", desc: "Fiches, photos, circuits, logos, import", lead: "Toutes les fiches du catalogue. Touche une voiture pour la modifier, lui ajouter une photo ou la mettre à l'affiche.", words: "circuit catalogue vehicule fiche image photo logo import csv recherche", sub: () => B.pl(C().carsById.size, "fiche"), render });
 })();

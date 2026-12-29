@@ -1,7 +1,7 @@
 /** Administration : un écran par adresse, chaque ancienne fonction toujours là, rien d'autre que le groupe chargé à la demande. */
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const rd = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8"); let n = 0; const ok = (t, fn) => { fn(); n++; console.log("  ✓ " + t); };
-const FILES = ["core", "inbox", "pilots", "cars", "game", "site", "home"].map((x) => "js/admin/bo-" + x + ".js"), all = FILES.map(rd).join("\n"), css = rd("css/pages/admin.css");
+const FILES = ["core", "inbox", "pilots", "cars", "photos", "game", "site", "home"].map((x) => "js/admin/bo-" + x + ".js"), all = FILES.map(rd).join("\n"), css = rd("css/pages/admin.css");
 ok("chaque adresse du routeur a son écran, et l'inverse", () => {
   const tabs = JSON.parse(rd("js/router.js").match(/name: "admin"[^}]*tabs: (\[[^\]]+\])/)[1]).sort(), views = Array.from(all.matchAll(/B\.view\("([a-z]+)"/g)).map((m) => m[1]).sort();
   assert.deepStrictEqual(tabs, views); tabs.forEach((t) => assert(new RegExp("[ {]" + t + ": back\\(").test(rd("js/router.js").match(/ {4}admin: \{ tableau[^\n]+/)[0]), "titre " + t));

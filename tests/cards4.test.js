@@ -8,7 +8,7 @@ let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL:", m); } };
 const rejects = async (p, m) => { try { await p; ok(false, m + " (aucune erreur)"); } catch (e) { ok(!!e.isGame, m + " → " + (e.code || e.message)); } };
 let NOW = Date.parse("2026-11-02T10:00:00+01:00");
-const db = new FakeDb(() => NOW);
+const db = new FakeDb(() => NOW); db.seed("config", "circuitPhotos", { map: Object.fromEntries(core.CIRCUIT_CARDS.map((r) => [r[0], "https://x/" + r[0] + ".jpg"])) });   // tous les circuits ont une photo
 let seed = 777; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pool = JSON.parse(fs.readFileSync(path.join(__dirname, "../functions/catalog-static.json"), "utf8"));
 const G = createGame({ db, ts: () => db.ts(), rng, now: () => NOW, cardPool: async () => pool, isAdmin: async () => false });

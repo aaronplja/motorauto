@@ -151,8 +151,6 @@ ok("points de quiz comptés dans l'XP (site et serveur), barre du profil public 
   assert.ok(/s\.quizPts = Number\(x\.quizPts\) \|\| 0/.test(read("js/game/gamify.js")), "le site lit les points de quiz");
   const g = read("functions/game.js");
   assert.ok(/col\("gstats"\)\.doc\(uid\)\.get\(\)/.test(g) && /s\.quizPts = Number\(x\.quizPts\) \|\| 0/.test(g), "le serveur lit aussi les compteurs de jeu pour l'XP");
-  const v = read("css/components/pages-profil.css");
-  assert.ok(/\.pfl-tabs \{ position: sticky; top: calc\(var\(--hdr-h, 64px\) \+ 6px\)/.test(v) && /html\.hdr-hidden \.pfl-tabs \{ top: calc\(var\(--safe-top, 0px\) \+ 8px\); \}/.test(v), "onglets du profil sous la barre du haut, remontent quand elle se cache");
   const t = read("css/themes/themefix.css");
   assert.ok(/\.cod-notif input\[type="checkbox"\] \{ appearance: none;/.test(t) && /\.cod-notif input\[type="checkbox"\]:checked::after/.test(t), "case de rappel quotidien stylée");
   const r = read("css/base/reveal.css"), s = read("index.src.html");

@@ -98,7 +98,7 @@
     let st = { xp: 0, days: 0 };
     try { await window.MAGame.loadAll(); st = window.MAGame.statsOf(me); } catch (_) { /* stats indisponibles */ }
     if (!C.user) return;
-    const total = (C.cars ? C.cars.length : 0) + (G.CIRCUIT_CARDS ? G.CIRCUIT_CARDS.length : 0) + (G.LIVERIES ? G.LIVERIES.length : 0);
+    const total = (C.cars ? C.cars.length : 0) + G.circuitRows().length + (G.LIVERIES ? G.LIVERIES.length : 0);
     const day = window.MAGame.day(), canDaily = doc.lastPack !== day, bonus = Number(doc.bonus) || 0;
     const rootEl = document.documentElement, wheelReady = doc.wheelDay !== day, chalReady = rootEl.hasAttribute("data-chal-ready"), badgeReady = rootEl.hasAttribute("data-badge-ready");
     const sig = [me, wheelReady ? 1 : 0, chalReady ? 1 : 0, badgeReady ? 1 : 0, st.xp, st.days, doc.dust, doc.count, doc.lastPack, bonus, total, Math.floor((nextMidnight() - Date.now()) / 60000 / 15)].join("|");
@@ -110,7 +110,7 @@
       : badgeReady ? { k: "trophy", ready: 1, lab: T("Succès prêts"), t: T("Récupérer mes succès"), href: "#/succes" }
       : bonus > 0 ? { k: "bonus", ready: 1, lab: T("Pack bonus"), t: T("Ouvrir un pack bonus") + " (" + bonus + ")", href: "#/jouer/boutique" }
       : { k: "calm", ready: 0, lab: T("Prochain pack dans") + ' <span data-gh-cd>--:--:--</span>', t: T("Voir ma collection"), href: "#/jouer/collection" };
-    const nd = st.days || 0, pct = total ? Math.min(100, Math.round((doc.count / total) * 100)) : 0;
+    const nd = st.days || 0, pct = total ? Math.min(100, Math.round((G.seenCount(doc.owned) / total) * 100)) : 0;
     const left = nextMidnight() - Date.now(), alertTxt = canDaily && left > 0 && left <= 6 * 3600000
       ? T("Plus que") + " " + (left < 3600000 ? Math.max(1, Math.ceil(left / 60000)) + " min" : Math.ceil(left / 3600000) + " h") : "";
     box.innerHTML = `<a class="gh-cta gh-cta2 dyn-${cta.k}${cta.ready ? " ready" : ""}" href="${cta.href}"><span class="gh-cta-art" aria-hidden="true">${HA(CTA_ART[cta.k])}</span><span class="gh-cta-t"><small>${alertTxt || cta.lab}</small><b>${cta.t}</b></span></a>`;

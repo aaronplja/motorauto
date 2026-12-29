@@ -27,7 +27,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 // ---- Mode hors-ligne (ADD-103) : coquille de l'app + pages déjà vues, mises en cache à la volée.
-const CACHE = "ma-offline-e24e4d8b1f";
+const CACHE = "ma-offline-b6f523b221";
 const FILES = "ma-fichiers-1";                                     // photos et polices : gardées d'une mise à jour à l'autre
 const SHELL = ["/", "/index.html", "/css/bundle.min.css", "/manifest.webmanifest"];
 self.addEventListener("install", (e) => {

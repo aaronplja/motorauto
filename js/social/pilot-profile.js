@@ -11,24 +11,9 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // ---------------------------------------------------------------- Vitrine et Garage : deux pages côte à côte, à faire glisser
-  const pages = () => Array.from(document.querySelectorAll("#pub-slider > .pro-panel")); let tab = "vitrine";
-  function mark(name) {
-    tab = name; const nav = $("pub-tabs"); if (nav) nav.querySelectorAll(".pro-tab").forEach((b) => { const on = b.dataset.pt === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
-    pages().forEach((p) => { p.inert = p.dataset.pp !== name; }); size();
-  }
-  /** la hauteur suit la page affichée : pas de grand vide sous la plus courte */
-  function size() { const sl = $("pub-slider"), p = pages().find((x) => x.dataset.pp === tab); if (sl && p && p.offsetHeight) sl.style.height = p.offsetHeight + "px"; }
-  function setTab(name, quick) {
-    if (name !== "vitrine" && name !== "garage") return carac(name);
-    const sl = $("pub-slider"), i = pages().findIndex((x) => x.dataset.pp === name); mark(name); if (sl && i >= 0) sl.scrollTo({ left: i * sl.clientWidth, behavior: quick || calm() ? "instant" : "smooth" });
-  }
-  function slider() {
-    const sl = $("pub-slider"); if (!sl || sl.dataset.on) return; sl.dataset.on = "1"; let t = 0;
-    sl.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const p = pages()[Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth))]; if (p && p.dataset.pp !== tab) mark(p.dataset.pp); }, 70); }, { passive: true });
-    if (window.ResizeObserver) { const ro = new ResizeObserver(size); pages().forEach((p) => ro.observe(p)); }
-    addEventListener("resize", () => { const i = pages().findIndex((x) => x.dataset.pp === tab); sl.scrollLeft = i * sl.clientWidth; size(); });
-  }
+  // ---------------------------------------------------------------- la page se lit à la suite
+  /** « badges », « chronos »… ouvrent la fenêtre ; « vitrine » et « garage » amènent à leur partie */
+  function setTab(name) { if (name !== "vitrine" && name !== "garage") return carac(name); const b = document.querySelector(`#public-profile-modal [data-fv-go="${name}"]`); if (b) b.click(); }
   // ---------------------------------------------------------------- fenêtre « Caractéristiques » : niveau, badges, chronos, écurie
   const CT = [["niveau", "Niveau"], ["badges", "Badges"], ["chronos", "Chronos"], ["ecurie", "Écurie"]];
   function carac(name) {
@@ -39,21 +24,19 @@
     w.addEventListener("click", (e) => { const b = e.target.closest("[data-ct]"); if (b) go(b.dataset.ct); else if (e.target.closest('[data-action="show-stats"], [data-lv-open]')) w.close(); });
     go(list.some((x) => x[0] === name) ? name : "niveau");
   }
-  document.addEventListener("click", (e) => { if (!e.target.closest) return; const b = e.target.closest("#pub-tabs .pro-tab"), c = e.target.closest("[data-carac]"); if (b) setTab(b.dataset.pt); else if (c) carac(c.dataset.carac); });
+  document.addEventListener("click", (e) => { if (!e.target.closest) return; const c = e.target.closest("[data-carac]"); if (c) carac(c.dataset.carac); else if (e.target.closest("[data-pfl-card]") && window.MAPilotCard) window.MAPilotCard.open(); });
 
   function ctx() { return window.MAApp && window.MAApp.ctx ? window.MAApp.ctx() : null; }
 
   async function render(uid, data) {
     const my = ++token, same = shown === uid; shown = "";   // même pilote : la page reste affichée pendant l'actualisation
-    slider(); if (!same) setTab("vitrine", true);
-    { const pr = $("pub-presence"); if (pr) { if (!same) pr.hidden = true; if (window.MAPresence) window.MAPresence.get(uid).then((v) => { if (my !== token || !v) return; pr.textContent = v.text; pr.className = "presence-line" + (v.online ? " on" : ""); pr.hidden = false; }); } }
+        { const pr = $("pub-presence"); if (pr) { if (!same) pr.hidden = true; if (window.MAPresence) window.MAPresence.get(uid).then((v) => { if (my !== token || !v) return; pr.textContent = v.text; pr.className = "presence-line" + (v.online ? " on" : ""); pr.hidden = false; }); } }
     const soc = $("pub-socials"); if (soc) soc.innerHTML = window.MANets ? window.MANets.html(data, esc) : "";
     if (window.MAIcons) window.MAIcons.apply($("public-profile-modal"));
-    const coll = $("pub-coll"), ring = $("pub-carac-ring"), vit = $("pub-vitrine"), sc = $("pub-stat-cards"), sl = $("pub-stat-level"), lc = $("pub-level-card");
+    const coll = $("pub-coll"), ring = $("pub-carac-ring"), vit = $("pub-vitrine"), sc = $("pub-stat-cards"), lc = $("pub-level-card");
     if (lc && !same) { lc.hidden = true; lc.innerHTML = ""; }
     if (!same) { if (coll) coll.innerHTML = ""; if (ring) { ring.style.setProperty("--p", "0%"); ring.querySelector("b").textContent = "–"; } }
     if (sc && !same) sc.querySelector("b").textContent = "–";
-    if (sl && !same) sl.querySelector("b").textContent = "–";
     if (vit && !same) vit.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
     const C = ctx(); if (!C || !window.MACards) { if (vit) vit.innerHTML = ""; return; }
     let col = null;
@@ -69,7 +52,6 @@
     try {
       if (window.MAGame) {
         const all = await window.MAGame.loadAll(false), s = window.MAGame.statsOf(uid);
-        if (sl && s) sl.querySelector("b").textContent = String(G.levelOf(s.xp).level.n);
         if (lc && s) {
           const L = G.levelOf(s.xp), nf = (n) => Math.round(n).toLocaleString("fr-FR");
           const ranked = Array.from(all.map.values()).filter((x) => all.users.has(x.uid) && x.xp > 0).sort((a, b) => b.xp - a.xp);
@@ -79,7 +61,7 @@
               <small>${nf(s.xp)} XP${L.next ? " · encore " + nf(L.toNext) + " pour « " + esc(L.next.name) + " »" : " · niveau maximum"}</small></div>
             <ul class="pv2-facts"><li><b>${rank ? "n° " + rank : "–"}</b><span>classement</span></li><li><b>${s.badges.length}</b><span>succès</span></li><li><b>${nf(s.days)}</b><span>${s.days > 1 ? "jours de suite" : "jour de suite"}</span></li><li><b>${nf(s.laps)}</b><span>chronos</span></li><li><b>${nf(s.records)}</b><span>records</span></li><li><b>${nf(s.podiums)}</b><span>podiums</span></li></ul>`;
           lc.hidden = false;
-          if (ring) { ring.style.setProperty("--p", L.pct + "%"); ring.querySelector("b").textContent = String(L.level.n); $("pub-carac-sub").textContent = L.level.name + (rank ? " · n° " + rank + " " + T("au classement") : ""); $("pub-carac-bar").style.width = Math.max(3, L.pct) + "%"; }
+          if (ring) { ring.style.setProperty("--p", L.pct + "%"); ring.querySelector("b").textContent = String(L.level.n); $("pub-carac-sub").textContent = L.level.name; $("pub-carac-xp").textContent = `${nf(s.xp)} XP${L.next ? ", " + T("encore") + " " + nf(L.toNext) + " " + T("pour le niveau") + " " + L.next.n : ""}${rank ? ", n° " + rank + " " + T("au classement") : ""}`; $("pub-carac-bar").style.width = Math.max(3, L.pct) + "%"; }
           { const st = $("pub-profile-subtitle"); if (st) st.textContent = L.level.name; }
         }
       }
@@ -95,8 +77,7 @@
     const dist = `<div class="pv2-coll"><div class="pv2-ring" style="--p:${pct}%"><b>${pct}%</b><small>collection</small></div>
       <div class="pv2-rar"><div class="pv2-rar-bar" role="img" aria-label="Répartition des raretés">${RAR.filter(([k]) => cnt[k]).map(([k]) => `<i class="r-${k}" style="flex:${cnt[k]}"></i>`).join("")}</div>
         <ul>${RAR.filter(([k]) => cnt[k]).map(([k, l]) => `<li><i class="r-${k}"></i>${l}<b>${cnt[k]}</b></li>`).join("")}</ul></div></div>`;
-    if (coll) coll.innerHTML = dist; vit.innerHTML = `<header class="bq-h"><h2>Plus belles cartes</h2><a class="pfl-more" href="#/classement/collection">Classement</a></header>
-      <div class="tcg-grid pro-vitrine-grid">${best.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join("")}</div>`;
+    if (coll) coll.innerHTML = dist; vit.innerHTML = `<div class="tcg-grid pro-vitrine-grid">${best.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join("")}</div>`;
     if (window.MAIcons) window.MAIcons.apply(vit);
   }
   // ---------------------------------------------------------------- classement des collectionneurs

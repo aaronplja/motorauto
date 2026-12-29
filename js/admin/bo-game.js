@@ -67,7 +67,7 @@
         <button type="button" class="cta-btn btn-ghost" data-ct="new">${B.ico("plus")}<span>Créer un concours</span></button>
         ${entries.length ? `<h2 class="bo-h">Photos</h2><div class="bo-photos">${entries.map(photo).join("")}</div>` : cur ? `<p class="bo-info">Aucune photo pour l'instant.</p>` : ""}
         ${past.length ? `<h2 class="bo-h">Concours terminés</h2><div class="bo-list">${past.map((c) => `<div class="bo-row static"><i class="bo-ic">${B.ico("trophy")}</i><span><b>${esc(c.theme || G.monthLabel(c.id))}</b><small>${esc(c.winnerName ? "Gagné par " + c.winnerName : "Sans gagnant")}</small></span></div>`).join("")}</div>` : ""}
-        <details class="bo-det"><summary>Défi communautaire de cartes</summary><p>Il se clôture seul le 1er du mois. La carte la plus votée entre alors dans les packs.</p><button type="button" class="cta-btn btn-ghost" data-ct="cc">Clôturer le défi de ce mois maintenant</button></details>`;
+        <div class="bo-acts"><button type="button" class="bo-act" data-circ-go>${B.ico("photo")}<span><b>Photos des circuits</b><small>${Object.keys(ph).length} / ${G.CIRCUIT_CARDS.length} en ligne</small></span></button></div>`;
     });
   }
   function contestForm(cur) {
@@ -114,23 +114,15 @@
   // ------------------------------------------------------------------ réglages du jeu
   B.source("game", () => B.tool("gameStats"));
   B.source("circuits", async () => { const s = await db().collection("config").doc("circuitPhotos").get(); return (s.exists && s.data().map) || {}; });
-  let circOpen = false; const country = (k) => { try { return new Intl.DisplayNames("fr", { type: "region" }).of(String(k).toUpperCase()); } catch (_) { return k; } };
   function game(host) {
     B.use(host, ["game", "circuits"], () => {
       const s = B.get("game"), ph = B.get("circuits"), wheel = !s.settings || s.settings.wheel !== false, t = (n, l) => `<div><b>${B.nf(n)}</b><small>${l}</small></div>`;
       host.innerHTML = `<div class="bo-stats six">${t(s.players, "collectionneurs")}${t(s.today, "packs du jour ouverts")}${t(s.wheelToday, "tours de roue aujourd'hui")}${t(s.packs, "packs ouverts")}${t(s.cards, "cartes")}${t(s.crystals, "cristaux en circulation")}</div>
         <div class="bo-card row"><div><b>Roue du jour</b><small>${wheel ? "Les pilotes peuvent la tourner." : "En pause pour tout le monde."}</small></div>${B.sw(wheel, "data-wheel", "Roue du jour")}</div>
         <div class="bo-acts"><button type="button" class="bo-act" data-gm="test">${B.ico("cards")}<span><b>Ouvrir un pack de test</b><small>Pour toi, sans compter dans les défis</small></span></button><button type="button" class="bo-act" data-gm="stats">${B.ico("chart")}<span><b>Recalculer la rareté réelle</b><small>Part des pilotes qui ont chaque carte (fait aussi chaque nuit)</small></span></button></div>
-        <details class="bo-det" ${circOpen ? "open" : ""} data-circs><summary>Photos des circuits (${Object.keys(ph).length} / ${G.CIRCUIT_CARDS.length})</summary><div class="bo-list">${G.CIRCUIT_CARDS.map((r) => `<button type="button" class="bo-row" data-circ="${esc(r[0])}">${ph[r[0]] ? B.thumb(ph[r[0]]) : `<i class="bo-ic">${B.ico("photo")}</i>`}<span><b>${esc(r[1])}</b><small>${esc(country(r[2]))}</small></span>${B.ico("next")}</button>`).join("")}</div></details>`;
+        <div class="bo-acts"><button type="button" class="bo-act" data-circ-go>${B.ico("photo")}<span><b>Photos des circuits</b><small>${Object.keys(ph).length} / ${G.CIRCUIT_CARDS.length} en ligne</small></span></button></div>`;
     });
   }
-  function circuit(id) {
-    const r = G.CIRCUIT_CARDS.find((x) => x[0] === id), ph = B.get("circuits"), cur = ph[id] || "";
-    B.pop(r[1], `<form id="bo-ci"><label class="bo-f"><span>Adresse de la photo</span><input type="url" name="u" inputmode="url" value="${esc(cur)}" placeholder="https://…"></label><img class="bo-shot" alt="Aperçu" ${cur ? `src="${esc(cur)}"` : "hidden"}></form>`, { focus: "[name=u]", foot: `${cur ? `<button type="button" class="cta-btn btn-ghost" data-rm>Retirer</button>` : `<button type="button" class="cta-btn btn-ghost" data-bo-x>Annuler</button>`}<button type="submit" form="bo-ci" class="cta-btn fill-btn">Enregistrer</button>`, input: (e, w) => { const i = w.querySelector(".bo-shot"), u = e.target.value.trim(); i.hidden = !/^https:/i.test(u); if (!i.hidden) i.src = u; },
-      click: (e, w) => { if (e.target.closest("[data-rm]")) go("", w, e.target.closest("[data-rm]")); }, submit: (e, w) => { const u = e.target.elements.u.value.trim(); if (!/^https:\/\//i.test(u)) { C().toast("Le lien doit commencer par https://", "err"); return; } go(u, w, w.querySelector("[type=submit]")); } });
-    async function go(u, w, b) { if (await B.run(b, () => B.tool("circuitPhoto", { id, url: u }), u ? "Photo enregistrée." : "Photo retirée.")) { const n = Object.assign({}, ph); if (u) n[id] = u; else delete n[id]; B.put("circuits", n); B.log("circuit-photo", { target: id, targetName: r[1] }); B.closePop(); B.again(); } }
-  }
-
   document.addEventListener("click", async (e) => {
     const t = e.target; if (!t.closest || !t.closest("#bo-view")) return; let b;
     if ((b = t.closest("[data-sp]"))) { if (b.dataset.sp === "new") form(null); else sheet(b.dataset.sp); return; }
@@ -142,11 +134,10 @@
     if ((b = t.closest("[data-ph]"))) { const s = b.dataset.ph; if (await B.run(b, () => db().collection("contest_entries").doc(b.dataset.id).update({ status: s }), s === "approved" ? "Photo remise en ligne." : "Photo retirée.")) { B.get("contest").entries.find((x) => x.id === b.dataset.id).status = s; B.log(s === "approved" ? "contest-approve" : "contest-reject", { target: b.dataset.id }); B.again(); } return; }
     if (t.closest("[data-fx]")) { B.preFeature = ""; B.again(); return; }
     if ((b = t.closest("[data-aff]"))) { const { aff: ft, k } = b.dataset; if (B.preFeature) { setFeature(ft, k, C().carsById.get(B.preFeature)); return; } B.pickCar(ft === "day" ? "Voiture du jour" : "Voiture de la semaine", (c) => setFeature(ft, k, c), { auto: "Laisser le tirage automatique" }); return; }
-    if ((b = t.closest("[data-rar]"))) { tier(b.dataset.rar); return; } if ((b = t.closest("[data-circ]"))) { circuit(b.dataset.circ); return; }
+    if ((b = t.closest("[data-rar]"))) { tier(b.dataset.rar); return; } if (t.closest("[data-circ-go]")) { B.circuitPhotos(); return; }
     if ((b = t.closest("[data-wheel]"))) { const s = B.get("game"), on = !(s.settings && s.settings.wheel === false); if (await B.run(b, () => B.tool("gameSettings", { wheel: !on }), on ? "Roue en pause." : "Roue activée.")) { s.settings = Object.assign({}, s.settings, { wheel: !on }); B.log("game-settings", { detail: "roue " + (on ? "en pause" : "activée") }); B.again(); } return; }
     if ((b = t.closest("[data-gm]"))) { if (b.dataset.gm === "test") B.run(b, () => window.MAGameAPI.call("openPack", { kind: "test" }), (r) => "Pack de test : " + r.cards.map((c) => (M().RAR[c.rarity] || {}).label || c.rarity).join(", ")).then(() => M().load(true).catch(() => {})); else B.run(b, () => B.tool("cardStats"), (r) => `Rareté recalculée sur ${B.pl(r.total || 0, "pilote")}.`); }
   });
-  document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("[data-circs]")) circOpen = e.target.open; }, true);
   document.addEventListener("input", (e) => { if (e.target.id === "bo-rq") { rq = e.target.value; drawTiers(); } });
   B.act("Créer une carte spéciale", "nouvelle carte edition limitee evenement", "cards", async () => { await B.load("specials").catch(() => {}); form(null); }); B.act("Lancer un concours photo", "concours", "trophy", () => contestForm(null));
   B.view("cartes", { group: "Jeu", order: 1, icon: "cards", title: "Cartes spéciales", desc: "Créer, donner, retirer", lead: "Elles ne sortent jamais des packs : tu les donnes, ou les pilotes les récupèrent pendant un événement.", words: "carte edition limitee evenement noel attribuer", sub: () => (B.get("specials") ? B.pl(cards().length, "carte") : ""), render: special });

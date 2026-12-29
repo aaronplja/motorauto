@@ -48,7 +48,7 @@ if (!cssFiles.length || !jsFiles.length) { console.error("Aucune feuille de styl
 //     le fichier reste listé dans index.src.html (mode développement sans build) ; le build le sort des bundles principaux
 const LAZY = {
   proed: ["js/pro-admin.js"],
-  admin: ["js/admin/bo-core.js", "js/admin/bo-inbox.js", "js/admin/bo-pilots.js", "js/admin/bo-cars.js", "js/admin/bo-game.js", "js/admin/bo-site.js", "js/admin/bo-home.js", "js/admin/admin-steps.js"],
+  admin: ["js/admin/bo-core.js", "js/admin/bo-inbox.js", "js/admin/bo-pilots.js", "js/admin/bo-cars.js", "js/admin/bo-photos.js", "js/admin/bo-game.js", "js/admin/bo-site.js", "js/admin/bo-home.js", "js/admin/admin-steps.js"],
   quiz: ["js/game/quiz-plus.js"],
   quizbank: ["js/quiz-bank.js"],
   marques: ["js/marques/mag-1.js", "js/marques/mag-2.js"],

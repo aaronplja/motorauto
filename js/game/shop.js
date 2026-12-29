@@ -63,7 +63,7 @@
       ${f ? `<article class="hub-tile hub-art-tile hub-full bq-gel">${art("gel")}<div class="hub-txt"><b>${T("Gel de série")}</b><small>${T("Protège ta série le premier jour raté. 1 offert chaque mois.")}</small><span class="bq-stock"><b>${f.known ? f.n : "…"} / ${f.max}</b> ${T("en stock")}</span><button type="button" class="cta-btn fill-btn" data-shop-freeze ${f.full || f.busy || !f.known || f.miss ? "disabled" : ""}>${f.full ? T("Stock plein") : f.miss ? T("Il manque") + " " + nf(f.miss) : `${T("Acheter")} · ${nf(f.cost)}`}</button></div></article>` : ""}
       ${tile("data-bq-rates", "taux", T("Taux"), T("Chances et garanties."), true)}${tile("data-bq-log", "historique", T("Historique"), T("Tes derniers packs."), true)}</div></section>`;
   }
-  const wallet = () => `<section class="bq-w"><div class="bq-wt"><small>${T("Tes cristaux")}</small><b>${nf(D.doc.dust)}</b><p>${nf(D.doc.count)} / ${nf(D.total)} ${T("cartes")} · ${pl(D.dups, "doublon", "doublons")} · ${pl(D.doc.frags || 0, "fragment", "fragments")}</p>
+  const wallet = () => `<section class="bq-w"><div class="bq-wt"><small>${T("Tes cristaux")}</small><b>${nf(D.doc.dust)}</b><p>${nf(G.seenCount(D.doc.owned))} / ${nf(D.total)} ${T("cartes")} · ${pl(D.dups, "doublon", "doublons")} · ${pl(D.doc.frags || 0, "fragment", "fragments")}</p>
     <div class="bq-wa"><button type="button" data-recycle>${T("Recycler")}</button><button type="button" data-dust-log aria-label="${T("Historique des cristaux")}">${T("Historique")}</button></div></div>${art("cristaux")}</section>`;
 
   /** la page n'est réécrite que si elle a changé : pas de clignotement quand une donnée arrive pour rien */

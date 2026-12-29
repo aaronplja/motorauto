@@ -40,7 +40,10 @@
         const m = ov.exists ? ov.data().map || {} : {};
         Object.keys(m).forEach((id) => { if (rar.has(id) && core.ORDER.indexOf(m[id]) >= 0) rar.set(id, m[id]); });
       } catch (_) { /* pas de surcharge */ }
-      poolCache = { at: now(), list, ids: list.map((c) => c.id).concat(deps.noCircuits ? [] : core.CIRCUIT_CARDS.map((r) => r[0])).concat(lvs.map((c) => c.id)), byId: new Map(list.map((c) => [c.id, c]).concat(Array.from(core.CIRCUIT_BY_ID.entries())).concat(lvs.map((c) => [c.id, c]))), rar };
+      // un circuit sans photo n'est pas dans le jeu (comme une voiture en préparation) : photos dans config/circuitPhotos, posées dans l'administration
+      let shots = {}; try { const s = await col("config").doc("circuitPhotos").get(); shots = (s.exists && s.data().map) || {}; } catch (_) { shots = {}; }
+      const circ = deps.noCircuits ? [] : core.CIRCUIT_CARDS.map((r) => r[0]).filter((id) => shots[id]);
+      poolCache = { at: now(), list, circ: new Set(circ), ids: list.map((c) => c.id).concat(circ).concat(lvs.map((c) => c.id)), byId: new Map(list.map((c) => [c.id, c]).concat(Array.from(core.CIRCUIT_BY_ID.entries())).concat(lvs.map((c) => [c.id, c]))), rar };
       // plus ou moins : un modèle = une entrée (les fiches multi-modèles sont éclatées par motorisation, cf. scripts/sync-functions.js)
       const vs = (deps.variants && deps.variants()) || [], vb = new Set(vs.map((v) => v.base));
       poolCache.pmList = list.filter((c) => !vb.has(c.id)).concat(vs);
@@ -194,7 +197,7 @@
             if (!core.themePackActive(def.theme, now())) fail("failed-precondition", "Ce pack thématique n'est pas disponible en ce moment.");
             src = pool.ids.filter((id) => !core.isCircuit(id) && !core.isExtra(id) && core.themeMatch(def.theme, pool.byId.get(id)));
             if (src.length < 6) fail("failed-precondition", "Ce pack n'est pas disponible pour l'instant.");
-          } else if (def.circuit) src = pool.ids.filter((id) => core.isCircuit(id));
+          } else if (def.circuit) { src = pool.ids.filter((id) => core.isCircuit(id)); if (src.length < 3) fail("failed-precondition", "Ce pack n'est pas disponible pour l'instant."); }
           else if (def.prestige) {
             src = pool.ids.filter((id) => !core.isCircuit(id) && !core.isExtra(id) && core.isPrestige(pool.byId.get(id)));
             if (src.length < 6) fail("failed-precondition", "Ce pack n'est pas disponible pour l'instant.");
@@ -261,7 +264,7 @@
 
     async function craftCard(caller, data) {
       const uid = caller.uid, id = str(data && data.id, 90), pool = await getPool(), today = core.dayKey(now());
-      if (!pool.byId.has(id)) fail("not-found", "Cette carte n'existe pas.");
+      if (!pool.byId.has(id) || (core.isCircuit(id) && !pool.circ.has(id))) fail("not-found", "Cette carte n'existe pas.");
       const rar = pool.rar.get(id);
       if (rar === "mythic") fail("failed-precondition", "Une carte Héritage se gagne en complétant un album : elle ne se fabrique pas.");
       return db.runTransaction(async (tx) => {
@@ -385,7 +388,7 @@
             if (offer.indexOf(pick) < 0) fail("invalid-argument", "Cette carte ne fait pas partie de ton choix.");
             d.owned[pick] = (d.owned[pick] || 0) + 1; core.histAdd(d, pick, "pass", now()); extra.push(pick);
           }
-          if (r.circuit) { const id = core.circuitPick(pool.rar, d.owned, uid, sn.n, t); if (id) { d.owned[id] = (d.owned[id] || 0) + 1; core.histAdd(d, id, "pass", now()); extra.push(id); } }
+          if (r.circuit) { const id = core.circuitPick(new Map(Array.from(pool.rar).filter((x) => pool.circ.has(x[0]))), d.owned, uid, sn.n, t); if (id) { d.owned[id] = (d.owned[id] || 0) + 1; core.histAdd(d, id, "pass", now()); extra.push(id); } else d.bonus = (Number(d.bonus) || 0) + 1; }   // aucun circuit en jeu : un pack bonus à la place
           if (r.epic) { const id = core.epicPick(pool.ids.filter((x) => !core.isExtra(x)), pool.rar, d.owned, uid, sn.n, t); if (id) { d.owned[id] = (d.owned[id] || 0) + 1; core.histAdd(d, id, "pass", now()); extra.push(id); } }
           sn.claimed.push(t);
           let dust = r.dust, fz = null;
@@ -971,7 +974,7 @@
         if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) fail("invalid-argument", "L'adresse de la photo doit commencer par https://");
         const ref = col("config").doc("circuitPhotos"), cur = await ref.get(), map = (cur.exists && cur.data().map) || {};
         if (url) map[cid] = url; else delete map[cid];
-        await ref.set({ map, at: ts() });
+        await ref.set({ map, at: ts() }); poolCache.at = 0;
         return { ok: true, count: Object.keys(map).length };
       }
       if (action === "gameSettings") {

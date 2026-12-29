@@ -1446,7 +1446,7 @@
       $("pub-profile-private-warning").style.display = "none";
       $("pub-profile-public-content").style.display = "block";
       $("pub-profile-carcard").hidden = true;
-      $("pub-profile-cars").hidden = true;
+      $("pub-profile-cars").hidden = true; $("pub-posts").innerHTML = "";
       $("pub-admin-btn").hidden = true;
     }
     const paintHead = (d) => {
@@ -1454,7 +1454,7 @@
       $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
       $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? d.currentCar : "";
       const cv = $("pub-cover"), cu = safeUrl(d.carPhoto) || safeUrl(d.avatar); if (cv) {   // sans bannière : sa photo de profil
-        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); }
+        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
       $("pub-profile-bio").textContent = d.bio || "";
       page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher
@@ -1475,6 +1475,7 @@
       renderSocial("pub", userId);
       renderCarShowcase(data);
       if (window.MAPilot) window.MAPilot.render(userId, data);
+      if (window.MAPosts && window.MAPosts.mini) window.MAPosts.mini(userId, $("pub-posts"));
       fetchAllLaps().then(() => {
         if (pubUid === userId) {
         }
@@ -1811,6 +1812,19 @@
       return true;
     } catch (err) { MA.toast("Erreur : " + err.message, "err"); return false; }
   }
+  /** toutes les photos d'une fiche d'un coup (Administration › Photos du site) ; une fiche d'origine passe alors en ligne */
+  async function setCarPhotos(carId, list) {
+    const car = carsById.get(carId); if (!isAdmin || !car) throw new Error("Cette voiture n'est plus au catalogue.");
+    const raw = cloudCars.find((c) => c.id === carId) || MOTORAUTO_DATABASE.find((c) => c.id === carId) || car, images = list.filter(Boolean).slice(0, 12), v = { image: images[0] || "", images };
+    if (cloudIds.has(carId)) await db.collection("motorauto_catalog").doc(carId).update(v);
+    else await db.collection("motorauto_catalog").doc(carId).set(JSON.parse(JSON.stringify(Object.assign({}, raw, v, { id: carId }))));
+    if (window.MAAdminCache) window.MAAdminCache.clear(); await loadPublicCatalog();
+  }
+  /** une photo de l'appareil, réduite puis envoyée : renvoie son adresse */
+  async function uploadPhoto(f) {
+    if (!isAdmin || !f || !/^image\//.test(f.type)) throw new Error("Choisis une image.");
+    const ref = storage.ref(`catalog_images/${auth.currentUser.uid}/${Date.now()}-q.jpg`); await ref.put(await MA.resizeImage(f, 2600, 0.9), { contentType: "image/jpeg" }); return ref.getDownloadURL();
+  }
   function quickPhotoPick(carId) {
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; document.body.appendChild(inp);
     inp.addEventListener("change", async () => {
@@ -1818,10 +1832,7 @@
       if (!f || !/^image\//.test(f.type)) return;
       MA.toast("Envoi de la photo…", "ok");
       try {
-        const blob = await MA.resizeImage(f, 2600, 0.9);
-        const ref = storage.ref(`catalog_images/${auth.currentUser.uid}/${Date.now()}-q.jpg`);
-        await ref.put(blob, { contentType: "image/jpeg" });
-        await quickAddPhoto(carId, await ref.getDownloadURL());
+        await quickAddPhoto(carId, await uploadPhoto(f));
       } catch (err) { MA.toast("Échec de l'envoi : " + err.message, "err"); }
     });
     inp.click();
@@ -2665,7 +2676,7 @@
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },
       get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady,
       toast: (m, k) => MA.toast(m, k), openProfile: openPublicProfile, requireLogin, avatarImg, pilotName,
-      openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
+      openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, setCarPhotos, uploadPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
     }),
     reloadCommunity: () => { communityCache.at = 0; if (Router.is("community", { tab: "voitures" })) loadCommunity(); },
     getCommunityCars: () => communityCache.list,

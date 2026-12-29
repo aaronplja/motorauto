@@ -4051,5 +4051,9 @@
   "Couleur du thème": "Theme color",
   "Autre couleur": "Other color",
   "On roule dimanche ?": "Drive on Sunday?",
-  "Je suis partant !": "I'm in!"
+  "Je suis partant !": "I'm in!",
+  "Les premiers circuits arrivent bientôt.": "The first circuits are coming soon.",
+  "Tracé": "Layout",
+  "Ma carte": "My card",
+  "Défier": "Challenge"
 }]);

@@ -2,9 +2,9 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-29 — 92 circuits, nouvelles fiches et packs à déchirer
+## 2026-12-29 — Circuits, nouveau profil et packs à déchirer
 
-- Circuits : 92 fiches dans le catalogue, avec le tracé, l'histoire, le palmarès et les records.
+- Circuits : ils arrivent dans le catalogue, avec photo, tracé, histoire, palmarès et records.
 - « Ton année » : une bulle sur l'accueil raconte ton année 2026, jusqu'au 1er janvier. À partager en story, dans le fil ou en image.
 - Les fiches voiture, marque et moteur se lisent comme un magazine : grande photo, couleur tirée de la photo, et la suivante d'un glissement du doigt.
 - Packs : déchire-les au doigt. Chaque rareté a sa révélation.
@@ -13,6 +13,7 @@
 - Catalogue, Circuits : cherche par nom ou par pays, et trie par longueur ou par ancienneté.
 - Chaque fiche montre les derniers vainqueurs, les pilotes les plus titrés et le record du tour en course.
 - Les chronos des pilotes se lisent sur la même page.
+- Chaque circuit a sa carte dans le jeu. De nouveaux circuits s'ajoutent au fur et à mesure.
 
 ## Comparateur
 - Une vraie page : les photos face à face, le score au milieu et la meilleure valeur en couleur.
@@ -39,6 +40,9 @@
 - « Tu es à jour » s'affiche après les posts parus depuis ta dernière visite.
 
 ## Profil
+- Nouvelle présentation : bannière en courbe, photo posée dessus, et tout à la suite, sans onglets.
+- La page prend les couleurs de ta bannière, en dégradé. Les fiches et les clubs aussi.
+- Tes derniers posts s'affichent en bas du profil.
 - Ta carte de pilote est redessinée comme les cartes du jeu. Elle se partage depuis le menu de ton profil.
 - Réglages, Mon année : ton récapitulatif reste disponible toute l'année.
 

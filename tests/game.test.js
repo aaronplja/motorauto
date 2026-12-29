@@ -11,7 +11,7 @@ const rejects = async (p, code, m) => { try { await p; ok(false, m + " (aucune e
 
 // ---- horloge et hasard maîtrisés
 let NOW = Date.parse("2026-10-28T10:00:00+01:00");
-const db = new FakeDb(() => NOW);
+const db = new FakeDb(() => NOW); db.seed("config", "circuitPhotos", { map: Object.fromEntries(core.CIRCUIT_CARDS.map((r) => [r[0], "https://x/" + r[0] + ".jpg"])) });   // tous les circuits ont une photo
 let seed = 12345; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pool = JSON.parse(fs.readFileSync(path.join(__dirname, "../functions/catalog-static.json"), "utf8"));
 const ADMINS = new Set(["admin"]);
