@@ -10,34 +10,44 @@
    il se recalculait à chaque image avec les reflets animés, et la carte clignotait ---- */
 .flip-halo { position: absolute; inset: -1.5%; pointer-events: none; opacity: 0; transition: opacity .45s ease; filter: blur(14px); will-change: opacity; }
 .flip-halo::before { content: ""; position: absolute; inset: 0; background: var(--gl, transparent); border-radius: var(--cc-r); }
-.tcg-flips .flip.pend .flip-halo { --gl: var(--burst, #b86bff); animation: haloBeat var(--pw, .7s) ease-in-out infinite; }
 .tcg-flips .flip.on .flip-halo { opacity: .8; transition-delay: .2s; }
-@keyframes haloBeat { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 
-/* ---- Prestige / Apex / Héritage : rayons, impact, bandeau ---- */
+/* ---- mise en scène par rareté (js/game/cards.js) : seules l'opacité et les transformations bougent ---- */
 .tcg-overlay.pk-themed .pk3 { position: relative; z-index: 1; }
-.pk-rays { position: fixed; left: 50%; top: 44%; width: 150vmax; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
-  background: repeating-conic-gradient(from 0deg, transparent 0 7deg, color-mix(in srgb, var(--rc, #fbbf24) 55%, transparent) 7deg 11deg);
-  -webkit-mask: radial-gradient(circle, #000 0, transparent 52%); mask: radial-gradient(circle, #000 0, transparent 52%);
-  animation: pkRaysIn .9s ease-out forwards, pkSpin 16s linear infinite; }
-.pk-rays.legendary { --rc: #f2a52b; } .pk-rays.mythic { --rc: #d8486e; } .pk-rays.shiny { --rc: #22c3cd; }
-@keyframes pkRaysIn { to { opacity: 1; } }
-@keyframes pkSpin { to { rotate: 360deg; } }
+.pk-cine { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; transition: opacity .36s ease; } :is(.pk-cine, .pk-name).out { opacity: 0; }
+.pk-cine > * { position: absolute; left: var(--cx); top: var(--cy); pointer-events: none; opacity: 0; }
+.pk-cine > .c-dark { left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(circle at var(--cx) var(--cy), color-mix(in srgb, var(--rc) 24%, #05070c), #05070c 62%); }
+.pk-cine > :is(.c-aura, .c-flash) { width: calc(var(--cb) * 3.2); aspect-ratio: 1; margin: calc(var(--cb) * -1.6) 0 0 calc(var(--cb) * -1.6); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 85%, #fff) 0, color-mix(in srgb, var(--rc) 55%, transparent) 30%, transparent 68%); }
+.pk-cine > .c-flash { background: radial-gradient(circle, #fff 0, color-mix(in srgb, var(--rc) 50%, #fff) 24%, transparent 64%); }
+.pk-cine > .c-wave { box-sizing: border-box; width: var(--cb); aspect-ratio: 5 / 7; margin: calc(var(--cb) * -.7) 0 0 calc(var(--cb) * -.5); border: 3px solid var(--rc); border-radius: var(--cc-r); }
+.pk-cine > s { width: var(--s); height: var(--s); margin-left: var(--x); border-radius: 50%; background: color-mix(in srgb, var(--rc) 60%, #fff); animation: cineDust 1.7s linear var(--t) infinite; }
+.pk-cine .c-aura { animation: cineAura var(--cw) cubic-bezier(.5, 0, .7, .4) both; }
+.pk-cine.big .c-dark { opacity: .97; animation: cineIn .45s ease-out both; }
+.pk-cine.hit .c-aura { animation: none; opacity: .5; transform: scale(1.35); transition: opacity .9s ease, transform 1.2s cubic-bezier(.2, .8, .2, 1); } .pk-cine:not(.big).hit .c-aura { opacity: 0; }
+.pk-cine.hit .c-wave { animation: cineWave .9s cubic-bezier(.1, .7, .3, 1) both; } .pk-cine.big.hit .c-flash { animation: cineFlash .6s ease-out both; }
+@keyframes cineIn { from { opacity: 0; } to { opacity: .97; } }
+@keyframes cineAura { 0% { opacity: 0; transform: scale(.35); } 70% { opacity: .55; } 100% { opacity: .95; transform: scale(1); } }
+@keyframes cineWave { 0% { opacity: .95; transform: none; } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes cineFlash { 0% { opacity: 0; transform: scale(.7); } 16% { opacity: .95; } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes cineDust { 0% { opacity: 0; transform: translateY(calc(var(--cb) * .8)); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(calc(var(--cb) * -1.15)); } }
+/* la carte s'avance pendant que la lumière monte, sans trembler */
+.tcg-flips .flip.pend { animation: cineLift var(--pw, .7s) cubic-bezier(.45, 0, .4, 1) both; z-index: 3; } @keyframes cineLift { to { transform: scale(1.07); } }
+.tcg-flips .flip.pend .flip-halo { --gl: var(--rc); animation: haloUp var(--pw, .7s) ease-in both; } @keyframes haloUp { from { opacity: 0; } to { opacity: 1; } }
+/* le nom de la rareté se lève lettre par lettre à la place du titre */
+.pk-name { position: fixed; left: 0; right: 0; top: var(--ny); z-index: 30; display: grid; justify-items: center; gap: .3rem; padding: 0 3.4rem; pointer-events: none; text-align: center; transition: opacity .36s ease; }
+.pk-name b { display: flex; justify-content: center; font: 400 clamp(1.7rem, 8.4vw, 3rem)/1.1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; color: color-mix(in srgb, var(--rc) 72%, #fff); } .pk-name b i { font-style: normal; animation: cineLetter .5s cubic-bezier(.2, .9, .3, 1) calc(var(--cw) * .34 + var(--i) * 55ms) both; }
+@keyframes cineLetter { from { opacity: 0; transform: translateY(.6em); } }
+.cine-on #pk3 > h2, .cine-on:not(.cine-hit) :is(#tcg-hint, .tcg-actions) { opacity: 0; transition: opacity .25s; } .cine-on.cine-hit #tcg-hint { color: rgba(255, 255, 255, .86); }
+.cine-on .flip-ring, .flip[data-r="epic"] .flip-ring { display: none; } .cine-on .flip.on .tcg-tag { color: #fff !important; }
+.cine-on .flip.act ~ .flip { opacity: 0; transition: opacity .3s; }
 .tcg-flips .flip.slam { animation: cgSlam .9s cubic-bezier(.2, .9, .2, 1); }
 @keyframes cgSlam { 0% { transform: none; } 22% { transform: scale(1.12) rotate(-1.5deg); } 50% { transform: scale(.97); } 74% { transform: scale(1.02); } 100% { transform: none; } }
-.pk-banner { position: fixed; left: 0; right: 0; top: 17%; z-index: 30; display: grid; justify-items: center; gap: .35rem; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6)); animation: pkBanner 2.5s cubic-bezier(.2, .9, .2, 1) both; }
-.pk-banner b { padding: .5em 1.3em; border-radius: 99px; font: 400 clamp(1.3rem, 5.6vw, 2.2rem)/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); color: #fff; background: #9a5800; }
-.pk-banner.shiny b { background: #00707a; }
-.pk-banner.mythic b { background: #8c1535; }
-.pk-banner small { padding: .25em .9em; font-size: .85rem; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(6, 8, 16, .75); border-radius: 99px; }
-@keyframes pkBanner { 0% { opacity: 0; transform: translateX(-70%); } 13% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(35%); } }
-@media (prefers-reduced-motion: reduce) { .pk-rays, .pk-banner { animation: none; opacity: 1; } .tcg-flips .flip.slam { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tcg-flips .flip.slam { animation: none; } }
 /* « Tout révéler » : la carte passe vers l'avant */
 .tcg-flips.stack .flip.out.fwd { transform: translateY(-7%) scale(1.38); opacity: 0; }
 
 /* ---- fluidité : seules les propriétés gérées par le GPU s'animent (transform, opacité) ---- */
 .tcg-flips .flip.pend::before { content: none !important; }
-.pk-rays { width: min(150vmax, 1500px); will-change: transform; }
 .tcg-flips .flip-in, .tcg-flips.stack .flip { will-change: transform; }
 
 /* ---- retournement : face avant déjà dessinée, mouvement court, reflet limité à la carte ---- */

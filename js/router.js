@@ -78,7 +78,7 @@
   const stamp = () => { const s = history.state; if (s && typeof s.maPos === "number") { pos = s.maPos; return; } pos = started && current ? pos + 1 : 0; try { history.replaceState(Object.assign({}, s, { maPos: pos }), ""); } catch (_) { /* ignoré */ } };
   let backNav = false; const scrollAt = {};
   /** saut instantané : le CSS du site anime le défilement (scroll-behavior: smooth), ce qui montrait la page « déjà défilée » qui remonte */
-  function jumpTo(y) { const el = document.documentElement, prev = el.style.scrollBehavior; el.style.scrollBehavior = "auto"; window.scrollTo(0, y); el.style.scrollBehavior = prev; }
+  function jumpTo(y) { const el = document.documentElement, prev = el.style.scrollBehavior; el.style.scrollBehavior = "auto"; window.scrollTo({ left: 0, top: y, behavior: "instant" }); el.style.scrollBehavior = prev; }
   const markBack = () => { backNav = true; setTimeout(() => { backNav = false; }, 600); };   // retour arrière : on restaure le défilement et on évite l'animation d'entrée
 
   function parse(hash) {

@@ -503,26 +503,31 @@
         <div class="pk3-sum" id="tcg-sum" hidden></div>
         <div class="pk-end-b" id="tcg-end" hidden></div>`;
       let shown = 0;
-      const SUSP = { epic: 450, legendary: 1500, shiny: 1900, special: 1200, mythic: 2100 };
-      // mise en scène Prestige / Apex / Héritage : rayons qui montent pendant l'attente, puis impact, bandeau et étincelles
-      const CINE = { legendary: "Prestige", shiny: "Apex", mythic: "Héritage" };
-      const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const noRays = () => o.querySelectorAll(".pk-rays").forEach((x) => { if (x.animate && !calm()) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: "forwards" }).onfinish = () => x.remove(); else x.remove(); });
-      const rays = (rr) => { o.querySelectorAll(".pk-rays").forEach((x) => x.remove()); if (CINE[rr] && !calm()) o.insertAdjacentHTML("beforeend", `<i class="pk-rays ${rr}" aria-hidden="true"></i>`); };
-      const banner = (rr, el) => {
-        if (!CINE[rr] || calm()) return;
-        const r = results[+el.dataset.i], nm = r && r.car ? C.esc(String(r.car.brand || "") + " " + String(r.car.model || "").replace(/\s*\(.*$/, "")) : "";
-        o.querySelectorAll(".pk-banner").forEach((x) => x.remove());
-        o.insertAdjacentHTML("beforeend", `<div class="pk-banner ${rr}" role="status"><b>${CINE[rr]}</b><small>${nm}</small></div>`);
-        const b = o.lastElementChild; setTimeout(() => b && b.classList.contains("pk-banner") && b.remove(), 2500);
+      // attente avant le retournement, selon la rareté : une Élite s'illumine ; Prestige, Apex et Héritage plongent l'écran dans leur couleur et disent leur nom avant de montrer la voiture
+      const SUSP = { epic: 620, legendary: 1500, special: 1500, shiny: 1900, mythic: 2300 }, GLOW = { epic: "#a06bff", legendary: "#ffb53d", special: "#dbe4f0", shiny: "#2fd8e2", mythic: "#ff5c86" };
+      const CINE = { legendary: 1, special: 1, shiny: 1, mythic: 1 };
+      const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const noRays = () => { o.classList.remove("cine-on", "cine-hit"); o.querySelectorAll(".pk-cine, .pk-name").forEach((x) => { x.className += " out"; setTimeout(() => x.remove(), 380); }); };
+      /** la lumière part du centre de la carte ; les poussières montent autour d'elle */
+      const rays = (rr, el) => {
+        o.querySelectorAll(".pk-cine, .pk-name").forEach((x) => x.remove());
+        const b = el.getBoundingClientRect(), big = CINE[rr], h = o.querySelector("#pk3 > h2"), v = `--rc:${GLOW[rr]};--cw:${SUSP[rr]}ms;--cx:${Math.round(b.left + b.width / 2)}px;--cy:${Math.round(b.top + b.height / 2)}px;--cb:${Math.round(b.width)}px`, dust = big ? Array.from({ length: 16 }, (_, i) => `<s style="--x:${Math.round((((i * 37) % 100) / 100 - .5) * b.width * 1.9)}px;--s:${3 + (i % 3) * 2}px;--t:${(i * 173) % 1500}ms"></s>`).join("") : "";
+        o.insertAdjacentHTML("beforeend", `<div class="pk-cine r-${rr}${big ? " big" : ""}" style="${v}" aria-hidden="true"><i class="c-dark"></i><i class="c-aura"></i><i class="c-wave"></i><i class="c-flash"></i>${dust}</div>`);
+        if (!big) return; o.classList.add("cine-on"); // le nom de la voiture reste une surprise : il est écrit sur la carte
+        const word = tt(RAR[rr].label), letters = Array.from(word).map((c, i) => `<i aria-hidden="true" style="--i:${Number(i)}">${C.esc(c)}</i>`).join(""), ny = Math.max(56, Math.round((h ? h.getBoundingClientRect().top : 90) - 6));
+        o.insertAdjacentHTML("beforeend", `<div class="pk-name" style="${v};--ny:${ny}px" role="status"><b data-no-i18n aria-label="${C.esc(word)}">${letters}</b></div>`);
       };
+      /** la carte se retourne : la lumière éclate et une onde part de ses bords */
+      const hit = () => { o.classList.add("cine-hit"); o.querySelectorAll(".pk-cine, .pk-name").forEach((x) => x.classList.add("hit")); };
       const reveal = (el) => {
+        if (el.classList.contains("pend") && el._go && !auto) { el._go(); return; }   // deuxième toucher : on n'attend plus
         if (el.classList.contains("on") || el.classList.contains("pend")) return;
         const w = SUSP[el.dataset.r];
-        if (w && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          el.style.setProperty("--pw", w / Math.max(1, Math.round(w / 700)) + "ms");   // nombre entier de battements : la carte est à sa taille normale quand elle se retourne
-          el.classList.add("pend", "susp-" + el.dataset.r); buzz([10, 60, 10]); o.classList.add("dim"); rays(el.dataset.r);
-          return void setTimeout(() => { el.classList.remove("pend"); o.classList.remove("dim"); doReveal(el); }, w);
+        if (w && !calm()) {
+          el.style.setProperty("--pw", w + "ms"); el.style.setProperty("--rc", GLOW[el.dataset.r]);
+          el.classList.add("pend", "susp-" + el.dataset.r); buzz([10, 60, 10]); o.classList.add("dim"); rays(el.dataset.r, el);
+          const t0 = Date.now(), go = () => { clearTimeout(tm); el._go = null; if (overlay !== o) return; el.classList.remove("pend"); o.classList.remove("dim"); doReveal(el); hit(); if (!CINE[el.dataset.r]) setTimeout(noRays, 700); }, tm = setTimeout(go, w);
+          el._go = () => { if (Date.now() - t0 > 350) go(); }; return;
         }
         doReveal(el);
       };
@@ -535,11 +540,11 @@
           if (overlay !== o) return;
           if (rr === "rare") buzz(15);
           else if (rr === "epic") { sparks(el, 10); buzz([20, 30, 20]); }
-          else if (rr === "legendary" || rr === "shiny" || rr === "special" || rr === "mythic") { sparks(el, rr === "shiny" || rr === "mythic" ? 40 : 28); buzz([30, 40, 60, 40, 90]); if (CINE[rr] && !calm()) { el.classList.add("slam"); setTimeout(() => el.classList.remove("slam"), 1000); banner(rr, el); } }
-          if (BURST[rr] && rr !== "rare") { { const bx = G.indexOf(results[+(el && el.dataset ? el.dataset.i : 0)] ? results[+(el.dataset.i)].car.id : ""); o.style.setProperty("--burst", bx && IC_COL[bx.ic] ? IC_COL[bx.ic] : BURST[rr]); } o.classList.remove("flash"); void o.offsetWidth; o.classList.add("flash"); }
+          else if (rr === "legendary" || rr === "shiny" || rr === "special" || rr === "mythic") { sparks(el, rr === "shiny" || rr === "mythic" ? 40 : 28); buzz([30, 40, 60, 40, 90]); if (CINE[rr] && !calm()) { el.classList.add("slam"); setTimeout(() => el.classList.remove("slam"), 1000); } }
+          if (BURST[rr] && rr !== "rare" && rr !== "epic" && !(CINE[rr] && !calm())) { { const bx = G.indexOf(results[+(el && el.dataset ? el.dataset.i : 0)] ? results[+(el.dataset.i)].car.id : ""); o.style.setProperty("--burst", bx && IC_COL[bx.ic] ? IC_COL[bx.ic] : BURST[rr]); } o.classList.remove("flash"); void o.offsetWidth; o.classList.add("flash"); }
         }, 320);
-        if (shown === results.length) { if (stackOn) setTimeout(() => { if (overlay === o) { stackOn = false; noRays(); finish(); } }, CINE[rr] && !calm() ? 1700 : 1100); else finish(); }
-        else if (stackOn) { const h = o.querySelector("#tcg-hint"); if (h) h.textContent = "Touche la carte pour passer à la suivante"; }
+        if (shown === results.length) { const h = o.querySelector("#tcg-hint"); if (h) h.textContent = "\u00a0"; if (stackOn) setTimeout(() => { if (overlay === o) { stackOn = false; noRays(); finish(); } }, CINE[rr] && !calm() ? 2400 : 1100); else finish(); }
+        else if (stackOn) { const h = o.querySelector("#tcg-hint"); if (h) h.textContent = "Touche pour voir la suivante"; }
       };
       const finish = () => {
         const box = stackEl.getBoundingClientRect(); o.classList.add("pk-end");

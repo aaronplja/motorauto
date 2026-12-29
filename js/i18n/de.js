@@ -3910,5 +3910,6 @@
   "à traiter": "zu beantworten",
   "Tout est récupéré. Reviens demain.": "Alles abgeholt. Komm morgen wieder.",
   "En tête du classement": "An der Spitze",
-  "Prêts à ouvrir.": "Bereit zum Öffnen."
+  "Prêts à ouvrir.": "Bereit zum Öffnen.",
+  "Touche pour voir la suivante": "Tippe für die nächste"
 }]);

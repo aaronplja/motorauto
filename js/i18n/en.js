@@ -3910,5 +3910,6 @@
   "à traiter": "to answer",
   "Tout est récupéré. Reviens demain.": "Everything is collected. Come back tomorrow.",
   "En tête du classement": "Leading the rankings",
-  "Prêts à ouvrir.": "Ready to open."
+  "Prêts à ouvrir.": "Ready to open.",
+  "Touche pour voir la suivante": "Tap to see the next one"
 }]);

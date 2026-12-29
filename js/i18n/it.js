@@ -3910,5 +3910,6 @@
   "à traiter": "a cui rispondere",
   "Tout est récupéré. Reviens demain.": "Hai ritirato tutto. Torna domani.",
   "En tête du classement": "In testa alla classifica",
-  "Prêts à ouvrir.": "Pronti da aprire."
+  "Prêts à ouvrir.": "Pronti da aprire.",
+  "Touche pour voir la suivante": "Tocca per vedere la prossima"
 }]);

@@ -3910,5 +3910,6 @@
   "à traiter": "por responder",
   "Tout est récupéré. Reviens demain.": "Todo recogido. Vuelve mañana.",
   "En tête du classement": "En cabeza de la clasificación",
-  "Prêts à ouvrir.": "Listos para abrir."
+  "Prêts à ouvrir.": "Listos para abrir.",
+  "Touche pour voir la suivante": "Toca para ver la siguiente"
 }]);

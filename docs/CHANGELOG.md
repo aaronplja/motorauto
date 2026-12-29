@@ -2,22 +2,29 @@
 
 > Fichier généré par `node scripts/build.js` depuis `js/news-seed.js` : ne pas le modifier à la main.
 
-## 2026-12-29 — Le partage dans un chat refait, et des menus plus remplis
+## 2026-12-29 — La photo s'ouvre en fiche, les packs mis en scène
 
+- Touche une voiture : sa photo grandit et devient celle de la fiche. Au retour, elle reprend sa place dans la liste.
+- Packs : chaque rareté a sa révélation, et les plus belles annoncent leur nom avant de montrer la voiture.
 - Envoyer une carte ou une fiche dans un chat : le message et le bouton « Envoyer » restent toujours visibles.
-- Échanges : les pilotes apparaissent dès l'arrivée sur la page, avec un seul bouton pour les filtres et le tri.
-- Sur ordinateur, Catalogue, Jeux et Classement montrent enfin quelque chose sous les tuiles.
+
+## Packs
+- Élite : la carte s'avance et s'illumine en violet.
+- Prestige, Apex et Héritage : l'écran s'assombrit, la lumière monte derrière la carte et le nom de la rareté s'écrit lettre par lettre.
+- Un deuxième toucher révèle la carte sans attendre.
 
 ## Sur ordinateur
 - Catalogue : les dernières voitures que tu as vues.
 - Jeux : ce qu'il y a à récupérer aujourd'hui.
 - Classement : les trois premiers de chaque catégorie.
+- Une fiche s'ouvre directement en haut.
 
 ## Chat
 - La fenêtre d'envoi est la même pour les cartes, les fiches, les posts et les packs, avec tes conversations en premier et jusqu'à 10 destinataires.
 - Quand le clavier s'ouvre, la fenêtre se place au-dessus.
 
 ## Site
+- Échanges : les pilotes apparaissent dès l'arrivée sur la page, avec un seul bouton pour les filtres et le tri.
 - Nouveautés : tout est replié, avec l'essentiel en haut.
 - Les adresses courtes comme motorauto.fr/profil, /notifications ou /comparateur mènent à la bonne page.
 
