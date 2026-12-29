@@ -10,7 +10,7 @@
  */
 (function () {
   "use strict";
-  const IN = 480, OUT = 420, STEPS = 36;
+  const IN = 480, OUT = 460, STEPS = 36;
   let from = null, uiBack = 0, uaBack = false, run = 0, calmed = null, veil = null, pack = null;
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const idOf = (r) => (r && r.name === "car" ? r.params.id : "");
@@ -39,16 +39,16 @@
     g.style.position = "absolute"; g.style.top = (parseFloat(h.top) || 0) + (h.position === "fixed" ? scrollY : 0) + "px"; v.appendChild(g);
   }
   function cover(hide) {
-    dropVeil(); const pg = page(); if (!pg) return; const r = pg.getBoundingClientRect(), v = document.createElement("div"), c = pg.cloneNode(true);
-    v.className = "ph-veil"; v.setAttribute("aria-hidden", "true"); v.inert = true; ground(v); c.style.cssText += `;position:absolute;left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;margin:0;display:block !important`;   // le routeur éteint toutes les pages, copie comprise
+    dropVeil(); const pg = page(); if (!pg) return; const r = pg.getBoundingClientRect(), v = document.createElement("div"), w = document.createElement("div"), c = pg.cloneNode(true);
+    v.className = "ph-veil"; v.setAttribute("aria-hidden", "true"); v.inert = true; v.style.backgroundColor = getComputedStyle(document.body).backgroundColor; w.className = "ph-in"; ground(w); c.style.cssText += `;position:absolute;left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;margin:0;display:block !important`;   // le routeur éteint toutes les pages, copie comprise
 
-    const q = "[data-slides], .fx-quick, .gallery-strip", A = pg.querySelectorAll(q), B = c.querySelectorAll(q); v.appendChild(c); document.body.appendChild(v); v.scrollTop = scrollY; A.forEach((x, i) => { if (x.scrollLeft && B[i]) { B[i].style.scrollBehavior = "auto"; B[i].scrollLeft = x.scrollLeft; } });
+    const q = "[data-slides], .fx-quick, .gallery-strip", A = pg.querySelectorAll(q), B = c.querySelectorAll(q); w.appendChild(c); v.appendChild(w); document.body.appendChild(v); w.scrollTop = scrollY; A.forEach((x, i) => { if (x.scrollLeft && B[i]) { B[i].style.scrollBehavior = "auto"; B[i].scrollLeft = x.scrollLeft; } });
     if (hide) c.querySelectorAll(hide).forEach((x) => { x.style.visibility = "hidden"; });
     veil = v;
   }
   function dropVeil(ms) { const v = veil; veil = null; if (!v) return; if (!ms) { v.remove(); return; }
     // en deux temps : le contenu de l'ancienne page s'éteint, puis la nouvelle apparaît ; jamais deux textes l'un sur l'autre
-    v.lastElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .42, easing: "ease-out", fill: "forwards" });
+    v.lastElementChild.lastElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .42, easing: "ease-out", fill: "forwards" });
     v.animate([{ opacity: 1 }, { opacity: 1, offset: .34 }, { opacity: 0 }], { duration: ms, fill: "forwards" }).onfinish = () => v.remove();
   }
 
@@ -71,8 +71,25 @@
     set(k, b); k.o.style.top = scrollY + "px"; k.o.style.left = scrollX + "px"; k.o.style.position = "absolute";   // accroché à la page : un défilement en route ne le décale pas
     k.im.animate(I, { duration: ms }); return k.o.animate(O, { duration: ms }).finished;
   }
+  /** arrondis de la vignette (coins du bloc qui la coupe) */
+  function corners(im, s) {
+    const out = [0, 0, 0, 0]; let e = im;
+    for (let n = 0; e && n < 6; n++, e = e.parentElement) { const c = getComputedStyle(e); if (e !== im && c.overflowX === "visible") continue; const b = e.getBoundingClientRect(), near = (x, y) => Math.abs(x) < 3 && Math.abs(y) < 3; [[b.left - s.x, b.top - s.y, c.borderTopLeftRadius], [b.right - s.x - s.w, b.top - s.y, c.borderTopRightRadius], [b.right - s.x - s.w, b.bottom - s.y - s.h, c.borderBottomRightRadius], [b.left - s.x, b.bottom - s.y - s.h, c.borderBottomLeftRadius]].forEach((q, i) => { if (near(q[0], q[1])) out[i] = Math.max(out[i], parseFloat(q[2]) || 0); }); }
+    return out;
+  }
+  /** arrondi qui aura la bonne taille une fois le cadre réduit à (sx, sy) */
+  const radii = (c, sx, sy) => c.map((v) => (v / sx).toFixed(1) + "px").join(" ") + " / " + c.map((v) => (v / sy).toFixed(1) + "px").join(" ");
+  /** au retour, la page entière se replie dans la carte de la voiture ; son contenu s'éteint en chemin, la grille est déjà en place derrière */
+  function fold(card, ms) {
+    const v = veil; veil = null; if (!v) return; const r = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = v.firstElementChild, z = r.width / W, A = [], B = [], dim = document.createElement("div");
+    v.style.borderRadius = radii([1, 1, 1, 1].map(() => parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0), r.width / W, r.height / H); v.style.transformOrigin = w.style.transformOrigin = "0 0";
+    for (let i = 0; i <= STEPS; i++) { const t = ease(i / STEPS), sx = mix(1, r.width / W, t), sy = mix(1, r.height / H, t), k = mix(1, z, t); A.push({ transform: `translate3d(${r.left * t}px, ${r.top * t}px, 0) scale(${sx}, ${sy})` }); B.push({ transform: `scale(${k / sx}, ${k / sy})` }); }
+    dim.className = "ph-dim"; document.body.insertBefore(dim, v); dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-out", fill: "forwards" });
+    w.animate(B, { duration: ms, fill: "forwards" }); w.lastElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, easing: "ease-in-out", fill: "forwards" });
+    v.animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0, offset: .85 }, { opacity: 0 }], { duration: ms, fill: "forwards" }); v.animate(A, { duration: ms, fill: "forwards" }).finished.then(() => {}, () => {}).then(() => { v.remove(); dim.remove(); });
+  }
   const lift = (k, s) => { set(k, s); document.body.appendChild(k.o); pack = k; };
-  function clear() { document.querySelectorAll(".ph-fly").forEach((x) => x.remove()); pack = null; }
+  function clear() { document.querySelectorAll(".ph-fly, .ph-dim").forEach((x) => x.remove()); pack = null; }
   /** la page d'arrivée n'anime pas ses blocs : c'est la photo qui bouge, et sa place doit être mesurée au repos */
   function still(pg) { if (!pg) return; calmed = pg; pg.style.animation = "none"; pg.classList.remove("rv-go"); pg.querySelectorAll(".rv1, .rv2").forEach((e) => e.classList.remove("rv1", "rv2")); }
   const formOf = (im) => { const c = getComputedStyle(im.closest(".fv-photo")); return { clip: c.clipPath, radius: c.borderRadius }; };
@@ -112,11 +129,13 @@
     const step = () => {
       if (my !== run) return; still(page()); const im = find(), s = im && shot(im), key = s ? [s.x, s.y, s.w, s.h].map(Math.round).join() : "";
       if (n++ > (im ? 40 : 14)) { give(); return; }   // la voiture n'est pas dans cette page : simple fondu
-      same = key && key === last ? same + 1 : 0; last = key; if (same < 2) { requestAnimationFrame(step); return; }   // liste redessinée et défilement rendu : la place ne bouge plus
+      same = key && key === last ? same + 1 : 0; last = key; if (same < 1) { requestAnimationFrame(step); return; }   // liste redessinée et défilement rendu : la place ne bouge plus
       if (seen(s) < .6) { if (moved) { give(); return; } moved = true; same = 0; im.scrollIntoView({ block: "center", behavior: "instant" }); requestAnimationFrame(step); return; }
-      const vis = im.closest("[data-slides], .vc-ph, .en-p") || im; k.o.style.position = "fixed"; dropVeil(320); document.documentElement.classList.add("ph-back");
-      const fade = vis.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: OUT, fill: "backwards" });
-      travel(k, b, s, OUT).then(() => { document.documentElement.classList.remove("ph-back"); fade.cancel(); twoFrames(() => k.o.remove()); }, () => { document.documentElement.classList.remove("ph-back"); k.o.remove(); });
+      const flat = box(k.F, { clip: "none", radius: radii(corners(im, s), s.w / k.F.w, s.h / k.F.h) }); set(flat, b); document.body.appendChild(flat.o);   // la même photo, sans la courbe : les coins se remplissent en route
+      document.documentElement.classList.add("ph-back"); fold(im.closest(BOX) || im, OUT);
+      flat.o.animate([{ opacity: 0 }, { opacity: 0, offset: .08 }, { opacity: 1, offset: .5 }, { opacity: 1 }], { duration: OUT }); travel(flat, b, s, OUT);
+      const off = () => { document.documentElement.classList.remove("ph-back"); k.o.remove(); flat.o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-out", fill: "forwards" }).onfinish = () => flat.o.remove(); };   // étiquettes et boutons de la carte réapparaissent en douceur
+      travel(k, b, s, OUT).then(off, () => { document.documentElement.classList.remove("ph-back"); k.o.remove(); flat.o.remove(); });
     };
     requestAnimationFrame(step);
   }

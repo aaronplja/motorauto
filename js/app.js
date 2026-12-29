@@ -356,6 +356,7 @@
 
   // le catalogue (plus de mille voitures) n'est dessiné que lorsqu'on l'ouvre : la route « catalogue » le redessine à l'entrée
   const catalogShown = () => /^#?\/?(catalogue|comparer)(\/|\?|$)/.test(location.hash) || /^(catalog|compare)$/.test(document.body.dataset.page || "");
+  let catHtml = "";
   function renderCatalog(opts) {
     const grid = $("vehicles-grid");
     if (!grid) return;
@@ -368,9 +369,10 @@
     saveFilters();
     const filtered = filters.category !== "all" || filters.genre !== "all" || filters.brand !== "all" || !!filters.query || filters.noimg || advHasFilters();
     grid.className = "vc-grid" + (big ? " is-big" : "");
-    grid.innerHTML = pageItems.length === 0
+    const html = pageItems.length === 0
       ? `<div class="empty-state"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><b>Aucun véhicule ne correspond</b><p>${filtered ? "Essaie avec moins de filtres ou une autre orthographe." : "Le catalogue est vide pour le moment."}</p>${filtered ? `<button type="button" class="btn btn-primary" data-action="reset-all-filters">Réinitialiser les filtres</button>` : ""}<a class="empty-link" href="#/contact">Proposer ce véhicule</a></div>`
       : pageItems.map((c) => carCard(c, big)).join("");
+    if (html !== catHtml || !grid.childElementCount) { catHtml = html; grid.innerHTML = html; }   // même liste : on garde les photos déjà chargées
     if (!pageItems.length && filters.query.trim() && CATALOGUE.length) document.dispatchEvent(new CustomEvent("ma:catalog-miss", { detail: filters.query }));
     renderPagination(totalPages);
     syncFiltersUi();
