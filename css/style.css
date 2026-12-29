@@ -450,22 +450,6 @@
 .compare-tray .compact-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .compare-clear { width: 38px; height: 38px; flex: none; }
 @media (max-width: 999px) { .compare-tray { bottom: calc(5.9rem + var(--safe-bottom)); } .to-top { display: none; } }
-.compare-scroll { overflow-x: auto; }
-.cmp-grid { display: grid; grid-template-columns: minmax(110px, 0.7fr) repeat(var(--cols), minmax(150px, 1fr)); gap: 0.5rem; min-width: min(100%, 560px); align-items: stretch; }
-.cmp-col-head { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
-.cmp-col-head img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 12px; background: var(--bg-surface); }
-.cmp-brand { font-family: var(--font-tech); font-size: .75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-ink, var(--accent)); }
-.cmp-name { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; line-height: 1; text-transform: uppercase; }
-.cmp-years { font-size: 0.78rem; color: var(--color-muted); margin-bottom: 0.3rem; }
-.cmp-label { display: flex; align-items: center; font-size: 0.78rem; font-weight: 700; color: var(--color-secondary); }
-.cmp-cell { position: relative; padding: 0.7rem 0.8rem 0.9rem; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); overflow: hidden; }
-.cmp-cell b { font-family: var(--font-tech); font-size: 1.15rem; }
-.cmp-cell b small { font-size: .75rem; color: var(--color-muted); font-weight: 500; }
-.cmp-cell i { position: absolute; left: 0; bottom: 0; height: 4px; width: var(--w); background: var(--color-muted); opacity: 0.4; border-radius: 0 4px 0 0; }
-.cmp-cell.win { border-color: var(--glow); background: var(--glow-soft); }
-.cmp-cell.win b { color: var(--accent-ink, var(--accent)); }
-.cmp-cell.win i { background: var(--accent); opacity: 1; }
-@media (max-width: 640px) { .cmp-grid { grid-template-columns: 76px repeat(var(--cols), minmax(120px, 1fr)); gap: 0.35rem; } .cmp-label { font-size: .75rem; } .cmp-name { font-size: 1.05rem; }  }
 
 /* ---------- filtres du classement ---------- */
 
@@ -508,7 +492,6 @@
 /* ---------- filtres avancés ---------- */
 
 /* ---------- graphiques du comparateur ---------- */
-.cmp-charts { margin-top: 1.6rem; }
 .cc-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--color-secondary); font-weight: 600; }
 .cc-key { display: inline-flex; align-items: center; gap: 0.45rem; }
 .cc-key i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }

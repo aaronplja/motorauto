@@ -70,7 +70,6 @@
 .chip { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--stroke-line, rgba(255,255,255,.15)); background: var(--bg-surface); color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
 .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
 
-.cmp-race-bar { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-top: .8rem; }
 /* quiz + voiture du jour + tuiles */
 .quiz-q { max-width: 640px; margin: 0 auto; display: grid; gap: .8rem; } .quiz-q h2 { margin: .2rem 0; }
 .quiz-opts { display: grid; gap: .6rem; } .quiz-opt { text-align: left; padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--stroke-line, rgba(255,255,255,.15)); background: var(--bg-surface); color: inherit; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s; }
@@ -127,7 +126,6 @@
 
 /* Clubs : annonces et règles */
 
-.cmp-share { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 .8rem; }
 
 /* Admin › raretés */
 

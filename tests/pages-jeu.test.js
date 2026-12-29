@@ -11,7 +11,7 @@ ok("défis personnels : jour, semaine, tout récupérer", () => { ["data-chal-cl
 ok("entraînement : deux dés, jamais de manette", () => { const j = H.slice(H.indexOf("art.jeux ="), H.indexOf("art.jeux =") + 260); assert((j.match(/die\(/g) || []).length === 2); assert(!/manette/i.test(H.replace(/ne pas les remplacer/, ""))); });
 ok("devine : la difficulté reste choisie après la connexion", () => { assert(/brand: "", level: dv\.level \}; pm\.state/.test(M)); assert(/class="dv-d"/.test(M)); });
 ok("duel : l'essentiel est là et la course s'arrête en quittant", () => {
-  ["data-slot", "duel-swap", "duel-rand", "duel-go", "duel-share", "ma:duel-done", "ma:compare-opened", "window.MADuel = { profile }"].forEach((x) => assert(D.includes(x), x));
+  ["data-slot", "duel-swap", "duel-rand", "duel-go", "duel-share", "ma:duel-done", "window.MADuel = { profile, curve }"].forEach((x) => assert(D.includes(x), x));
   assert(/clearTimeout\(timer\)/.test(D) && /window\.MAShop\.pop\(/.test(D)); assert(/e\.detail\.name !== "duel"\) stop\(\)/.test(D));
 });
 ok("plus : albums, raretés, vitrine et aide", () => { ["#/jouer/albums", "#/jouer/raretes", "#/jouer/vitrine", "data-card-guide"].forEach((x) => assert(K.slice(K.indexOf("function moreHtml"), K.indexOf("function hubHtml")).includes(x), x)); });

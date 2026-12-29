@@ -1882,121 +1882,10 @@
     $("compare-go").textContent = compareIds.length < 2 ? "Ajoute un 2ᵉ véhicule" : `Comparer (${compareIds.length})`;
   }
 
-  const CMP_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#14b8a6"];
-
-  /** Graphiques du comparateur : radar (profil global) + nuage puissance / V-max par motorisation. */
-  function compareCharts(cars) {
-    const eng = (c) => c.phases.flatMap((p) => p.engines);
-    const torque = (c) => Math.max(0, ...eng(c).map((e) => e.torque));
-    const axes = [
-      { label: "Puissance", get: (c) => c.stats.power },
-      { label: "Couple", get: torque },
-      { label: "V-max", get: (c) => c.stats.speed },
-      { label: "0-100", get: (c) => (c.stats.zero > 0 ? 1 / c.stats.zero : 0) }
-    ];
-    const maxes = axes.map((ax) => Math.max(...cars.map(ax.get), 0.0001));
-    const R = 92, cx = 180, cy = 150;
-    const pt = (i, f) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / axes.length; return [cx + Math.cos(ang) * R * f, cy + Math.sin(ang) * R * f]; };
-    const grid = [0.25, 0.5, 0.75, 1].map((f) => `<polygon class="cc-grid" points="${axes.map((_, i) => pt(i, f).join(",")).join(" ")}"/>`).join("");
-    const spokes = axes.map((ax, i) => {
-      const [x, y] = pt(i, 1), [lx, ly] = pt(i, 1.2);
-      return `<line class="cc-grid" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><text class="cc-label" x="${lx + (i === 1 ? 8 : i === 3 ? -8 : 0)}" y="${ly}" text-anchor="${i === 1 ? "start" : i === 3 ? "end" : "middle"}" dominant-baseline="middle">${ax.label}</text>`;
-    }).join("");
-    const shapes = cars.map((c, ci) => {
-      const col = CMP_COLORS[ci % CMP_COLORS.length];
-      const pts = axes.map((ax, i) => pt(i, Math.max(0.03, ax.get(c) / maxes[i])).join(",")).join(" ");
-      return `<polygon points="${pts}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`
-        + axes.map((ax, i) => { const [x, y] = pt(i, Math.max(0.03, ax.get(c) / maxes[i])); return `<circle cx="${x}" cy="${y}" r="3.4" fill="${col}"/>`; }).join("");
-    }).join("");
-    const radar = `<svg class="cc-svg" viewBox="0 0 360 300" role="img" aria-label="Profil comparé : puissance, couple, vitesse de pointe, 0-100 km/h">${grid}${spokes}${shapes}</svg>`;
-
-    // nuage : chaque point = une motorisation (x = puissance, y = V-max)
-    const dots = cars.flatMap((c, ci) => eng(c).filter((e) => e.power > 0 && e.speed > 0).map((e) => ({ ci, e, c })));
-    let scatter = `<div class="empty-note">Pas assez de données de motorisation.</div>`;
-    if (dots.length) {
-      const W = 520, H = 300, L = 46, B = 36, T = 14, Rr = 16;
-      const xs = dots.map((d) => d.e.power), ys = dots.map((d) => d.e.speed);
-      const nice = (lo, hi, n) => {
-        const raw = (hi - lo || 1) / n, pow = Math.pow(10, Math.floor(Math.log10(raw)));
-        const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw) || pow * 10;
-        return { min: Math.max(0, Math.floor((lo - step * 0.5) / step) * step), max: Math.ceil((hi + step * 0.5) / step) * step, step };
-      };
-      const nx = nice(Math.min(...xs), Math.max(...xs), 5), ny = nice(Math.min(...ys), Math.max(...ys), 4);
-      const xmin = nx.min, xmax = nx.max, ymin = ny.min, ymax = ny.max;
-      const X = (v) => L + (v - xmin) / (xmax - xmin || 1) * (W - L - Rr), Y = (v) => H - B - (v - ymin) / (ymax - ymin || 1) * (H - B - T);
-      const ticks = (a, b, step) => { const t = []; for (let v = a; v <= b + 1e-9; v += step) t.push(Math.round(v * 10) / 10); return t; };
-      const gx = ticks(xmin, xmax, nx.step).map((v) => `<line class="cc-grid" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}"/><text class="cc-tick" x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v}</text>`).join("");
-      const gy = ticks(ymin, ymax, ny.step).map((v) => `<line class="cc-grid" x1="${L}" y1="${Y(v)}" x2="${W - Rr}" y2="${Y(v)}"/><text class="cc-tick" x="${L - 8}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${v}</text>`).join("");
-      const pts = dots.map((d) => `<circle cx="${X(d.e.power)}" cy="${Y(d.e.speed)}" r="6" fill="${CMP_COLORS[d.ci % CMP_COLORS.length]}" fill-opacity="0.8" stroke="var(--bg-surface)" stroke-width="1.5"><title>${esc(d.c.brand + " " + d.c.model + " — " + d.e.name + " : " + d.e.power + " ch, " + d.e.speed + " km/h")}</title></circle>`).join("");
-      scatter = `<svg class="cc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chaque motorisation : puissance en abscisse, vitesse de pointe en ordonnée">${gx}${gy}${pts}<text class="cc-axis" x="${(L + W - Rr) / 2}" y="${H - 4}" text-anchor="middle">Puissance (ch)</text><text class="cc-axis" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">V-max (km/h)</text></svg>`;
-    }
-    const legend = cars.map((c, ci) => `<span class="cc-key"><i style="background:${CMP_COLORS[ci % CMP_COLORS.length]}"></i>${esc(c.brand + " " + c.model)}</span>`).join("");
-    return `<section class="cmp-charts" aria-label="Graphiques de comparaison">
-      <div class="cc-legend">${legend}</div>
-      <div class="cc-row">
-        <figure class="cc-card"><figcaption>Profil global <small>(100 % = meilleur du lot)</small></figcaption>${radar}</figure>
-        <figure class="cc-card cc-wide"><figcaption>Toutes les motorisations <small>(1 point = 1 moteur)</small></figcaption>${scatter}</figure>
-      </div>
-    </section>`;
-  }
-
+  /** la comparaison a sa page (js/catalogue/compare-page.js) */
   function openCompare() {
-    const cars = compareIds.map((id) => carsById.get(id)).filter(Boolean);
-    if (cars.length < 2) { MA.toast("Choisis au moins deux véhicules.", "err"); return; }
-    const eng = (c) => c.phases.flatMap((p) => p.engines);
-    const rows = [
-      { label: "Puissance max", unit: "ch", get: (c) => c.stats.power, better: "high" },
-      { label: "Couple max", unit: "Nm", get: (c) => Math.max(0, ...eng(c).map((e) => e.torque)), better: "high" },
-      { label: "Vitesse de pointe", unit: "km/h", get: (c) => c.stats.speed, better: "high" },
-      { label: "0 → 100 km/h", unit: "s", get: (c) => c.stats.zero || 0, better: "low" },
-      { label: "Motorisations", unit: "", get: (c) => eng(c).length, better: null },
-      { label: "Générations / phases", unit: "", get: (c) => c.phases.length, better: null }
-    ];
-    if (window.MAExtra) {
-      const X = window.MAExtra;
-      rows.splice(4, 0,
-        { label: "Poids (indicatif)", unit: "kg", get: (c) => X.carExtra(c).kg, better: "low" },
-        { label: "Puissance / tonne", unit: "ch/t", get: (c) => Math.round((X.powerToWeight(c) || {}).hpPerTon || 0), better: "high" },
-        { label: "Poids / puissance", unit: "kg/ch", get: (c) => Math.round(((X.powerToWeight(c) || {}).kgPerHp || 0) * 10) / 10, better: "low" });
-    }
-    if (window.MATrack) {
-      const T = window.MATrack, tk = (c, k) => (c.track && c.track.verdict !== "race" ? Number(c.track[k]) || 0 : 0);
-      rows.push(
-        { label: "Fiabilité circuit", unit: "/5", get: (c) => (c.track && c.track.verdict !== "race" ? T.overall(c.track) : 0), better: "high" },
-        { label: "Chauffe", unit: "/5", get: (c) => tk(c, "heat"), better: "high" },
-        { label: "Freins", unit: "/5", get: (c) => tk(c, "brakes"), better: "high" },
-        { label: "Transmission (solidité)", unit: "/5", get: (c) => tk(c, "trans"), better: "high" });
-    }
-    const ixRows = [["IC (collection)", (c) => { const x = carIx(c); return x ? x.ic : "—"; }], ["IP (performance)", (c) => { const x = carIx(c); return x ? x.ip : "—"; }]];
-    const textRows = window.MATrack ? [
-      ["Transmission", (c) => (c.drives || []).map((d) => window.MATrack.DRIVES[d] ? window.MATrack.DRIVES[d][0] : "").filter(Boolean).join(", ") || "—"],
-      ["Boîtes de vitesses", (c) => Array.from(new Set(eng(c).flatMap((e) => window.MATrack.gearboxes(e.transmission || "")))).slice(0, 4).join(" · ") || "—"],
-      ["Verdict circuit", (c) => (c.track && window.MATrack.VERDICTS[c.track.verdict] ? window.MATrack.VERDICTS[c.track.verdict][0] : "—")]
-    ] : [];
-    const head = cars.map((c) => `
-      <div class="cmp-col-head">
-        <img src="${esc(safeUrl(c.image) || FALLBACK_CAR)}" alt="" data-fallback="car">
-        <div class="cmp-brand">${esc(c.brand)}</div>
-        <div class="cmp-name">${esc(c.model)}</div>
-        <div class="cmp-years">${esc(c.years)} · ${esc(c.category)}</div>
-        ${(() => { const x = carIx(c); return x ? `<div class="cmp-ix"><span class="ix-pill ix-ic" style="--c:${(window.MACards && window.MACards.IC_COL[x.ic]) || ""}">IC ${esc(x.ic)}</span><span class="ix-pill ix-ip" style="--c:${(window.MACards && window.MACards.IP_COL[x.ip]) || ""}">IP ${esc(x.ip)}</span></div>` : ""; })()}
-        <button type="button" class="cta-btn btn-ghost compact-btn" data-action="open-car-from-compare" data-id="${esc(c.id)}">Voir la fiche</button>
-      </div>`).join("");
-    const body = rows.map((r) => {
-      const vals = cars.map(r.get);
-      const valid = vals.filter((v) => v > 0);
-      const best = r.better && valid.length > 1 ? (r.better === "high" ? Math.max(...valid) : Math.min(...valid)) : null;
-      const maxV = Math.max(...vals, 1);
-      const cells = vals.map((v) => {
-        const win = best !== null && v === best;
-        const pct = r.better === "low" ? (v > 0 ? Math.round((best || v) / v * 100) : 0) : Math.round(v / maxV * 100);
-        return `<div class="cmp-cell${win ? " win" : ""}"><b>${v > 0 ? v.toLocaleString(document.documentElement.lang || "fr") : "—"}${v > 0 && r.unit ? `<small> ${r.unit}</small>` : ""}</b><i style="--w:${pct}%"></i></div>`;
-      }).join("");
-      return `<div class="cmp-label">${r.label}</div>${cells}`;
-    }).join("") + ixRows.concat(textRows).map(([l, f]) => `<div class="cmp-label">${l}</div>${cars.map((c) => `<div class="cmp-cell txt"><b>${esc(String(f(c)))}</b></div>`).join("")}`).join("");
-    $("compare-content").innerHTML = `<div class="cmp-grid" style="--cols:${cars.length}"><div></div>${head}${body}</div><div id="cmp-extra"></div>${compareCharts(cars)}`;
-    openModal($("compare-modal"));
-    document.dispatchEvent(new CustomEvent("ma:compare-opened", { detail: { cars } }));
+    if (compareIds.length < 2) { MA.toast("Choisis au moins deux véhicules.", "err"); return; }
+    Router.go("/comparer/" + compareIds.map(encodeURIComponent).join(","));
   }
 
   // ------------------------------------------- propositions de la communauté
@@ -2379,7 +2268,6 @@
     "adm-img-first": (d) => { const [u] = admImages.splice(Number(d.i), 1); admImages.unshift(u); renderAdmImages(); },
     "open-compare": () => openCompare(),
     "clear-compare": () => { compareIds = []; saveCompare(); renderCompareTray(); syncCompareButtons(); },
-    "open-car-from-compare": (d) => { closeModal($("compare-modal")); openVehicleSheet(d.id); },
     "admin-open-import": () => { if (isAdmin) { $("import-preview").innerHTML = ""; openModal($("import-modal")); } },
     "import-template": () => importTemplate(),
     "import-export": () => importExport(),
@@ -2560,7 +2448,7 @@
 
     // fermeture des modales : bouton ✕ et clic sur le fond
     const closers = {
-      "close-admin-modal": "admin-modal", "close-suggest-modal": "suggest-modal", "close-compare-modal": "compare-modal",
+      "close-admin-modal": "admin-modal", "close-suggest-modal": "suggest-modal",
       "close-import-modal": "import-modal", "close-follow-modal": "follow-modal", "close-mycar-modal": "mycar-modal", "close-event-modal": "event-modal", "close-mute-modal": "mute-modal", "close-archives-modal": "archives-modal"
     };
     { const mcCat = $("mc-cat"); if (mcCat) { mcCat.addEventListener("input", onCatalogPick); mcCat.addEventListener("change", onCatalogPick); } }
@@ -2770,7 +2658,8 @@
     moveGlider: () => moveGlider(),
     setBanner, setAvatar, updateProfile, createProfile, addFirstCar, isUsernameTaken, validateUsername, needsSetup: () => !!currentUser && fresh,
     refreshPublic: () => { if (pubUid) return renderPublicProfile(pubUid); },
-    compareWith: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); if (compareIds.length >= 2) openCompare(); else MA.toast("Ce comparateur n'existe plus.", "err"); },
+    getCompare: () => compareIds.slice(),
+    setCompare: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); syncCompareButtons(); },
     ctx: () => ({
       db, auth, storage, FieldValue, MA, esc, safeUrl, Router,
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },

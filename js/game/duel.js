@@ -196,28 +196,7 @@
     n.forEach((q) => { q.p = e.power > 0 ? (q.t * q.r / maxP) * e.power : 0; });
     return n;
   }
-  function curvesSvg(cars, key, unit) {
-    const cs = cars.map(curve), max = Math.max(...cs.flatMap((c) => c.map((q) => q[key]))) * 1.08 || 1;
-    const W = 520, H = 250, L = 44, B_ = 30, T = 12, R = 12, COL = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#14b8a6"];
-    const X = (r) => L + ((r - 0.12) / 0.88) * (W - L - R), Y = (v) => H - B_ - (v / max) * (H - B_ - T);
-    const step = max > 600 ? 200 : max > 300 ? 100 : max > 120 ? 50 : 20;
-    const grid = []; for (let v = 0; v <= max; v += step) grid.push(`<line class="cc-grid" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}"/><text class="cc-tick" x="${L - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${v}</text>`);
-    const lines = cs.map((c, i) => `<polyline fill="none" stroke="${COL[i % COL.length]}" stroke-width="2.4" stroke-linejoin="round" points="${c.map((q) => X(q.r).toFixed(1) + "," + Y(q[key]).toFixed(1)).join(" ")}"/>`).join("");
-    return `<svg class="cc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de ${unit === "Nm" ? "couple" : "puissance"} estimée">${grid.join("")}${lines}<text class="cc-axis" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Régime (du ralenti à la zone rouge)</text><text class="cc-axis" transform="translate(11 ${(T + H - B_) / 2}) rotate(-90)" text-anchor="middle">${unit}</text></svg>`;
-  }
-  function compareExtras(cars) {
-    const box = document.getElementById("cmp-extra"); if (!box) return;
-    const ps = cars.map(profile);
-    const legend = cars.map((c, i) => `<span class="cc-key"><i style="background:${["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#14b8a6"][i % 6]}"></i>${C.esc(c.brand + " " + c.model)}</span>`).join("");
-    box.innerHTML = `<section class="cmp-charts"><div class="cc-legend">${legend}</div>
-      <div class="cc-row"><figure class="cc-card cc-wide"><figcaption>Couple <small>(courbe estimée à partir du couple max)</small></figcaption>${curvesSvg(cars, "t", "Nm")}</figure>
-      <figure class="cc-card cc-wide"><figcaption>Puissance <small>(courbe estimée)</small></figcaption>${curvesSvg(cars, "p", "ch")}</figure></div>
-      <div class="cmp-race-bar">${cars.length === 2 ? `<a class="cta-btn fill-btn compact-btn" href="#/duel/${encodeURIComponent(cars[0].id)}/${encodeURIComponent(cars[1].id)}" data-close-compare>🏁 Lancer le duel</a>` : `<span class="lap-meta">Le duel se lance avec deux voitures.</span>`}
-        <span class="lap-meta">0-100 le plus rapide : <b>${C.esc(ps.slice().sort((x, y) => x.t0 - y.t0)[0].car.model)}</b> · meilleur rapport poids/puissance : <b>${C.esc(ps.slice().sort((x, y) => x.kg / x.hp - y.kg / y.hp)[0].car.model)}</b></span></div></section>`;
-  }
-
-
-  window.MADuel = { profile };
+  window.MADuel = { profile, curve };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
@@ -228,10 +207,8 @@
       if (/^com-/.test(a + b)) await ensureComm(); else ensureComm();
       render();
     } });
-    document.addEventListener("ma:compare-opened", (e) => compareExtras(e.detail.cars));
     document.addEventListener("click", (e) => {
       const t = e.target; if (!t.closest) return;
-      if (t.closest("[data-close-compare]")) { const b = $("close-compare-modal"); if (b) b.click(); return; }
       if (!t.closest("#duel-root")) return; let b;
       if ((b = t.closest("[data-opt]"))) { st[b.dataset.opt] = b.dataset.val; paint(); }
       else if ((b = t.closest("[data-slot]"))) pickCar(b.dataset.slot);

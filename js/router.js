@@ -33,7 +33,7 @@
     { name: "settings", re: /^\/reglages(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["apercu", "profil", "voiture", "compte", "ambiance", "confort", "notifications", "confidentialite", "donnees"] },
     { name: "admin", re: /^\/admin(?:\/([^/]+))?\/?$/, keys: ["tab"], tabs: ["tableau", "traiter", "pilotes", "catalogue", "chiffres", "cartes", "concours", "affiche", "raretes", "jeu", "annonce", "reponses", "pro", "saisons", "travaux", "equipe", "erreurs", "journal"] },
     { name: "pro", re: /^\/pro\/?$/, keys: [] },
-    { name: "compare", re: /^\/comparer\/([^/]+)\/?$/, keys: ["ids"] },
+    { name: "compare", re: /^\/comparer(?:\/([^/]+))?\/?$/, keys: ["ids"] },
     { name: "duel", re: /^\/duel(?:\/([^/]+)\/([^/]+))?\/?$/, keys: ["a", "b"] },
     { name: "club", re: /^\/club\/([^/]+)\/?$/, keys: ["id"] },
     { name: "clubs", re: /^\/clubs\/?$/, keys: [] },
@@ -56,7 +56,7 @@
     welcome: "page-welcome", post: "page-post", posts: "page-posts", tag: "page-posts", about: "page-about", notfound: "page-notfound", home: "page-home", catalog: "page-catalog", cathub: "page-cathub", engines: "page-engines", circuits: "page-circuits", magazines: "page-magazines", brands: "page-brands", car: "vehicle-modal", commcar: "page-commcar", community: "page-community",
     leaderboard: "leaderboard-modal", circuit: "page-circuit", pilot: "public-profile-modal",
     pilotes: "page-pilotes", chat: "page-chat", garage: "garage-modal", settings: "page-settings", pro: "page-pro", engine: "page-engine", brand: "page-brand", admin: "admin-panel-modal", contact: "page-contact", dons: "page-dons", legal: "page-legal",
-    duel: "page-duel", compare: "page-catalog", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
+    duel: "page-duel", compare: "page-compare", club: "page-club", clubs: "page-clubs", market: "page-market", play: "page-play",
     fusion: "page-fusion", plusmoins: "page-plusmoins", quizgame: "page-quizgame", achievements: "page-achievements", timeline: "page-timeline", campaign: "page-campaign", news: "page-news"
   };
   // entrée de menu mise en avant pour chaque page
@@ -69,7 +69,7 @@
   };
   const DEFAULT_TAB = { settings: "apercu", community: "apercu", leaderboard: "apercu", garage: "apercu", admin: "tableau", play: "apercu" };
   // anciennes adresses (liens partagés, favoris) → adresse actuelle
-  const REDIRECTS = { "/profil": "/pilotes", "/compte": "/reglages/compte", "/parametres": "/reglages", "/notifications": "/", "/comparateur": "/duel", "/fil": "/", "/accueil": "/", "/boutique": "/jouer/boutique", "/cartes": "/jouer/cartes", "/collection": "/jouer/collection", "/echanges": "/jouer/echanges", "/jeux": "/jouer", "/defis": "/jouer/defis", "/histoire": "/campagne", "/voitures": "/catalogue/vehicules", "/moteurs": "/catalogue/moteurs", "/classements": "/classement", "/concours": "/jouer/communautaires", "/reglages/carte": "/reglages/confidentialite", "/marques": "/catalogue/marques", "/communaute/fil": "/communaute", "/communaute/evenements": "/communaute", "/communaute/carte": "/communaute", "/pass": "/jouer/defis", "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/cartes", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/moderation": "/admin/traiter" };
+  const REDIRECTS = { "/profil": "/pilotes", "/compte": "/reglages/compte", "/parametres": "/reglages", "/notifications": "/", "/comparateur": "/comparer", "/fil": "/", "/accueil": "/", "/boutique": "/jouer/boutique", "/cartes": "/jouer/cartes", "/collection": "/jouer/collection", "/echanges": "/jouer/echanges", "/jeux": "/jouer", "/defis": "/jouer/defis", "/histoire": "/campagne", "/voitures": "/catalogue/vehicules", "/moteurs": "/catalogue/moteurs", "/classements": "/classement", "/concours": "/jouer/communautaires", "/reglages/carte": "/reglages/confidentialite", "/marques": "/catalogue/marques", "/communaute/fil": "/communaute", "/communaute/evenements": "/communaute", "/communaute/carte": "/communaute", "/pass": "/jouer/defis", "/apropos": "/a-propos", "/plan": "/a-propos", "/circuits": "/classement/circuits", "/annonces": "/communaute", "/pro/offre": "/pro", "/pro/explorer": "/pro", "/pro/abonnement": "/pro", "/communaute/hub-pilotes": "/communaute", "/communaute/hub-clubs": "/clubs", "/communaute/hub-classements": "/classement/chronos", "/jouer/troc": "/jouer/echanges", "/marche": "/jouer/echanges", "/souhaits": "/jouer/echanges", "/garage": "/pilotes", "/garage/apercu": "/pilotes", "/garage/voitures": "/pilotes", "/garage/parametres": "/reglages/profil", "/garage/cartes": "/jouer/cartes", "/garage/entretien": "/garage/suivi", "/garage/budget": "/garage/suivi", "/garage/projets": "/garage/suivi", "/admin/moderation": "/admin/traiter" };
   // anciennes adresses fusionnées dans l'Atelier / l'onglet Échanges : on garde la section voulue pour l'afficher à l'arrivée
   const HINTS = { "/notifications": "bell", "/marche": "market", "/souhaits": "wish", "/fusion": "fuse" };
   const handlers = {};
@@ -141,6 +141,7 @@
       case "club": return "/club/" + e(params.id);
       case "clubs": return "/clubs";
       case "market": return "/annonces";
+      case "compare": return "/comparer" + (params.ids ? "/" + params.ids : "");
       case "fusion": return "/fusion";
       case "plusmoins": return "/plusmoins";
       case "quizgame": return "/quiz" + (params.mode ? "/" + e(params.mode) : "");
@@ -180,7 +181,7 @@
   const HEADS = {
     home: back(null), post: back("Post", "/"), posts: back(null, "/pilotes"), cathub: back("Catalogue"), catalog: back("Véhicules", "/catalogue"), engines: back("Moteurs", "/catalogue"), circuits: back("Circuits", "/catalogue"), magazines: back("Magazines", "/catalogue"), brands: back("Magazine des marques", "/catalogue"), timeline: back("Frise chronologique", "/catalogue"),
     car: back("Fiche voiture", "/catalogue/vehicules"), brand: back("Marque", "/catalogue/marques"), engine: back("Moteur", "/catalogue/moteurs"),
-    fusion: back("Fusion", CARTES), campaign: back("Histoire", "/jouer"), duel: back("Duel", MINI), plusmoins: back("Plus ou moins", MINI), quizgame: back(null, MINI), achievements: back("Succès", DEFIS),
+    fusion: back("Fusion", CARTES), campaign: back("Histoire", "/jouer"), duel: back("Duel", MINI), compare: back("Comparateur", "/catalogue/vehicules"), plusmoins: back("Plus ou moins", MINI), quizgame: back(null, MINI), achievements: back("Succès", DEFIS),
     clubs: back("Clubs", "/communaute"), club: back(null, "/clubs"), market: back("Annonces", "/communaute"), commcar: back("Voiture de pilote", "/communaute/voitures"), circuit: back("Circuit", "/catalogue/circuits"),
     garage: back("Suivi de ma voiture", "/pilotes"), pro: back("MOTORAUTO PRO", "/"), contact: back("Contact", "/"), dons: back("Dons", "/"), news: back("Nouveautés", "/reglages"), about: back("À propos", "/"), legal: back(null, "/"), notfound: back("Page introuvable", "/")
   };

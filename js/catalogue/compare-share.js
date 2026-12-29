@@ -1,5 +1,5 @@
 /**
- * MOTORAUTO — comparateur partageable : lien #/comparer/a,b,c qui rouvre la comparaison, et image de partage (PNG 1200×630) pour les réseaux.
+ * MOTORAUTO — comparateur partageable : lien vers la page (js/catalogue/compare-page.js) et image de partage (PNG 1200×630) pour les réseaux.
  */
 (function () {
   "use strict";
@@ -44,23 +44,15 @@
   async function copy(cars) {
     const u = link(cars);
     try { if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { await navigator.share({ title: "Comparaison MOTORAUTO", url: u }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(u); C.toast("Lien copié.", "ok"); } catch (_) { window.prompt("Copie ce lien :", u); }
+    try { await navigator.clipboard.writeText(u); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(u); }
   }
   let cur = [];
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    document.addEventListener("ma:compare-opened", (e) => {
-      cur = e.detail.cars || []; const host = document.getElementById("compare-content"); if (!host || host.querySelector(".cmp-share")) return;
-      host.insertAdjacentHTML("afterbegin", `<div class="cmp-share"><button type="button" class="cta-btn fill-btn compact-btn" data-cmp-link>Copier le lien</button><button type="button" class="cta-btn btn-ghost compact-btn" data-cmp-img>Image pour les réseaux</button></div>`);
-    });
+    document.addEventListener("ma:compare-opened", (e) => { cur = e.detail.cars || []; });
     document.addEventListener("click", async (e) => {
       if (e.target.closest("[data-cmp-link]")) copy(cur);
       else if (e.target.closest("[data-cmp-img]")) { try { C.toast("Création de l'image…", "ok"); await shareImage(cur); } catch (x) { C.toast("Image impossible : " + x.message, "err"); } }
-      else if (e.target.closest("#close-compare-modal") && ctx.Router.is("compare")) ctx.Router.go("/catalogue");
     });
-    ctx.Router.register("compare", { enter: async (p) => {
-      await ctx.catReady; const list = String(p.ids || "").split(",").filter(Boolean).slice(0, 3);
-      if (window.MAApp && window.MAApp.compareWith) window.MAApp.compareWith(list);
-    }, leave: () => { const m = document.getElementById("compare-modal"); if (m && m.classList.contains("active")) ctx.closeModal(m); } });
   });
 })();

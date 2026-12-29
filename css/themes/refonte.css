@@ -72,7 +72,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1000px) { .mobile-touch-bar { display: none !important; } }
 
 /* ---------- surfaces & cartes ---------- */
-.hub-tile, .ribbon-card, .record-line, .cmp-cell, .import-box, .badge-tile, .xp-bar { box-shadow: var(--shadow-card); }
+.hub-tile, .ribbon-card, .record-line, .import-box, .badge-tile, .xp-bar { box-shadow: var(--shadow-card); }
 .hub-tile { border-radius: var(--r-lg); }
 .hub-tile:hover, .hub-tile:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-card); }
 .ribbon-card { border-radius: var(--r-md); background: var(--surface-2); }
@@ -319,7 +319,6 @@ body:not([data-admin-todo="0"])[data-admin-todo] #user-profile-btn::before { con
 .spot-item span { display: flex; flex-direction: column; min-width: 0; }
 .spot-item small { color: var(--color-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spot-hint { padding: 1.2rem 1rem; text-align: center; color: var(--color-secondary); }
-.cmp-cell.txt b { font-size: .82rem; line-height: 1.25; }
 
 /* Tour 22 — fiche voiture en onglets */
 .sheet-tabbed [data-tab]:not(.tab-on) { display: none !important; }

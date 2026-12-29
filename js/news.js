@@ -54,7 +54,7 @@
     return m && !/^(#|http)/.test(m[2]) ? `<li><b>${C.esc(m[1])}</b><span>${C.esc(m[2].charAt(0).toUpperCase() + m[2].slice(1))}</span></li>` : `<li><b>${C.esc(s.replace(/\.$/, ""))}</b></li>`;
   }
   const art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && (A[k] || A.comprendre) ? (A[k] || A.comprendre)() : ""; };
-  const ARTS = { "Fiche voiture": "vehicules", Accueil: "carteJour", Profil: "pilotes", Packs: "packJour", "Sur ordinateur": "modeles", Chat: "commu", Site: "globe", Catalogue: "moteurs", Circuits: "circuits", "Frise chronologique": "historique", "Clubs et voitures des pilotes": "clubs", Clubs: "clubs", Jeux: "jeux", "Stories des pilotes": "membres", "Chat et partage": "commu", Style: "vitrine", PRO: "boutique", Compte: "pilotes", "Équipe": "membres" };
+  const ARTS = { "Fiche voiture": "vehicules", Accueil: "carteJour", Profil: "pilotes", Packs: "packJour", "Sur ordinateur": "modeles", Chat: "commu", Site: "globe", Catalogue: "moteurs", Circuits: "circuits", Comparateur: "duel", "Frise chronologique": "historique", "Clubs et voitures des pilotes": "clubs", Clubs: "clubs", Jeux: "jeux", "Stories des pilotes": "membres", "Chat et partage": "commu", Style: "vitrine", PRO: "boutique", Compte: "pilotes", "Équipe": "membres" };
   const parts = (s) => String(s).split(/\n{2,}/).filter((x) => /^## /.test(x)).map((x) => x.split("\n"));
   /** dernière mise à jour : une grande image, l'essentiel en trois lignes, puis une tuile par thème (elle s'ouvre au centre) */
   function latest(n) {

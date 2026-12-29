@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=79fc614d5a","quiz":"js/lazy-quiz.min.js?v=ccd9d4562b","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=fea661e258"};</script>
-  <script defer src="js/bundle1.min.js?v=4a5f9c7e86"></script>
+  <script defer src="js/bundle1.min.js?v=570276c760"></script>
   <script defer src="js/bundle2.min.js?v=145201a69c"></script>
-  <script defer src="js/bundle3.min.js?v=534c0b05f1"></script>
+  <script defer src="js/bundle3.min.js?v=f3f0eaafd9"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=4ed4adf433">
+  <link rel="stylesheet" href="css/bundle.min.css?v=a9964c19d6">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -151,6 +151,12 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <div class="stage-shell page-wrap">
     <header class="page-head hd"><a class="hd-back" href="#/catalogue" data-back="#/catalogue" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Circuits</h1></header>
     <div id="circuits-root"></div>
+  </div>
+  </div>
+  <div class="page page-layer" id="page-compare" data-page="compare">
+  <div class="stage-shell page-wrap">
+    <header class="page-head hd"><a class="hd-back" href="#/catalogue/vehicules" data-back="#/catalogue/vehicules" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="page-title">Comparateur</h1></header>
+    <div id="compare-root"></div>
   </div>
   </div>
   <div class="page page-layer" id="page-magazines" data-page="magazines">
@@ -827,18 +833,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </div>
 
-  <div class="modal-layer" id="compare-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="compare-title">
-    <div class="modal-dialog wide-box">
-      <div class="dialog-header">
-        <div>
-          <h2 class="dialog-title" id="compare-title">Comparateur</h2>
-          <p class="dialog-sub">Les meilleures valeurs de chaque ligne sont mises en avant</p>
-        </div>
-        <button type="button" class="dialog-close-btn" id="close-compare-modal" aria-label="Fermer">&times;</button>
-      </div>
-      <div class="dialog-body"><div class="compare-scroll" id="compare-content"></div></div>
-    </div>
-  </div>
 
   <div class="compare-tray" id="compare-tray" hidden>
     <div class="compare-chips" id="compare-chips"></div>
