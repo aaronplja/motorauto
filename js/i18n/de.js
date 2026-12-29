@@ -3966,5 +3966,13 @@
   "Déchire le haut du pack avec le doigt, ou touche-le": "Reiß das Pack oben mit dem Finger auf oder tippe darauf",
   "Découvrir la carte": "Karte aufdecken",
   "Ta carte": "Deine Karte",
-  "Doublon": "Duplikat"
+  "Doublon": "Duplikat",
+  "Moteur précédent": "Vorheriger Motor",
+  "Moteur suivant": "Nächster Motor",
+  "Voir les modèles": "Modelle ansehen",
+  "Une voiture utilise ce moteur": "Ein Auto nutzt diesen Motor",
+  "création": "Gründung",
+  "couple maxi": "max. Drehmoment",
+  "À savoir": "Gut zu wissen",
+  "Ajouter à une voiture": "Zu einem Auto hinzufügen"
 }]);

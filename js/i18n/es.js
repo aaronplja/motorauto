@@ -3966,5 +3966,13 @@
   "Déchire le haut du pack avec le doigt, ou touche-le": "Rasga la parte superior del sobre con el dedo o tócalo",
   "Découvrir la carte": "Descubrir la carta",
   "Ta carte": "Tu carta",
-  "Doublon": "Repetida"
+  "Doublon": "Repetida",
+  "Moteur précédent": "Motor anterior",
+  "Moteur suivant": "Motor siguiente",
+  "Voir les modèles": "Ver los modelos",
+  "Une voiture utilise ce moteur": "Un coche usa este motor",
+  "création": "fundación",
+  "couple maxi": "par máx.",
+  "À savoir": "A saber",
+  "Ajouter à une voiture": "Añadir a un coche"
 }]);

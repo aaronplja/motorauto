@@ -3966,5 +3966,13 @@
   "Déchire le haut du pack avec le doigt, ou touche-le": "Strappa la parte alta della bustina con il dito, oppure toccala",
   "Découvrir la carte": "Scopri la carta",
   "Ta carte": "La tua carta",
-  "Doublon": "Doppione"
+  "Doublon": "Doppione",
+  "Moteur précédent": "Motore precedente",
+  "Moteur suivant": "Motore successivo",
+  "Voir les modèles": "Vedi i modelli",
+  "Une voiture utilise ce moteur": "Un'auto usa questo motore",
+  "création": "fondazione",
+  "couple maxi": "coppia max",
+  "À savoir": "Da sapere",
+  "Ajouter à une voiture": "Aggiungi a un'auto"
 }]);

@@ -44,7 +44,7 @@
     });
   }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("[data-fv-go]"), s = b && b.closest(".pn").querySelector(`:scope > [data-pn="${b.dataset.fvGo}"]`); if (!s) return;
+    const b = e.target.closest && e.target.closest("[data-fv-go]"), s = b && b.closest(".fv").querySelector(`.pn > [data-pn="${b.dataset.fvGo}"]`); if (!s) return;
     s.scrollIntoView({ block: "start", behavior: document.documentElement.dataset.anim === "reduced" ? "auto" : "smooth" });
   });
   // tout de suite après les modules qui complètent la fiche (avis, générations) : rien ne bouge ensuite à l'écran

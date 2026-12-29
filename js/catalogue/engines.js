@@ -33,17 +33,35 @@
     const dm = String(it.label).match(/(\d)[.,](\d)\b/);
     document.title = (it.code || it.label) + " | MOTORAUTO";
     const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), nf = (n) => Number(n || 0).toLocaleString("fr-FR"), pmax = max("power"), rows = it.cars.slice().sort((x, y) => (Number(y.engine.power) || 0) - (Number(x.engine.power) || 0)), top = rows.map((x) => x.car).find((c) => C.safeUrl(c.image || ""));
-    const facts = [[pmax ? nf(pmax) + " ch" : "", "Puissance maxi"], [max("torque") ? nf(max("torque")) + " Nm" : "", "Couple maxi"], [max("speed") ? nf(max("speed")) + " km/h" : "", "Vitesse maxi"], [zero ? String(zero).replace(".", ",") + " s" : "", "0 à 100 km/h"], [dm ? dm[1] + "," + dm[2] + " L" : "", "Cylindrée"], [per, "Période"], [trans.slice(0, 2).join(" · "), "Transmission"]].filter((x) => x[0]);
+    const Z = window.MAFicheMag, src = top ? C.safeUrl(top.image) : "", tq = max("torque"), sp = max("speed"), dec = (x) => String(x).replace(".", ",");
+    const nums = [pmax ? [nf(pmax), "ch", "puissance maxi"] : null, tq ? [nf(tq), "Nm", "couple maxi"] : null, zero ? [dec(zero), "s", "0 à 100 km/h"] : null, sp ? [nf(sp), "km/h", "vitesse maxi"] : null].filter(Boolean).slice(0, 3);
+    const facts = [["Voitures équipées", nf(cars.length)], ["Vitesse maxi", sp ? nf(sp) + " km/h" : ""], ["Cylindrée", dm ? dm[1] + "," + dm[2] + " L" : ""], ["Période", per], ["Transmission", trans.slice(0, 2).join(" · ")]].filter((x) => x[1]);
     const infos = Array.from(new Set(vs.map((v) => v.info).filter(Boolean))).slice(0, 3), vars = vs.slice().sort((x, y) => y.power - x.power), n = cars.length;
-    root.innerHTML = `<div class="bq en">
-      <section class="en-h"><div class="en-hp">${top ? `<img src="${esc(C.safeUrl(top.image))}" alt="${esc(top.brand + " " + top.model)}" data-fallback="car">` : ""}</div><div class="en-hb"><h1>${esc(it.label)}</h1><p>${n} ${T(n > 1 ? "voitures partagent ce moteur" : "voiture utilise ce moteur")}${brands.length ? " · " + esc(brands.slice(0, 4).join(", ")) + (brands.length > 4 ? "…" : "") : ""}</p>${arch.length || it.code ? `<div class="en-tags">${[it.code].concat(arch).filter(Boolean).map((x) => `<i>${esc(x)}</i>`).join("")}</div>` : ""}
-        <div class="en-a"><button type="button" class="cta-btn fill-btn" data-engine-pro="${esc(it.key)}">${T("Modifications PRO")}</button>${C.isAdmin ? `<button type="button" class="cta-btn btn-ghost" id="engine-add-open">Ajouter à une voiture</button>` : ""}</div></div></section>
-      ${facts.length ? `<section class="bq-s"><header class="bq-h"><h2>${T("Chiffres clés")}</h2></header><dl class="en-k">${facts.map((x) => `<div><dt>${T(x[1])}</dt><dd>${esc(x[0])}</dd></div>`).join("")}</dl>${infos.map((x) => `<p class="en-i">${esc(x)}</p>`).join("")}</section>` : ""}
-      ${vars.length > 1 ? `<section class="bq-s"><header class="bq-h"><h2>${T("Déclinaisons")}</h2><span class="bq-clock"><b>${vars.length}</b></span></header><ul class="en-v">${vars.map((v) => `<li><span><b>${esc(v.name)}</b><em>${v.power ? nf(v.power) + " ch" : "—"}</em></span><i class="pj-bar"><u style="width:${pmax ? Math.max(4, Math.round((Number(v.power) || 0) / pmax * 100)) : 0}%"></u></i>${fmtSpecs(Object.assign({}, v, { power: 0 })) ? `<small>${esc(fmtSpecs(Object.assign({}, v, { power: 0 })))}</small>` : ""}</li>`).join("")}</ul></section>` : ""}
-      <section class="bq-s"><header class="bq-h"><h2>${T("Voitures équipées")}</h2><span class="bq-clock"><b>${n}</b></span></header><div class="en-g">${rows.map((x) => `<a class="en-c" href="#/voiture/${encodeURIComponent(x.car.id)}"><span class="en-p"><img src="${esc(C.safeUrl(x.car.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${x.engine.power ? `<em>${nf(x.engine.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(window.MAPosts ? window.MAPosts.nameOf(x.car) : x.car.brand + " " + x.car.model)}</b><small>${esc([x.phase.phaseName, x.engine.name !== it.label ? x.engine.name : ""].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div></section></div>`;
+    const text = n > 1 ? n + " " + T("voitures partagent ce moteur") : T("Une voiture utilise ce moteur");
+    root.innerHTML = `<div class="fv fv-m fv-en">
+      ${Z.hero({ src, alt: top ? top.brand + " " + top.model : "", lead: `<span>${esc(brands.slice(0, 3).join(", ") + (brands.length > 3 ? "…" : "") || T("Moteur"))}</span>`, title: it.label, nums, text: text + ".", chips: [it.code].concat(arch).filter(Boolean), acts: [["tune", "Modifications PRO", `data-engine-pro="${esc(it.key)}"`], ["car", "Voir les voitures", 'data-fv-go="voitures"']].concat(C.isAdmin ? [["plus", "Ajouter à une voiture", 'id="engine-add-open"']] : []), share: "data-engine-share" })}
+      ${Z.facts(facts)}
+      ${Z.body([
+        ["declinaisons", "Déclinaisons", (vars.length > 1 ? `<ul class="en-v">${vars.map((v) => `<li><span><b>${esc(v.name)}</b><em>${v.power ? nf(v.power) + " ch" : "—"}</em></span><i class="pj-bar"><u style="width:${pmax ? Math.max(4, Math.round((Number(v.power) || 0) / pmax * 100)) : 0}%"></u></i>${fmtSpecs(Object.assign({}, v, { power: 0 })) ? `<small>${esc(fmtSpecs(Object.assign({}, v, { power: 0 })))}</small>` : ""}</li>`).join("")}</ul>` : "") + (infos.length && vars.length > 1 ? infos.map((x) => `<p class="en-i">${esc(x)}</p>`).join("") : "")],
+        ["infos", "À savoir", vars.length > 1 ? "" : infos.map((x) => `<p class="en-i">${esc(x)}</p>`).join("")],
+        ["voitures", "Voitures équipées", `<div class="en-g">${rows.map((x) => `<a class="en-c" href="#/voiture/${encodeURIComponent(x.car.id)}"><span class="en-p"><img src="${esc(C.safeUrl(x.car.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${x.engine.power ? `<em>${nf(x.engine.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(window.MAPosts ? window.MAPosts.nameOf(x.car) : x.car.brand + " " + x.car.model)}</b><small>${esc([x.phase.phaseName, x.engine.name !== it.label ? x.engine.name : ""].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div>`]
+      ])}</div>`;
+    root.querySelector("[data-engine-share]").onclick = () => Z.share(it.label, "/moteur/" + encodeURIComponent(it.key));
     const add = $("engine-add-open"); if (add) add.onclick = () => openAdd(it);
     const pro = root.querySelector("[data-engine-pro]"); if (pro) pro.onclick = () => { try { sessionStorage.setItem("ma_pro_engine", it.key); } catch (_) { /* ignoré */ } location.hash = "#/pro"; };
     if (window.MAIcons) window.MAIcons.apply(root);
+    const l = order(it, brands[0]), at = l.findIndex((x) => x.key === it.key);
+    Z.show({ key: it.key, page: "page-engine", src, words: ["Moteur précédent", "Moteur suivant", "Suivant"], near: (d) => { if (l.length < 2 || at < 0) return null; const x = l[(at + d + l.length) % l.length], c = photo(x); return { path: "/moteur/" + encodeURIComponent(x.key), src: c ? C.safeUrl(c.image) : "", title: x.label }; } });
+  }
+  const power = (it) => it.variants.reduce((m, v) => Math.max(m, Number(v.power) || 0), 0);
+  const photo = (it) => it.cars.slice().sort((x, y) => (Number(y.engine.power) || 0) - (Number(x.engine.power) || 0)).map((x) => x.car).find((c) => C.safeUrl(c.image || ""));
+  /** moteurs à parcourir : l'ordre de la page Moteurs quand on en vient (les plus partagés d'abord), sinon ceux de la même marque, du plus puissant au moins puissant */
+  let tour = [], tourBy = "";
+  function order(it, brand) {
+    const by = window.MAFicheMag.from() === "engines" ? "*" : brand; if (tourBy === by && tour.some((x) => x.key === it.key)) return tour;
+    const all = Array.from(engines().values()), n = (x) => new Set(x.cars.map((c) => c.car.id)).size; tourBy = by;
+    if (by !== "*") { tour = all.filter((x) => x.cars.some((c) => c.car.brand === brand)).sort((a, b) => power(b) - power(a) || a.label.localeCompare(b.label, "fr")); if (tour.length > 1) return tour; tourBy = "*"; }
+    const w = new Map(all.map((x) => [x, [n(x), power(x)]])); tour = all.sort((a, b) => w.get(b)[0] - w.get(a)[0] || w.get(b)[1] - w.get(a)[1] || a.label.localeCompare(b.label, "fr")); return tour;
   }
 
   // ---------------------------------------------------------------- sélecteur de moteur (éditeur de véhicule)

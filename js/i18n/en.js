@@ -3966,5 +3966,13 @@
   "Déchire le haut du pack avec le doigt, ou touche-le": "Tear the top of the pack with your finger, or tap it",
   "Découvrir la carte": "Reveal the card",
   "Ta carte": "Your card",
-  "Doublon": "Duplicate"
+  "Doublon": "Duplicate",
+  "Moteur précédent": "Previous engine",
+  "Moteur suivant": "Next engine",
+  "Voir les modèles": "See the models",
+  "Une voiture utilise ce moteur": "One car uses this engine",
+  "création": "founded",
+  "couple maxi": "max torque",
+  "À savoir": "Good to know",
+  "Ajouter à une voiture": "Add to a car"
 }]);

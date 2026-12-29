@@ -61,37 +61,38 @@
   }
 
   // ------------------------------------------------------------ le numéro d'une marque
-  const when = (l) => `<ol class="bm-tl">${l.map((x) => `<li><b>${C.esc(x[0])}</b><p>${C.esc(x[1])}</p></li>`).join("")}</ol>`;
-  const notes = (l) => `<dl class="bm-nt">${l.map((x) => `<div><dt>${C.esc(x[0])}</dt><dd>${C.esc(x[1])}</dd></div>`).join("")}</dl>`;
-  const head = (t, sub) => `<header class="bq-h"><h2>${T(t)}</h2></header>${sub ? `<p class="bm-sub">${T(sub)}</p>` : ""}`;
+  const when = (l) => `<dl class="fv-recs">${l.map((x) => `<div><dt>${C.esc(x[0])}</dt><dd>${C.esc(x[1])}</dd></div>`).join("")}</dl>`;
+  const notes = (l) => `<div class="fv-notes">${l.map((x) => `<div><b>${C.esc(x[0])}</b><p>${C.esc(x[1])}</p></div>`).join("")}</div>`;
+  const sub = (t) => `<p class="bm-sub">${T(t)}</p>`;
   function render(params) {
     const root = $("brand-root"); if (!root) return; const key = norm(decodeURIComponent(params.key || "")), b = brands().find((x) => x.key === key);
     if (!b) { root.innerHTML = `<div class="empty-note">${T("Cette marque n'existe pas dans le catalogue.")} <a href="#/catalogue/marques">${T("Toutes les marques")}</a></div>`; return; }
-    const esc = C.esc, m = mag(key), l = brands(), at = l.indexOf(b), next = l[(at + 1) % l.length], prev = l[(at - 1 + l.length) % l.length];
+    const esc = C.esc, m = mag(key), l = brands(), at = l.indexOf(b), near = (d) => { const x = l[(at + d + l.length) % l.length]; return { path: "/marque/" + encodeURIComponent(x.key), src: C.safeUrl(x.cover && x.cover.image) || "", title: x.name }; }, Z = window.MAFicheMag;
     const fast = b.cars.filter((c) => c.stats && c.stats.speed > 0).sort((x, y) => y.stats.speed - x.stats.speed)[0], zero = b.cars.filter((c) => c.stats && c.stats.zero > 0).sort((x, y) => x.stats.zero - y.stats.zero)[0], top = b.pow[0];
     const old = b.cars.filter((c) => fyear(c) > 0).sort((x, y) => fyear(x) - fyear(y))[0], fam = window.MAGameCore && window.MAGameCore.familyOf ? window.MAGameCore.familyOf(b.name) : b.group;
     document.title = b.name + " : histoire, palmarès et modèles | MOTORAUTO";
-    const id = [["Fondateur", b.founder], ["Création", b.year], ["Siège", b.city], ["Pays", T(b.country)], ["Emblème", b.emblem ? b.emblem.charAt(0).toUpperCase() + b.emblem.slice(1) : ""]].filter((x) => x[1]);
+    const id = [["Fondateur", b.founder], ["Siège", b.city], ["Pays", T(b.country)], ["Emblème", b.emblem ? b.emblem.charAt(0).toUpperCase() + b.emblem.slice(1) : ""]].filter((x) => x[1]);
     const rec = (t, v, c) => (c ? `<a class="bm-rc" href="#/voiture/${encodeURIComponent(c.id)}">${img(c)}<span><small>${T(t)}</small><b data-no-i18n>${esc(v)}</b><em>${esc(label(c))}</em></span></a>` : "");
     const cat = rec("La plus puissante", top ? nf(top.stats.power) + " ch" : "", top) + rec("La plus rapide", fast ? nf(fast.stats.speed) + " km/h" : "", fast) + rec("Le meilleur 0 à 100", zero ? String(zero.stats.zero).replace(".", ",") + " s" : "", zero) + rec("La plus ancienne", old ? String(fyear(old)) : "", old);
-    root.innerHTML = `<div class="bm">
-      <section class="bm-h">${img(b.cover)}<div class="bm-hb">${logo(b, "bm-lg big")}<h1>${esc(b.name)}</h1>${m.t ? `<p>${esc(m.t)}</p>` : ""}<div class="bm-a"><button type="button" class="cta-btn fill-btn" data-bm-follow="${esc(fam)}" aria-pressed="false">${T("Suivre")}</button><button type="button" class="cta-btn btn-ghost" data-bm-share>${T("Partager")}</button></div></div></section>
-      ${id.length ? `<dl class="en-k bm-id">${id.map((x) => `<div><dt>${T(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>` : ""}
-      ${window.MA.panels("marque", [
-        ["histoire", "Histoire", m.h ? head("Histoire") + `<div class="bm-tx">${m.h.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""],
-        ["palmares", "Palmarès", m.p ? head("Palmarès") + when(m.p) : ""],
-        ["records", "Records", head("Records") + (m.r ? notes(m.r) : "") + (cat ? `<h3 class="bm-h3">${T("Dans le catalogue")}</h3><div class="bm-rcs">${cat}</div>` : "")],
-        ["pertes", "Coups durs", m.d ? head("Coups durs", "Drames, faillites, échecs et abandons.") + when(m.d) : ""],
-        ["problemes", "Problèmes connus", m.k ? head("Problèmes connus", "Des points à vérifier avant un achat, pas une fatalité : tout dépend de l'entretien.") + notes(m.k) : ""],
-        ["modeles", "Modèles", head("Modèles") + `<div class="en-g" id="bm-cars">${cars(b, SHOW)}</div>${b.cars.length > SHOW ? `<button type="button" class="cta-btn btn-ghost en-more" data-bm-all>${T("Voir les")} ${b.cars.length} ${T("modèles")}</button>` : ""}`]
+    const nums = [[nf(b.cars.length), "", b.cars.length > 1 ? "modèles" : "modèle"], b.year ? [b.year, "", "création"] : null, top ? [nf(top.stats.power), "ch", "puissance maxi"] : null].filter(Boolean);
+    root.innerHTML = `<div class="fv fv-m fv-bm">
+      ${Z.hero({ src: C.safeUrl(b.cover && b.cover.image) || "", alt: b.name, lead: `${logo(b, "bm-lg")}<span>${esc(T(b.country) || T("Marque"))}</span>`, title: b.name, nums, text: m.t || "", chips: [], acts: [["star", "Suivre", `data-bm-follow="${esc(fam)}" aria-pressed="false"`], ["car", "Voir les modèles", 'data-fv-go="modeles"']], share: "data-bm-share" })}
+      ${Z.facts(id)}
+      ${Z.body([
+        ["histoire", "Histoire", m.h ? `<div class="history-prose">${m.h.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""],
+        ["palmares", "Palmarès", m.p ? when(m.p) : ""],
+        ["records", "Records", (m.r ? notes(m.r) : "") + (cat ? `<h3 class="fv-h">${T("Dans le catalogue")}</h3><div class="bm-rcs">${cat}</div>` : "")],
+        ["pertes", "Coups durs", m.d ? sub("Drames, faillites, échecs et abandons.") + notes(m.d) : ""],
+        ["problemes", "Problèmes connus", m.k ? sub("Des points à vérifier avant un achat, pas une fatalité : tout dépend de l'entretien.") + notes(m.k) : ""],
+        ["modeles", "Modèles", `<div class="en-g" id="bm-cars">${cars(b, SHOW)}</div>${b.cars.length > SHOW ? `<button type="button" class="cta-btn btn-ghost en-more" data-bm-all>${T("Voir les")} ${b.cars.length} ${T("modèles")}</button>` : ""}`]
       ])}
-      <p class="bm-note">${T("Une erreur, un oubli ?")} <a href="#/contact">${T("Écris-nous")}</a></p>
-      <nav class="bm-nx" aria-label="${T("Autres marques")}"><a href="#/marque/${encodeURIComponent(prev.key)}"><small>${T("Marque précédente")}</small><b>${esc(prev.name)}</b></a><a href="#/marque/${encodeURIComponent(next.key)}"><small>${T("Marque suivante")}</small><b>${esc(next.name)}</b></a></nav></div>`;
-    root.querySelector("[data-bm-share]").onclick = async () => { const url = location.origin + location.pathname + "#/marque/" + encodeURIComponent(b.key); if (navigator.share) { try { await navigator.share({ title: b.name + " | MOTORAUTO", url }); } catch (_) { /* fenêtre fermée */ } return; } try { await navigator.clipboard.writeText(url); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(url); } };
-    const f = root.querySelector("[data-bm-follow]"), paint = () => { const on = !!(window.MAFollow && window.MAFollow.has("brand", fam)); f.textContent = T(on ? "Suivie" : "Suivre"); f.setAttribute("aria-pressed", String(on)); f.classList.toggle("fill-btn", !on); f.classList.toggle("btn-ghost", on); };
+      <p class="bm-note">${T("Une erreur, un oubli ?")} <a href="#/contact">${T("Écris-nous")}</a></p></div>`;
+    root.querySelector("[data-bm-share]").onclick = () => Z.share(b.name, "/marque/" + encodeURIComponent(b.key));
+    const f = root.querySelector("[data-bm-follow]"), paint = () => { const on = !!(window.MAFollow && window.MAFollow.has("brand", fam)); f.querySelector("span").textContent = T(on ? "Suivie" : "Suivre"); f.setAttribute("aria-pressed", String(on)); f.classList.toggle("on", on); };
     if (window.MAFollow) { window.MAFollow.load().then(paint).catch(() => {}); f.onclick = async () => { f.disabled = true; try { const on = await window.MAFollow.toggle("brand", fam); C.toast(on ? T("Tu suis la marque") + " " + b.name : T("Abonnement retiré"), "ok"); } finally { f.disabled = false; paint(); } }; } else f.remove();
     const more = root.querySelector("[data-bm-all]"); if (more) more.onclick = () => { $("bm-cars").innerHTML = cars(b, 1e4); more.remove(); };
     if (window.MAIcons) window.MAIcons.apply(root);
+    Z.show({ key: b.key, page: "page-brand", src: C.safeUrl(b.cover && b.cover.image) || "", words: ["Marque précédente", "Marque suivante"], near });
   }
   /** les modèles, du plus récent au plus ancien, avec les mêmes tuiles que les moteurs */
   function cars(b, n) {

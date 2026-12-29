@@ -1,17 +1,17 @@
 /**
- * MOTORAUTO — fiche voiture façon magazine :
+ * MOTORAUTO — fiches façon magazine : voiture, marque et moteur partagent la même présentation.
  *   • la page prend la couleur de la photo (calculée sur l'appareil ; si la photo refuse la lecture, on garde la couleur du thème) ;
- *   • on passe à la voiture suivante en glissant sur la photo ou le titre, avec la pastille « Suivante » ou les flèches du clavier.
- * L'ordre est celui de la liste d'où l'on vient (filtres du catalogue compris), sinon celui de la marque, par année.
+ *   • on passe à la suivante en glissant sur la photo ou le titre, avec la pastille « Suivante » ou les flèches du clavier.
+ * Voiture : dans l'ordre de la liste d'où l'on vient (filtres compris), sinon celui de la marque, par année.
+ * Marque et moteur (js/catalogue/brand-page.js, engines.js) : window.MAFicheMag.hero(…) dessine le haut de page, .show(…) pose couleur et navigation.
  */
 (function () {
   "use strict";
-  let C = null, from = "", list = [], going = 0, busy = false;
+  let C = null, K = null, from = "", list = [], going = 0, busy = false;   // K : la fiche affichée { key, page, src, words, near(sens) → { path, src, title } }
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const root = () => document.querySelector("#vehicle-detail-content > .fv-m");
-  const page = () => document.getElementById("vehicle-modal");
-  const shown = () => { const r = C && C.Router.current(); return r && r.name === "car" ? C.carsById.get(r.params.id) : null; };
+  const page = () => (K ? document.getElementById(K.page) : null);
+  const root = () => { const p = page(); return p && p.classList.contains("page-on") ? p.querySelector(".fv-m") : null; };
 
   // ------------------------------------------------------------------ couleur
   const colors = new Map();
@@ -48,14 +48,14 @@
     if (!colors.has(src)) colors.set(src, read(src).then((im) => { try { return im ? tones(hueOf(im)) : null; } catch (_) { return null; } }).then((c) => { colors.set(src, c); return c; }));
     return Promise.resolve(colors.get(src));
   }
-  const paint = (c) => { const p = page(); if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
+  const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
   const srcOf = (car) => (car ? C.safeUrl((car.images && car.images[0]) || car.image) || "" : "");
-  function tint(car) {
-    const src = srcOf(car), now = colors.get(src); if (now && !now.then) { paint(now); return; }
-    paint(null); colorOf(src).then((c) => { const s = shown(); if (s && s.id === car.id) paint(c); });
+  function tint() {
+    const k = K, p = page(), now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
+    paint(p, null); colorOf(k.src).then((c) => { if (K === k) paint(p, c); });
   }
 
-  // ------------------------------------------------------------------ voiture suivante
+  // ------------------------------------------------------------------ suivante, précédente
   const y0 = (c) => (c.yearRange ? c.yearRange[0] : 9999);
   function around(car, dir) {
     if (!list.some((c) => c.id === car.id)) {
@@ -65,15 +65,15 @@
     }
     const i = list.findIndex((c) => c.id === car.id); return i < 0 || list.length < 2 ? null : list[(i + dir + list.length) % list.length];
   }
-  function pill(car) {
-    const box = document.querySelector("[data-fv-nx]"), a = around(car, -1), b = around(car, 1); if (!box || !b) return;
+  function pill() {
+    const k = K, r = root() || document, box = r.querySelector("[data-fv-nx]"), a = k.near(-1), b = k.near(1); if (!box || !a || !b) return;
     const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T("Voiture précédente")}" title="${C.esc(a.model)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T("Voiture suivante")}" title="${C.esc(b.model)}"><img src="${C.esc(srcOf(b) || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car"><span>${T("Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
-    setTimeout(() => { const s = shown(); if (s && s.id === car.id) [a, b].forEach((c) => { const u = srcOf(c); if (u) { load(u); colorOf(u); } }); }, 700);   // prêtes avant le geste
+    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T(k.words[0])}" title="${C.esc(a.title)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T(k.words[1])}" title="${C.esc(b.title)}"><img src="${C.esc(b.src || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car"><span>${T(k.words[2] || "Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
+    setTimeout(() => { if (K === k) [a, b].forEach((x) => { if (x.src) { load(x.src); colorOf(x.src); } }); }, 700);   // prêtes avant le geste
   }
   function to(dir, dx) {
-    const car = shown(), next = car && !busy ? around(car, dir) : null, el = root(); if (!next || !el) { settle(el, dx); return; }
-    const go = () => { going = dir; busy = false; C.Router.go("/voiture/" + encodeURIComponent(next.id), { replace: true }); };   // « Retour » ramène à la liste, pas aux voitures traversées
+    const next = K && !busy ? K.near(dir) : null, el = root(); if (!next || !el) { settle(el, dx); return; }
+    const go = () => { going = dir; busy = false; C.Router.go(next.path, { replace: true }); };   // « Retour » ramène à la liste, pas aux fiches traversées
     if (calm()) { go(); return; }
     busy = true; el.getAnimations().forEach((a) => a.cancel());
     const an = el.animate([{ transform: `translate3d(${dx || 0}px, 0, 0)`, opacity: 1 }, { transform: `translate3d(${-dir * 38}%, 0, 0)`, opacity: 0 }], { duration: 150, easing: "ease-in", fill: "forwards" }); an.finished.then(go, go);
@@ -100,16 +100,46 @@
   document.addEventListener("touchcancel", () => end(false), { passive: true });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-fv-to]"); if (b) to(Number(b.dataset.fvTo)); });
   document.addEventListener("keydown", (e) => {
-    if ((e.key !== "ArrowRight" && e.key !== "ArrowLeft") || e.altKey || e.metaKey || e.ctrlKey || !root() || !shown() || /input|textarea|select/i.test((e.target || {}).tagName || "") || !page().contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))) return;
+    if ((e.key !== "ArrowRight" && e.key !== "ArrowLeft") || e.altKey || e.metaKey || e.ctrlKey || !root() || /input|textarea|select/i.test((e.target || {}).tagName || "") || !page().contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))) return;
     to(e.key === "ArrowRight" ? 1 : -1);
   });
 
+  /** pose la couleur, la navigation et l'arrivée glissée d'une fiche qui vient d'être dessinée */
+  function show(o) {
+    K = o; const d = going, el = root(); going = 0; tint(); pill();
+    if (d && el && !calm()) el.animate([{ transform: `translate3d(${d * 30}%, 0, 0)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2, .85, .25, 1)" });
+  }
+  const ICON = { star: "m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z", share: "M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z", bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4", car: "M4 15.500v-3l2-5h12l2 5v3zM4 12.500h16M6.500 15.500v2M17.500 15.500v2", tune: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5", plus: "M12 5v14M5 12h14" };
+  const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+  /** haut de page commun. o : { src, alt, lead (balisage), title, nums: [[valeur, unité, libellé]], text, chips: [texte], acts: [[icône, libellé, attribut]], share: attribut } */
+  function hero(o) {
+    const e = C.esc;
+    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo"><div class="car-slides single"><img src="${e(o.src || window.MA.FALLBACK_CAR)}" alt="${e(o.alt || "")}" draggable="false" data-fallback="car"></div></div></div>
+      <button type="button" class="fv-sh" ${o.share} aria-label="${T("Partager")}" title="${T("Partager")}">${icon("share")}</button>
+      <header class="fv-head"><p class="fv-brand">${o.lead}</p><h1 class="fv-title${String(o.title).length > 26 ? " long" : ""}" data-no-i18n>${e(o.title)}</h1>
+        ${o.nums.length ? `<div class="fv-nums n${o.nums.length}" aria-label="${T("Chiffres clés")}">${o.nums.map((x) => `<div class="fv-num"><b data-no-i18n>${e(x[0])}${x[1] ? `<i>${e(x[1])}</i>` : ""}</b><small>${T(x[2])}</small></div>`).join("")}</div>` : ""}
+        <div class="fv-nx" data-fv-nx></div>${o.text ? `<p class="fv-blurb">${e(o.text)}</p>` : ""}
+        ${o.chips.length ? `<div class="fv-chips">${o.chips.map((x) => `<span class="fv-chip">${e(x)}</span>`).join("")}</div>` : ""}
+        <div class="fv-acts a${o.acts.length}">${o.acts.map((a) => `<button type="button" class="fv-act" ${a[2]}><i>${icon(a[0])}</i><span>${T(a[1])}</span></button>`).join("")}</div></header></section>`;
+  }
+  /** caractéristiques : [[libellé, valeur]] */
+  const facts = (l) => (l.length ? `<section class="fv-data"><dl class="fv-facts">${l.map((x) => `<div><dt>${T(x[0])}</dt><dd>${C.esc(x[1])}</dd></div>`).join("")}</dl></section>` : "");
+  /** parties à lire à la suite : [[id, libellé, balisage]] ; les pastilles emmènent à chacune (js/sheet-tabs.js) */
+  function body(parts) {
+    const l = parts.filter((x) => x[2]);
+    return `<div class="fv-body pn">${l.length > 1 ? `<nav class="fx-quick fv-go" aria-label="${T("Parties de la fiche")}">${l.map((x) => `<button type="button" class="fx-chip" data-fv-go="${x[0]}">${T(x[1])}</button>`).join("")}</nav>` : ""}${l.map((x) => `<section class="pn-p" data-pn="${x[0]}"><h2 class="sheet-section-head">${T(x[1])}</h2>${x[2]}</section>`).join("")}</div>`;
+  }
+  async function share(title, path) {
+    const url = location.origin + location.pathname + "#" + path; if (navigator.share) { try { await navigator.share({ title: title + " | MOTORAUTO", url }); } catch (_) { /* fenêtre fermée */ } return; }
+    try { await navigator.clipboard.writeText(url); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(url); }
+  }
+  window.MA.register("FicheMag", { hero, facts, body, show, share, from: () => from });   // window.MAFicheMag
+
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    C = ctx;
-    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name; if (n !== "car") { from = n || ""; list = []; paint(null); } });
+    C = ctx; const MINE = { car: 1, brand: 1, engine: 1 };
+    document.addEventListener("ma:route", (e) => { const n = e.detail && e.detail.name, k = K; if (!MINE[n]) { from = n || ""; list = []; } if (k && !(n === "car" && k.page === "vehicle-modal" || n === "brand" && k.page === "page-brand" || n === "engine" && k.page === "page-engine")) { paint(page(), null); K = null; if (n === "car") from = ""; } });
     document.addEventListener("ma:car-rendered", (e) => {
-      const car = e.detail.car, d = going, el = root(); going = 0; tint(car); pill(car);
-      if (d && el && !calm()) el.animate([{ transform: `translate3d(${d * 30}%, 0, 0)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2, .85, .25, 1)" });
+      const car = e.detail.car; show({ key: car.id, page: "vehicle-modal", src: srcOf(car), words: ["Voiture précédente", "Voiture suivante"], near: (d) => { const c = around(car, d); return c && { path: "/voiture/" + encodeURIComponent(c.id), src: srcOf(c), title: c.model }; } });
     });
   });
 })();
