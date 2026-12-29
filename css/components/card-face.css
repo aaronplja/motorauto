@@ -105,3 +105,5 @@ html[data-tone="dark"] .tcg-rar-chip { --m: #8b9ab0; } html[data-tone="dark"] .t
 :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph { height: 90%; } :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph::after { background: linear-gradient(rgba(10, 18, 20, .3), transparent 20%); }
 :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-v { transform: translateY(9%); stroke-width: 15; }
 .mi-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .4rem; color: var(--color-ink); font: 600 .76rem/1.25 var(--font-sans, Inter, system-ui, sans-serif); text-align: center; }
+/* circuit : tracé en entier, sur blanc */
+html .cc-ph.plan, html .cc-ph.plan > img { background: #fff; } .cc-ph.plan > img { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: calc(46 * var(--u)) calc(26 * var(--u)) calc(40 * var(--u)); object-fit: contain; -webkit-mask: none; mask: none; } .cc-ph.plan::after { background: linear-gradient(rgba(10, 18, 20, .78), rgba(10, 18, 20, .5) 9%, transparent 19%); }

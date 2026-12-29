@@ -4055,5 +4055,7 @@
   "Les premiers circuits arrivent bientôt.": "The first circuits are coming soon.",
   "Tracé": "Layout",
   "Ma carte": "My card",
-  "Défier": "Challenge"
+  "Défier": "Challenge",
+  "Page en pause": "Page paused",
+  "Cette page est fermée pour le moment. Elle reviendra bientôt.": "This page is closed for now. It will be back soon."
 }]);

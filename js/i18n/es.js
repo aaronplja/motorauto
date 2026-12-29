@@ -4055,5 +4055,7 @@
   "Les premiers circuits arrivent bientôt.": "Los primeros circuitos llegan pronto.",
   "Tracé": "Trazado",
   "Ma carte": "Mi tarjeta",
-  "Défier": "Retar"
+  "Défier": "Retar",
+  "Page en pause": "Página en pausa",
+  "Cette page est fermée pour le moment. Elle reviendra bientôt.": "Esta página está cerrada por ahora. Volverá pronto."
 }]);

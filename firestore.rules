@@ -1604,6 +1604,14 @@ service cloud.firestore {
         && request.resource.data.get('hiver', true) is bool
         && request.resource.data.get('ete', true) is bool;
     }
+    // pages désactivées par l'administration : { off: ["circuits", …], updatedAt }
+    match /site_settings/pages {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['off', 'updatedAt'])
+        && request.resource.data.off is list && request.resource.data.off.size() <= 40
+        && request.resource.data.updatedAt == request.time;
+    }
     // voitures mises en avant par semaine : { weeks: { "2026-W45": "id-de-la-voiture" } }
     match /site_settings/featured {
       allow read: if true;

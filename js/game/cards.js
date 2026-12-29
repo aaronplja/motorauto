@@ -108,6 +108,7 @@
     const mosaic = owned && sp && Array.isArray(car.images) && car.images.length > 1 ? car.images.map((u) => C.safeUrl(u)).filter(Boolean).slice(0, 4) : null;
     const photo = !owned ? `<span class="cc-ph">${src && !circ ? im(src) : ""}${q}</span>`
       : mosaic && mosaic.length > 1 ? `<span class="cc-ph mo m${mosaic.length}">${mosaic.map((u) => im(u)).join("")}</span>`
+      : src && circ && window.MA.circBook.plan(src) ? `<span class="cc-ph plan">${im(src)}</span>`
       : src ? `<span class="cc-ph"><s aria-hidden="true">${im(src)}</s>${im(src)}<s aria-hidden="true">${im(src)}</s></span>`
       : `<span class="cc-ph tr">${circ ? traceSvg(car) : q}</span>`;
     let model = String(car.model || "").replace(/\s*\(.*$/, "");

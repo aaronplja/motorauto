@@ -1446,7 +1446,7 @@
       $("pub-profile-private-warning").style.display = "none";
       $("pub-profile-public-content").style.display = "block";
       $("pub-profile-carcard").hidden = true;
-      $("pub-profile-cars").hidden = true; $("pub-posts").innerHTML = "";
+      $("pub-profile-cars").hidden = true;
       $("pub-admin-btn").hidden = true;
     }
     const paintHead = (d) => {
@@ -1475,7 +1475,6 @@
       renderSocial("pub", userId);
       renderCarShowcase(data);
       if (window.MAPilot) window.MAPilot.render(userId, data);
-      if (window.MAPosts && window.MAPosts.mini) window.MAPosts.mini(userId, $("pub-posts"));
       fetchAllLaps().then(() => {
         if (pubUid === userId) {
         }

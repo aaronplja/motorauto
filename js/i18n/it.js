@@ -4055,5 +4055,7 @@
   "Les premiers circuits arrivent bientôt.": "I primi circuiti arrivano presto.",
   "Tracé": "Tracciato",
   "Ma carte": "La mia carta",
-  "Défier": "Sfida"
+  "Défier": "Sfida",
+  "Page en pause": "Pagina in pausa",
+  "Cette page est fermée pour le moment. Elle reviendra bientôt.": "Questa pagina è chiusa per ora. Tornerà presto."
 }]);

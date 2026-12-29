@@ -23,6 +23,8 @@
   }
   const put = (id, url) => { const m = Object.assign({}, shots); if (url) m[id] = url; else delete m[id]; use(m); };
   const photo = (c) => (C && C.safeUrl(shots["ci-" + c.id] || "")) || "";
+  /** un tracé (png, svg…) se montre en entier sur fond blanc ; une vraie photo (jpg) remplit le cadre */
+  const plan = (u) => !!u && !/\.jpe?g(?:$|[?#&])/i.test(u) && !/firebasestorage/.test(u);
   const list = () => every().filter(photo);
   function every() {
     if (all) return all; const D = window.MA.circData, G = window.MAGameCore, M = window.MACircuits; if (!D || !G) return [];
@@ -42,7 +44,7 @@
   }
   function draw() {
     const box = $("cb-list"); if (!box) return; const l = rows(), esc = C.esc; found = l.length;
-    box.innerHTML = l.length ? `<div class="en-g ck-g">${l.map((c) => `<a class="en-c" href="#/circuit/${encodeURIComponent(c.key)}"><span class="en-p"><img src="${esc(photo(c))}" alt="" loading="lazy" decoding="async" data-fallback="car"><em data-no-i18n>${esc(String(c.d.l).replace(".", ","))} km</em></span><span class="en-t"><b data-no-i18n>${esc(c.name)}</b><small>${esc([T(c.country), year(c) || ""].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div>` : `<div class="empty-note">${T(list().length ? "Aucun circuit ne correspond." : "Les premiers circuits arrivent bientôt.")}</div>`;
+    box.innerHTML = l.length ? `<div class="en-g ck-g">${l.map((c) => `<a class="en-c" href="#/circuit/${encodeURIComponent(c.key)}"><span class="en-p${plan(photo(c)) ? " plan" : ""}"><img src="${esc(photo(c))}" alt="" loading="lazy" decoding="async" data-fallback="car"><em data-no-i18n>${esc(String(c.d.l).replace(".", ","))} km</em></span><span class="en-t"><b data-no-i18n>${esc(c.name)}</b><small>${esc([T(c.country), year(c) || ""].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div>` : `<div class="empty-note">${T(list().length ? "Aucun circuit ne correspond." : "Les premiers circuits arrivent bientôt.")}</div>`;
     if (fx) fx.paint();
   }
   function page() {
@@ -52,7 +54,7 @@
       groups: [{ key: "kind", label: "Type", opts: [["all", "Tous"], ["f1", "Formule 1"], ["end", "Endurance"], ["old", "Avant 1950"]] }, { key: "country", label: "Pays", opts: [["all", "Tous"]].concat(Object.keys(cn).sort((a, b) => cn[b] - cn[a] || a.localeCompare(b, "fr")).map((c) => [c, c])) }], sort: { key: "sort", opts: [["az", "Nom (A-Z)"], ["len", "Les plus longs"], ["old", "Les plus anciens"]] } });
     draw(); root.querySelector("[data-cb-rnd]").onclick = () => { if (l.length) location.hash = "#/circuit/" + encodeURIComponent(l[Math.floor(Math.random() * l.length)].key); };
   }
-  window.MA.circBook = { load, list, get, trace, art, photos, put, photo, all: every };
+  window.MA.circBook = { load, list, get, trace, art, photos, put, photo, plan, all: every };
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     ctx.Router.register("circuits", { enter: () => { const go = () => { if (ctx.Router.is("circuits")) page(); }; load().then(go, go); } });

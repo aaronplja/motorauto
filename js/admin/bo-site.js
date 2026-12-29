@@ -14,9 +14,9 @@
     "report-delete": "Contenu signalé supprimé", "report-dismiss": "Signalement classé", "fix-done": "Erreur de fiche corrigée", "fix-reject": "Erreur de fiche rejetée", "quiz-approve": "Question publiée", "quiz-reject": "Question refusée", "admin-grant": "Grade accordé", "admin-revoke": "Grade retiré",
     "contact-delete": "Message supprimé", "contact-reply": "Réponse envoyée", mute: "Mise en sourdine", unmute: "Sourdine levée", "comment-delete": "Commentaire supprimé", "event-delete": "Sortie supprimée", "chat-delete": "Message du salon supprimé", "listing-delete": "Annonce retirée", "club-delete": "Club supprimé",
     "circuit-edit": "Circuit modifié", "circuit-photo": "Photo de circuit", "contest-approve": "Photo de concours remise", "contest-reject": "Photo de concours retirée", contest: "Concours", "special-card": "Carte spéciale", "special-grant": "Carte spéciale donnée", "special-delete": "Carte spéciale supprimée",
-    "featured-car": "Voiture à l'affiche", rarity: "Échelon de carte", "game-tool": "Jeu", "game-settings": "Réglage du jeu", broadcast: "Annonce envoyée", maintenance: "Mode travaux", seasons: "Ambiance de saison", "error-done": "Erreur résolue"
+    "featured-car": "Voiture à l'affiche", rarity: "Échelon de carte", "game-tool": "Jeu", "game-settings": "Réglage du jeu", broadcast: "Annonce envoyée", maintenance: "Mode travaux", page: "Page du site", seasons: "Ambiance de saison", "error-done": "Erreur résolue"
   };
-  const TYPES = [["all", "Tout"], ["mod", "Modération", /report|mute|user|comment|event|chat|listing|club|lap|contact|suggestion|fix|quiz/], ["car", "Voitures", /^car|brand|featured/], ["game", "Jeu", /game|special|rarity|contest|circuit/], ["site", "Site", /broadcast|maintenance|seasons|admin|error/]], jr = { type: "all", by: "all", n: 40 };
+  const TYPES = [["all", "Tout"], ["mod", "Modération", /report|mute|user|comment|event|chat|listing|club|lap|contact|suggestion|fix|quiz/], ["car", "Voitures", /^car|brand|featured/], ["game", "Jeu", /game|special|rarity|contest|circuit/], ["site", "Site", /broadcast|^page$|maintenance|seasons|admin|error/]], jr = { type: "all", by: "all", n: 40 };
   B.source("log", () => B.docs(db().collection("admin_log").orderBy("createdAt", "desc").limit(100)));
   const logRow = (x) => `<li><time>${B.when(x.createdAt)}</time><div><b>${esc(LABEL[x.action] || x.action)}</b>${x.targetName ? ` <span>${esc(x.targetName)}</span>` : ""}<small>${esc([x.byName || "Admin", x.detail].filter(Boolean).join(" · "))}</small></div></li>`;
   function journal(host) {
@@ -67,6 +67,11 @@
     });
   }
 
+  // ------------------------------------------------------------------ pages (js/pages-off.js)
+  function pages(host) {
+    const P = window.MA.pages, n = P.list.filter((x) => P.off(x[0])).length;
+    host.innerHTML = `<p class="bo-info">${n ? B.pl(n, "page désactivée", "pages désactivées") + "." : "Toutes les pages sont ouvertes."}</p><div class="bo-list">${P.list.map((x) => `<div class="bo-row static"><span><b>${esc(x[1])}${P.off(x[0]) ? ` <em class="bo-tag m">Désactivée</em>` : ""}</b><small>${esc(x[2])}</small></span>${B.sw(!P.off(x[0]), `data-pgo="${x[0]}"`, "Page " + x[1])}</div>`).join("")}</div>`;
+  }
   // ------------------------------------------------------------------ mode travaux
   function works(host) {
     const M = window.MAMaint, s = M.state();
@@ -101,6 +106,7 @@
     if ((b = t.closest("[data-dest]"))) { const v = b.dataset.dest; if (v === "car") { B.pickCar("Quelle voiture ?", (c) => { an.free = false; an.link = "#/voiture/" + encodeURIComponent(c.id); an.name = B.carName(c); draw(); }); return; } an.free = v === "free"; an.name = ""; if (v !== "free") an.link = v; draw(); if (v === "free") { const i = document.querySelector("#bo-an [name=l]"); i.value = an.link; i.focus(); } return; }
     if ((b = t.closest("[data-rp]"))) { const v = b.dataset.rp; if (v === "seed") { if (await B.run(b, async () => { for (const x of EX) await addReply(x[0], x[1]); }, "Exemples ajoutés.")) { await B.load("canned", true).catch(() => {}); B.again(); } } else replyForm(v === "new" ? null : B.get("canned").find((x) => x.id === v)); return; }
     if ((b = t.closest("[data-sais]"))) { const k = b.dataset.sais, f = B.get("seasons"), on = f[k] === false; if (await B.run(b, () => db().collection("site_settings").doc("seasons").set({ [k]: on }, { merge: true }), on ? "Ambiance activée." : "Ambiance désactivée.")) { f[k] = on; B.log("seasons", { detail: window.MATheme.SEASONS[k].label + (on ? " activée" : " désactivée") }); B.again(); } return; }
+    if ((b = t.closest("[data-pgo]"))) { const P = window.MA.pages, k = b.dataset.pgo, x = P.list.find((y) => y[0] === k), on = P.off(k), l = P.list.map((y) => y[0]).filter((id) => (id === k ? !on : P.off(id))); if (await B.run(b, () => P.set(l), on ? "Page activée." : "Page désactivée.")) { B.log("page", { targetName: x[1], detail: on ? "activée" : "désactivée" }); B.again(); } return; }
     if ((b = t.closest("[data-maint]"))) { const on = !window.MAMaint.state().on; if (on && !await B.ask("Fermer le site à tous les visiteurs ?\nToi, tu continues de le voir.", "Fermer le site")) return; if (await B.run(b, () => window.MAMaint.save({ on }), on ? "Site fermé aux visiteurs." : "Site rouvert.")) { B.log("maintenance", { detail: on ? "site fermé" : "site rouvert" }); B.again(); } return; }
     if ((b = t.closest("[data-et]"))) { doneTab = b.dataset.et === "1"; B.again(); return; } if ((b = t.closest("[data-ea]"))) { const r = b.closest("[data-err]"); errAct(b.dataset.ea, r && r.dataset.err, b, host); }
   });
@@ -117,6 +123,8 @@
   B.view("reponses", { group: "Publier", order: 2, icon: "reply", title: "Réponses prêtes", desc: "Messages réutilisables", lead: "Elles apparaissent quand tu réponds à un message, ici et dans la messagerie.", words: "canned reponse rapide messagerie", render: replies });
   B.view("pro", { group: "Au quotidien", order: 0, icon: "pro", title: "MOTORAUTO PRO", desc: "Fiches, accès offerts, catégories", words: "pro fiches abonnes acces categories prix", badge: () => Number(document.body.dataset.proTodo) || 0 });
   B.view("saisons", { group: "Site", order: 1, icon: "star", title: "Saisons", desc: "Ambiances de Noël, d'été…", lead: "Une saison s'active seule à ses dates. Coupe celles que tu ne veux pas.", words: "noel halloween ete hiver ambiance neige", render: seasons });
+  B.act("Activer ou désactiver une page", "pages bouton fermer masquer circuits", "layers", () => { location.hash = "#/admin/pages"; });
+  B.view("pages", { group: "Site", order: 0, icon: "layers", title: "Pages", desc: "Activer ou désactiver une page", lead: "Une page désactivée ne s'ouvre plus, pour personne, et ses boutons disparaissent du site.", words: "desactiver masquer fermer bouton circuits page", sub: () => { const P = window.MA.pages, n = P.list.filter((x) => P.off(x[0])).length; return n ? B.pl(n, "page désactivée", "pages désactivées") : ""; }, render: pages });
   B.view("travaux", { group: "Site", order: 2, icon: "cone", title: "Mode travaux", desc: "Fermer le site aux visiteurs", words: "maintenance fermer site", sub: () => (window.MAMaint && window.MAMaint.state().on ? "Activé : site fermé aux visiteurs" : ""), badge: () => (window.MAMaint && window.MAMaint.state().on ? 1 : 0), render: works });
   B.view("erreurs", { group: "Site", order: 4, icon: "bug", title: "Erreurs du site", desc: "Ce qui plante chez les pilotes", words: "bug plantage erreur javascript", sub: () => { const n = openErr().length; return n ? B.pl(n, "erreur") + " à corriger" : ""; }, badge: () => openErr().length, render: errors });
   B.view("journal", { group: "Site", order: 5, icon: "log", title: "Journal", desc: "Qui a fait quoi", lead: "Les 100 dernières actions de l'équipe.", words: "historique actions log", render: journal });

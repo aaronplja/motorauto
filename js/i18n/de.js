@@ -4055,5 +4055,7 @@
   "Les premiers circuits arrivent bientôt.": "Die ersten Strecken kommen bald.",
   "Tracé": "Streckenverlauf",
   "Ma carte": "Meine Karte",
-  "Défier": "Herausfordern"
+  "Défier": "Herausfordern",
+  "Page en pause": "Seite pausiert",
+  "Cette page est fermée pour le moment. Elle reviendra bientôt.": "Diese Seite ist vorerst geschlossen. Sie kommt bald zurück."
 }]);

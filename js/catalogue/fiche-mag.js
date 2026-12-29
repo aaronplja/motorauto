@@ -70,7 +70,7 @@
   function pill() {
     const k = K, r = root() || document, box = r.querySelector("[data-fv-nx]"), a = k.near(-1), b = k.near(1); if (!box || !a || !b) return;
     const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T(k.words[0])}" title="${C.esc(a.title)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T(k.words[1])}" title="${C.esc(b.title)}">${b.art ? `<i class="fv-nart" aria-hidden="true">${b.art}</i>` : `<img src="${C.esc(b.src || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car">`}<span>${T(k.words[2] || "Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
+    box.innerHTML = `<button type="button" class="fv-pv" data-fv-to="-1" aria-label="${T(k.words[0])}" title="${C.esc(a.title)}">${ico("M15 5l-7 7 7 7")}</button><button type="button" class="fv-nb" data-fv-to="1" aria-label="${T(k.words[1])}" title="${C.esc(b.title)}">${b.art ? `<i class="fv-nart" aria-hidden="true">${b.art}</i>` : `<img ${b.plan ? 'class="plan" ' : ""}src="${C.esc(b.src || window.MA.FALLBACK_CAR)}" alt="" decoding="async" data-fallback="car">`}<span>${T(k.words[2] || "Suivante")}</span>${ico("M9 5l7 7-7 7")}</button>`;
     setTimeout(() => { if (K === k) [a, b].forEach((x) => { if (x.src) { load(x.src); colorOf(x.src); } }); }, 700);   // prêtes avant le geste
   }
   function to(dir, dx) {
@@ -116,7 +116,7 @@
   /** haut de page commun. o : { src, alt, art (dessin à la place de la photo), slides (balisage de plusieurs photos), lead (balisage), title, nums: [[valeur, unité, libellé]], text, chips: [texte], acts: [[icône, libellé, attribut]], share: attribut } */
   function hero(o) {
     const e = C.esc;
-    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo${o.slides ? " multi" : ""}">${o.slides ? o.slides : o.art ? `<div class="fv-art">${o.art}</div>` : `<div class="car-slides single"><img src="${e(o.src || window.MA.FALLBACK_CAR)}" alt="${e(o.alt || "")}" draggable="false" data-fallback="car"></div>`}</div></div>
+    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo${o.slides ? " multi" : ""}${o.plan ? " plan" : ""}">${o.slides ? o.slides : o.art ? `<div class="fv-art">${o.art}</div>` : `<div class="car-slides single"><img src="${e(o.src || window.MA.FALLBACK_CAR)}" alt="${e(o.alt || "")}" draggable="false" data-fallback="car"></div>`}</div></div>
       <button type="button" class="fv-sh" ${o.share} aria-label="${T("Partager")}" title="${T("Partager")}">${icon("share")}</button>
       <header class="fv-head"><p class="fv-brand">${o.lead}</p><h1 class="fv-title${String(o.title).length > 26 ? " long" : ""}" data-no-i18n>${e(o.title)}</h1>
         ${o.nums.length ? `<div class="fv-nums n${o.nums.length}" aria-label="${T("Chiffres clés")}">${o.nums.map((x) => `<div class="fv-num"><b data-no-i18n>${e(x[0])}${x[1] ? `<i>${e(x[1])}</i>` : ""}</b><small>${T(x[2])}</small></div>`).join("")}</div>` : ""}

@@ -131,10 +131,10 @@
   async function renderCircuit(key) {
     const body = document.getElementById("circuit-body"), esc = C.esc, Z = window.MAFicheMag, B = window.MA.circBook;
     if (body.dataset.k !== key) body.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:320px"></i><i class="skel" style="height:64px"></i></div>`; body.dataset.k = key;
-    await B.load().catch(() => {}); const hit = B.get(key), k = hit ? hit.key : key, shot = hit ? B.photo(hit) : "", book = hit && (shot || C.isAdmin) ? hit : null;   // sans photo : seulement pour l'administrateur
+    await B.load().catch(() => {}); const hit = B.get(key), k = hit ? hit.key : key, shot = hit ? B.photo(hit) : "", cat = !window.MA.pages.off("circuits"), book = hit && cat && (shot || C.isAdmin) ? hit : null;   // circuits du catalogue désactivés : seulement les chronos ; sans photo : seulement pour l'administrateur
     let t = null, down = false; try { t = groupTracks(await laps()).find((x) => x.key === k) || null; } catch (e) { down = true; }
     if (!C.Router.is("circuit") || body.dataset.k !== key) return;
-    if (!t && !book) { body.innerHTML = `<div class="empty-note${down ? " error" : ""}">${T(down ? "Circuit indisponible." : "Ce circuit n'a pas encore de fiche ni de chrono.")} <a href="#/catalogue/circuits">${T("Tous les circuits")}</a></div>`; return; }
+    if (!t && !book) { body.innerHTML = `<div class="empty-note${down ? " error" : ""}">${T(down ? "Circuit indisponible." : "Ce circuit n'a pas encore de fiche ni de chrono.")} <a href="#/classement/circuits">${T("Tous les circuits")}</a></div>`; return; }
     if (!t) t = { key: k, name: book.name, laps: [], pilots: 0, best: null };
     const d = book ? book.d : {}, name = book ? book.name : t.name, g = d.g, r = d.r, country = book ? book.country : countryOf(k), opened = (/\d{4}/.exec(d.o || "") || [""])[0];
     document.title = name + " | MOTORAUTO";
@@ -151,17 +151,17 @@
       : `<div class="empty-note"><b>${T("Aucun chrono pour l'instant")}</b><span>${T("Enregistre le premier depuis la fiche d'une voiture.")}</span></div>`;
     const art = (id) => B.trace(id) || B.art();
     body.innerHTML = `<div class="fv fv-m fv-ck">
-      ${Z.hero({ src: shot, art: shot ? "" : book ? art(book.id) : trace(k), alt: name, lead: `<span>${esc(T(country) || T("Circuit"))}</span>`, title: name, nums, text: book && !shot ? "Sans photo : ce circuit et sa carte sont invisibles pour les pilotes. Ajoute une photo dans Administration, Voitures, Circuits." : "", chips: [], acts: [["tune", "Chronos des pilotes", 'data-fv-go="chronos"']].concat(races.length || d.e ? [["star", "Palmarès", 'data-fv-go="palmares"']] : []), share: "data-circ-share" })}
+      ${Z.hero({ src: shot, plan: B.plan(shot), art: shot ? "" : book ? art(book.id) : trace(k), alt: name, lead: `<span>${esc(T(country) || T("Circuit"))}</span>`, title: name, nums, text: book && !shot ? "Sans photo : ce circuit et sa carte sont invisibles pour les pilotes. Ajoute une photo dans Administration, Voitures, Circuits." : "", chips: [], acts: [["tune", "Chronos des pilotes", 'data-fv-go="chronos"']].concat(races.length || d.e ? [["star", "Palmarès", 'data-fv-go="palmares"']] : []), share: "data-circ-share" })}
       ${Z.facts([["Ouverture", d.o || ""], ["Pays", T(country)], ["Record du tour", r ? r[0] : ""], ["Grands Prix de F1", g ? String(g[0]) : ""], ["Chronos des pilotes", t.laps.length ? String(t.laps.length) : ""]].filter((x) => x[1]))}
       ${Z.body([
         ["histoire", "Histoire", d.h ? `<div class="history-prose">${d.h.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""],
         ["palmares", "Palmarès", recs(races.concat(d.e || []))],
-        ["trace", "Tracé", book && B.trace(book.id) ? `<div class="fv-trace">${B.trace(book.id)}</div>` : ""],
+        ["trace", "Tracé", book && !B.plan(shot) && B.trace(book.id) ? `<div class="fv-trace">${B.trace(book.id)}</div>` : ""],
         ["records", "Records", r || d.f ? `<div class="fv-notes">${r ? `<div><b>${esc(r[0])}</b><p>${T("Record du tour en course")} : ${esc(r[1])}, ${esc(r[2])}, ${esc(r[3])}.</p></div>` : ""}${(d.f || []).map((x) => `<div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join("")}</div>` : ""],
         ["chronos", "Chronos des pilotes", lap + '<div id="circ-info"></div>']
       ])}</div>`;
-    const l = book ? B.list() : [], at = l.findIndex((x) => x.id === (book || {}).id), near = (n) => { if (at < 0) return null; const x = l[(at + n + l.length) % l.length]; return { path: "/circuit/" + encodeURIComponent(x.key), src: B.photo(x), title: x.name }; };
-    Z.show({ key: k, page: "page-circuit", src: shot, hue: shot ? null : hueOf(book ? book.id : k), words: ["Circuit précédent", "Circuit suivant", "Suivant"], near });
+    const l = book ? B.list() : [], at = l.findIndex((x) => x.id === (book || {}).id), near = (n) => { if (at < 0) return null; const x = l[(at + n + l.length) % l.length]; return { path: "/circuit/" + encodeURIComponent(x.key), src: B.photo(x), plan: B.plan(B.photo(x)), title: x.name }; };
+    Z.show({ key: k, page: "page-circuit", src: shot, hue: shot && !B.plan(shot) ? null : hueOf(book ? book.id : k), words: ["Circuit précédent", "Circuit suivant", "Suivant"], near });
     body.querySelector("[data-circ-share]").onclick = () => Z.share(name, "/circuit/" + encodeURIComponent(k));
     renderInfo(k, t);
     if (!plist.length) return;
