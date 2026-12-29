@@ -4042,5 +4042,14 @@
   "Puissance par tonne": "Power per tonne",
   "Tous les moteurs : vitesse maxi (km/h)": "All engines: top speed (km/h)",
   "Voiture à changer": "Car to change",
-  "score": "score"
+  "score": "score",
+  "Personnaliser la conversation": "Customize the conversation",
+  "Couleur des bulles": "Bubble color",
+  "Tes bulles": "Your bubbles",
+  "Bulles reçues": "Received bubbles",
+  "Bulles à colorer": "Bubbles to color",
+  "Couleur du thème": "Theme color",
+  "Autre couleur": "Other color",
+  "On roule dimanche ?": "Drive on Sunday?",
+  "Je suis partant !": "I'm in!"
 }]);

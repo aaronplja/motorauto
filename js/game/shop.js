@@ -26,7 +26,7 @@
 
   // ------------------------------------------------------------------ morceaux de la page
   const head = (t, side) => `<header class="bq-h"><h2>${T(t)}</h2>${side || ""}</header>`, clock = () => `<span class="bq-clock">${T("Nouveau dans")} <b data-nextday>${D.left}</b></span>`;
-  const tile = (attrs, key, t, sub, on, badge, img) => `<button type="button" class="hub-tile hub-art-tile hub-art-s bq-tile${on ? "" : " done"}" ${attrs} ${D.busy ? "disabled" : ""}>${img || art(key)}${badge ? `<span class="bq-tag">${badge}</span>` : ""}<span class="hub-txt"><b>${t}</b><small>${sub}</small></span></button>`;
+  const tile = (attrs, key, t, sub, on, badge, img) => `<button type="button" class="hub-tile hub-art-tile hub-art-s bq-tile${on ? "" : " done"}" ${attrs} ${D.busy ? "disabled" : ""}>${img || art(key)}${badge ? `<span class="bq-tag red">${badge}</span>` : ""}<span class="hub-txt"><b>${t}</b><small>${sub}</small></span></button>`;
   function free() {
     const gift = window.MADayCard ? window.MADayCard.state(D.doc) : null, got = gift && gift.id ? D.cardObj(gift.id) : null, b = Number(D.doc.bonus) || 0, ok = T("Gratuit"), dis = "disabled";
     return `<section class="bq-s">${head("Gratuit aujourd'hui", clock())}<div class="hub-grid bq-free">

@@ -4042,5 +4042,14 @@
   "Puissance par tonne": "Leistung pro Tonne",
   "Tous les moteurs : vitesse maxi (km/h)": "Alle Motoren: Höchstgeschwindigkeit (km/h)",
   "Voiture à changer": "Zu wechselndes Auto",
-  "score": "Punkte"
+  "score": "Punkte",
+  "Personnaliser la conversation": "Unterhaltung anpassen",
+  "Couleur des bulles": "Farbe der Sprechblasen",
+  "Tes bulles": "Deine Sprechblasen",
+  "Bulles reçues": "Empfangene Sprechblasen",
+  "Bulles à colorer": "Zu färbende Sprechblasen",
+  "Couleur du thème": "Designfarbe",
+  "Autre couleur": "Andere Farbe",
+  "On roule dimanche ?": "Ausfahrt am Sonntag?",
+  "Je suis partant !": "Bin dabei!"
 }]);

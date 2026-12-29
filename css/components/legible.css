@@ -39,3 +39,6 @@ html :is(.tcg-stage, .modal-dialog, .dialog-body, .fx-win, .dc-win, .x-win, .ac-
 html .tcg-overlay[data-kind="pack"] { touch-action: pan-y; }
 @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
 html:is([data-theme="studio-creme"], [data-theme="neutre-clair"], [data-theme="neon-blanc"]) :is(.badge-tile, .ph-badge, .sx-b, .ac-card, .su-m, .su-t).silver { --tier: #66727f; }
+
+/* ce qui attend le pilote (« Gratuit », nombre, point) : toujours en rouge, quel que soit le thème */
+:root { --alert: #d32f2f; } html[data-theme] :is(.bq-tag.red, .notif-badge, .hub-badge, .unread-dot-indicator, .nav-dot, .touch-dot, .tk-pip) { background: var(--alert); color: #fff; } html[data-theme] :is(.play-sub-tab.has-dot, .page-tab.has-dot, .tk-tabs .dot, .notif-item.unread .notif-line)::after { background: var(--alert); }

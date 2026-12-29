@@ -4042,5 +4042,14 @@
   "Puissance par tonne": "Potenza per tonnellata",
   "Tous les moteurs : vitesse maxi (km/h)": "Tutti i motori: velocità massima (km/h)",
   "Voiture à changer": "Auto da cambiare",
-  "score": "punteggio"
+  "score": "punteggio",
+  "Personnaliser la conversation": "Personalizza la conversazione",
+  "Couleur des bulles": "Colore dei fumetti",
+  "Tes bulles": "I tuoi fumetti",
+  "Bulles reçues": "Fumetti ricevuti",
+  "Bulles à colorer": "Fumetti da colorare",
+  "Couleur du thème": "Colore del tema",
+  "Autre couleur": "Altro colore",
+  "On roule dimanche ?": "Giro domenica?",
+  "Je suis partant !": "Ci sto!"
 }]);

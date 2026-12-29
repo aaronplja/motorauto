@@ -58,11 +58,14 @@
 
 ## Chat
 - Choisis le fond de tes conversations : sept motifs ou ta propre photo, avec le bouton palette.
+- Choisis aussi la couleur des bulles : les tiennes et celles que tu reçois.
+- Les messages passent sous la barre du haut, floutés.
 - La fenêtre d'envoi est la même pour les cartes, les fiches, les posts et les packs, avec tes conversations en premier et jusqu'à 10 destinataires.
 - Quand le clavier s'ouvre, la fenêtre se place au-dessus.
 
 ## Site
 - Échanges : les pilotes apparaissent dès l'arrivée sur la page, avec un seul bouton pour les filtres et le tri.
+- « Gratuit » et les points de notification sont toujours en rouge, sur tous les thèmes.
 - Nouveautés : l'essentiel en haut, puis une tuile par thème.
 - Les adresses courtes comme motorauto.fr/profil, /notifications ou /comparateur mènent à la bonne page.
 

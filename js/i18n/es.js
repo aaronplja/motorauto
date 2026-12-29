@@ -4042,5 +4042,14 @@
   "Puissance par tonne": "Potencia por tonelada",
   "Tous les moteurs : vitesse maxi (km/h)": "Todos los motores: velocidad máxima (km/h)",
   "Voiture à changer": "Coche a cambiar",
-  "score": "marcador"
+  "score": "marcador",
+  "Personnaliser la conversation": "Personalizar la conversación",
+  "Couleur des bulles": "Color de las burbujas",
+  "Tes bulles": "Tus burbujas",
+  "Bulles reçues": "Burbujas recibidas",
+  "Bulles à colorer": "Burbujas a colorear",
+  "Couleur du thème": "Color del tema",
+  "Autre couleur": "Otro color",
+  "On roule dimanche ?": "¿Salimos el domingo?",
+  "Je suis partant !": "¡Me apunto!"
 }]);
