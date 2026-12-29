@@ -11,7 +11,6 @@
 ## Fiche voiture
 - Glisse sur la photo ou sur le titre pour passer à la voiture suivante, dans l'ordre de ta liste.
 - Histoire, palmarès, moteurs, rivales : tout se lit à la suite. Les pastilles mènent directement à une partie.
-- Touche une voiture dans une liste : sa photo grandit et devient celle de la fiche.
 
 ## Accueil
 - Le fil s'actualise quand tu veux : tire la page vers le bas, ou touche la flèche à côté de « Le fil ».
