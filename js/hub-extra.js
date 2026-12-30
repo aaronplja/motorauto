@@ -11,7 +11,6 @@
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), $ = (id) => document.getElementById(id), nf = (n) => Number(n || 0).toLocaleString("fr-FR");
   const esc = (s) => C.esc(String(s == null ? "" : s)), art = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const head = (t, side) => `<header class="bq-h"><h2>${T(t)}</h2>${side || ""}</header>`;
-  const nameOf = (c) => { const b = String(c.brand || ""), m = String(c.model || "").replace(/\s*\(.*$/, ""); return m.toLowerCase().startsWith(b.toLowerCase() + " ") ? m : (b + " " + m).trim(); };
   /** pas de re-dessin identique : les tuiles ne rejouent pas leur entrée */
   const put = (el, html) => { if (el && el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
 
@@ -22,7 +21,7 @@
     const el = $("hx-cars"); if (!el || !WIDE.matches) return;
     let l = recent().map((id) => C.carsById.get(id)).filter(Boolean), t = "Dernières voitures vues"; const D = window.MACarOfDay;
     if (!l.length && D) { t = "Voitures du jour"; l = [D.today()].concat(D.past(3)).filter(Boolean); }
-    put(el, l.length ? `<section class="bq-s">${head(t)}<div class="en-g">${l.slice(0, 4).map((c) => `<a class="en-c" href="#/voiture/${encodeURIComponent(c.id)}"><span class="en-p"><img src="${esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${c.stats && c.stats.power ? `<em>${nf(c.stats.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(nameOf(c))}</b><small>${esc(c.years || c.category || "")}</small></span></a>`).join("")}</div></section>` : "");
+    put(el, l.length ? `<section class="bq-s">${head(t)}<div class="bm-g">${l.slice(0, 4).map((c) => C.carCard(c)).join("")}</div></section>` : "");
   }
 
   // ------------------------------------------------------------------ Jeux

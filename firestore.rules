@@ -196,10 +196,15 @@ service cloud.firestore {
     match /profile_extra/{uid} {
       allow read: if true;
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['dreamCar', 'firstCar', 'city', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['dreamCar', 'firstCar', 'city', 'c1', 'c2', 'cd', 'cb', 'updatedAt'])
         && request.resource.data.get('dreamCar', '') is string && request.resource.data.get('dreamCar', '').size() <= 60
         && request.resource.data.get('firstCar', '') is string && request.resource.data.get('firstCar', '').size() <= 60
         && request.resource.data.get('city', '') is string && request.resource.data.get('city', '').size() <= 60
+        // couleurs de la page du pilote : deux couleurs, l'angle du dégradé, dégradé à la place de la bannière
+        && request.resource.data.get('c1', '').matches('^(#[0-9a-fA-F]{6})?$')
+        && request.resource.data.get('c2', '').matches('^(#[0-9a-fA-F]{6})?$')
+        && request.resource.data.get('cd', 0) is int && request.resource.data.get('cd', 0) >= 0 && request.resource.data.get('cd', 0) <= 360
+        && request.resource.data.get('cb', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if isOwner(uid);
     }

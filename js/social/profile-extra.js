@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — profil enrichi : voiture de rêve, première voiture, ville.
- *   profile_extra/{uid} { dreamCar, firstCar, city, updatedAt }  — lisible par tous, modifiable par son propriétaire.
+ *   profile_extra/{uid} { dreamCar, firstCar, city, c1, c2, cd, cb (couleurs de la page : js/social/page-color.js), updatedAt }  — lisible par tous, modifiable par son propriétaire.
  * - Édition : « Mes passions » dans Réglages › Profil et dans « Personnaliser le profil ».
  * - Affichage : sous la bio du profil public de chaque pilote. La « voiture de rêve » apparaît aussi sur « Ma carte pilote ».
  */
@@ -22,15 +22,24 @@
   async function paint(uid) {
     const box = document.getElementById("pub-facts"); if (!box || !uid) return;
     const wipe = () => box.querySelectorAll("[data-x]").forEach((n) => n.remove()), my = box.dataset.uid = uid, city = document.getElementById("pub-city"); wipe(); if (city) city.hidden = true;
-    const d = await get(uid); if (box.dataset.uid !== my) return; wipe(); if (city) { city.textContent = d.city || ""; city.hidden = !d.city; }
+    const d = await get(uid); colors(uid); if (box.dataset.uid !== my) return; wipe(); if (city) { city.textContent = d.city || ""; city.hidden = !d.city; }
     [["dream", "Voiture de rêve", d.dreamCar], ["first", "Première voiture", d.firstCar]].filter((r) => r[2])
       .forEach((r) => box.insertAdjacentHTML("beforeend", `<div data-x><dt>${ICO[r[0]]}<span>${T(r[1])}</span></dt><dd data-no-i18n>${esc(r[2])}</dd></div>`));
+  }
+  // ---- couleurs choisies par le pilote pour sa page, visibles par tous
+  const color = (uid) => { const d = cache.get(uid); return d && d.c1 ? { a: d.c1, b: d.c2 || "", dir: d.cd == null ? 125 : d.cd, ban: d.cb === true } : null; };
+  function colors(uid) { const p = document.getElementById("public-profile-modal"), k = color(uid); if (!p || !p.classList.contains("page-on") || p.dataset.puid !== uid) return; p.classList.toggle("pgrad", !!(k && k.ban)); if (window.MAFicheMag) window.MAFicheMag.retint(); }
+  /** o : { a, b, dir, ban } ou null pour revenir aux couleurs de la bannière */
+  async function saveColor(o) {
+    const v = { c1: o ? o.a : "", c2: o ? o.b || "" : "", cd: o ? Number(o.dir) || 0 : 125, cb: !!(o && o.ban) };
+    await C.db.collection("profile_extra").doc(C.user.uid).set(Object.assign({}, v, { updatedAt: C.FieldValue.serverTimestamp() }), { merge: true });
+    mine = Object.assign({}, mine, v); cache.set(C.user.uid, mine); colors(C.user.uid);
   }
   // ---- édition : Réglages › Profil (js/settings-me.js)
   async function save(x) {
     const v = { dreamCar: clean(x.dreamCar), firstCar: clean(x.firstCar), city: clean(x.city) };
-    await C.db.collection("profile_extra").doc(C.user.uid).set(Object.assign({}, v, { updatedAt: C.FieldValue.serverTimestamp() }));
-    mine = v; cache.set(C.user.uid, v);
+    await C.db.collection("profile_extra").doc(C.user.uid).set(Object.assign({}, v, { updatedAt: C.FieldValue.serverTimestamp() }), { merge: true });
+    mine = Object.assign({}, mine, v); cache.set(C.user.uid, mine);
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
@@ -39,5 +48,5 @@
     C.Router.register("pilot", { enter: (p) => { paint(p.uid); } });
     document.addEventListener("ma:profile-ready", (e) => paint(e.detail.uid));
   });
-  window.MAProfileExtra = { get, mine: () => mine, save };
+  window.MAProfileExtra = { get, color, saveColor, ready: (uid) => cache.has(uid), mine: () => mine, save };
 })();

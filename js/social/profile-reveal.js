@@ -12,7 +12,7 @@
   const me = () => { try { const u = window.MAApp && window.MAApp.ctx().user; return u ? u.uid : ""; } catch (_) { return ""; } };
   function ready(el, uid, t, pg) {
     const head = pg.dataset.puid === uid;
-    if (el.classList.contains("fv-hero")) { const h = $("pub-honors"); return t > HERO_MAX || (head && (t > HONORS_MAX || (!!h && h.dataset.uid === uid))); }
+    if (el.classList.contains("fv-hero")) { const h = $("pub-honors"); return t > HERO_MAX || (head && (!window.MAProfileExtra || window.MAProfileExtra.ready(uid)) && (t > HONORS_MAX || (!!h && h.dataset.uid === uid))); }
     if (el.id === "pilot-garage") return t > BLOCK_MAX || (head && uid !== me()) || (!el.hidden && !!el.innerHTML);
     if (el.classList.contains("fv-body")) { const c = $("pub-level-card"); return t > BLOCK_MAX || (!!c && !c.hidden); }
     return true;

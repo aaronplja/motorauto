@@ -44,9 +44,9 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=9793aea4bb","quiz":"js/lazy-quiz.min.js?v=5a17429001","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=294c88dd1c"};</script>
-  <script defer src="js/bundle1.min.js?v=3b54bfe802"></script>
+  <script defer src="js/bundle1.min.js?v=545f12ab6e"></script>
   <script defer src="js/bundle2.min.js?v=d9f412ac94"></script>
-  <script defer src="js/bundle3.min.js?v=5f7b63bcfa"></script>
+  <script defer src="js/bundle3.min.js?v=455fafefd5"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=8c61f64de6">
+  <link rel="stylesheet" href="css/bundle.min.css?v=b7e08c0f0c">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -368,7 +368,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       <section class="pfc-p" data-cp="vitrine" hidden><div id="pub-coll"></div><div id="pub-best"></div></section>
       <div id="pub-profile-public-content">
         <section class="pfc-p" data-cp="chronos" hidden><div class="telemetry-stack" id="pub-profile-telemetry"></div></section>
-        <section class="pfc-p" data-cp="ecurie" hidden><div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div></section>
+        <section class="pfc-p" data-cp="ecurie" hidden><div class="vc-grid" id="pub-profile-favorites"></div></section>
       </div>
     </div></div>
   </div>
@@ -838,12 +838,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </div>
 
-
-  <div class="compare-tray" id="compare-tray" hidden>
-    <div class="compare-chips" id="compare-chips"></div>
-    <button type="button" class="cta-btn fill-btn compact-btn" id="compare-go" data-action="open-compare">Comparer</button>
-    <button type="button" class="icon-btn compare-clear" data-action="clear-compare" aria-label="Vider la sélection" title="Vider">&times;</button>
-  </div>
 
   <div class="modal-layer" id="follow-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="follow-title">
     <div class="modal-dialog">

@@ -84,7 +84,7 @@
         ["records", "Records", (m.r ? notes(m.r) : "") + (cat ? `<h3 class="fv-h">${T("Dans le catalogue")}</h3><div class="bm-rcs">${cat}</div>` : "")],
         ["pertes", "Coups durs", m.d ? sub("Drames, faillites, échecs et abandons.") + notes(m.d) : ""],
         ["problemes", "Problèmes connus", m.k ? sub("Des points à vérifier avant un achat, pas une fatalité : tout dépend de l'entretien.") + notes(m.k) : ""],
-        ["modeles", "Modèles", `<div class="en-g" id="bm-cars">${cars(b, SHOW)}</div>${b.cars.length > SHOW ? `<button type="button" class="cta-btn btn-ghost en-more" data-bm-all>${T("Voir les")} ${b.cars.length} ${T("modèles")}</button>` : ""}`]
+        ["modeles", "Modèles", `<div class="bm-g" id="bm-cars">${cars(b, SHOW)}</div>${b.cars.length > SHOW ? `<button type="button" class="cta-btn btn-ghost en-more" data-bm-all>${T("Voir les")} ${b.cars.length} ${T("modèles")}</button>` : ""}`]
       ])}
       <p class="bm-note">${T("Une erreur, un oubli ?")} <a href="#/contact">${T("Écris-nous")}</a></p></div>`;
     root.querySelector("[data-bm-share]").onclick = () => Z.share(b.name, "/marque/" + encodeURIComponent(b.key));
@@ -94,10 +94,9 @@
     if (window.MAIcons) window.MAIcons.apply(root);
     Z.show({ key: b.key, page: "page-brand", src: C.safeUrl(b.cover && b.cover.image) || "", words: ["Marque précédente", "Marque suivante"], near });
   }
-  /** les modèles, du plus récent au plus ancien, avec les mêmes tuiles que les moteurs */
+  /** les modèles, du plus récent au plus ancien, avec les mêmes couvertures que le catalogue */
   function cars(b, n) {
-    const esc = C.esc;
-    return b.cars.slice().sort((x, y) => fyear(y) - fyear(x) || String(x.model).localeCompare(String(y.model))).slice(0, n).map((c) => `<a class="en-c" href="#/voiture/${encodeURIComponent(c.id)}"><span class="en-p">${img(c)}${c.stats && c.stats.power ? `<em>${nf(c.stats.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(label(c))}</b><small>${esc(c.years || "")}</small></span></a>`).join("");
+    return b.cars.slice().sort((x, y) => fyear(y) - fyear(x) || String(x.model).localeCompare(String(y.model))).slice(0, n).map((c) => C.carCard(c)).join("");
   }
   window.MABrandPage = { render, slug };
   (window.MAModules = window.MAModules || []).push(function (ctx) {

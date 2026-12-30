@@ -9,7 +9,7 @@
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s), $ = (id) => document.getElementById(id), esc = (s) => C.esc(String(s == null ? "" : s));
   const nf = (v) => Number(v).toLocaleString("fr-FR"), short = (c) => String(c.model || "").replace(/\s*\(.*$/, ""), pic = (c) => C.safeUrl((c.images && c.images[0]) || c.image || "") || window.MA.FALLBACK_CAR;
   const eng = (c) => (c.phases || []).flatMap((p) => p.engines || []), top = (c, k) => Math.max(0, ...eng(c).map((e) => Number(e[k]) || 0));
-  const to = (ids) => "/comparer" + (ids.length ? "/" + ids.map(encodeURIComponent).join(",") : ""), go = (ids) => { window.MAApp.setCompare(ids); C.Router.go(to(ids), { replace: true }); };
+  const to = (ids) => "/comparer" + (ids.length ? "/" + ids.map(encodeURIComponent).join(",") : ""), go = (ids) => C.Router.go(to(ids), { replace: true });
 
   /** [libellé, unité, valeur, sens (1 : le plus haut gagne, -1 : le plus bas)] */
   const MAIN = [["Puissance", "ch", (c) => c.stats.power, 1], ["Couple", "Nm", (c) => top(c, "torque"), 1], ["0 à 100 km/h", "s", (c) => c.stats.zero || 0, -1], ["Vitesse maxi", "km/h", (c) => c.stats.speed, 1]];
@@ -57,7 +57,7 @@
     const root = $("compare-root"); if (!root) return; const n = cars.length;
     if (n < 2) {
       const cell = (i) => (cars[i] ? `<button type="button" class="cx-e" data-cx-slot="${i}"><img src="${esc(pic(cars[i]))}" alt="" data-fallback="car"><b data-no-i18n>${esc(short(cars[i]))}</b></button>` : `<button type="button" class="cx-e" data-cx-slot="${i}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><b>${T(i ? "Deuxième voiture" : "Première voiture")}</b></button>`);
-      root.innerHTML = `<div class="cx-empty"><p>${T("Choisis deux voitures à mettre face à face.")}</p><div>${cell(0)}${cell(1)}</div></div>`; return;
+      root.innerHTML = `<div class="cx-empty"><header>${window.MAEmoji && window.MAEmoji.hubArt ? window.MAEmoji.hubArt.comparer() : ""}<h2>${T("Comparer")}</h2></header><p>${T("Choisis deux voitures à mettre face à face.")}</p><div>${cell(0)}${cell(1)}</div></div>`; return;
     }
     const score = cars.map(() => 0); MAIN.forEach((r) => { const w = winner(r); if (w >= 0) score[w]++; });
     const extra = weight(), sec = (t, h, note) => (h ? `<section class="cx-s"><h2>${T(t)}</h2>${h}${note ? `<p class="lap-meta">${T(note)}</p>` : ""}</section>` : "");
@@ -92,8 +92,8 @@
     document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#compare-root [data-cx-slot]"); if (b) pick(Number(b.dataset.cxSlot)); });
     ctx.Router.register("compare", { enter: async (p) => {
       try { await ctx.catReady; } catch (_) { /* catalogue partiel */ }
-      if (!ctx.Router.is("compare")) return; const want = p.ids ? String(p.ids).split(",") : window.MAApp.getCompare();
-      cars = Array.from(new Set(want)).map((id) => ctx.carsById.get(id)).filter(Boolean).slice(0, MAX); if (p.ids && cars.length) window.MAApp.setCompare(cars.map((c) => c.id)); draw();
+      if (!ctx.Router.is("compare")) return; const want = p.ids ? String(p.ids).split(",") : [];
+      cars = Array.from(new Set(want)).map((id) => ctx.carsById.get(id)).filter(Boolean).slice(0, MAX); draw();
     }, leave: () => { const r = $("compare-root"); if (r) r.innerHTML = ""; } });
   });
 })();

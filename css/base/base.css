@@ -187,16 +187,16 @@ input, select, textarea { font: inherit; color: inherit; }
 .icon-btn > svg { display: block; }
 /* ---------- boutons « croix » : icône dessinée (centrage parfait, indépendant de la police) ---------- */
 :root { --x-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5.5 5.5l13 13M18.5 5.5l-13 13'/%3E%3C/svg%3E"); }
-.dialog-close-btn, .admin-engine-remove, .compare-clear, .bar-close, .lightbox-close, .conv-del, .compare-chip button {
+.dialog-close-btn, .admin-engine-remove, .bar-close, .lightbox-close, .conv-del {
   display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 0 !important; line-height: 0;
 }
-.dialog-close-btn::before, .admin-engine-remove::before, .compare-clear::before, .bar-close::before, .lightbox-close::before, .conv-del::before, .compare-chip button::before {
+.dialog-close-btn::before, .admin-engine-remove::before, .bar-close::before, .lightbox-close::before, .conv-del::before {
   content: ""; display: block; width: 16px; height: 16px; background: currentColor;
   -webkit-mask: var(--x-mask) center / contain no-repeat; mask: var(--x-mask) center / contain no-repeat;
 }
 .x-drawn { display: inline-grid !important; place-items: center; padding: 0; font-size: 0 !important; line-height: 0 !important; text-align: center; }
 .x-drawn::before { content: ""; display: block; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--x-mask) center / contain no-repeat; mask: var(--x-mask) center / contain no-repeat; }
-.compare-chip button::before, .conv-del::before { width: 12px; height: 12px; }
+.conv-del::before { width: 12px; height: 12px; }
 .conv-del::before { width: 14px; height: 14px; }
 .lightbox-close::before { width: 20px; height: 20px; }
 

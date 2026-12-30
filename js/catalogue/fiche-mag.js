@@ -41,6 +41,17 @@
     // g : le dégradé de la courbe, trois teintes voisines ; p : la fin du panneau sur ordinateur, assez foncée pour du texte blanc
     return { l: hsl(o.h, o.s, l), d: hsl(o.h, o.s, d), c: hsl(o.h, s, .5), g: `linear-gradient(96deg, ${hsl((o.h + 330) % 360, s, .4)}, ${hsl(o.h, s, .5)} 46%, ${hsl(h2 % 360, s, .62)})`, p: hsl(h2 % 360, s, l2) };
   }
+  // ---- couleurs choisies par un pilote pour sa page (js/social/page-color.js) : { a: "#…", b: "#…" ou "", dir: angle }
+  const HEX = /^#[0-9a-f]{6}$/i, toRgb = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255), css = (c) => "#" + c.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+  const mix = (c, t, k) => c.map((v) => v + (t - v) * k), against = (c, t) => { const x = lum(c), y = t ? 1 : .0056; return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  /** la couleur telle quelle si le texte (blanc ou presque noir) s'y lit, sinon à peine foncée ou éclaircie */
+  const until = (c, white, min) => { let v = c; for (let i = 0; i < 40 && against(v, white) < min; i++) v = mix(v, white ? 0 : 1, .06); return v; };
+  function custom(o) {
+    if (!o || !HEX.test(o.a || "")) return null; const a = toRgb(o.a), b = HEX.test(o.b || "") ? toRgb(o.b) : a, dir = (Number(o.dir) || 0) + "deg";
+    const need = (w) => Math.max(0, 4.6 - against(a, w)) + Math.max(0, 4.6 - against(b, w)), white = need(1) <= need(0), q = until(a, white, 4.6), p = until(b, white, 4.6);
+    // l et d : la même couleur, en texte sur fond clair et sur fond sombre
+    return { l: css(until(a, 1, 6.6)), d: css(until(a, 0, 8)), c: css(a), g: `linear-gradient(96deg, ${css(a)}, ${css(b)})`, p: css(p), q: css(q), o: white ? "#ffffff" : "#121110", a: dir, gp: `linear-gradient(${dir}, ${css(a)}, ${css(b)})` };
+  }
   const load = (src, cors) => new Promise((res) => { const i = new Image(); if (cors) i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   /** photo d'un autre site : si l'appareil a gardé une copie sans autorisation de lecture, on la redemande une fois */
   const read = (src) => { const far = new URL(src, location.href).origin !== location.origin; return load(src, far).then((i) => i || (far ? load(src + (src.includes("?") ? "&" : "?") + "c=1", true) : null)); };
@@ -50,10 +61,10 @@
     if (!colors.has(src)) colors.set(src, read(src).then((im) => { try { return im ? tones(hueOf(im)) : null; } catch (_) { return null; } }).then((c) => { colors.set(src, c); return c; }));
     return Promise.resolve(colors.get(src));
   }
-  const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); [["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"], ["--fv-g", "g"], ["--fv-p", "p"]].forEach((k) => (c ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
+  const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); p.classList.toggle("pcol", !!(c && c.gp)); [["--fv-q", "q"], ["--fv-o", "o"], ["--fv-a", "a"], ["--fv-gp", "gp"], ["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"], ["--fv-g", "g"], ["--fv-p", "p"]].forEach((k) => (c && c[k[1]] ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };
   const srcOf = (car) => (car ? C.safeUrl((car.images && car.images[0]) || car.image) || "" : "");
   function tint() {
-    const k = K, p = page(); if (k.hue != null) { paint(p, tones({ h: k.hue, s: .55 })); return; } const now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
+    const k = K, p = page(), my = k.own ? custom(k.own()) : null; if (my) { paint(p, my); return; } if (k.hue != null) { paint(p, tones({ h: k.hue, s: .55 })); return; } const now = colors.get(k.src); if (now && !now.then) { paint(p, now); return; }
     paint(p, null); colorOf(k.src).then((c) => { if (K === k) paint(p, c); });
   }
 
@@ -135,7 +146,7 @@
     const url = location.origin + location.pathname + "#" + path; if (navigator.share) { try { await navigator.share({ title: title + " | MOTORAUTO", url }); } catch (_) { /* fenêtre fermée */ } return; }
     try { await navigator.clipboard.writeText(url); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(url); }
   }
-  window.MA.register("FicheMag", { hero, facts, body, show, share, from: () => from });   // window.MAFicheMag
+  window.MA.register("FicheMag", { hero, facts, body, show, share, custom, paint, retint: () => { if (K) tint(); }, from: () => from });   // window.MAFicheMag
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx; const MINE = { car: "vehicle-modal", brand: "page-brand", engine: "page-engine", circuit: "page-circuit", commcar: "page-commcar", club: "page-club", timeline: "page-timeline", pilot: "public-profile-modal" };

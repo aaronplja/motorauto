@@ -12,7 +12,7 @@
     ["moteurs", "Moteurs", "Liste et fiches des moteurs", ["/catalogue/moteurs", "/moteur"]],
     ["marques", "Magazine des marques", "Numéros et fiches des marques", ["/catalogue/marques", "/marque"]],
     ["frise", "Frise chronologique", "Les voitures par décennie", ["/frise"]],
-    ["comparateur", "Comparateur", "Voitures face à face", ["/comparer"], ["#compare-tray", '[data-action="toggle-compare"]']],
+    ["comparateur", "Comparateur", "Voitures face à face", ["/comparer"]],
     ["histoire", "Histoire", "La campagne, pays par pays", ["/campagne"]],
     ["duel", "Duel", "Course entre deux voitures", ["/duel"]],
     ["quiz", "Quiz", "Quiz et voiture mystère", ["/quiz"]],

@@ -5,20 +5,20 @@
   if (!body) return;
 
   // 1) le verrouillage du défilement ne peut pas « fuir » : il n'existe que si une fenêtre est réellement ouverte
-  const live = (c) => document.getElementsByClassName(c), MODALS = live("modal-layer"), TCG = live("tcg-overlay"), LIGHT = live("lightbox"), PE = live("pe-layer"), STY = live("sty"), NUDGE = live("nudge"), TRAY = live("compare-tray");
+  const live = (c) => document.getElementsByClassName(c), MODALS = live("modal-layer"), TCG = live("tcg-overlay"), LIGHT = live("lightbox"), PE = live("pe-layer"), STY = live("sty"), NUDGE = live("nudge");
   const some = (l, f) => { for (let i = 0; i < l.length; i++) if (f(l[i])) return true; return false; }, set = (c, on) => { if (body.classList.contains(c) !== on) body.classList.toggle(c, on); };
   function syncLocks() {
     const modal = some(MODALS, (m) => m.classList.contains("active")), tcg = TCG.length > 0, light = LIGHT.length > 0;
     set("modal-open", modal); if (!tcg) set("tcg-open", false);
     // remplace des règles « body:has(…) » : elles faisaient recalculer les styles de toute la page au moindre ajout
-    set("ov-open", modal || tcg || PE.length > 0 || STY.length > 0); set("ask-push", !!document.getElementById("push-ask")); set("nudge-on", some(NUDGE, (n) => !n.hidden)); set("tray-on", some(TRAY, (n) => !n.hidden));
+    set("ov-open", modal || tcg || PE.length > 0 || STY.length > 0); set("ask-push", !!document.getElementById("push-ask")); set("nudge-on", some(NUDGE, (n) => !n.hidden));
     if (!modal && !tcg && !light) { if (body.style.overflow) body.style.overflow = ""; if (body.style.position === "fixed") body.style.position = ""; }
   }
   let pending = false;
   const later = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; for (let i = 0; i < NUDGE.length; i++) if (!NUDGE[i].__w) { NUDGE[i].__w = 1; watch.observe(NUDGE[i], { attributes: true, attributeFilter: ["class", "hidden"] }); } syncLocks(); addOverlayClose(); }); };
   new MutationObserver(later).observe(body, { subtree: true, childList: true });
   // ouverture / fermeture : on n'écoute que les fenêtres concernées, pas chaque changement de classe du site
-  const watch = new MutationObserver(later); [MODALS, NUDGE, TRAY].forEach((l) => Array.from(l).forEach((n) => watch.observe(n, { attributes: true, attributeFilter: ["class", "hidden"] })));
+  const watch = new MutationObserver(later); [MODALS, NUDGE].forEach((l) => Array.from(l).forEach((n) => watch.observe(n, { attributes: true, attributeFilter: ["class", "hidden"] })));
   window.addEventListener("hashchange", () => { closeStrayOverlays(); setTimeout(syncLocks, 50); });
   window.addEventListener("pageshow", syncLocks);
 

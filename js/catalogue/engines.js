@@ -39,14 +39,14 @@
     const infos = Array.from(new Set(vs.map((v) => v.info).filter(Boolean))).slice(0, 3), vars = vs.slice().sort((x, y) => y.power - x.power), n = cars.length;
     const text = n > 1 ? n + " " + T("voitures partagent ce moteur") : T("Une voiture utilise ce moteur");
     root.innerHTML = `<div class="fv fv-m fv-en">
-      ${Z.hero({ src, alt: top ? top.brand + " " + top.model : "", lead: `<span>${esc(brands.slice(0, 3).join(", ") + (brands.length > 3 ? "…" : "") || T("Moteur"))}</span>`, title: it.label, nums, text: text + ".", chips: [it.code].concat(arch).filter(Boolean), acts: [["tune", "Modifications PRO", `data-engine-pro="${esc(it.key)}"`], ["car", "Voir les voitures", 'data-fv-go="voitures"']].concat(C.isAdmin ? [["plus", "Ajouter à une voiture", 'id="engine-add-open"']] : []), share: "data-engine-share" })}
+      ${Z.hero({ src, alt: top ? top.brand + " " + top.model : "", lead: `<span>${esc(brands.slice(0, 3).join(", ") + (brands.length > 3 ? "…" : "") || T("Moteur"))}</span>`, title: it.label, nums, text: text + ".", chips: [it.code].concat(arch).filter(Boolean), acts: [["star", "Favori", `data-action="toggle-fav" data-id="m:${esc(it.key)}" aria-pressed="${C.isFav("m:" + it.key)}"`], ["tune", "Modifications PRO", `data-engine-pro="${esc(it.key)}"`], ["car", "Voir les voitures", 'data-fv-go="voitures"']].concat(C.isAdmin ? [["plus", "Ajouter à une voiture", 'id="engine-add-open"']] : []), share: "data-engine-share" })}
       ${Z.facts(facts)}
       ${Z.body([
         ["declinaisons", "Déclinaisons", (vars.length > 1 ? `<ul class="en-v">${vars.map((v) => `<li><span><b>${esc(v.name)}</b><em>${v.power ? nf(v.power) + " ch" : "—"}</em></span><i class="pj-bar"><u style="width:${pmax ? Math.max(4, Math.round((Number(v.power) || 0) / pmax * 100)) : 0}%"></u></i>${fmtSpecs(Object.assign({}, v, { power: 0 })) ? `<small>${esc(fmtSpecs(Object.assign({}, v, { power: 0 })))}</small>` : ""}</li>`).join("")}</ul>` : "") + (infos.length && vars.length > 1 ? infos.map((x) => `<p class="en-i">${esc(x)}</p>`).join("") : "")],
         ["infos", "À savoir", vars.length > 1 ? "" : infos.map((x) => `<p class="en-i">${esc(x)}</p>`).join("")],
-        ["voitures", "Voitures équipées", `<div class="en-g">${rows.map((x) => `<a class="en-c" href="#/voiture/${encodeURIComponent(x.car.id)}"><span class="en-p"><img src="${esc(C.safeUrl(x.car.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${x.engine.power ? `<em>${nf(x.engine.power)} ch</em>` : ""}</span><span class="en-t"><b>${esc(window.MAPosts ? window.MAPosts.nameOf(x.car) : x.car.brand + " " + x.car.model)}</b><small>${esc([x.phase.phaseName, x.engine.name !== it.label ? x.engine.name : ""].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div>`]
+        ["voitures", "Voitures équipées", `<div class="bm-g">${rows.map((x) => C.carCard(x.car, { foot: [x.engine.power ? nf(x.engine.power) + " " + T("ch") : "", x.phase.phaseName].filter(Boolean).join(" · ") })).join("")}</div>`]
       ])}</div>`;
-    root.querySelector("[data-engine-share]").onclick = () => Z.share(it.label, "/moteur/" + encodeURIComponent(it.key));
+    C.syncStars(); root.querySelector("[data-engine-share]").onclick = () => Z.share(it.label, "/moteur/" + encodeURIComponent(it.key));
     const add = $("engine-add-open"); if (add) add.onclick = () => openAdd(it);
     const pro = root.querySelector("[data-engine-pro]"); if (pro) pro.onclick = () => { try { sessionStorage.setItem("ma_pro_engine", it.key); } catch (_) { /* ignoré */ } location.hash = "#/pro"; };
     if (window.MAIcons) window.MAIcons.apply(root);
@@ -131,7 +131,7 @@
     if (m) C.closeModal($(m));
   });
 
-  window.MAEngines = { pick, render };
+  window.MAEngines = { pick, render, openAdd, find: (key) => engines().get(key) };
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     ctx.Router.register("engine", { enter: (p) => { ctx.catReady.then(() => render(p)).catch(() => render(p)); } });

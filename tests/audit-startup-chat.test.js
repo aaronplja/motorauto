@@ -93,7 +93,6 @@ ok("quiz : le serveur rejoue les mêmes questions que le site (même catalogue d
 });
 ok("bandeau Comparer / bouton flottant / passe de saison : plus de chevauchement ni de mot coupé", () => {
   const t = read("css/themes/themefix.css"), s = read("css/pages/season.css");
-  assert.ok(/#compare-go\{flex:none;white-space:nowrap\}/.test(t), "bouton Comparer sur une ligne");
   assert.ok(!/fab-pack/.test(t) && !/fab-pack/.test(read("index.src.html")) && /hs-pack/.test(read("js/home-stories.js")), "pack du jour : une bulle à l'accueil, plus de bouton posé sur le texte");
   assert.ok(!/\.ssn-left/.test(s), "ancien bloc du niveau de saison retiré");
 });
@@ -125,7 +124,6 @@ ok("voiture du jour (téléphone), niveaux du quiz (ordinateur), bandeau Compare
   const t = read("css/themes/themefix.css");
   assert.ok(/@media \(max-width:480px\)\{#page-main \.cod-card img,#page-main \.cod-ph\{width:104px;height:72px\}/.test(t), "photo de la voiture du jour réduite sur téléphone");
   assert.ok(/\.tn-cats \{[^}]*grid-template-columns: repeat\(2/.test(read("css/components/train.css")), "catégories du quiz en tuiles");
-  assert.ok(/html\.on-chat #compare-tray\{display:none!important\}/.test(t), "bandeau Comparer masqué dans le salon");
   assert.ok(!require("fs").existsSync(require("path").join(__dirname, "..", "css/chat2.css")) && !require("fs").existsSync(require("path").join(__dirname, "..", "css/chatglass.css")), "anciennes feuilles du salon supprimées");
 });
 ok("site ouvert depuis longtemps : il se recharge seul quand une nouvelle version est en ligne (hors saisie, partie ou salon), une seule fois par version", () => {

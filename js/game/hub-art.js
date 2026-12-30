@@ -70,6 +70,8 @@
   const bank = (side) => `<g transform="translate(84 82) rotate(${side * 40})">${R(-15, -52, 30, 40, 3, "a-paper l") + P("M-15 -42H15M-15 -33H15M-15 -24H15", "n lm") + R(-19, -68, 38, 18, 5, "a-main l") + P("M-10 -59H10", "n lp lw")}</g>`;
   art.moteurs = () => svg(bank(-1) + bank(1) + P("M70 40H98L92 58H76Z", "a-mid l") + R(62, 18, 44, 13, 6, "a-hot l") + R(74, 30, 20, 11, 2, "a-light l") + P("M56 74L84 56L112 74V92C112 96 110 98 106 98H62C58 98 56 96 56 92Z", "a-main l")
     + R(62, 98, 44, 10, 4, "a-mid l") + O(84, 80, 15, "a-paper l") + O(84, 80, 9, "a-main") + O(84, 80, 3.4, "a-hot"));
+  /** Comparer : deux voitures, l'une au-dessus de l'autre, et la barre de chacune */
+  art.comparer = () => svg(R(18, 14, 132, 44, 12, "a-paper l") + R(18, 64, 132, 44, 12, "a-main l") + car(22, 14, .115, "a-main", "a-mid") + car(22, 64, .115, "a-paper", "a-mid") + R(94, 25, 44, 7, 3.5, "a-light") + R(94, 25, 28, 7, 3.5, "a-main") + R(94, 39, 44, 7, 3.5, "a-light") + R(94, 39, 36, 7, 3.5, "a-main") + R(94, 75, 44, 7, 3.5, "a-mid") + R(94, 75, 40, 7, 3.5, "a-paper") + R(94, 89, 44, 7, 3.5, "a-mid") + R(94, 89, 24, 7, 3.5, "a-paper") + pill(84, 61, 13, "hot", P("M-5 -2.500H5M-5 3H5", "n lp lw")));
   const mag = (x, y, rot, main) => at(x, y, rot, 1, R(-31, -42, 62, 84, 6, `a-${main ? "main" : "paper"} l`) + R(-23, -34, 46, 11, 3, main ? "a-paper" : "a-main") + R(-23, -17, 46, 32, 3, main ? "a-mid" : "a-light") + car(-25, -20, .074, main ? "a-paper" : "a-main", main ? "a-mid" : "a-paper") + R(-23, 22, 30, 4, 2, main ? "a-paper" : "a-hot") + R(-23, 30, 44, 4, 2, "a-mid"));
   art.magazines = () => svg(mag(60, 60, -10, 1) + mag(108, 62, 8, 0));
 

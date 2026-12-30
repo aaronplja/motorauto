@@ -1,5 +1,5 @@
 /**
- * MOTORAUTO — catalogue : l'entrée (#/catalogue) propose quatre tuiles, Véhicules, Moteurs, Circuits et Magazine des marques (js/catalogue/brand-page.js) ; les revues d'époque s'ajoutent dès qu'il y en a une ;
+ * MOTORAUTO — catalogue : l'entrée (#/catalogue) propose Véhicules, Moteurs, Circuits, Comparer et Magazine des marques (js/catalogue/brand-page.js) ; les revues d'époque s'ajoutent dès qu'il y en a une ;
  * liste des moteurs (#/catalogue/moteurs) et des magazines d'époque (#/catalogue/magazines).
  *
  * Pour ajouter un magazine : ajouter une ligne à MAGAZINES ci-dessous (voir le format) ; la couverture est une URL https:// ou un fichier img/….
@@ -17,14 +17,15 @@
   };
   function hub() {
     const root = $("cathub-root"); if (!root) return;
-    const HA = window.MAEmoji && window.MAEmoji.hubArt;
+    const HA = window.MAEmoji && window.MAEmoji.hubArt, off = (id) => !!(window.MA.pages && window.MA.pages.off(id));   // page désactivée : pas de tuile, la grille reste pleine
     /** tuile illustrée (dessin dans js/game/hub-art.js, couleurs du thème) ; sans dessin : l'ancienne icône */
     const tile = (href, ico, t, s, key) => HA && HA[key] ? `<a class="hub-tile hub-art-tile hub-art-s hub-art-c" href="${href}">${HA[key]()}<span class="hub-txt"><b>${t}</b><small>${s}</small></span></a>` : `<a class="hub-tile" href="${href}"><i class="hub-ico hub-ico-svg" aria-hidden="true">${ico}</i><b>${t}</b><small>${s}</small></a>`;
     root.innerHTML = `<div class="hub-grid">
       ${tile("#/catalogue/vehicules", ICO.car, "Véhicules", "Toutes les voitures.", "vehicules")}
-      ${tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Tous les moteurs.", "moteurs")}
-      ${window.MAGameCore.circuitRows().length || C.isAdmin ? tile("#/catalogue/circuits", ICO.eng, "Circuits", "Histoire et records.", "circuits") : ""}
-      ${tile("#/catalogue/marques", ICO.mag, "Magazine des marques", "Histoire et palmarès.", "magazines")}
+      ${off("moteurs") ? "" : tile("#/catalogue/moteurs", ICO.eng, "Moteurs", "Tous les moteurs.", "moteurs")}
+      ${!off("circuits") && (window.MAGameCore.circuitRows().length || C.isAdmin) ? tile("#/catalogue/circuits", ICO.eng, "Circuits", "Histoire et records.", "circuits") : ""}
+      ${off("comparateur") ? "" : tile("#/comparer", ICO.car, "Comparer", "Deux voitures face à face.", "comparer")}
+      ${off("marques") ? "" : tile("#/catalogue/marques", ICO.mag, "Magazine des marques", "Histoire et palmarès.", "magazines")}
       ${MAGAZINES.length ? tile("#/catalogue/magazines", ICO.mag, "Magazines", "Revues d'époque.", "magazines") : ""}
     </div>`;
   }
@@ -42,13 +43,13 @@
     }
     return enginesAll;
   }
-  const st = { q: "", arch: "all", brand: "all", pw: "all", sort: "n", max: 24 }, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), nf = (n) => Number(n || 0).toLocaleString("fr-FR");
+  const st = { q: "", arch: "all", brand: "all", pw: "all", fav: "all", sort: "n", max: 24 }, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), nf = (n) => Number(n || 0).toLocaleString("fr-FR");
   const ARCH = ["V6", "V8", "V10", "V12", "W12", "W16", "Boxer", "Turbo", "Bi-turbo", "Compresseur", "Diesel", "Hybride", "Électrique", "Rotatif"], PW = [["150", "Moins de 150 ch", 0, 150], ["300", "150 à 299 ch", 150, 300], ["500", "300 à 499 ch", 300, 500], ["max", "500 ch et plus", 500, 1e9]];
   const SORT = { n: (a, b) => b.n - a.n || b.p - a.p, p: (a, b) => b.p - a.p || b.n - a.n, az: () => 0 };
   let fx = null, found = 0;
   function engineRows() {
     const words = C.normalize(st.q).trim().split(/\s+/).filter(Boolean), p = PW.find((x) => x[0] === st.pw);
-    return engineList().filter((e) => words.every((w) => e.hay.indexOf(w) >= 0) && (st.arch === "all" || e.tags.indexOf(st.arch) >= 0) && (st.brand === "all" || e.brands.indexOf(st.brand) >= 0) && (!p || (e.p >= p[2] && e.p < p[3])))
+    return engineList().filter((e) => words.every((w) => e.hay.indexOf(w) >= 0) && (st.arch === "all" || e.tags.indexOf(st.arch) >= 0) && (st.brand === "all" || e.brands.indexOf(st.brand) >= 0) && (!p || (e.p >= p[2] && e.p < p[3])) && (st.fav === "all" || C.isFav("m:" + e.it.key)))
       .sort((a, b) => SORT[st.sort](a, b) || a.it.label.localeCompare(b.it.label, "fr"));
   }
   /** catalogue des moteurs : résumé, filtres du site, puis une tuile par moteur avec la voiture la plus puissante qui l'utilise */
@@ -59,14 +60,20 @@
     fx = window.MAFilters.mount($("en-fx"), {
       search: { id: "engines-q", key: "q", ph: "Un moteur, un code…", label: "Rechercher un moteur" }, quick: "arch", noun: ["moteur", "moteurs"], count: () => found, def: { sort: "n" },
       get: () => st, set: (k, v, quiet) => { st[k] = v; st.max = 24; if (!quiet) list(); }, apply: () => list(),
-      groups: [{ key: "arch", label: "Architecture", opts: [["all", "Tous"]].concat(ARCH.filter((x) => have.has(x)).map((x) => [x, x])) }, { key: "pw", label: "Puissance", opts: [["all", "Toutes"]].concat(PW.map((x) => [x[0], x[1]])) }, { key: "brand", label: "Marque", type: "logos", opts: [["all", "Toutes"]].concat(brands.map((x) => [x, x])) }],
+      groups: [{ key: "arch", label: "Architecture", opts: [["all", "Tous"]].concat(ARCH.filter((x) => have.has(x)).map((x) => [x, x])) }, { key: "pw", label: "Puissance", opts: [["all", "Toutes"]].concat(PW.map((x) => [x[0], x[1]])) }, { key: "fav", label: "Favoris", opts: [["all", "Tous"], ["1", "Mes favoris"]] }, { key: "brand", label: "Marque", type: "logos", opts: [["all", "Toutes"]].concat(brands.map((x) => [x, x])) }],
       sort: { key: "sort", opts: [["n", "Les plus partagés"], ["p", "Les plus puissants"], ["az", "Nom (A-Z)"]] }
     });
     list();
   }
+  /** un moteur en couverture (js/catalogue/mag-card.js) : la voiture la plus puissante qui l'utilise, et le logo de sa marque */
+  function card(e) {
+    const sub = [e.it.code, e.disp].filter(Boolean).concat(e.tags).filter((x, i, a) => a.indexOf(x) === i && (x === e.it.code || C.normalize(e.it.label).indexOf(C.normalize(x)) < 0)).slice(0, 3).join(" · ") || e.brands.slice(0, 2).join(", ");
+    return window.MA.magCard({ href: "#/moteur/" + encodeURIComponent(e.it.key), img: C.safeUrl(e.top && e.top.image), title: e.it.label, sub, brand: e.top ? e.top.brand : e.brands[0], text: e.top ? e.top.brand + " " + String(e.top.model).replace(/\s*\(.*$/, "") : "",
+      foot: [e.p ? nf(e.p) + " " + T("ch") : "", e.n + " " + T(e.n > 1 ? "voitures" : "voiture")].filter(Boolean).join(" · "), fav: { id: "m:" + e.it.key, on: C.isFav("m:" + e.it.key) }, manage: C.isAdmin ? `data-mg-eng="${C.esc(e.it.key)}"` : "" });
+  }
   function list() {
     const box = $("en-list"); if (!box) return; const l = engineRows(), esc = C.esc; found = l.length;
-    box.innerHTML = l.length ? `<div class="en-g">${l.slice(0, st.max).map((e) => `<a class="en-c" href="#/moteur/${encodeURIComponent(e.it.key)}"><span class="en-p"><img src="${esc(C.safeUrl(e.top && e.top.image) || "")}" alt="" loading="lazy" decoding="async" data-fallback="car">${e.p ? `<em>${nf(e.p)} ch</em>` : ""}</span><span class="en-t"><b>${esc(e.it.label)}</b><small>${esc([e.it.code, e.disp].filter(Boolean).concat(e.tags).filter((x, i, a) => a.indexOf(x) === i && (x === e.it.code || C.normalize(e.it.label).indexOf(C.normalize(x)) < 0)).slice(0, 3).join(" · ") || e.brands.slice(0, 2).join(", "))}</small><span class="en-n">${e.n} ${T(e.n > 1 ? "voitures" : "voiture")}</span></span></a>`).join("")}</div>${l.length > st.max ? `<button type="button" class="cta-btn btn-ghost en-more" data-en-more>${T("Voir plus")}</button>` : ""}` : `<div class="empty-note">${T("Aucun moteur ne correspond.")}</div>`;
+    box.innerHTML = l.length ? `<div class="bm-g">${l.slice(0, st.max).map(card).join("")}</div>${l.length > st.max ? `<button type="button" class="cta-btn btn-ghost en-more" data-en-more>${T("Voir plus")}</button>` : ""}` : `<div class="empty-note">${T("Aucun moteur ne correspond.")}</div>`;
     if (fx) fx.paint();
   }
   // ---- magazines
@@ -80,7 +87,7 @@ const HA = window.MAEmoji && window.MAEmoji.hubArt, n = MAGAZINES.length;
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
     const after = (fn) => (p) => { ctx.catReady.then(fn).catch(fn); };
-    ctx.Router.register("cathub", { enter: after(hub) });
+    ctx.Router.register("cathub", { enter: after(hub) }); if (window.MA.pages) window.MA.pages.onChange(() => { if (ctx.Router.is("cathub")) hub(); });
     ctx.Router.register("engines", { enter: after(() => { if ($("en-list") && enginesFor === C.cars) list(); else engines(); }) });
     ctx.Router.register("magazines", { enter: magazines });
     document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-en-more]")) { st.max += 24; list(); } });

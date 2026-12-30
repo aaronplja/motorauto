@@ -35,10 +35,11 @@
   };
   const file = (cb) => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => { if (i.files[0]) cb(i.files[0]); }; i.click(); };
   const send = (b, fn, ok) => async (f) => { window.MA.busy(b, true); try { await fn(f); C().toast(T(ok), "ok"); } catch (e) { C().toast(`${T("Envoi impossible")} : ${e.code === "storage/unauthorized" ? T("envoi refusé.") : e.message}`, "err"); } window.MA.busy(b, false); S.repaint(); const l = b.closest(".sr-host"); if (l) S.form("profil", l); };
+  act.pageColor = () => window.MA.pageColor.open();
   act.avatar = (b) => file(send(b, (f) => A().setAvatar(f), "Photo de profil mise à jour."));
   act.avatarDel = (b) => send(b, () => A().setAvatar(""), "Photo retirée.")();
   S.page("profil", { group: "me", icon: "user", title: "Profil", sub: "Photo, pseudo, bio, réseaux", forms: ["profil"],
-    html: () => forms.profil.html() + H.card("Style", H.link("#/jouer/cadres", "Cadre et titre", "Autour de ta photo et sous ton nom", "", "avatar badge") + H.link("#/pilote/" + encodeURIComponent(C().user.uid), "Voir mon profil", "Comme les autres pilotes le voient")) });
+    html: () => forms.profil.html() + H.card("Style", `<button type="button" class="cta-btn btn-ghost w-100" data-act="pageColor">${T("Couleur de ma page")}</button>` + H.link("#/jouer/cadres", "Cadre et titre", "Autour de ta photo et sous ton nom", "", "avatar badge") + H.link("#/pilote/" + encodeURIComponent(C().user.uid), "Voir mon profil", "Comme les autres pilotes le voient")) });
 
   // ------------------------------------------------------------------ ma voiture
   const mine = () => (A().getMyCars() || []).filter((c) => c && c.name);

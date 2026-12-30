@@ -59,8 +59,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .dialog-close-btn { position: relative; z-index: 9; margin-left: auto; }
 .dialog-body { min-width: 0; }
 .dialog-body table, .dialog-body pre { display: block; max-width: 100%; overflow-x: auto; }
-.compare-chip, .compare-chip button { max-width: 100%; }
-@media (max-width: 420px) { .compare-clear, .compare-chip button { right: 0; } }
 
 /* ---- grilles/flex : les enfants peuvent rétrécir ---- */
 :where(.page-wrap, .stage-shell, .page-head, .page-head-text, .toolbar-cluster, .selectors-cluster, .sort-cluster, .telemetry-row, .record-line, .anecdote-card, .tcg-grid, .hub-tile, .referral-actions, .cta-actions) { min-width: 0; }

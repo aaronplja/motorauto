@@ -15,3 +15,10 @@ ok("profil : la voiture actuelle et la même voiture publiée ne font qu'une fic
   delete global.window; delete global.document;
 });
 ok("chat : une couleur d'accent par conversation, posée sur la conversation seulement", () => { const b = read("js/chat/tk-bg.js"); assert(/accent\(el, key\)/.test(b) && /data-pal=/.test(b) && !/documentElement\.style\.setProperty/.test(b)); });
+ok("catalogue : voitures et moteurs en couverture, étoile partout, Comparer sur l'accueil du catalogue et plus sur les fiches", () => {
+  const a = read("js/app.js"), c = read("js/catalogue/cathub.js"); assert(/MA\.magCard\(\{ href: "#\/voiture\/"/.test(a) && /MA\.magCard\(\{ href: "#\/moteur\/"/.test(c) && /tile\("#\/comparer"/.test(c));
+  assert(!/toggle-compare|compare-tray|compareIds/.test(a + read("index.src.html") + read("js/pages-off.js"))); assert(/carsById\.has\(id\)/.test(a.slice(a.indexOf("const carFavs"), a.indexOf("const carFavs") + 90)), "les moteurs favoris ne comptent pas comme voitures");
+});
+ok("couleur de page : enregistrée dans profile_extra, règles et site d'accord, le reste du profil n'est pas effacé", () => {
+  const e = read("js/social/profile-extra.js"), f = read("firestore.rules"); ["c1", "c2", "cd", "cb"].forEach((k) => assert(new RegExp("get\\('" + k + "'").test(f) && new RegExp("\\b" + k + ": .*o").test(e), k)); assert((e.match(/\{ merge: true \}/g) || []).length === 2);
+});

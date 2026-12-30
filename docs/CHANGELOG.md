@@ -30,6 +30,11 @@
 - Club : les membres passent en haut de la page.
 - Glisse pour passer au club suivant ou à la voiture suivante.
 
+## Catalogue
+- Les voitures et les moteurs ont maintenant leur couverture, comme le Magazine des marques : photo en grand, nom, années et logo.
+- Une étoile sur chaque couverture pour garder tes favoris, moteurs compris.
+- Comparer a sa tuile sur l'accueil du catalogue : choisis deux voitures et mets-les face à face.
+
 ## Fiche voiture
 - Glisse sur la photo ou sur le titre pour passer à la voiture suivante, dans l'ordre de ta liste.
 - Histoire, palmarès, moteurs, rivales : tout se lit à la suite. Les pastilles mènent directement à une partie.
@@ -47,6 +52,8 @@
 - Vitrine : tes plus belles cartes se font glisser aussi.
 - Niveau, badges, vitrine, chronos et écurie se retrouvent dans le bloc Niveau.
 - Message et Posts prennent toute la largeur, et le bouton Abonné se voit bien sur tous les thèmes.
+- Choisis la couleur de ta page, unie ou en dégradé, avec ton sens et tes teintes : tout le monde la voit. Menu de ton profil, Couleur de ma page.
+- Réglages, Mon année :
 - Réglages, Mon année : ton récapitulatif reste disponible toute l'année.
 
 ## Cartes

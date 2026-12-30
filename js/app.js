@@ -329,29 +329,11 @@
     dots.forEach((d, k) => d.classList.toggle("on", k === i));
   }, true);
 
-  const VC_FAV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg>';
-  const VC_CMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
-  /** pastille d'échelon de la carte ; un point plein quand le pilote la possède */
-  function vcRar(car) {
-    const A = window.MACards; if (!A || !A.RAR || !A.cardObj) return "";
-    const r = carRarity(car), own = !!(A.mine && A.mine() && A.isOwned && A.isOwned(car.id)), R = A.RAR[r]; if (!R) return "";
-    return `<span class="vc-r r-${r}${own ? " got" : ""}" title="${own ? "Carte possédée" : "Carte à gagner"}">${R.label}</span>`;
-  }
-  /** une voiture du catalogue : tuile (vue en grille, favoris du garage) ou grande carte (vue en grand) */
-  function carCard(car, big) {
-    big = big === true;
-    const s = car.stats, id = esc(car.id), fav = garage.favorites.includes(car.id), cmp = compareIds.includes(car.id), href = "#/voiture/" + encodeURIComponent(car.id);
-    const act = (k, on, label, icon) => `<button type="button" class="vc-a ${k}${on ? " on" : ""}" data-action="${k === "fav" ? "toggle-fav" : "toggle-compare"}" data-id="${id}" aria-label="${label}" title="${label}" aria-pressed="${on}">${icon}</button>`;
-    const acts = act("cmp", cmp, "Ajouter au comparateur", VC_CMP) + act("fav", fav, "Marquer en favori", VC_FAV);
-    const logo = `<span class="vc-lg" data-brand="${esc(car.brand)}"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i></span>`;
-    const name = `<h3><a href="${href}">${esc(car.model)}</a></h3>`;
-    const stat = (v, u, l) => `<div><b>${v ? String(v).replace(".", ",") : "—"}${v ? `<i>${u}</i>` : ""}</b><small>${l}</small></div>`;
-    const admin = isAdmin ? `<details class="vc-adm"><summary>Gérer</summary><div><button type="button" class="cta-btn fill-btn compact-btn" data-action="edit-car" data-id="${id}">Modifier</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo" data-id="${id}" title="Ajouter une photo sans ouvrir l'éditeur">+ Photo</button><button type="button" class="cta-btn btn-ghost compact-btn" data-action="quick-photo-url" data-id="${id}" title="Ajouter une photo par lien">+ Lien</button><button type="button" class="secondary-destructive-btn" data-action="delete-car" data-id="${id}">Supprimer</button></div></details>` : "";
-    const soc = window.MASocial ? window.MASocial.badge("cat", car.id) : "", photo = `<div class="vc-ph" data-action="open-car" data-id="${id}">${slidesHtml(car, true)}${vcRar(car)}${!big && s.power ? `<em class="vc-pw">${s.power} ch</em>` : ""}${big ? "" : `<span class="vc-as">${acts}</span>`}</div>`;
-    if (!big) return `<article class="vc">${photo}<div class="vc-b"><div class="vc-t">${logo}<small>${esc(car.brand)}</small></div>${name}<p><span>${esc(car.years)}</span></p>${soc}</div>${admin}</article>`;
-    return `<article class="vc big"><header class="vc-h">${logo}<div>${name}<small>${esc(car.brand)} · ${esc(car.years)}</small></div></header>${photo}
-      <div class="vc-b"><div class="vc-row">${acts}<a class="vc-see" href="${href}">Voir la fiche</a></div>
-        <div class="vc-st">${stat(s.power, "ch", "Puissance")}${stat(s.speed, "km/h", "Vitesse maxi")}${stat(s.zero, "s", "0 à 100")}</div>${car.description ? `<p class="vc-d">${esc(car.description)}</p>` : ""}${soc}</div>${admin}</article>`;
+  /** une voiture du catalogue, en couverture (js/catalogue/mag-card.js) ; o : { sub, foot } pour une autre ligne du haut ou du bas */
+  function carCard(car, o) {
+    const x = o && typeof o === "object" ? o : {};
+    return MA.magCard({ href: "#/voiture/" + encodeURIComponent(car.id), img: safeUrl((car.images && car.images[0]) || car.image), title: car.model, brand: car.brand, sub: x.sub || [car.brand, String(car.years || "").replace(/\s*-\s*/, " – ")].filter(Boolean).join(" · "),
+      text: car.description || "", foot: x.foot || MA.magFoot(car.stats), fav: { id: car.id, on: garage.favorites.includes(car.id) }, manage: isAdmin ? `data-mg-car="${esc(car.id)}"` : "" });
   }
 
   // le catalogue (plus de mille voitures) n'est dessiné que lorsqu'on l'ouvre : la route « catalogue » le redessine à l'entrée
@@ -371,7 +353,7 @@
     grid.className = "vc-grid" + (big ? " is-big" : "");
     const html = pageItems.length === 0
       ? `<div class="empty-state"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><b>Aucun véhicule ne correspond</b><p>${filtered ? "Essaie avec moins de filtres ou une autre orthographe." : "Le catalogue est vide pour le moment."}</p>${filtered ? `<button type="button" class="btn btn-primary" data-action="reset-all-filters">Réinitialiser les filtres</button>` : ""}<a class="empty-link" href="#/contact">Proposer ce véhicule</a></div>`
-      : pageItems.map((c) => carCard(c, big)).join("");
+      : pageItems.map((c) => carCard(c)).join("");
     if (html !== catHtml || !grid.childElementCount) { catHtml = html; grid.innerHTML = html; }   // même liste : on garde les photos déjà chargées
     if (!pageItems.length && filters.query.trim() && CATALOGUE.length) document.dispatchEvent(new CustomEvent("ma:catalog-miss", { detail: filters.query }));
     renderPagination(totalPages);
@@ -411,7 +393,7 @@
   const fvLog = (v) => (v ? Math.max(4, Math.min(100, Math.round(Math.log(v / 25) / Math.log(40) * 100))) : 0);
   const FV_ICON = { star: '<path d="m12 3.500 2.600 5.300 5.900.8-4.300 4.100 1.100 5.800L12 16.700l-5.300 2.800 1.100-5.800-4.300-4.100 5.900-.8z"/>', cmp: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', share: '<path d="M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/>', bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/>' };
   const fvIcon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FV_ICON[k]}</svg>`;
-  const fvFav = (on) => (on ? "Dans mon écurie" : "Mon écurie"), fvCmp = (on) => (on ? "Ajoutée" : "Comparer");
+  const fvFav = (on) => (on ? "Dans mon écurie" : "Mon écurie");
   /** bouton rond de la fiche : allumé ou non, avec son libellé */
   function fvSet(b, on, label) { if (!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); const l = b.querySelector("span"); if (l) l.textContent = label; }
 
@@ -441,7 +423,7 @@
     const car = carsById.get(carId);
     if (!car) { MA.toast("Cette fiche n'existe pas (ou plus).", "err"); Router.go("/catalogue", { replace: true }); return; }
     setSeo(car);
-    const s = car.stats, many = car.images && car.images.length > 1, engs = car.phases.flatMap((p) => p.engines || []), inCmp = compareIds.includes(car.id), fav = garage.favorites.includes(car.id);
+    const s = car.stats, many = car.images && car.images.length > 1, engs = car.phases.flatMap((p) => p.engines || []), fav = garage.favorites.includes(car.id);
     const brandKey = String(car.group || car.brand || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""), dec = (n) => String(n).replace(".", ",");
     const num = (v, u, l, w) => `<div class="fv-num"><b data-no-i18n>${v ? `${dec(v)}<i>${u}</i>` : "—"}</b><small>${l}</small><u style="--w:${v ? w : 0}%"></u></div>`;
     const act = (ic, l, attr, on) => `<button type="button" class="fv-act${on ? " on" : ""}" ${attr}><i>${fvIcon(ic)}</i><span>${l}</span></button>`;
@@ -461,9 +443,8 @@
           <div class="fv-nx" data-fv-nx></div>
           ${car.description ? `<p class="fv-blurb">${esc(car.description)}</p>` : ""}
           <div class="fv-chips">${chips}</div>
-        <div class="fv-acts">
+        <div class="fv-acts a2">
           ${act("star", fvFav(fav), `id="sheet-fav-btn" data-action="sheet-fav" data-id="${esc(car.id)}" aria-pressed="${fav}"`, fav)}
-          ${act("cmp", fvCmp(inCmp), `id="sheet-compare-btn" data-action="toggle-compare" data-id="${esc(car.id)}" aria-pressed="${inCmp}"`, inCmp)}
           ${act("bell", "Suivre", `data-follow="car" data-val="${esc(car.id)}" aria-pressed="false"`)}
         </div></header>
       </section>
@@ -527,21 +508,25 @@
     if (b && b.dataset.id === carId) { const on = garage.favorites.includes(carId); fvSet(b, on, fvFav(on)); }
   }
 
+  /** étoiles d'une voiture (ou d'un moteur : « m: » + clé), partout où elle est affichée ; la grille n'est pas redessinée */
+  const syncStars = () => document.querySelectorAll('[data-action="toggle-fav"]').forEach((b) => { const on = garage.favorites.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  document.addEventListener("ma:auth", syncStars);
+  const carFavs = () => garage.favorites.filter((id) => carsById.has(id));
+  function syncFav(id) {
+    catHtml = ""; syncStars(); syncSheetFav(id); if (Router.is("garage")) renderGarage();
+  }
   async function toggleFavorite(carId) {
     if (!requireLogin()) return;
     const idx = garage.favorites.indexOf(carId);
     if (idx > -1) garage.favorites.splice(idx, 1); else garage.favorites.push(carId);
-    renderCatalog({ animate: false });
-    syncSheetFav(carId);
-    if (Router.is("garage")) renderGarage();
+    syncFav(carId);
     try {
       await saveGarage();
     } catch (err) {
       // on annule le changement local si la sauvegarde échoue
       const i = garage.favorites.indexOf(carId);
       if (i > -1) garage.favorites.splice(i, 1); else garage.favorites.push(carId);
-      renderCatalog({ animate: false });
-      if (Router.is("garage")) renderGarage();
+      syncFav(carId);
       MA.toast("Impossible d'enregistrer le favori : " + err.message, "err");
     }
   }
@@ -743,7 +728,7 @@
     if (currentUser) {
       renderSocial("garage", currentUser.uid);
       fetchAllLaps().then(() => {
-        if (currentUser) $("garage-badges").innerHTML = badgesHtml(computeBadges(currentUser.uid, profile, garage.favorites.length));
+        if (currentUser) $("garage-badges").innerHTML = badgesHtml(computeBadges(currentUser.uid, profile, carFavs().length));
       }).catch(() => {});
     }
   }
@@ -764,7 +749,7 @@
     if (!currentUser) return;
     renderGarageHeader();
     $("stat-chronos-count").textContent = garage.telemetry.length;
-    $("stat-favs-count").textContent = garage.favorites.length;
+    $("stat-favs-count").textContent = carFavs().length;
     $("user-telemetry-journal").innerHTML = garage.telemetry.length === 0
       ? `<div class="empty-note">Aucun chrono enregistré.</div>`
       : garage.telemetry.map((t, idx) => lapRow(t, { removable: true, idx })).join("");
@@ -1433,7 +1418,7 @@
       pubName = d.username || "Pilote"; pubAvatar = d.avatar || "";
       $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
       const cv = $("pub-cover"), cu = safeUrl(d.carPhoto) || safeUrl(d.avatar); if (cv) {   // sans bannière : sa photo de profil
-        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
+        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, own: () => (window.MAProfileExtra ? window.MAProfileExtra.color(userId) : null), page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
       $("pub-profile-bio").textContent = d.bio || "";
       page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher
@@ -1480,7 +1465,7 @@
       const favCars = (g.favorites || []).map((id) => carsById.get(id)).filter(Boolean);
       $("pub-profile-favorites").innerHTML = favCars.length === 0
         ? `<div class="empty-note" style="grid-column: 1/-1;">Aucun favori dans l'écurie.</div>`
-        : favCars.map(carCard).join("");
+        : favCars.map((c) => carCard(c)).join("");
       if (stale()) return;
       pubDone = userId;
       document.dispatchEvent(new CustomEvent("ma:profile-garage", { detail: { uid: userId, favorites: g.favorites || [] } }));
@@ -1837,45 +1822,6 @@
   }
 
   // ----------------------------------------------------------- comparateur
-  const MAX_COMPARE = 3;
-  let compareIds = [];
-  try { compareIds = JSON.parse(storageGet("motorauto_compare") || "[]").filter((id) => typeof id === "string"); } catch (_) { compareIds = []; }
-
-  function saveCompare() { storageSet("motorauto_compare", JSON.stringify(compareIds)); }
-
-  function toggleCompare(id) {
-    if (!carsById.has(id)) return;
-    const i = compareIds.indexOf(id);
-    if (i >= 0) compareIds.splice(i, 1);
-    else if (compareIds.length >= MAX_COMPARE) { MA.toast(`Tu peux comparer ${MAX_COMPARE} véhicules au maximum.`, "err"); return; }
-    else compareIds.push(id);
-    saveCompare(); renderCompareTray(); syncCompareButtons();
-  }
-
-  function syncCompareButtons() {
-    document.querySelectorAll('[data-action="toggle-compare"]').forEach((b) => b.classList.toggle("on", compareIds.includes(b.dataset.id)));
-    const sb = $("sheet-compare-btn");
-    if (sb) { const on = compareIds.includes(sb.dataset.id); fvSet(sb, on, fvCmp(on)); }
-  }
-
-  function renderCompareTray() {
-    compareIds = compareIds.filter((id) => carsById.has(id));
-    const tray = $("compare-tray");
-    tray.hidden = compareIds.length === 0;
-    $("compare-chips").innerHTML = compareIds.map((id) => {
-      const c = carsById.get(id);
-      return `<span class="compare-chip">${esc(c.brand)} ${esc(c.model)}<button type="button" data-action="toggle-compare" data-id="${esc(id)}" aria-label="Retirer">&times;</button></span>`;
-    }).join("");
-    $("compare-go").disabled = compareIds.length < 2;
-    $("compare-go").textContent = compareIds.length < 2 ? "Ajoute un 2ᵉ véhicule" : `Comparer (${compareIds.length})`;
-  }
-
-  /** la comparaison a sa page (js/catalogue/compare-page.js) */
-  function openCompare() {
-    if (compareIds.length < 2) { MA.toast("Choisis au moins deux véhicules.", "err"); return; }
-    Router.go("/comparer/" + compareIds.map(encodeURIComponent).join(","));
-  }
-
   // ------------------------------------------- propositions de la communauté
   let sgCarId = "", sgKind = "correction", sgPhotoBlob = null, sgBusy = false;
 
@@ -2239,7 +2185,6 @@
     "edit-car": (d) => openAdminEditor(carsById.get(d.id)),
     "quick-photo": (d) => quickPhotoPick(d.id),
     "quick-photo-url": (d) => { const u = prompt("Adresse (https://…) de la photo à ajouter :"); if (u) quickAddPhoto(d.id, u.trim()); },
-    "toggle-compare": (d) => toggleCompare(d.id),
     "toggle-admin": (d) => toggleAdminGrade(d.uid, d.name),
     "toggle-block": async (d, node) => { if (!window.MABlocks || !d.uid) return; const was = window.MABlocks.has(d.uid); if (!was && !await window.MA.confirm("Bloquer ce pilote ? Tu ne verras plus ses messages ni ses commentaires.", { ok: "Bloquer" })) return; const on = await window.MABlocks.toggle(d.uid); if (node) node.textContent = on ? "Débloquer" : "Bloquer"; MA.toast(on ? "Pilote bloqué." : "Pilote débloqué.", "ok"); },
     "mycar-new": () => openMyCarEditor(null),
@@ -2254,8 +2199,6 @@
     "adm-img-add-url": () => admAddImageUrl(),
     "adm-img-remove": (d) => { admImages.splice(Number(d.i), 1); renderAdmImages(); },
     "adm-img-first": (d) => { const [u] = admImages.splice(Number(d.i), 1); admImages.unshift(u); renderAdmImages(); },
-    "open-compare": () => openCompare(),
-    "clear-compare": () => { compareIds = []; saveCompare(); renderCompareTray(); syncCompareButtons(); },
     "admin-open-import": () => { if (isAdmin) { $("import-preview").innerHTML = ""; openModal($("import-modal")); } },
     "import-template": () => importTemplate(),
     "import-export": () => importExport(),
@@ -2558,7 +2501,6 @@
     $("sg-photo-file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) pickSuggestPhoto(f); e.target.value = ""; });
     $("sg-photo-url").addEventListener("input", (e) => { sgPhotoBlob = null; $("sg-photo-preview").src = safeUrl(e.target.value.trim()) || FALLBACK_CAR; });
     $("suggest-form").addEventListener("submit", (e) => { e.preventDefault(); submitSuggestion(); });
-    renderCompareTray();
     MA.notif.mount($("notif-btn"));
 
     // contact
@@ -2646,14 +2588,12 @@
     moveGlider: () => moveGlider(),
     setBanner, setAvatar, updateProfile, createProfile, addFirstCar, isUsernameTaken, validateUsername, needsSetup: () => !!currentUser && fresh,
     refreshPublic: () => { if (pubUid) return renderPublicProfile(pubUid); },
-    getCompare: () => compareIds.slice(),
-    setCompare: (list) => { compareIds = (list || []).filter((id) => carsById.has(id)).slice(0, MAX_COMPARE); saveCompare(); renderCompareTray(); syncCompareButtons(); },
     ctx: () => ({
       db, auth, storage, FieldValue, MA, esc, safeUrl, Router,
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },
       get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady,
       toast: (m, k) => MA.toast(m, k), openProfile: openPublicProfile, requireLogin, avatarImg, pilotName,
-      openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, setCarPhotos, uploadPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
+      syncStars, isFav: (id) => garage.favorites.includes(id), openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, setCarPhotos, uploadPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
     }),
     reloadCommunity: () => { communityCache.at = 0; if (Router.is("community", { tab: "voitures" })) loadCommunity(); },
     getCommunityCars: () => communityCache.list,

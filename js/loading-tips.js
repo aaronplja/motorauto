@@ -33,7 +33,7 @@
     "Le Nürburgring Nordschleife mesure environ 20,8 km et compte plus de 150 virages.",
     "Une voiture « shooting brake » est un break élégant, pensé pour le plaisir avant le coffre.",
     "Sur la route, la vitesse limitée n'est pas un défi : garde les chronos pour le circuit.",
-    "Tu peux comparer deux voitures côte à côte depuis leur fiche.",
+    "Catalogue, Comparer : mets deux voitures face à face.",
     "Un pack thématique ou une carte du jour peuvent se cacher dans la boutique : reviens chaque jour."
   ];
   const root = document.documentElement;
