@@ -121,6 +121,14 @@
     if (on) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy"); }
     else { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.classList.remove("is-busy"); }
   };
+  /** copie un lien et le dit ; essaie l'ancienne méthode quand le navigateur refuse la nouvelle */
+  MA.copyLink = async (url, msg) => {
+    let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_) {
+      const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e) { /* refusé */ } t.remove();
+    }
+    MA.toast(ok ? msg || "Lien copié." : "Copie impossible sur ce navigateur.", ok ? "ok" : "err"); return ok;
+  };
+
   /** adresse interne du site (« #/… », « index.html#/… », « chat.html#… ») ; toute autre adresse donne "" */
   MA.inLink = (l) => { l = String(l || "").trim().replace(/^https:\/\/(www\.)?motorauto\.fr(?=[/?#]|$)\/?/i, ""); return /^((index|chat)\.html)?([?#][^\s<>"]*)?$/.test(l) ? l : ""; };
 

@@ -114,7 +114,7 @@ body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var
 .ac-card.on.silver { border-color: #94a3b8; } .ac-card.on.gold { border-color: #f59e0b; }
 
 .ac-card h3 { margin: .4rem 0 .1rem; font-size: 1.2rem; }
-.ac-state { margin: 0 0 .6rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
+.ac-state { margin: 0 0 .6rem; font-size: .8rem; letter-spacing: 0; color: var(--color-muted); }
 .ac-state.ok { color: var(--accent-ink, var(--accent)); font-weight: 700; }
 
  .ac-left { color: var(--color-muted); font-size: .85rem; }
@@ -169,7 +169,7 @@ html.eco .season-fx { display: none; }
 .hn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .hn-tile { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: 1rem 1.1rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
 .hn-tile:hover, .hn-tile:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
-.hn-tile small { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+.hn-tile small { font-size: .7rem; font-weight: 700; letter-spacing: 0; color: var(--accent-ink, var(--accent)); }
 .hn-tile b { font-size: 1.1rem; line-height: 1.2; }
 .hn-tile span { color: var(--color-muted); font-size: .85rem; line-height: 1.35; }
 

@@ -50,7 +50,7 @@
 .event-card { display: flex; gap: 0.9rem; padding: 1rem; background: var(--bg-surface); border: 1px solid var(--stroke-line); border-radius: 16px; min-width: 0; }
 .event-date { flex: none; width: 58px; text-align: center; border-radius: 12px; background: var(--glow-soft); padding: 0.4rem 0; align-self: flex-start; }
 .event-date b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1; }
-.event-date span { font-size: .75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-ink, var(--accent)); font-weight: 800; }
+.event-date span { font-size: .75rem; letter-spacing: 0; color: var(--accent-ink, var(--accent)); font-weight: 800; }
 .event-main { min-width: 0; flex: 1; }
 .event-main h3 { margin: 0 0 0.2rem; font-size: 1.05rem; overflow-wrap: anywhere; }
 .event-meta { font-size: 0.82rem; color: var(--color-secondary); overflow-wrap: anywhere; }

@@ -161,7 +161,7 @@
 .cta-band { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 3rem); margin-block: 2rem 4rem; border-radius: 24px; border: 1px solid var(--glow);
   background: radial-gradient(600px 240px at 90% 0%, var(--glow-soft), transparent 70%), var(--bg-surface); }
 .cta-band::before { content: ""; position: absolute; right: -40px; top: 0; bottom: 0; width: 220px; opacity: 0.12; background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, transparent 14px 28px); transform: skewX(-12deg); }
-.cta-copy h2 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 0.98; max-width: 20ch; margin-bottom: 0.6rem; }
+.cta-copy h2 { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 0.98; max-width: 20ch; margin-bottom: 0.6rem; }
 .cta-copy p { color: var(--color-secondary); max-width: 52ch; }
 .cta-actions { position: relative; display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .site-footer { border-top: 1px solid var(--stroke-line); padding: 2.5rem 0 calc(2.5rem + var(--safe-bottom)); background: color-mix(in srgb, var(--bg-surface) 50%, transparent); }
@@ -182,7 +182,7 @@
 .modal-dialog::before { content: ""; position: sticky; top: 0; display: block; height: 3px; z-index: 8; margin-bottom: -3px; background: linear-gradient(90deg, var(--accent), transparent 75%); }
 .wide-box { max-width: 820px; }
 .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.4rem 1.5rem 0.9rem; }
-.dialog-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1; text-transform: uppercase; }
+.dialog-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1; }
 .dialog-sub { margin-top: 0.35rem; font-size: 0.9rem; color: var(--color-secondary); }
 .dialog-close-btn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); font-size: 1.5rem; line-height: 1; color: var(--color-secondary); transition: transform .3s var(--ease-out), color .2s, border-color .2s; }
 .dialog-close-btn:hover { transform: rotate(90deg); color: var(--accent-ink, var(--accent)); border-color: var(--glow); }
@@ -257,12 +257,12 @@
 .sheet-heading-box { position: relative; z-index: 3; margin: -6.5rem 0 0; padding: 0 clamp(1.2rem, 4vw, 2.2rem); }
 .sheet-brandline { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 0.85rem; color: var(--accent-ink, var(--accent)); }
 .sheet-brandline span { padding: 0.15rem 0.5rem; border-radius: 5px; background: var(--glow-soft); font-family: var(--font-tech); font-size: 0.75rem; color: var(--color-ink); }
-.sheet-big-title { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 8vw, 5.4rem); line-height: 0.9; margin: 0.35rem 0 0.7rem; overflow-wrap: anywhere; }
+.sheet-big-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.8rem, 8vw, 5.4rem); line-height: 0.9; margin: 0.35rem 0 0.7rem; overflow-wrap: anywhere; }
 .sheet-blurb { max-width: 62ch; color: var(--color-secondary); line-height: 1.6; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 .sheet-core-body { padding: 1.25rem clamp(1.2rem, 4vw, 2.2rem) 2rem; }
 
-.sheet-section-head { display: flex; align-items: center; gap: 0.7rem; margin: 2rem 0 1rem; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; }
+.sheet-section-head { display: flex; align-items: center; gap: 0.7rem; margin: 2rem 0 1rem; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; }
 .sheet-section-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--stroke-line), transparent); }
 .phases-strip { display: flex; gap: 0.5rem; overflow-x: auto; padding: 2px 2px 0.5rem; scrollbar-width: none; }
 .phases-strip::-webkit-scrollbar { display: none; }
@@ -273,7 +273,7 @@
 .engines-matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0.8rem; margin-top: 1rem; }
 .engine-blueprint-card { padding: 1rem 1.1rem; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); border-left: 4px solid var(--accent); transition: transform .3s var(--ease-out), box-shadow .3s; }
 .engine-blueprint-card:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -26px rgba(0,0,0,0.7); }
-.eng-name { margin-bottom: 0.7rem; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+.eng-name { margin-bottom: 0.7rem; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--accent-ink, var(--accent)); }
 .eng-bar { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; margin-bottom: 0.55rem; font-size: 0.8rem; }
 .eng-bar span { color: var(--color-muted); font-weight: 600; }
 .eng-bar strong { font-family: var(--font-tech); font-variant-numeric: tabular-nums; }
@@ -419,7 +419,7 @@
 /* ---------- contact ---------- */
 .contact-section { margin-block: clamp(2rem, 6vw, 4.5rem); scroll-margin-top: 90px; }
 
-.contact-kicker { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-family: var(--font-tech); font-size: .75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); background: var(--glow-soft); border: 1px solid var(--glow); }
+.contact-kicker { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-family: var(--font-tech); font-size: .75rem; letter-spacing: 0; color: var(--accent-ink, var(--accent)); background: var(--glow-soft); border: 1px solid var(--glow); }
 
 .contact-form { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
 .contact-form .custom-select { width: 100%; }
@@ -449,7 +449,7 @@
 /* ---------- filtres du classement ---------- */
 
 .lb-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.lb-field > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-muted); }
+.lb-field > span { font-size: .75rem; font-weight: 700; letter-spacing: 0; color: var(--color-muted); }
 .lb-field .custom-select { width: 100%; min-width: 0; }
 
 /* ---------- profil enrichi ---------- */
@@ -507,7 +507,7 @@
 .import-table-wrap { max-height: 38vh; overflow: auto; border: 1px solid var(--stroke-line); border-radius: 12px; }
 .import-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .import-table th, .import-table td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--stroke-line); }
-.import-table th { position: sticky; top: 0; background: var(--bg-elevated); font-size: .75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-muted); }
+.import-table th { position: sticky; top: 0; background: var(--bg-elevated); font-size: .75rem; letter-spacing: 0; color: var(--color-muted); }
 .import-table tr.skip td { opacity: 0.5; }
 .wiki-row { display: flex; gap: 0.6rem; }
 .wiki-row input { flex: 1; min-width: 0; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-core); color: var(--color-ink); font: inherit; }
@@ -554,7 +554,7 @@
 .adm-file-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .hint-line { font-size: 0.8rem; color: var(--color-muted); min-height: 1em; }
 /* ---- tag admin, bouton de grade ---- */
-.admin-tag { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 0.4rem; padding: 0.08rem 0.45rem; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-family: var(--font-tech); font-size: .75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.4; }
+.admin-tag { display: inline-flex; align-items: center; vertical-align: middle; margin-left: 0.4rem; padding: 0.08rem 0.45rem; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-family: var(--font-tech); font-size: .75rem; font-weight: 800; letter-spacing: 0; line-height: 1.4; }
 
 .mb-sm { margin-bottom: 0.9rem; }
 /* ---- voitures de la communauté ---- */

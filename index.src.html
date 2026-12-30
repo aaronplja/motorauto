@@ -137,6 +137,7 @@
   <link rel="stylesheet" href="css/components/settings.css">
   <link rel="stylesheet" href="css/components/harmony.css">
   <link rel="stylesheet" href="css/components/hub-extra.css">
+  <link rel="stylesheet" href="css/components/windows.css">
   <link rel="stylesheet" href="css/components/legible.css">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
@@ -197,7 +198,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </header>
 
-  <div id="page-main" class="app-pages" tabindex="-1">
+  <div id="page-main" class="app-pages" role="main" tabindex="-1">
   <!--@include pages/home.html-->
   <!--@include pages/cathub.html-->
   <!--@include pages/catalog.html-->
@@ -503,6 +504,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/stories.js"></script>
   <script defer src="js/home-stories.js"></script>
   <script defer src="js/filters.js"></script>
+  <script defer src="js/select-pop.js"></script>
   <script defer src="js/social/profile-banner.js"></script>
   <script defer src="js/social/profile-reveal.js"></script>
   <script defer src="js/onboarding.js"></script>

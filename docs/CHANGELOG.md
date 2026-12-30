@@ -90,6 +90,11 @@
 - Nouveautés : l'essentiel en haut, puis une tuile par thème.
 - Les adresses courtes comme motorauto.fr/profil, /notifications ou /comparateur mènent à la bonne page.
 
+## Partout
+- Toutes les fenêtres ont la même présentation, et les listes de choix s'ouvrent dans une fenêtre du site.
+- Un pilote que tu as bloqué ne peut plus t'écrire.
+- Tu peux agrandir la page avec deux doigts.
+
 ## 2026-12-28 — Le nouveau MOTORAUTO est là
 
 Le site change de visage : le même style partout, un vrai fil d'accueil et une inscription en quelques étapes.

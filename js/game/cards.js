@@ -248,7 +248,7 @@
     const log = (doc.dustLog || []).slice().reverse(), fmt = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const lo = mountOverlay("dustlog", "Historique des cristaux", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="dustlog"><h2>${window.MA.dustIcon(24)} Tes cristaux</h2><p class="dustlog-bal"><b>${doc.dust}</b> en réserve</p>
       ${log.length ? `<ul>${log.map((l) => `<li class="${l.n > 0 ? "gain" : "spend"}"><span>${C.esc(l.w || "")}<small>${fmt(l.t)}</small></span><b>${l.n > 0 ? "+" : "−"}${Math.abs(l.n)} ${window.MA.dustIcon(14)}</b></li>`).join("")}</ul>` : `<p class="tcg-hint">Rien pour l'instant : les cristaux viennent des doublons et des défis.</p>`}
-      <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
+      <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close data-win-close>Fermer</button></div></div></div>`);
     lo.addEventListener("click", (e) => { if (e.target === lo || e.target.closest("[data-close]")) closeOverlay(); });
   }
   /** page d'aide : ce que signifient les couleurs, indices et échelons */
@@ -362,7 +362,7 @@
     const sel = {};
     const o = mountOverlay("recycle", "Recycler des doublons", `<div class="tcg-stage"><button type="button" class="dc-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="rc-box"><h2>Recycler des doublons</h2><p class="tcg-hint">Tu gardes toujours 1 exemplaire. Les cartes verrouillées 🔒 n'apparaissent pas.</p>
       ${rows.length ? `<div class="rc-list">${rows.map((r) => `<div class="rc-row" data-id="${C.esc(r.id)}"><span class="rc-n"><b>${C.esc(r.car.brand + " " + String(r.car.model).replace(/\s*\(.*$/, ""))}</b><small class="${rarityOf(r.car)}">${RAR[rarityOf(r.car)].label} · +${r.unit} / doublon</small></span><span class="rc-q"><button type="button" data-d="-1" aria-label="Moins">−</button><output>0</output><button type="button" data-d="1" aria-label="Plus">+</button><small>/ ${r.spare}</small></span></div>`).join("")}</div>` : `<div class="empty-note">Aucun doublon à recycler pour l'instant.</div>`}
-      <div class="rc-foot"><button type="button" class="cta-btn btn-ghost" id="rc-all" ${rows.length ? "" : "disabled"}>Tout sélectionner</button><button type="button" class="cta-btn fill-btn" id="rc-go" disabled>Recycler</button><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
+      <div class="rc-foot"><button type="button" class="cta-btn btn-ghost" id="rc-all" ${rows.length ? "" : "disabled"}>Tout sélectionner</button><button type="button" class="cta-btn fill-btn" id="rc-go" disabled>Recycler</button><button type="button" class="cta-btn btn-ghost" data-close data-win-close>Fermer</button></div></div></div>`);
     const upd = () => {
       const tot = Object.keys(sel).reduce((a, id) => a + sel[id], 0), gain = rows.reduce((a, r) => a + (sel[r.id] || 0) * r.unit, 0), go = o.querySelector("#rc-go");
       go.disabled = !tot; go.innerHTML = tot ? `Recycler ${tot} doublon${tot > 1 ? "s" : ""} · +${gain} ${window.MA.dustIcon(14)}` : "Recycler";
@@ -855,7 +855,7 @@
       <h2>Chances garanties</h2>
       <p class="tcg-hint">Sur les packs du jour et les packs bonus, la dernière carte est garantie à partir d'un certain nombre de packs.</p>
       <section class="rt-pity">${pityBarsHtml()}</section>
-      <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close>Fermer</button></div></div></div>`);
+      <div class="tcg-actions"><button type="button" class="cta-btn btn-ghost" data-close data-win-close>Fermer</button></div></div></div>`);
     o.addEventListener("click", (e) => { if (e.target === o || e.target.closest("[data-close]")) closeOverlay(); });
   }
   /** taux de drop réels d'un pack (mêmes calculs que le tirage), par IC et par IP */

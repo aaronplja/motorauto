@@ -52,3 +52,12 @@ html .form-modal .sticky-save { padding-bottom: .9rem; } /* offres du jour : le 
 .nf-t { margin: 0; padding: 4.4rem 0 1.1rem; text-align: center; }
 .pfm-none :is(.pfl-a, .fv-nums, .pfl-gear, .fv-body, .fv-brand) { display: none; }
 .ma-ask { width: 100%; margin: .2rem 0 1rem; padding: .8rem 1rem; font-size: 16px; border-radius: 14px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); }
+/* petits écrans et zones de toucher */
+@media (max-width: 560px) { html .referral-actions { flex-direction: column; max-width: none; } html .referral-actions input { width: 100%; box-sizing: border-box; font-size: 16px; text-overflow: ellipsis; } }
+@media (pointer: coarse), (max-width: 760px) {
+  html .stars .star { width: 44px; height: 44px; }
+  html :is(.po-link, .bo-h > a, .fv-eng-n, .nw-admin > summary, .cl-by a) { position: relative; } html :is(.po-link, .bo-h > a, .fv-eng-n)::after { content: ""; position: absolute; inset: -8px 0; }
+  html .nw-admin > summary { padding-block: .7rem; }
+}
+/* téléphone couché : l'image d'en-tête laisse voir la page */
+@media (max-height: 480px) and (orientation: landscape) { html .fv-m .fv-cover { height: min(56vh, 220px); min-height: 0; } }

@@ -20,6 +20,7 @@
     ta = $("textarea");
     // les boutons ne prennent pas le focus : le clavier du téléphone reste ouvert
     box.addEventListener("pointerdown", (e) => { if (e.target.closest("button") && document.activeElement === ta) e.preventDefault(); }); box.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+    $(".tk-field").addEventListener("click", (e) => { if (e.target === e.currentTarget) ta.focus(); });   // tout le champ réagit au toucher
     box.addEventListener("click", click); $("form").addEventListener("submit", (e) => { e.preventDefault(); if (has()) send(); else record(); });
     $("input[type=file]").addEventListener("change", (e) => { add(Array.from(e.target.files || [])); e.target.value = ""; });
     ta.addEventListener("input", () => { size(); mention(); if (room) room.typing(!!ta.value.trim()); }); ta.addEventListener("click", mention); ta.addEventListener("keydown", keys);

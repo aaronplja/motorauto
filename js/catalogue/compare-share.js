@@ -44,7 +44,7 @@
   async function copy(cars) {
     const u = link(cars);
     try { if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { await navigator.share({ title: "Comparaison MOTORAUTO", url: u }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(u); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(u); }
+    window.MA.copyLink(u);
   }
   let cur = [];
   (window.MAModules = window.MAModules || []).push(function (ctx) {

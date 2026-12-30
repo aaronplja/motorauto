@@ -33,7 +33,7 @@
 .tcg-pack.ready:hover { transform: translateY(-2px); }
 .tcg-pack:disabled { cursor: wait; opacity: .7; }
 .tcg-dust { padding: .8rem 1rem; border-radius: 16px; background: var(--bg-elevated); }
-.tcg-sec { grid-column: 1 / -1; margin-top: .6rem; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted); }
+.tcg-sec { grid-column: 1 / -1; margin-top: .6rem; font-size: .78rem; font-weight: 800; letter-spacing: 0; color: var(--color-muted); }
 .tcg-tools { grid-template-columns: 1fr; }
 .tcg-tools input { min-height: 44px; font-size: 16px; }
 .chip-row { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -68,7 +68,7 @@
 
 /* ---- concours ---- */
 
-.contest-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+.contest-kicker { font-size: .75rem; font-weight: 800; letter-spacing: 0; color: var(--accent-ink, var(--accent)); }
 .contest-prize { font-size: .88rem; color: var(--color-secondary); }
 
 .contest-form { display: grid; gap: .8rem; border-style: solid; }
@@ -85,7 +85,7 @@
 /* ---- caractéristiques ---- */
 .stats-box { width: min(560px, 100%); }
 .stats-lvl { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.stats-sec h3 { margin: 1.1rem 0 .5rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
+.stats-sec h3 { margin: 1.1rem 0 .5rem; font-size: .75rem; letter-spacing: 0; color: var(--color-muted); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .6rem; }
 .stat-tile { display: grid; gap: .1rem; padding: .75rem; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
 .stat-tile b { font-size: 1.35rem; font-variant-numeric: tabular-nums; } .stat-tile span { font-size: .78rem; color: var(--color-secondary); } .stat-tile small { font-size: .75rem; color: var(--color-muted); }

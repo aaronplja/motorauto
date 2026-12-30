@@ -81,7 +81,7 @@
     const root = $("duel-root"); if (!root) return; stop();
     const ca = findCar(st.a) || C.cars[0], cb = findCar(st.b) || C.cars[1]; st.a = ca.id; st.b = cb.id;
     root.innerHTML = K.page(K.duo({ a: ca, b: cb, attr: ['data-slot="a"', 'data-slot="b"'], badge: "<b>VS</b>" })
-      + `<section class="tn-pm"><h1 class="fv-title">${T("Duel")}</h1><div class="tn-two">${slot(ca, "a")}${slot(cb, "b")}</div><div class="tn-acts"><button type="button" class="cta-btn btn-ghost" id="duel-swap">${T("Inverser")}</button><button type="button" class="cta-btn btn-ghost" id="duel-rand">${T("Au hasard")}</button></div></section>`
+      + `<section class="tn-pm"><h2 class="fv-title">${T("Duel")}</h2><div class="tn-two">${slot(ca, "a")}${slot(cb, "b")}</div><div class="tn-acts"><button type="button" class="cta-btn btn-ghost" id="duel-swap">${T("Inverser")}</button><button type="button" class="cta-btn btn-ghost" id="duel-rand">${T("Au hasard")}</button></div></section>`
       + K.sec("", `<div class="tn-set">${GROUPS.map(([k, t, l]) => `<div class="tn-seg" role="group" aria-label="${T(t)}"><b>${T(t)}</b><span>${l.map((o) => `<button type="button" data-opt="${k}" data-val="${o[0]}">${T(o[1])}</button>`).join("")}</span></div>`).join("")}</div>`, { cls: "du-opts" })
       + `<section class="du-race" id="du-race"><header><span class="du-lights" id="du-lights" aria-hidden="true"><i></i><i></i><i></i></span><b id="duel-clock">0,00 s</b></header>${lane(ca, 0)}${lane(cb, 1)}<button type="button" class="cta-btn fill-btn tn-go" id="duel-go"></button></section><div id="duel-result" aria-live="polite" hidden></div><div id="duel-detail" class="tn-dt"></div>`, "du");
     paint();

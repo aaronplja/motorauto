@@ -147,7 +147,7 @@
   }
   async function share(title, path) {
     const url = location.origin + location.pathname + "#" + path; if (navigator.share) { try { await navigator.share({ title: title + " | MOTORAUTO", url }); } catch (_) { /* fenêtre fermée */ } return; }
-    try { await navigator.clipboard.writeText(url); C.toast("Lien copié.", "ok"); } catch (_) { C.toast(url); }
+    window.MA.copyLink(url);
   }
   window.MA.register("FicheMag", { hero, facts, body, show, share, custom, paint, retint: () => { if (K) tint(); }, from: () => from });   // window.MAFicheMag
 

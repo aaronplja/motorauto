@@ -11,7 +11,6 @@ Site statique (HTML/CSS/JS) + Firebase (Auth, Firestore, Storage, Functions), h�
 | Abonnement PRO (Stripe) | `docs/PRO-STRIPE.md` |
 | Liste des fonctionnalités | `docs/FEATURES.md` |
 | Règles de navigation (routes, onglets, barres) | `docs/NAVIGATION.md` |
-| Données sources (fiches en CSV, listes d'images) | `data/` |
 
 Commandes utiles : `node scripts/build.js` (construire) · `npm test` (tests rapides, sans navigateur) · `npm run test:journeys` (parcours dans un vrai navigateur, optionnel : `npm i -D playwright && npx playwright install chromium`).
 
@@ -199,7 +198,6 @@ Si les fonctions ne répondent pas, `js/game/game-api.js` bascule automatiquemen
 - **Cartes** : nouvelle mise en page (barres de caractéristiques, effet holo, pastille NEW), ouverture de paquet en plusieurs étapes, vues grille / compacte / albums, tri, fiche 3D avec verso et navigation, **Bataille** d'entraînement (`js/game/card-battle.js`). Animations uniquement en transform/opacity, grille rendue par paquets de 36.
 - **181 nouvelles fiches** : 38 Alfa Romeo (`js/data/data-alfa.js`), 72 Audi (`js/data/data-audi.js`) et 71 voitures des 24 Heures du Mans (`js/data/data-lemans.js`, catégorie **Le Mans**, identifiants `lm-…`). Elles sont écrites avec `js/data/data-kit.js` et contiennent une biographie, des anecdotes, des records, des phases et des moteurs. Les chiffres marqués `approx` sont indicatifs (une note s'affiche sur la fiche).
 - Après toute modification des données : `node scripts/sync-functions.js` puis `node scripts/build-seo.js`.
-- Les images à déposer dans `img/` sont listées dans `data/IMAGES-A-AJOUTER.txt`.
 - Classement des raretés : les voitures du Mans comptent à 60 % de leur puissance pour ne pas écraser les voitures de route.
 
 ### Fiches complétées (tour 13)

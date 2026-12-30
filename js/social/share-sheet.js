@@ -55,7 +55,7 @@
     L.addEventListener("click", async (ev) => {
       const t = ev.target, a = t.closest("[data-sh-app]"), to = t.closest("[data-sh-to]");
       if (a && a.dataset.shApp === "story") { counted(); window.MAStoryShare.start(o.share); }
-      else if (a && a.dataset.shApp === "copy") { try { await navigator.clipboard.writeText(url); counted(); C.toast(T("Lien copié."), "ok"); window.MAPosts.closeSheet(); } catch (_) { C.toast(url, "ok"); } }
+      else if (a && a.dataset.shApp === "copy") { if (await window.MA.copyLink(url)) { counted(); window.MAPosts.closeSheet(); } }
       else if (a && a.dataset.shApp === "more") { try { await navigator.share({ title: say, text: say, url }); counted(); window.MAPosts.closeSheet(); } catch (_) { /* annulé */ } }
       else if (a) counted();
       else if (to) { const k = to.dataset.shTo; if (picks.has(k)) picks.delete(k); else if (picks.size < 10) picks.set(k, to.__c); else C.toast(T("10 conversations maximum à la fois."), "err"); draw(); }

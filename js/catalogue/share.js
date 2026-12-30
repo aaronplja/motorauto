@@ -12,8 +12,7 @@
     try {
       if (navigator.share) { await navigator.share({ title, text, url }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(url); C.toast("Lien copié : colle-le sur Instagram, WhatsApp ou Discord.", "ok"); }
-    catch (_) { window.prompt("Copie ce lien :", url); }
+    await window.MA.copyLink(url, "Lien copié : colle-le sur Instagram, WhatsApp ou Discord.");
   }
   const carUrl = (id) => origin() + "/voiture/" + encodeURIComponent(id) + ".html";
 

@@ -1,9 +1,26 @@
 # Audit complet de MOTORAUTO
 
-Phase 1, 30 décembre 2026. **Rien n'a été modifié sur le site.** État audité : branche `refonte` (7f01c06) + `niveau-banniere.patch`.
+Phase 1 faite le 30 décembre 2026. État audité : branche `refonte` (7f01c06) + `niveau-banniere.patch`.
 
 - **T** = constaté en testant. **L** = supposé en lisant le code (pas reproduit).
-- Statut de tous les points : **à corriger**, sauf ceux marqués **ta décision**.
+- Le statut de chaque point est dans la partie 0.
+
+## 0. Avancement (phase 2, 30 décembre 2026)
+
+| Lot | Points | État |
+|---|---|---|
+| 1. Sécurité, bugs, doublons | 1, 2, 3, 6, 15, 16, 24, 25, 26, 27, 35, 37 | **Fait**, testé avec de fausses données. Les règles n'ont pas pu être essayées dans l'émulateur |
+| 1 bis. Conversations privées | 28 | **Fait en partie** : un pilote bloqué ne peut plus écrire. L'aperçu du dernier message reste falsifiable par l'un des deux participants (risque faible) |
+| 2. Fenêtres et homogénéité | 39, 40, 41, 42, 43, 44, 46, 47 | **Fait** |
+| 3. Petits écarts d'affichage et accessibilité | 8, 9, 10, 11, 13, 17, 18, 19, 20 | **Fait**. Le point 20 s'appliquera aux pages Google à la prochaine génération (`scripts/build-seo.js`) |
+| 4. Nettoyage | 38 en partie, section 7 | Fichiers supprimés. Classes CSS sans usage : **à faire** |
+| 5. Vitesse et coûts | 21, 22, 23, 32, 33 | **À faire** |
+| 6. Administration et listes | 45, 48, 49, 50 | **À faire** |
+| 7. Animations | section 6 | Fenêtres unifiées (250 ms à l'entrée, 180 ms à la sortie). Le reste est **à faire** |
+
+**Pas un problème, après vérification** : 4 et 5 (un message court prévient déjà).
+**Décisions d'Aaron** : les six thèmes restent ; les administrateurs délégués gardent leurs droits (30) ; doublons réunis sur `audi-rs3-8y` et `aston-martin-dbx707`.
+**En attente** : 34 (nombre de voitures sans image dans la base), 36 (valeurs techniques manquantes), 29 (App Check), 7, 12, 14 et 31 (adresses extérieures des photos de profil ; les SVG sont déjà refusés).
 
 ## 1. Ce qui a été testé
 

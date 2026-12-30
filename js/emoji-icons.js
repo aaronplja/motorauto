@@ -296,7 +296,7 @@ var SKIP=['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION','TITLE','NOSCRIP
 var SKIPSEL='.mi,[data-no-icons],.desktop-navigation,#desktop-nav,.pagination-bar,.pro-tabs,nav[data-section],.react-row,.react-pill,.reactions,.react-btn,.react-picker,[data-react],.msg-text,.chat-text,.post-body,.comment-body,.bio-text,[contenteditable="true"]';
 function html(e){
   var k=MAP[e]; if(!k) return null; var ic=ICONS[k]; if(!ic) return null;
-  return '<i class="mi mi-'+k+'" data-e="'+e+'" role="img"'+(ic[0]?' style="color:'+(COLOR[ic[0]]||ic[0])+'"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner(k)+'</svg><b class="mi-t">'+e+'</b></i>';
+  return '<i class="mi mi-'+k+'" data-e="'+e+'" aria-hidden="true"'+(ic[0]?' style="color:'+(COLOR[ic[0]]||ic[0])+'"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner(k)+'</svg><b class="mi-t">'+e+'</b></i>';
 }
 function skip(n){
   var p=n.parentNode; if(!p||p.nodeType!==1) return true;

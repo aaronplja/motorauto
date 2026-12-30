@@ -1,0 +1,44 @@
+/* Fenêtres : un seul modèle sur tout le site (celui de la fenêtre « Niveau »).
+   Fond assombri sans flou, 28 px d'arrondi, titre Unbounded à gauche, croix ronde blanche, même entrée et même sortie. Chargé après les autres styles. */
+:root { --win-back: rgba(4, 12, 15, .58); --win-r: 28px; --win-in: .25s cubic-bezier(.2, .8, .25, 1); }
+html[data-theme] :is(.modal-layer, .me-layer .me-backdrop, .pe-layer, .ac-sheet, .guide-ov, .cp-run, .ma-confirm, .dc-pop, .fx-pop, .x-pop, .evalb-layer, #spotlight, #report-sheet, .ui-more-back) { background: var(--win-back) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html :is(.modal-layer > .modal-dialog.modal-dialog, .guide-ov > .guide-card, .ac-sheet > .ac-card, .evalb-layer > .evalb-box, .dc-pop > .dc-win, .fx-pop > .fx-win, .x-pop > .x-win, .pe-layer > .pe-sheet, .ma-confirm > .ma-confirm-box, .cp-run > *, .tcg-overlay > .tcg-stage:has(> .dc-x)) { border: 1px solid var(--stroke-line); border-radius: var(--win-r); box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html :is(.guide-card, .ac-card, .evalb-box, .dc-win, .fx-win, .x-win, .pe-sheet, .ma-confirm-box) { background-color: var(--bg-surface); }
+.modal-dialog.modal-dialog::before { content: none; }
+/* titres */
+html :is(.modal-dialog .dialog-title, .dc-win > h2, .fx-win h2, .x-win > h2, .pe-sheet h2, .ac-card > h2, .ac-card > h3, .guide-card h2, .ma-confirm-box > h2, .bo-win h2, .tcg-stage:has(> .dc-x) h2, .vt-top h2, .notif-panel h2):not(.cr-top h2, .rw3 h2, .cp-run h2) { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; font-size: 1.22rem; line-height: 1.25; letter-spacing: -.03em; text-transform: none; }
+html .dc-pop:not(.cr-pop) > .dc-win > h2:not([class]) { justify-self: stretch; padding: .35rem 3rem 0 0; text-align: left; }
+html .ma-confirm-box > h2 { padding-right: 0; } html .tcg-overlay[data-kind="pilotcard"] h2 { margin: 0 0 .8rem; padding-right: 3rem; text-align: left; }
+html .ac-sheet.lv-sheet > .ac-card { text-align: left; }
+/* croix */
+html :is(.dc-x, .fx-x, .x-x, .dialog-close-btn, .ac-x, .guide-x, .pe-x, .vt-x, .me-close, .bo-win .bo-x) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 1px solid var(--stroke-line) !important; border-radius: 50% !important; background: var(--bg-surface) !important; color: var(--color-ink) !important; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .5) !important; }
+html .ma-confirm-box:has(> .dc-x) { position: relative; } html .ma-confirm-box:has(> .dc-x) > h2 { padding: .5rem 3rem .5rem 0; } html .ma-confirm-box > .dc-x { position: absolute; }
+html :is(.dc-win, .ma-confirm-box) > .dc-x { top: .8rem; right: .8rem; }
+/* entrée */
+@keyframes winIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes winBack { from { opacity: 0; } }
+html :is(.dc-pop, .fx-pop, .x-pop, .pe-layer, .ac-sheet, .guide-ov, .ma-confirm, .evalb-layer) { animation: winBack .18s ease-out both; }
+html :is(.dc-win, .fx-win, .x-win, .pe-sheet, .ac-card, .guide-card, .ma-confirm-box, .evalb-box) { animation: winIn var(--win-in) both; }
+html .modal-layer, html .modal-layer .modal-dialog.modal-dialog { transition-duration: .25s; }
+@media (prefers-reduced-motion: reduce) { html :is(.dc-pop, .fx-pop, .x-pop, .pe-layer, .ac-sheet, .guide-ov, .ma-confirm, .evalb-layer, .dc-win, .fx-win, .x-win, .pe-sheet, .ac-card, .guide-card, .ma-confirm-box, .evalb-box) { animation: none; } }
+html[data-anim="reduced"] :is(.dc-pop, .fx-pop, .x-pop, .pe-layer, .ac-sheet, .guide-ov, .ma-confirm, .evalb-layer, .dc-win, .fx-win, .x-win, .pe-sheet, .ac-card, .guide-card, .ma-confirm-box, .evalb-box) { animation: none; }
+/* une croix suffit : pas de bouton « Fermer » en double */
+html .tcg-stage:has(> .dc-x) .tcg-actions:has(> [data-win-close]:only-child), html .tcg-stage:has(> .dc-x) [data-win-close] { display: none !important; }
+/* listes de choix (js/select-pop.js) */
+.sp-pop { z-index: calc(var(--z-confirm) + 1); } .sp-pop .dc-win { width: min(100%, 420px); gap: .9rem; justify-items: stretch; }
+.sp-l { display: grid; gap: .3rem; max-height: 56dvh; margin: 0 -.3rem; padding: .1rem .3rem; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; } .sp-l > b { padding: .7rem .9rem .1rem; color: var(--color-secondary); font-size: .9rem; font-weight: 600; }
+html .sp-l > button { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex: none; width: 100%; min-height: 48px; margin: 0; padding: .6rem 1rem; border: 0; border-radius: 999px; background: none; color: var(--color-ink); font: 500 1rem/1.25 var(--font-sans, system-ui, sans-serif); text-align: left; cursor: pointer; transition: background-color .15s; }
+html .sp-l > button:is(:hover, :focus-visible) { background: var(--bg-elevated); } html .sp-l > button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; } .sp-l > button[hidden], .sp-l > button:disabled { display: none; } .sp-l svg { flex: none; width: 18px; height: 18px; }
+.sp-q { box-sizing: border-box; width: 100%; min-height: 48px; padding: .6rem 1.1rem; border-radius: 999px; font-size: 16px; }
+/* boutons encore carrés */
+html :is(.pl-r, .fv-more-b, .mpa-tab) { border-radius: 999px; } html .fv-more-b, html .pl-r { padding-inline: 1.2rem; }
+html :is(.cx-r, .cx-w, .cl-duel) > h3, html .acc-t > h2, html #spotlight :is(h2, h3) { font-family: var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); font-weight: 400; letter-spacing: -.03em; }
+
+/* derniers écarts */
+html[data-theme="studio-creme"] { --st-soft: color-mix(in srgb, var(--accent) 8%, transparent); }
+html .lv-card h3, html .lv-card .ac-state { padding-right: 3rem; text-align: left; }
+html .tcg-overlay[data-kind="pilotcard"] > .tcg-stage h2 { justify-self: stretch; margin: .2rem 0 .8rem; text-align: left; }
+html .lb-pop .fx-search { justify-self: stretch; width: 100%; box-sizing: border-box; } html .lb-pop .fx-search input { text-align: left; }
+html #spotlight .spot-box { background: var(--bg-surface); border-radius: var(--win-r); }
+html .bat .tcg-stage:has(> .bls) { background: var(--bg-surface); }
+html[data-theme="studio-creme"] :is(textarea, .input-stack input, .bo-f input):not(:disabled):not([readonly]):not(#chat-input-message) { background-color: var(--bg-surface) !important; }

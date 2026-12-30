@@ -26,7 +26,7 @@
     }
     const a = K.car(s.pair.a), b = K.car(s.pair.b), r = s.res, n = next(), over = s.state === "over", cls = (x) => (r ? (r.answer === x ? "win" : "lose") : ""), can = !r && !s.busy;
     el.innerHTML = K.page(K.duo({ a, b, attr: can ? ['data-pm-pick="a"', 'data-pm-pick="b"'] : null, cls: [cls("a"), cls("b")], badge: `<b>${over ? s.final : s.streak}</b><small>${T("Série")}</small>` })
-      + `<section class="tn-pm"><h1 class="fv-title">${over ? T("Série terminée") : T(G.PM_STATS[s.pair.stat].q)}</h1><div class="tn-two">${answer(a, "a")}${answer(b, "b")}</div>
+      + `<section class="tn-pm"><h2 class="fv-title">${over ? T("Série terminée") : T(G.PM_STATS[s.pair.stat].q)}</h2><div class="tn-two">${answer(a, "a")}${answer(b, "b")}</div>
         <p class="tn-say ${r ? (r.ok ? "ok" : "ko") : ""}" role="status">${over ? `${T("Raté.")} ${T("Ton record")} : <b>${s.best}</b>` : r ? (s.reward ? `${T("Bonne réponse !")} +${K.dust(s.reward, 15)}` : T("Bonne réponse !")) : n ? `${T("Prochain palier")} : <b>${n[0]}</b> ${T("de suite")}, ${K.dust(n[1], 15)}` : `${T("Ton record")} : <b>${s.best}</b>`}</p>
         ${over ? K.go("data-pm-start", "Rejouer") : `<div class="pj-bar" aria-hidden="true"><u style="width:${n ? Math.round(100 * s.streak / n[0]) : 100}%"></u></div>`}</section>` + (over ? lb : ""), "play");
   }

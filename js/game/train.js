@@ -25,7 +25,7 @@
   const nums = (l) => (l && l.length ? `<div class="fv-nums n${l.length}">${l.map((x) => `<div class="fv-num"><b data-no-i18n>${x[0]}${x[1] ? `<i>${x[1]}</i>` : ""}</b><small>${T(x[2])}</small></div>`).join("")}</div>` : "");
   function cover(o) {
     const pic = o.src ? `<img class="${o.blur ? "blur" : ""}" src="${esc(o.src)}" alt="${esc(o.alt || "")}" decoding="async" draggable="false" data-fallback="car">` : `<div class="fv-art">${art(o.art)}</div>`;
-    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo">${pic}</div></div><header class="fv-head">${o.lead ? `<p class="fv-brand">${o.lead}</p>` : ""}<h1 class="fv-title${String(o.title).length > 26 ? " long" : ""}"${o.own ? " data-no-i18n" : ""}>${o.own ? esc(o.title) : T(o.title)}</h1>${nums(o.nums)}${o.text ? `<p class="tn-tx">${o.text}</p>` : ""}${o.act || ""}</header></section>`;
+    return `<section class="fv-hero"><div class="fv-cover"><div class="fv-photo">${pic}</div></div><header class="fv-head">${o.lead ? `<p class="fv-brand">${o.lead}</p>` : ""}<h2 class="fv-title${String(o.title).length > 26 ? " long" : ""}"${o.own ? " data-no-i18n" : ""}>${o.own ? esc(o.title) : T(o.title)}</h2>${nums(o.nums)}${o.text ? `<p class="tn-tx">${o.text}</p>` : ""}${o.act || ""}</header></section>`;
   }
   function duo(o) {
     const one = (c, i) => { const s = photo(c), a = (o.attr && o.attr[i]) || ""; return `<${a ? `button type="button" ${a}` : "span"} class="tn-ph ${(o.cls && o.cls[i]) || ""}" aria-label="${esc(name(c))}"><img src="${esc(s || window.MA.FALLBACK_CAR)}" alt="" decoding="async" draggable="false" data-fallback="car"></${a ? "button" : "span"}>`; };

@@ -4211,5 +4211,13 @@
   "niveau maximum": "livello massimo",
   "Impossible de charger ce profil. Réessaie dans un instant.": "Impossibile caricare questo profilo. Riprova tra poco.",
   "Impossible de charger les cartes.": "Impossibile caricare le carte.",
-  "Niveau et badges": "Livello e badge"
+  "Niveau et badges": "Livello e badge",
+  "Marque introuvable": "Marca non trovata",
+  "Moteur introuvable": "Motore non trovato",
+  "Voiture introuvable": "Auto non trovata",
+  "Pilote introuvable": "Pilota non trovato",
+  "Ce profil n'existe pas ou a été supprimé.": "Questo profilo non esiste o è stato eliminato.",
+  "Copie impossible sur ce navigateur.": "Copia impossibile in questo browser.",
+  "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "Questo tempo è impossibile su questo circuito: controlla i minuti.",
+  "Adresse de la photo à ajouter": "Indirizzo della foto da aggiungere"
 }]);

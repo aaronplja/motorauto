@@ -148,7 +148,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .pro-stat{display:grid;gap:.1rem;justify-items:center;padding:.7rem .3rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);font:inherit;color:inherit;text-align:center}
 button.pro-stat{cursor:pointer}button.pro-stat:hover{border-color:var(--accent)}
 .pro-stat b{font-size:1.25rem;font-weight:900;line-height:1}
-.pro-stat span{font-size:.75rem;color:var(--color-muted);text-transform:uppercase;letter-spacing:.04em}
+.pro-stat span{font-size:.75rem;color:var(--color-muted);letter-spacing: 0}
 .pro-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .soc-row{display:flex;flex-wrap:wrap;gap:.45rem}
 .soc-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);color:inherit;text-decoration:none;font-weight:700;font-size:.82rem;max-width:100%;transition:transform .15s,border-color .15s}
@@ -170,7 +170,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 /* événements saisonniers */
 .event-banner-wrap{display:grid;gap:12px;margin-bottom:16px}
 .event-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius: 16px;border:1px solid color-mix(in srgb,var(--accent,#e11d48) 45%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--accent,#e11d48) 20%,transparent),color-mix(in srgb,currentColor 5%,transparent));backdrop-filter:blur(10px)}
-.event-banner small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;opacity:.75}
+.event-banner small{display:block;letter-spacing: 0;font-size:.75rem;opacity:.75}
 .event-banner b{display:block;font-size:1.1rem}
 .event-banner span{font-size:.85rem;opacity:.8}
 
@@ -225,7 +225,7 @@ html[data-tone="dark"] .soc-tiktok .ic-svg{color:#f1f5f9}
 
 /* parrainage */
 .referral-card{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-top:1rem;padding:1rem 1.2rem;border-radius: 16px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-surface) 70%,transparent);backdrop-filter:blur(10px)}
-.referral-card small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;opacity:.7}
+.referral-card small{display:block;letter-spacing: 0;font-size:.75rem;opacity:.7}
 .referral-card b{display:block}
 .referral-card span{font-size:.85rem;opacity:.75}
 .referral-actions{display:flex;gap:.5rem;flex:1 1 320px;max-width:520px}

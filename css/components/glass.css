@@ -38,7 +38,7 @@
 
 /* Notifications : cartes avec avatar, regroupées par jour */
 .notif-panel { padding: 0; overflow: hidden; border-radius: 22px !important; }
-.notif-day { padding: .55rem 1rem .25rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.notif-day { padding: .55rem 1rem .25rem; font-size: .75rem; font-weight: 800; letter-spacing: 0; color: var(--color-muted); }
 .notif-row { position: relative; margin: .2rem .5rem; border-radius: 16px; overflow: hidden; }
 .notif-item { border: 0 !important; border-radius: 16px; background: color-mix(in srgb, var(--bg-surface) 40%, transparent) !important; align-items: center; padding: .65rem .75rem !important; }
 .notif-item.unread { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; }

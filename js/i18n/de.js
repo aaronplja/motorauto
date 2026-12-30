@@ -4211,5 +4211,13 @@
   "niveau maximum": "höchstes Level",
   "Impossible de charger ce profil. Réessaie dans un instant.": "Profil konnte nicht geladen werden. Versuche es gleich noch einmal.",
   "Impossible de charger les cartes.": "Karten konnten nicht geladen werden.",
-  "Niveau et badges": "Level und Abzeichen"
+  "Niveau et badges": "Level und Abzeichen",
+  "Marque introuvable": "Marke nicht gefunden",
+  "Moteur introuvable": "Motor nicht gefunden",
+  "Voiture introuvable": "Auto nicht gefunden",
+  "Pilote introuvable": "Fahrer nicht gefunden",
+  "Ce profil n'existe pas ou a été supprimé.": "Dieses Profil existiert nicht oder wurde gelöscht.",
+  "Copie impossible sur ce navigateur.": "Kopieren ist in diesem Browser nicht möglich.",
+  "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "Diese Rundenzeit ist auf dieser Strecke unmöglich: Prüfe die Minuten.",
+  "Adresse de la photo à ajouter": "Adresse des Fotos"
 }]);

@@ -30,7 +30,8 @@ if (csvFile) {
   r.errors.forEach((e) => console.warn("CSV :", e));
   r.cars.forEach((c) => byId.set(c.id, c));
 }
-const cars = Array.from(byId.values()).map(MA.normalizeCar).filter((c) => !(c.draft && !fs.existsSync(path.join(root, "img", c.id + ".jpg"))));   // fiche en préparation sans photo : pas de page publique
+const DUPES = require(path.join(root, "js/game-core.js")).DUPES;   // fiches en double réunies
+const cars = Array.from(byId.values()).map(MA.normalizeCar).filter((c) => !(c.draft && !fs.existsSync(path.join(root, "img", c.id + ".jpg"))) && !DUPES[c.id]);   // fiche en préparation sans photo : pas de page publique
 
 const esc = MA.esc;
 const outDir = path.join(root, "voiture");
@@ -108,15 +109,15 @@ cars.forEach((car) => {
   const s = car.stats, engs = car.phases.flatMap((p) => p.engines);
   const tq = Math.max(0, ...engs.map((e) => e.torque || 0));
   const x = EX ? EX.carExtra(car) : null, ptw = EX ? EX.powerToWeight(car) : null;
-  const title = `${name} (${car.years}) : ${s.power} ch${s.zero ? ", 0-100 en " + s.zero + " s" : ""} — fiche technique | MOTORAUTO`;
-  const sentence = `${name} : jusqu'à ${s.power} ch${tq ? " et " + tq + " Nm" : ""}, ${s.speed} km/h en pointe${s.zero ? ", 0 à 100 km/h en " + s.zero + " s" : ""}. ${engs.length} motorisation${engs.length > 1 ? "s" : ""} sur ${car.phases.length} génération${car.phases.length > 1 ? "s" : ""}. `;
+  const title = `${name} (${car.years}) : ${s.power} ch${s.zero ? ", 0-100 en " + String(s.zero).replace(".", ",") + " s" : ""} — fiche technique | MOTORAUTO`;
+  const sentence = `${name} : jusqu'à ${s.power} ch${tq ? " et " + tq + " Nm" : ""}, ${s.speed} km/h en pointe${s.zero ? ", 0 à 100 km/h en " + String(s.zero).replace(".", ",") + " s" : ""}. ${engs.length} motorisation${engs.length > 1 ? "s" : ""} sur ${car.phases.length} génération${car.phases.length > 1 ? "s" : ""}. `;
   const desc = (sentence + ex.rank + " " + (car.description || "")).replace(/\s+/g, " ").trim().slice(0, 300);
   const url = carUrl(car), app = `${SITE}/index.html?car=${encodeURIComponent(car.id)}`, img = imgOf(car);
   const sameBrand = (byBrand.get(car.brand) || []).filter((c) => c.id !== car.id);
   const related = (car.related || []).map((id) => cars.find((c) => c.id === id)).filter(Boolean).concat(sameBrand).filter((c, i, a) => a.indexOf(c) === i).slice(0, 8);
   const faq = [
     [`Quelle est la puissance de la ${name} ?`, (() => { const lo = Math.min(...engs.map((e) => e.power).filter(Boolean)); return lo < s.power ? `Selon les versions, la ${name} développe de ${lo} à ${s.power} ch.` : `La ${name} développe ${s.power} ch.`; })()],
-    s.zero ? [`Quel est le 0 à 100 km/h de la ${name} ?`, `La version la plus rapide annonce ${s.zero} s de 0 à 100 km/h, pour ${s.speed} km/h en vitesse de pointe.`] : null,
+    s.zero ? [`Quel est le 0 à 100 km/h de la ${name} ?`, `La version la plus rapide annonce ${String(s.zero).replace(".", ",")} s de 0 à 100 km/h, pour ${s.speed} km/h en vitesse de pointe.`] : null,
     [`Quelles motorisations pour la ${name} ?`, engs.slice(0, 6).map((e) => `${e.name} (${e.power} ch)`).join(", ") + "."]
   ].filter(Boolean);
   const ld = [{

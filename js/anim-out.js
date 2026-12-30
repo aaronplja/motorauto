@@ -13,8 +13,8 @@
     g.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); g.querySelectorAll("video, audio, iframe, script").forEach((e) => e.remove());
     document.body.appendChild(g);
     const box = g.querySelector(".pe-sheet, .ac-card, .ma-confirm-box, .dc-win, .sty-card") || (g.matches(".nudge") ? g : null), ease = "cubic-bezier(.4, 0, 1, 1)";
-    if (box && box !== g) box.animate([{ transform: "none" }, { transform: g.matches(".pe-layer") && innerWidth < 720 ? "translateY(100%)" : "translateY(14px) scale(.96)" }], { duration: 210, easing: ease, fill: "forwards" });
-    const a = g.animate(g === box ? [{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 26px" }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 210, easing: ease, fill: "forwards" }), end = () => g.remove();
+    if (box && box !== g) box.animate([{ transform: "none" }, { transform: g.matches(".pe-layer") && innerWidth < 720 ? "translateY(100%)" : "translateY(14px) scale(.96)" }], { duration: 180, easing: ease, fill: "forwards" });
+    const a = g.animate(g === box ? [{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 26px" }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: ease, fill: "forwards" }), end = () => g.remove();
     a.onfinish = end; a.oncancel = end; setTimeout(end, 600);
   }
   function start() {

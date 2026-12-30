@@ -8,7 +8,7 @@ html.ma-garage a.gh-cta2::after { display: none; }
 html.ma-garage a.gh-cta2 .gh-cta-art { position: absolute; right: -1.4rem; top: 50%; width: 11.5rem; height: 11.5rem; transform: translateY(-50%); pointer-events: none; }
 html.ma-garage a.gh-cta2 .gh-cta-art svg { display: block; width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; overflow: visible; }
 html.ma-garage a.gh-cta2 .gh-cta-t { position: relative; z-index: 1; flex: none; order: 0; display: flex; flex-direction: column; gap: .3rem; max-width: calc(100% - 7.5rem); min-width: 0; font: inherit; -webkit-text-stroke: 0; }
-html.ma-garage a.gh-cta2 .gh-cta-t small { margin: 0; font: 700 .66rem/1 var(--font-sans, 'Inter', system-ui, sans-serif); letter-spacing: .15em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+html.ma-garage a.gh-cta2 .gh-cta-t small { margin: 0; font: 700 .66rem/1 var(--font-sans, 'Inter', system-ui, sans-serif); letter-spacing: 0; color: var(--accent-ink, var(--accent)); }
 html.ma-garage a.gh-cta2.ready .gh-cta-t small { color: color-mix(in srgb, currentColor 72%, transparent); }
 html.ma-garage a.gh-cta2 .gh-cta-t b { font: 400 clamp(1.05rem, 5.2vw, 1.4rem)/1.1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); -webkit-text-stroke: .03em currentColor; }
 

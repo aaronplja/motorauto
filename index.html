@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=ad7be6b9d1","quiz":"js/lazy-quiz.min.js?v=5a17429001","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=294c88dd1c"};</script>
-  <script defer src="js/bundle1.min.js?v=353ab690bc"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=ad7be6b9d1","quiz":"js/lazy-quiz.min.js?v=5a17429001","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=dcd0fe0577"};</script>
+  <script defer src="js/bundle1.min.js?v=81be8586bd"></script>
   <script defer src="js/bundle2.min.js?v=9685bd8b1f"></script>
-  <script defer src="js/bundle3.min.js?v=6038c33494"></script>
+  <script defer src="js/bundle3.min.js?v=173eb087ef"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=2c71afb567">
+  <link rel="stylesheet" href="css/bundle.min.css?v=bc120b490d">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}
@@ -114,7 +114,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     </div>
   </header>
 
-  <div id="page-main" class="app-pages" tabindex="-1">
+  <div id="page-main" class="app-pages" role="main" tabindex="-1">
   <div class="page" id="page-home" data-page="home">
   <div class="stage-shell home-head"><header class="page-head hd hd-main"><a class="hd-back" href="#/" data-back="#/" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="page-title" id="home-hello"><span>Bonjour</span> <span data-no-i18n></span></p></header></div>
   <section class="stage-shell home-stories" id="home-stories" aria-label="À la une"></section>
@@ -347,7 +347,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
     <!-- tableau de bord personnel : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
     <div id="pub-socials"></div>
-    <div id="pub-profile-private-warning" class="private-warning" style="display:none"><span class="mi-w"><i class="mi mi-lock" data-e="🔒" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z" fill="currentColor" fill-opacity=".16"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M10.6 15.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0z" fill="currentColor" stroke="none"/></svg><b class="mi-t">🔒</b></i> Ce pilote garde son garage privé.</span></div>
+    <div id="pub-profile-private-warning" class="private-warning" style="display:none"><span class="mi-w"><i class="mi mi-lock" data-e="🔒" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z" fill="currentColor" fill-opacity=".16"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M10.6 15.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0z" fill="currentColor" stroke="none"/></svg><b class="mi-t">🔒</b></i> Ce pilote garde son garage privé.</span></div>
     <div class="fv-body pn">
       <!-- tout le détail (niveau, badges, vitrine, chronos, écurie) est dans la fenêtre de js/social/carac.js -->
       <section class="pn-p" data-pn="niveau"><h2 class="sheet-section-head">Niveau</h2><button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau" aria-haspopup="dialog"><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b></span><span class="pfl-cbt"><b id="pub-carac-sub">Niveau, badges, vitrine, chronos et écurie</b><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i><small id="pub-carac-xp">Voir le détail</small></span></button></section>
@@ -779,8 +779,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
       </div>
       <form class="dialog-body" id="suggest-form" novalidate>
         <div class="seg-switch" role="tablist" aria-label="Type de proposition">
-          <button type="button" role="tab" class="seg-btn active" data-sg-kind="correction"><span class="mi-w"><i class="mi mi-pencil" data-e="✎" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1-4.5L15.8 4.7a2.3 2.3 0 0 1 3.5 3.5L8.5 19z" fill="currentColor" fill-opacity=".16"/><path d="M13.5 7l3.5 3.5"/></svg><b class="mi-t">✎</b></i> Corriger une info</span></button>
-          <button type="button" role="tab" class="seg-btn" data-sg-kind="photo"><span class="mi-w"><i class="mi mi-camera" data-e="📷" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Ajouter une photo</span></button>
+          <button type="button" role="tab" class="seg-btn active" data-sg-kind="correction"><span class="mi-w"><i class="mi mi-pencil" data-e="✎" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1-4.5L15.8 4.7a2.3 2.3 0 0 1 3.5 3.5L8.5 19z" fill="currentColor" fill-opacity=".16"/><path d="M13.5 7l3.5 3.5"/></svg><b class="mi-t">✎</b></i> Corriger une info</span></button>
+          <button type="button" role="tab" class="seg-btn" data-sg-kind="photo"><span class="mi-w"><i class="mi mi-camera" data-e="📷" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Ajouter une photo</span></button>
         </div>
 
         <div id="sg-correction-fields" class="sg-block">
@@ -798,7 +798,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
           <div class="avatar-upload">
             <img id="sg-photo-preview" class="car-preview" alt="Aperçu" data-fallback="car">
             <div class="avatar-upload-body">
-              <button type="button" class="cta-btn btn-ghost compact-btn" id="sg-photo-btn"><span class="mi-w"><i class="mi mi-camera" data-e="📷" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Choisir une photo</span></button>
+              <button type="button" class="cta-btn btn-ghost compact-btn" id="sg-photo-btn"><span class="mi-w"><i class="mi mi-camera" data-e="📷" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.3 7l1-1.8c.2-.4.6-.7 1.1-.7h3.2c.5 0 .9.3 1.1.7l1 1.8H19a1.8 1.8 0 0 1 1.8 1.8v8.9A1.8 1.8 0 0 1 19 19.5H5a1.8 1.8 0 0 1-1.8-1.8V8.8A1.8 1.8 0 0 1 5 7z" fill="currentColor" fill-opacity=".16"/><path d="M8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z"/></svg><b class="mi-t">📷</b></i> Choisir une photo</span></button>
               <input type="file" id="sg-photo-file" accept="image/*" hidden>
               <small id="sg-photo-status">Depuis ta galerie ou tes fichiers (jusqu'à 25 Mo), ou colle une URL ci-dessous.</small>
             </div>
@@ -844,8 +844,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
         <div id="import-pane-csv" class="import-pane">
           <p class="admin-note">Une ligne = un moteur. Les lignes qui partagent le même <b>id</b> forment un seul véhicule (puis des phases). Séparateur « ; » ou « , » (Excel FR : « ; »). Plusieurs records dans une cellule : <code>Type|Description || Type|Description</code>.</p>
           <div class="admin-quick">
-            <button type="button" class="cta-btn btn-ghost" data-action="import-template"><span class="mi-w"><i class="mi mi-arrow_d" data-e="⬇" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5V19M6 13l6 6 6-6"/></svg><b class="mi-t">⬇</b></i> Modèle CSV</span></button>
-            <button type="button" class="cta-btn btn-ghost" data-action="import-export"><span class="mi-w"><i class="mi mi-arrow_d" data-e="⬇" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5V19M6 13l6 6 6-6"/></svg><b class="mi-t">⬇</b></i> Exporter le catalogue actuel</span></button>
+            <button type="button" class="cta-btn btn-ghost" data-action="import-template"><span class="mi-w"><i class="mi mi-arrow_d" data-e="⬇" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5V19M6 13l6 6 6-6"/></svg><b class="mi-t">⬇</b></i> Modèle CSV</span></button>
+            <button type="button" class="cta-btn btn-ghost" data-action="import-export"><span class="mi-w"><i class="mi mi-arrow_d" data-e="⬇" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5V19M6 13l6 6 6-6"/></svg><b class="mi-t">⬇</b></i> Exporter le catalogue actuel</span></button>
             <label class="cta-btn fill-btn file-pick">Choisir un fichier…<input type="file" id="import-file" accept=".csv,text/csv,text/plain" hidden></label>
           </div>
           <details class="paste-import"><summary>Ou coller depuis Excel / Google Sheets</summary>

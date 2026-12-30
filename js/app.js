@@ -438,7 +438,7 @@
         ${car.imageCredit ? `<p class="img-credit">${esc(car.imageCredit)}</p>` : ""}
         <header class="fv-head">
           <p class="fv-brand"><a href="#/marque/${encodeURIComponent(brandKey)}" data-brand="${esc(car.brand)}" title="Toutes les ${esc(car.brand)} du catalogue"><i class="brand-dot" aria-hidden="true">${esc(String(car.brand || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase())}</i>${esc(car.brand)}</a><span data-no-i18n>${esc(String(car.years || "").replace(/\s*-\s*/, " – "))}</span></p>
-          <h2 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h2>
+          <h1 class="fv-title${String(car.model).length > 26 ? " long" : ""}">${esc(car.model)}</h1>
           <div class="fv-nums" aria-label="Chiffres clés">
             ${num(s.power, "ch", "puissance maxi", fvLog(s.power))}${num(s.speed, "km/h", "vitesse maxi", pct(s.speed, SCALE.speed))}${num(s.zero, "s", "0 à 100 km/h", s.zero ? pct(Math.max(0.5, 16 - s.zero), 14) : 0)}
           </div>
@@ -959,7 +959,7 @@
   /** fenêtre de choix du circuit : ceux qui ont des chronos d'abord, puis tous les autres */
   function pickTrack() {
     const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), have = lbTracks(), keys = new Set(have.map((x) => x.key)), m = MC(), list = have.concat((m ? m.list : []).filter((c) => !keys.has(c.key)).map((c) => ({ key: c.key, name: c.name, n: 0 })).sort((x, y) => COLL.compare(x.name, y.name)));
-    const o = window.MAShop.pop(T("Choisir un circuit"), `<h2>${T("Choisir un circuit")}</h2><label class="fx-search"><input type="search" placeholder="${T("Rechercher un circuit…")}" aria-label="${T("Rechercher un circuit")}" autocomplete="off"></label><div class="lb-tk"></div>`, "lb-pop"), q = o.querySelector("input"), box = o.querySelector(".lb-tk"), cur = lbTrack();
+    const o = window.MAShop.pop(T("Choisir un circuit"), `<h2>${T("Choisir un circuit")}</h2><label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.500 20.500 16 16"/></svg><input type="search" placeholder="${T("Rechercher un circuit…")}" aria-label="${T("Rechercher un circuit")}" autocomplete="off"></label><div class="lb-tk"></div>`, "lb-pop"), q = o.querySelector("input"), box = o.querySelector(".lb-tk"), cur = lbTrack();
     const draw = () => { const w = normalize(q.value), l = list.filter((x) => !w || matchText(x.name, w)).slice(0, 60); box.innerHTML = l.length ? l.map((x) => `<button type="button" class="${x.key === cur ? "on" : ""}" data-k="${esc(x.key)}"><b data-no-i18n>${esc(x.name)}</b><small>${x.n ? x.n + " " + T(x.n > 1 ? "chronos" : "chrono") : T("aucun chrono")}</small></button>`).join("") : `<div class="empty-note">${T("Aucun circuit ne correspond")}</div>`; };
     q.addEventListener("input", draw); box.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) { lb.track = b.dataset.k; o.close(); renderLeaderboard(); } }); draw();
   }
@@ -2167,8 +2167,7 @@
       try {
         if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title, text: car ? `${carFull(car)} (${car.years}) sur MOTORAUTO` : "", url }); return; }
       } catch (e) { if (e && e.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(url); MA.toast("Lien copié dans le presse-papiers.", "ok"); }
-      catch (_) { MA.toast("Copie impossible sur ce navigateur.", "err"); }
+      await MA.copyLink(url);
     },
     "suggest-car": (d) => openSuggest(d.id),
     "open-archives": (d) => openArchives(d.id),

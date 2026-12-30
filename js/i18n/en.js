@@ -4211,5 +4211,13 @@
   "niveau maximum": "maximum level",
   "Impossible de charger ce profil. Réessaie dans un instant.": "Could not load this profile. Try again in a moment.",
   "Impossible de charger les cartes.": "Could not load the cards.",
-  "Niveau et badges": "Level and badges"
+  "Niveau et badges": "Level and badges",
+  "Marque introuvable": "Brand not found",
+  "Moteur introuvable": "Engine not found",
+  "Voiture introuvable": "Car not found",
+  "Pilote introuvable": "Driver not found",
+  "Ce profil n'existe pas ou a été supprimé.": "This profile does not exist or was deleted.",
+  "Copie impossible sur ce navigateur.": "Copying is not possible in this browser.",
+  "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "This lap time is impossible on this track: check the minutes.",
+  "Adresse de la photo à ajouter": "Address of the photo to add"
 }]);
