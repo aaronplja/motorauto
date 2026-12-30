@@ -56,9 +56,12 @@
   /** photo d'un autre site : si l'appareil a gardé une copie sans autorisation de lecture, on la redemande une fois */
   const read = (src) => { const far = new URL(src, location.href).origin !== location.origin; return load(src, far).then((i) => i || (far ? load(src + (src.includes("?") ? "&" : "?") + "c=1", true) : null)); };
   /** couleurs d'une photo, ou null ; une seule lecture par photo et par visite */
+  const TK = "ma_tones"; let known = {}; try { known = JSON.parse(localStorage.getItem(TK) || "{}") || {}; } catch (_) { known = {}; }
+  Object.keys(known).forEach((u) => { const v = known[u]; if (Array.isArray(v) && isFinite(v[0]) && isFinite(v[1])) colors.set(u, tones({ h: v[0], s: v[1] })); });   // photos déjà vues : la bonne couleur dès l'arrivée
+  const keep = (src, o) => { delete known[src]; known[src] = [Math.round(o.h), Math.round(o.s * 100) / 100]; const k = Object.keys(known); k.slice(0, Math.max(0, k.length - 80)).forEach((x) => delete known[x]); try { localStorage.setItem(TK, JSON.stringify(known)); } catch (_) { /* stockage indisponible */ } };
   function colorOf(src) {
     if (!src) return Promise.resolve(null);
-    if (!colors.has(src)) colors.set(src, read(src).then((im) => { try { return im ? tones(hueOf(im)) : null; } catch (_) { return null; } }).then((c) => { colors.set(src, c); return c; }));
+    if (!colors.has(src)) colors.set(src, read(src).then((im) => { try { if (!im) return null; const o = hueOf(im); keep(src, o); return tones(o); } catch (_) { return null; } }).then((c) => { colors.set(src, c); return c; }));
     return Promise.resolve(colors.get(src));
   }
   const paint = (p, c) => { if (!p) return; p.classList.toggle("tint", !!c); p.classList.toggle("pcol", !!(c && c.gp)); [["--fv-q", "q"], ["--fv-o", "o"], ["--fv-a", "a"], ["--fv-gp", "gp"], ["--fv-l", "l"], ["--fv-d", "d"], ["--fv-c", "c"], ["--fv-g", "g"], ["--fv-p", "p"]].forEach((k) => (c && c[k[1]] ? p.style.setProperty(k[0], c[k[1]]) : p.style.removeProperty(k[0]))); };

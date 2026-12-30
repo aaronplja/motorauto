@@ -5,16 +5,16 @@
  */
 (function () {
   "use strict";
-  const STEP = 70, HERO_MAX = 1200, HONORS_MAX = 600, BLOCK_MAX = 1800;
+  const STEP = 70, HERO_MAX = 1200, TINT_MAX = 700, BLOCK_MAX = 1800;
   let shown = "", run = 0;
   const $ = (id) => document.getElementById(id);
   const calm = () => document.documentElement.dataset.anim === "reduced" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const me = () => { try { const u = window.MAApp && window.MAApp.ctx().user; return u ? u.uid : ""; } catch (_) { return ""; } };
   function ready(el, uid, t, pg) {
     const head = pg.dataset.puid === uid;
-    if (el.classList.contains("fv-hero")) { const h = $("pub-honors"); return t > HERO_MAX || (head && (!window.MAProfileExtra || window.MAProfileExtra.ready(uid)) && (t > HONORS_MAX || (!!h && h.dataset.uid === uid))); }
+    if (el.classList.contains("fv-hero")) return t > HERO_MAX || (head && (!window.MAProfileExtra || window.MAProfileExtra.ready(uid)) && (t > TINT_MAX || pg.classList.contains("tint")));   // sa couleur est prête : la page n'en change pas sous les yeux
     if (el.id === "pilot-garage") return t > BLOCK_MAX || (head && uid !== me()) || (!el.hidden && !!el.innerHTML);
-    if (el.classList.contains("fv-body")) { const c = $("pub-level-card"); return t > BLOCK_MAX || (!!c && !c.hidden); }
+    if (el.classList.contains("fv-body")) { const c = document.querySelector("#pub-carac-ring b"); return t > BLOCK_MAX || (!!c && /\d/.test(c.textContent)); }
     return true;
   }
   document.addEventListener("ma:route", (e) => {

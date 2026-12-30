@@ -17,7 +17,7 @@ ok("illustrations : chaque clé demandée par les pages existe", () => {
 });
 ok("icônes : un seul jeu, chaque nom utilisé existe", () => {
   w.MAEmoji.emojis.forEach((e) => assert(/<path/.test(w.MAEmoji.html(e)), e));
-  ["js/game/exchange.js", "js/game/train.js", "js/game/quiz.js", "js/game/devine.js", "js/social/profile-menu.js", "js/social/post-composer.js", "js/admin/bo-core.js", "js/social/profile-stats.js", "js/game/campaign.js", "js/social/community-hub.js", "js/game/play.js"].forEach((f) => [...read(f).matchAll(/\bIC\("(\w+)"\)/g)].forEach((m) => assert(w.MAEmoji.icon(m[1]), f + " : " + m[1])));
+  ["js/game/exchange.js", "js/game/train.js", "js/game/quiz.js", "js/game/devine.js", "js/social/profile-menu.js", "js/social/post-composer.js", "js/admin/bo-core.js", "js/game/campaign.js", "js/social/community-hub.js", "js/game/play.js"].forEach((f) => [...read(f).matchAll(/\bIC\("(\w+)"\)/g)].forEach((m) => assert(w.MAEmoji.icon(m[1]), f + " : " + m[1])));
 });
 ok("profil : plus de duel, ni de pastilles titre / cadre, ni de bouton de bataille hors ligne", () => {
   assert(!/duel/i.test(read("js/game/pilot-challenge.js"))); assert(!/ph-chip/.test(read("js/social/pilot-honors.js"))); assert(/b\.hidden = !\(p && p\.online\)/.test(read("js/game/battle-live.js"))); assert(!/pub-profile-badges/.test(read("pages/pilot.html") + read("js/app.js")));

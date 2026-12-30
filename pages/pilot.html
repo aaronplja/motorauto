@@ -32,7 +32,6 @@
         <button type="button" id="pub-edit-btn" hidden>Personnaliser le profil</button>
         <button type="button" id="pub-banner-btn">Modifier ma bannière</button>
         <a id="pub-cadres-btn" href="#/jouer/cadres">Cadres et titres</a>
-        <button type="button" id="pub-stats-btn" data-action="show-stats">Toutes les statistiques</button>
         <button type="button" id="pub-block-btn" data-action="toggle-block" hidden>Bloquer</button>
         <button type="button" id="pub-admin-btn" data-action="toggle-admin" hidden>Nommer admin</button>
       </div>
@@ -42,25 +41,12 @@
     <div id="pub-socials"></div>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none">🔒 Ce pilote garde son garage privé.</div>
     <div class="fv-body pn">
-      <!-- tout le détail (niveau, badges, vitrine, chronos, écurie) est dans la fenêtre « Caractéristiques » -->
-      <section class="pn-p" data-pn="niveau"><h2 class="sheet-section-head">Niveau</h2><button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau"><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b></span><span class="pfl-cbt"><b id="pub-carac-sub">Niveau, badges, vitrine, chronos et écurie</b><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i><small id="pub-carac-xp">Voir le détail</small></span></button></section>
+      <!-- tout le détail (niveau, badges, vitrine, chronos, écurie) est dans la fenêtre de js/social/carac.js -->
+      <section class="pn-p" data-pn="niveau"><h2 class="sheet-section-head">Niveau</h2><button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau" aria-haspopup="dialog"><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b></span><span class="pfl-cbt"><b id="pub-carac-sub">Niveau, badges, vitrine, chronos et écurie</b><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i><small id="pub-carac-xp">Voir le détail</small></span></button></section>
       <section class="pn-p" data-pn="vitrine" aria-label="Vitrine"><div class="sld-h"><h2 class="sheet-section-head">Vitrine</h2><small data-sld-n></small><span class="sld-a" hidden><button type="button" data-sld="-1" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-sld="1" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div id="pub-vitrine"></div></section>
       <section class="pn-p pfl-g" data-pn="garage" aria-label="Garage"><div class="sld-h"><h2 class="sheet-section-head">Garage</h2><small data-sld-n></small><span class="sld-a" hidden><button type="button" data-sld="-1" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-sld="1" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
         <div id="pub-profile-cars"></div>
         <dl class="fv-facts" id="pub-facts"></dl>
       </section>
     </div>
-    <div id="pub-carac-home" hidden><div class="pfc" id="pub-carac">
-      <section class="pfc-p" data-cp="niveau">
-        <div class="pv2-level" id="pub-level-card" hidden></div>
-        <div class="gh gh-rest pfc-own" id="pub-own-tiles"></div>
-        <button type="button" class="cta-btn btn-ghost w-100" data-action="show-stats">Toutes les statistiques</button>
-      </section>
-      <section class="pfc-p" data-cp="badges" hidden><div id="pub-honors" class="ph-honors" hidden></div><div id="pub-badges-slot"></div></section>
-      <section class="pfc-p" data-cp="vitrine" hidden><div id="pub-coll"></div><div id="pub-best"></div></section>
-      <div id="pub-profile-public-content">
-        <section class="pfc-p" data-cp="chronos" hidden><div class="telemetry-stack" id="pub-profile-telemetry"></div></section>
-        <section class="pfc-p" data-cp="ecurie" hidden><div class="vc-grid" id="pub-profile-favorites"></div></section>
-      </div>
-    </div></div>
   </div>

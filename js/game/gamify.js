@@ -224,10 +224,6 @@
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx); C.app = window.MAApp;
-    ctx.Router.register("pilot", { enter: (p) => {
-      const el = ensureBlock("pub-gamify", "#pub-badges-slot", "beforeend");
-      if (el) { el._uid = p.uid; el.innerHTML = ""; renderInto(el, p.uid, "Niveau & badges"); }
-    } });
     ctx.Router.register("garage", { enter: (p) => {
       if (!ctx.user) return;
       if (p.tab !== "apercu") return;

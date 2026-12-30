@@ -1,7 +1,7 @@
 /**
  * MOTORAUTO — menu du profil : feuille qui monte du bas, ouverte par le bouton à droite du nom (sur la bannière).
- *   mon profil (roue crantée) : Réglages · Personnaliser le profil · Modifier ma bannière · Couleur de ma page · Cadres et titres · Caractéristiques
- *   profil visité (⋯)         : Caractéristiques · Proposer un échange · Bloquer · (admin) Nommer admin, Mettre en sourdine
+ *   mon profil (roue crantée) : Réglages · Personnaliser le profil · Modifier ma bannière · Couleur de ma page · Cadres et titres · Niveau et badges
+ *   profil visité (⋯)         : Niveau et badges · Proposer un échange · Bloquer · (admin) Nommer admin, Mettre en sourdine
  * Chaque ligne déclenche le bouton d'origine, gardé caché dans #pub-src : son fonctionnement ne change pas.
  */
 (function () {
@@ -29,9 +29,9 @@
   function items() {
     const ok = (el) => (el && !el.hidden ? el : null), txt = (el) => (el ? el.textContent.trim() : "");
     const st = $("pub-carac-btn");
-    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["pal", { click: () => window.MA.pageColor.open() }, T("Couleur de ma page")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Caractéristiques")], ["card", { click: () => window.MAPilotCard && window.MAPilotCard.open() }, T("Partager ma carte de pilote")]];
+    if (own()) return [["cog", $("pub-settings-btn"), T("Réglages")], ["pen", $("pub-edit-btn"), T("Personnaliser le profil")], ["img", $("pub-banner-btn"), T("Modifier ma bannière")], ["pal", { click: () => window.MA.pageColor.open() }, T("Couleur de ma page")], ["medal", $("pub-cadres-btn"), T("Cadres et titres")], ["bar", st, T("Niveau et badges")], ["card", { click: () => window.MAPilotCard && window.MAPilotCard.open() }, T("Partager ma carte de pilote")]];
     const bl = ok($("pub-block-btn")), ad = ok($("pub-admin-btn")), mu = ok($("pub-mute-btn"));
-    return [["bar", st, T("Caractéristiques")], ["swap", document.querySelector("#pub-challenge [data-trade-with]"), T("Proposer un échange")], ["ban", bl, txt(bl), 1], ["mute", mu, txt(mu), 1], ["shield", ad, txt(ad)]].filter((x) => x[1]);
+    return [["bar", st, T("Niveau et badges")], ["swap", document.querySelector("#pub-challenge [data-trade-with]"), T("Proposer un échange")], ["ban", bl, txt(bl), 1], ["mute", mu, txt(mu), 1], ["shield", ad, txt(ad)]].filter((x) => x[1]);
   }
   function open() {
     if (layer) return;

@@ -773,7 +773,6 @@
   // ------------------------------------------------------------------ page « Cartes » : deux onglets (Boutique / Mes cartes)
   let cview = "all", rarSel = "", ctab = "mine", albumKind = store.get("ma_cards_albums", "country"), countryFilter = "all", minPower = 0, icFilter = "all", ipFilter = "all";
   let claims = null, claimsUid = "", showcase = null, showcaseUid = "", setsSig = "", setsList = [];
-  let pubLv = {};   // niveaux des cartes du profil affiché
   const dust$ = (n) => `${n} ${window.MA.dustIcon(14)}`;
   const lvOf = (id) => (doc && doc.lv && doc.lv[id]) || 1;
   const pct = (a, b) => Math.round((a / Math.max(1, b)) * 100);
@@ -1286,43 +1285,18 @@
     fillTitles();
   }
 
-  // ------------------------------------------------------------------ profil public : collection et wishlist
-  function profPage(ids, page) {
-    return ids.slice(page * PAGE, (page + 1) * PAGE).map((id) => `<a href="${G.isSpecial(id) ? "#/jouer/collection" : "#/voiture/" + encodeURIComponent(id)}" class="tcg-mini-link">${cardHtml(cardObj(id), { cls: "tcg-mini", lv: pubLv[id] || 1 })}</a>`).join("") + pagerHtml("data-ppage", page, ids.length);
+  // ------------------------------------------------------------------ profil d'un pilote (js/social/carac.js, js/social/pilot-profile.js)
+  /** { vit : cartes choisies pour sa vitrine, best : elles d'abord, puis les plus rares, want : recherchées, give : en double, offer(id) : le visiteur l'a en double } */
+  async function social(uid) {
+    await loadSpecials(); const none = () => null, [snap, w, sc, mine] = await Promise.all([col(uid).get().catch(none), loadWish(uid).catch(() => []), loadShowcase(uid).catch(none), C.user && C.user.uid !== uid ? myCollection().catch(none) : null]);
+    const o = (snap && snap.exists && snap.data().owned) || {}, has = (id) => o[id] > 0 && cardObj(id), rank = (a, b) => (G.isSpecial(b) ? 1 : 0) - (G.isSpecial(a) ? 1 : 0) || ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b))), ids = Object.keys(o).filter(has).sort(rank), vit = ((sc && sc.ids) || []).filter(has).slice(0, 6);
+    return { vit, best: vit.concat(ids.filter((id) => !vit.includes(id))), want: (w || []).filter((id) => cardObj(id) && !(o[id] > 0)), give: ids.filter((id) => o[id] > 1), offer: (id) => !!mine && (mine.owned[id] || 0) > 1 };
   }
-  async function renderProfile(uid) {
-    let el = document.getElementById("pub-cards");
-    if (!el) { const a = document.getElementById("pub-gamify") || document.getElementById("pub-badges-slot"); if (!a) return; el = document.createElement("div"); el.id = "pub-cards"; el.className = "game-zone"; a.insertAdjacentElement("afterend", el); }
-    el._uid = uid; el.innerHTML = "";
-    try {
-      await loadSpecials();
-      const [snap, w] = await Promise.all([col(uid).get(), loadWish(uid)]);
-      if (el._uid !== uid) return;
-      const d = snap.exists ? snap.data() : { owned: {} }; pubLv = d.lv || {};
-      const ids = Object.keys(d.owned || {}).filter((k) => d.owned[k] > 0 && cardObj(k));
-      const wl = w.filter((id) => cardObj(id) && !(d.owned && d.owned[id] > 0));
-      const give = Object.keys(d.owned || {}).filter((id) => d.owned[id] > 1 && cardObj(id)).sort((a, b) => ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b))));
-      ids.sort((a, b) => (G.isSpecial(b) ? 1 : 0) - (G.isSpecial(a) ? 1 : 0) || ORDER.indexOf(rarityOf(cardObj(a))) - ORDER.indexOf(rarityOf(cardObj(b))));
-      const mine = C.user && C.user.uid !== uid ? await myCollection() : null;
-      const offer = (id) => mine && (mine.owned[id] || 0) > 1;
-      const sc = await loadShowcase(uid), vit = (sc.ids || []).filter((id) => (d.owned || {})[id] > 0 && cardObj(id)).slice(0, 6);
-      const carDocs = await Promise.all((sc.cars || []).slice(0, 3).map((cid) => C.db.collection("community_cars").doc(cid).get().then((x) => (x.exists && x.data().uid === uid ? Object.assign({ id: x.id }, x.data()) : null)).catch(() => null)));
-      const pubCars = carDocs.filter(Boolean);
-      if (!ids.length && !wl.length && !vit.length && !give.length) return;
-      const vitHtml = vit.length || pubCars.length ? `<div class="panel-section-title">Vitrine</div><div class="cg-pshow" data-bg="${sc.bg || ""}">${vit.map((id) => `<div class="cg-pshow-i"><a href="${G.isSpecial(id) ? "#/jouer/collection" : "#/voiture/" + encodeURIComponent(id)}" class="tcg-mini-link">${cardHtml(cardObj(id), { owned: true, count: 0, lv: pubLv[id] || 1 })}</a>${mine && !(mine.owned[id] > 0) ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-wish-add="${C.esc(id)}">★ Je cherche cette carte</button>` : ""}</div>`).join("")}${pubCars.map((c) => `<div class="cg-pshow-i">${cardHtml(myCarObj(c), { owned: true, count: 0 })}<small class="tcg-hint">Sa voiture</small></div>`).join("")}</div>` : "";
-      el.innerHTML = `${vitHtml}${ids.length ? `<div class="panel-section-title">Collection de cartes <span class="lap-meta">${G.seenCount(d.owned)} / ${C.cars.length + G.circuitRows().length + G.LIVERIES.length}${d.specials ? " · ✦ " + d.specials : ""}</span></div>
-        <div class="tcg-strip" id="pub-cards-strip">${profPage(ids, 0)}</div>` : ""}
-        ${give.length ? `<div class="panel-section-title">🔁 Je donne <span class="lap-meta">${give.length} doublon${give.length > 1 ? "s" : ""}</span></div><div class="wish-list give-list">${give.slice(0, 12).map((id) => { const c = cardObj(id); return `<span class="wish-chip give">${C.esc(String(c.model).replace(/\s*\(.*$/, "").slice(0, 26))} ×${(d.owned || {})[id]}</span>`; }).join("")}</div>` : ""}
-        ${wl.length ? `<div class="panel-section-title">★ Je cherche <span class="lap-meta">${wl.length}</span></div>
-        <div class="wish-list">${wl.slice(0, 12).map((id) => { const c = cardObj(id); return `<span class="wish-chip ${offer(id) ? "match" : ""}" title="${C.esc(c.brand + " " + c.model)}">${C.esc(String(c.model).replace(/\s*\(.*$/, "").slice(0, 26))}${offer(id) ? " · tu l'as en double" : ""}</span>`; }).join("")}</div>
-        ${mine && wl.some(offer) ? `<a class="cta-btn fill-btn compact-btn" href="#/jouer/echanges" data-trade-with="${C.esc(uid)}">🔄 Proposer un échange</a>` : ""}` : ""}`;
-      el.onclick = (ev) => { const pp = ev.target.closest("[data-ppage]"); if (!pp) return; const st = el.querySelector("#pub-cards-strip"); if (st) st.innerHTML = profPage(ids, Math.max(0, Number(pp.dataset.ppage) || 0)); };
-    } catch (e) { /* collection privée ou règles non publiées */ }
-  }
+
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { unveil, redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, IC_GR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { social, unveil, redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, IC_GR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
@@ -1344,7 +1318,6 @@
         if (cardObj(want)) showDetail(want, [], { peek: true }); else C.toast("Cette carte n'existe plus.", "err");
       }
     } });
-    ctx.Router.register("pilot", { enter: (p) => { renderProfile(p.uid); } });
     window.addEventListener("hashchange", () => { setTimeout(() => { if (selMode && !isCardsRoute()) atOff(); }, 80); });
     document.addEventListener("ma:auth", () => { doc = null; loadedFor = null; wish = null; claims = null; showcase = null; if (isCardsRoute()) { render(); load(true).then(render).catch(() => {}); } });
     document.addEventListener("click", (e) => {

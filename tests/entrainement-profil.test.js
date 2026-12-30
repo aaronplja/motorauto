@@ -5,7 +5,7 @@ ok("entraînement : un fichier par jeu, la bataille a sa page", () => {
   assert(/name: "battle", re: /.test(read("js/router.js")) && /id="page-battle"/.test(read("pages/battle.html"))); assert(/"#\/bataille"/.test(read("js/social/spotlight.js")) && /"battle":/.test(read("js/guides.js")));
 });
 ok("profil : niveau, badges et vitrine dans la même fenêtre, plus de jauge ni de rangée de boutons", () => {
-  const h = read("pages/pilot.html"), g = read("js/garage-extra.js"); assert(!/data-fv-go/.test(h) && !/Voiture actuelle/.test(h)); ["niveau", "badges", "vitrine", "chronos", "ecurie"].forEach((x) => assert(h.includes(`data-cp="${x}"`), x)); assert(!/Sa jauge|pub-gauge/.test(g));
+  const h = read("pages/pilot.html"), g = read("js/garage-extra.js"); assert(!/data-fv-go/.test(h) && !/Voiture actuelle/.test(h)); const c = read("js/social/carac.js"); ["niveau", "badges", "vitrine", "chronos", "ecurie"].forEach((x) => assert(c.includes(`["${x}", "`), x)); assert(/data-carac="niveau"/.test(h) && !/stats-modal|show-stats/.test(read("index.src.html") + h)); assert(!/Sa jauge|pub-gauge/.test(g));
 });
 ok("profil : la voiture actuelle et la même voiture publiée ne font qu'une fiche, en premier", () => {
   global.window = { MA: {}, addEventListener() {} }; global.document = { addEventListener() {} }; require("../js/social/profile-garage.js"); const m = window.MA.pgarage.merge, safe = (u) => (/^https:/.test(u || "") ? u : "");
@@ -21,4 +21,7 @@ ok("catalogue : voitures et moteurs en couverture, étoile partout, Comparer sur
 });
 ok("couleur de page : enregistrée dans profile_extra, règles et site d'accord, le reste du profil n'est pas effacé", () => {
   const e = read("js/social/profile-extra.js"), f = read("firestore.rules"); ["c1", "c2", "cd", "cb"].forEach((k) => assert(new RegExp("get\\('" + k + "'").test(f) && new RegExp("\\b" + k + ": .*o").test(e), k)); assert((e.match(/\{ merge: true \}/g) || []).length === 2);
+});
+ok("bannière de profil : la photo n'apparaît qu'une fois décodée, en fondu ; animations réduites respectées", () => {
+  const p = read("js/social/pilot-profile.js"), c = read("css/components/pages-profil.css"); assert(/im\.decode\(\)\.then\(put/.test(p) && /window\.MA\.cover\(cv, cu, userId\)/.test(read("js/app.js")) && /@keyframes pflIn/.test(c) && /if \(!calm\(\)\)/.test(p));
 });

@@ -11,7 +11,7 @@
   const nf = (n) => n.toLocaleString("fr-FR");
 
   // ---------- compteurs
-  const SEL = ".gh-num, .sh-proof b, .sh-rec b, .pro-stat b, .stat-tile b, .sx-kpi b";
+  const SEL = ".gh-num, .sh-proof b, .sh-rec b, .pro-stat b";
   function countUp() {
     if (calm()) return;
     document.querySelectorAll(SEL).forEach((el) => {

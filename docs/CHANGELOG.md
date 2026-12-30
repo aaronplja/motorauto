@@ -53,6 +53,8 @@
 - Niveau, badges, vitrine, chronos et écurie se retrouvent dans le bloc Niveau.
 - Message et Posts prennent toute la largeur, et le bouton Abonné se voit bien sur tous les thèmes.
 - Choisis la couleur de ta page, unie ou en dégradé, avec ton sens et tes teintes : tout le monde la voit. Menu de ton profil, Couleur de ma page.
+- Niveau : la fenêtre est refaite de A à Z. Cinq onglets clairs, tous tes chiffres, tes badges avec leur avancée, tes cartes, tes chronos et ton écurie.
+- La photo de bannière apparaît en fondu, une fois chargée.
 - Réglages, Mon année :
 - Réglages, Mon année : ton récapitulatif reste disponible toute l'année.
 

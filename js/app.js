@@ -1407,10 +1407,7 @@
       $("pub-profile-name").textContent = "Chargement...";
       $("pub-profile-avatar").removeAttribute("src");
       $("pub-profile-bio").textContent = "";
-      $("pub-profile-telemetry").innerHTML = "";
-      $("pub-profile-favorites").innerHTML = "";
       $("pub-profile-private-warning").style.display = "none";
-      $("pub-profile-public-content").style.display = "block";
       $("pub-profile-cars").innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:320px"></i></div>`;
       $("pub-admin-btn").hidden = true;
     }
@@ -1418,7 +1415,7 @@
       pubName = d.username || "Pilote"; pubAvatar = d.avatar || "";
       $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
       const cv = $("pub-cover"), cu = safeUrl(d.carPhoto) || safeUrl(d.avatar); if (cv) {   // sans bannière : sa photo de profil
-        cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, own: () => (window.MAProfileExtra ? window.MAProfileExtra.color(userId) : null), page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
+        window.MA.cover(cv, cu, userId); cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, own: () => (window.MAProfileExtra ? window.MAProfileExtra.color(userId) : null), page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
       $("pub-profile-bio").textContent = d.bio || "";
       page.dataset.puid = userId;   // en-tête prêt : js/social/profile-reveal.js peut l'afficher
@@ -1429,7 +1426,7 @@
       const doc = await Promise.race([db.collection("users").doc(userId).get(), new Promise((_, no) => setTimeout(() => no(new Error("délai dépassé")), 8000))]);
       if (stale()) { console.info("Profil public : demande remplacée", userId); return; }
       step = "lecture des administrateurs";
-      if (!doc.exists) { page.dataset.puid = userId; $("pub-profile-name").textContent = "Pilote introuvable"; $("pub-profile-public-content").style.display = "none"; return; }
+      if (!doc.exists) { page.dataset.puid = userId; $("pub-profile-name").textContent = "Pilote introuvable"; return; }
       const data = doc.data();
       await Promise.race([MA.admins.load(db), new Promise((r) => setTimeout(r, 3000))]);
       if (stale()) return;
@@ -1438,15 +1435,11 @@
       renderUserCars(userId, data);
       renderSocial("pub", userId);
       if (window.MAPilot) window.MAPilot.render(userId, data);
-      fetchAllLaps().then(() => {
-        if (pubUid === userId) {
-        }
-      }).catch(() => {});
 
       const isMine = currentUser && currentUser.uid === userId;
       if (data.isPublicGarage === false && !isMine && !isAdmin) {
         $("pub-profile-private-warning").style.display = "block";
-        $("pub-profile-public-content").style.display = "none";
+        MA.carac.garage({ uid: userId, shut: true });
         return;
       }
 
@@ -1457,16 +1450,8 @@
       } catch (_) {
         g = { favorites: [], telemetry: [] };
       }
-      const laps = (g.telemetry || []).filter((t) => t && t.chrono);
-      $("pub-profile-telemetry").innerHTML = laps.length === 0
-        ? `<div class="empty-note">Aucun chrono enregistré.</div>`
-        : laps.map((t) => lapRow(t)).join("");
-
-      const favCars = (g.favorites || []).map((id) => carsById.get(id)).filter(Boolean);
-      $("pub-profile-favorites").innerHTML = favCars.length === 0
-        ? `<div class="empty-note" style="grid-column: 1/-1;">Aucun favori dans l'écurie.</div>`
-        : favCars.map((c) => carCard(c)).join("");
       if (stale()) return;
+      MA.carac.garage({ uid: userId, favorites: g.favorites || [], telemetry: g.telemetry || [] });
       pubDone = userId;
       document.dispatchEvent(new CustomEvent("ma:profile-garage", { detail: { uid: userId, favorites: g.favorites || [] } }));
       document.dispatchEvent(new CustomEvent("ma:profile-ready", { detail: { uid: userId } }));
