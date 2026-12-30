@@ -589,6 +589,18 @@
     return { gain, mask: m };
   }
   /** recompte cartes distinctes (hors éditions spéciales) et éditions spéciales */
+  /** fiches en double réunies : ancien identifiant → fiche gardée (les liens et les cartes déjà gagnées suivent) */
+  const DUPES = { "audi-rs-3-8y": "audi-rs3-8y", "aston-martin-dbx-707": "aston-martin-dbx707" };
+  function foldDupes(d) {
+    const o = d && d.owned; if (!o) return d;
+    Object.keys(DUPES).forEach((k) => {
+      if (!(k in o)) return; const to = DUPES[k];
+      if (o[k] > 0) o[to] = (o[to] || 0) + o[k]; delete o[k];
+      if (d.lv && d.lv[k]) { d.lv[to] = Math.max(d.lv[to] || 0, d.lv[k]); delete d.lv[k]; }
+      if (d.locked && d.locked[k]) { d.locked[to] = d.locked[k]; delete d.locked[k]; }
+    });
+    return d;
+  }
   function recount(doc) {
     let c = 0, s = 0, ci = 0, lv = 0;
     Object.keys(doc.owned || {}).forEach((k) => { if (doc.owned[k] > 0) { if (isSpecial(k)) s++; else { c++; if (isCircuit(k)) ci++; else if (isLivery(k)) lv++; } } });
@@ -1826,6 +1838,12 @@ Le Cheval cabré|Ferrari|2
     if (s >= 5) out.push({ k: "brand", v: car.brand }, { k: "photo", v: car.id });
     return out;
   }
+  /** chrono le plus court possible sur un circuit connu (300 km/h de moyenne, 420 sur les ovales), en ms ; 0 si la longueur n'est pas connue */
+  function lapFloor(track) {
+    const n = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), k = n(track); if (!k) return 0;
+    const c = CIRCUIT_CARDS.find((x) => n(x[1]) === k); if (!c || !(c[3] > 0)) return 0;
+    return Math.round(c[3] / (/indianapolis|daytona|talladega|speedway|oval|avus|michigan/.test(k) ? 420 : 300) * 3600000);
+  }
   /** ce que la proposition a de commun avec la voiture mystère : marque, pays, catégorie, et si la voiture cherchée est plus récente (1), plus ancienne (-1) ou proche (0) ; idem pour la puissance */
   function devineFeedback(target, guess) {
     const dy = target.year - guess.year, rp = guess.power > 0 ? target.power / guess.power : 1;
@@ -1980,7 +1998,7 @@ Le Cheval cabré|Ferrari|2
     brandFacts, clubGoalTarget, frameCls, frameVars, setsOf, THEMED_SETS, setReward, yearOf, decadeOf, decadeLabel, LEGENDS, LEGEND_IDS, LV_MAX, LV_NAMES, upgradeCost, DUP_FULL_AT, dupFactor, dupDust, RECYCLE_DUST, recycleDust, dupFrags, missingOf, OFFER_PCT, dailyOffers, offerPackCost, dailyMissions,
     LEVELS, levelOf, BADGES, goalOf, BLANK_STATS, finish, badgeReward, hashStr, CC_THEMES, ccTheme,
     ARENAS, LIVERIES, isLivery, isExtra, liveryCard, circuitPick, CIRCUIT_CARDS, CIRCUIT_BY_ID, CIRCUIT_COUNTRY, isCircuit, circuitRarities, setCircuits, circuitRows, circuitPhoto, seenCount, CHRONO, SURVIVAL, survivalSecs, survivalQuestions, survivalPlay, chronoQuestions, chronoField, quizField, GENRES, genresOf, WHEEL, WHEEL_COSM, wheelCosm, wheelDraw, wheelLabel, PITY, HIST_MAX, HIST_LABEL, histAdd, isLocked, RECYCLE_MAX, RAR, ORDER, SHOP_PACK, hashStr, PACKS, THEME_PACKS, themeMatch, themePackActive, themePacksNow, themePackNext, COUNTRIES, countryOf, drawShopPack, isSpecial, computeRarities, pickRarity, drawPack, blankCollection, recount, picKey, picUrls, picKeys, picsHave, picReward,
-    ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
+    ensureBank, FUSE_COUNT, FUSE_NEXT, MARKET_FEE, MARKET_MAX_LISTINGS, marketBounds, marketNet, familyOf, seeded, PM_STATS, pmPair, pmWinner, PM_REWARDS, PM_DAILY_CAP, QCATS, QSPECIAL, QLEVELS, QUIZ_N, DEVINE, devineCar, DEVINE_LV, devineLevel, devineGain, devineStage, devineHints, devineFeedback, lapFloor, DUPES, foldDupes, SEASON_LEN, SEASON_DAY_CAP, SEASON_FREE, seasonToday, legendOffer, epicPick, seasonInfo, PASS_TIERS, PASS_STEP, SEASON_PTS, FRAMES, TITLES, passReward, passLabel, SEASON_QUESTS, SEASON_QUEST_FINAL, ROMAN, TIER_MAX, romanOf, variantId, nextVariant, grantVariant, shownVariant, seasonRank, questList, blankSeason, seasonOf, seasonAdd, passTier, questState, FREEZE_MAX, FREEZE_COST, dayDiff, WELCOME, seasonCosm, QUIZ_REWARD, QUIZ_DAILY_CAP, QBANK, quizBuild, quizScore, setBrandsTotal,
     DROP_IC, DROP_IP, dropTable, IP_LEVELS, IC_LEVELS, ECH_NAMES, ECH_RAR, indexOf, ipOf, icOf, echOf, SHINY, CARD_WEIGHT, oddsOf, dropRates, PIN_EPIC, PIN_LEGENDARY, PRESTIGE_PACK_RX, isPrestige, CHALLENGES, DAILY, FEATURED, CARD_CHALS, CARD_GOALS, cardChalCars, featuredItems, autoFeatured, weekChallenges, dailyChallenge, PERFECT_WEEK_BONUS, THEMES
   };
 });

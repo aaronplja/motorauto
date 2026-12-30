@@ -23,7 +23,7 @@ const SMTP_HOST = defineString("SMTP_HOST");
 const SMTP_PORT = defineString("SMTP_PORT", { default: "465" });
 const SMTP_USER = defineString("SMTP_USER");
 const MAIL_FROM = defineString("MAIL_FROM", { default: "MOTORAUTO <no-reply@motorauto.fr>" });
-const SITE_URL = defineString("SITE_URL", { default: "https://motorautoireyv.web.app" });
+const SITE_URL = defineString("SITE_URL", { default: "https://motorauto.fr" });
 
 const HOUR = 3600 * 1000;
 const MAX_NOTIF_MAILS_PER_HOUR = 6;

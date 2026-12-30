@@ -356,8 +356,10 @@ service cloud.firestore {
     // --- Classement mondial ---------------------------------------------
     match /global_laps/{lapId} {
       allow read: if true;
-      allow create: if signedIn()
+      allow create: if signedIn() && notMuted()
         && request.resource.data.pilotUid == request.auth.uid
+        && request.resource.data.pilot is string && request.resource.data.pilot.size() <= 40
+        && request.resource.data.get('carId', '') is string && request.resource.data.get('carId', '').size() <= 90
         && request.resource.data.keys().hasOnly(
              ['pilot', 'pilotUid', 'carName', 'carId', 'track', 'trackKey', 'chrono', 'chronoMs', 'note', 'createdAt'])
         && request.resource.data.chronoMs is number
@@ -465,14 +467,15 @@ service cloud.firestore {
         && request.resource.data.lastUid in request.resource.data.uids
         && request.resource.data.lastText is string && request.resource.data.lastText.size() <= 160
         && request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60
-        && request.resource.data.lastAt == request.time;
+        && request.resource.data.lastAt == request.time
+        && !blockedIn(convId);
       allow delete: if false;
     }
 
     // --- Messages privés : l'identifiant de conversation est "uidA_uidB" (triés)
     match /private_chats/{convId}/messages/{msgId} {
       allow read: if signedIn() && request.auth.uid in convId.split('_');
-      allow create: if validMessage() && request.auth.uid in convId.split('_');
+      allow create: if validMessage() && request.auth.uid in convId.split('_') && !blockedIn(convId);
       allow update: if signedIn() && request.auth.uid in convId.split('_') && onlyReactionsChanged();
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
@@ -484,6 +487,12 @@ service cloud.firestore {
         || !exists(/databases/$(database)/documents/mutes/$(request.auth.uid))
         || (get(/databases/$(database)/documents/mutes/$(request.auth.uid)).data.get('perma', false) != true
             && get(/databases/$(database)/documents/mutes/$(request.auth.uid)).data.untilMs <= request.time.toMillis());
+    }
+    // le destinataire a bloqué celui qui écrit (blocks/{uid du destinataire})
+    function blockedIn(convId) {
+      let other = convId.split('_')[0] == request.auth.uid ? convId.split('_')[1] : convId.split('_')[0];
+      return exists(/databases/$(database)/documents/blocks/$(other))
+        && request.auth.uid in get(/databases/$(database)/documents/blocks/$(other)).data.uids;
     }
     function isMember(convId) { return signedIn() && request.auth.uid in convId.split('_'); }
 
@@ -1049,6 +1058,9 @@ service cloud.firestore {
         && request.auth.uid != target
         && request.resource.data.keys().hasOnly(['type', 'fromUid', 'from', 'text', 'link', 'read', 'createdAt'])
         && request.resource.data.type in ['reply', 'mention', 'dm', 'suggestion', 'follow', 'role', 'like', 'comment', 'event', 'mute', 'game']
+        // « game » porte l'apparence du jeu : réservé à l'équipe (les fonctions serveur ne passent pas par ces règles)
+        && (request.resource.data.type != 'game' || isAdmin())
+        && (isAdmin() || !request.resource.data.from.upper().matches('.*MOTORAUTO.*'))
         && (request.resource.data.type != 'suggestion' || isAdmin())
         && (request.resource.data.type != 'role' || isSuper())
         && (request.resource.data.type != 'mute' || isAdmin())
@@ -1057,6 +1069,7 @@ service cloud.firestore {
         && request.resource.data.from is string && request.resource.data.from.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() <= 120
         && request.resource.data.link is string && request.resource.data.link.size() <= 200
+        && request.resource.data.link.matches('((index|chat)[.]html)?([?#][^ <>]*)?')   // jamais hors du site
         && request.resource.data.read == false
         && request.resource.data.createdAt == request.time;
     }
@@ -1734,6 +1747,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(
              ['uid', 'pilot', 'avatar', 'text', 'mediaUrl', 'replyTo', 'reactions', 'timestamp', 'audioUrl', 'audioMs', 'carId', 'carName', 'carImage', 'cardRarity', 'share'])
+        && request.resource.data.get('reactions', {}) == {}
         && validShare(request.resource.data.get('share', null))
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 1000
@@ -1752,7 +1766,18 @@ service cloud.firestore {
 
     function onlyReactionsChanged() {
       return signedIn()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+        && request.resource.data.reactions is map
+        && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly(['👍', '❤️', '🔥', '🏎️', '🏁'])
+        && ownReaction('👍') && ownReaction('❤️') && ownReaction('🔥') && ownReaction('🏎️') && ownReaction('🏁');
+    }
+    // chacun ajoute ou retire seulement sa propre réaction
+    function ownReaction(e) {
+      let was = resource.data.get('reactions', {}).get(e, []);
+      let now = request.resource.data.reactions.get(e, []);
+      return was == now || (now is list && now.size() <= was.size() + 1
+        && now.toSet().difference(was.toSet()).hasOnly([request.auth.uid])
+        && was.toSet().difference(now.toSet()).hasOnly([request.auth.uid]));
     }
   }
 }

@@ -23,7 +23,7 @@
     let poolCache = { at: 0, ids: [] }, autoSig = "";
     async function getPool() {
       if (poolCache.ids.length && now() - poolCache.at < 300000) return poolCache;
-      const list = await deps.cardPool();
+      const list = (await deps.cardPool()).filter((c) => !core.DUPES[c.id]);
       if (!list.length) fail("unavailable", "Catalogue indisponible, réessaie dans un instant.");
       const rar = core.computeRarities(list);
       core.circuitRarities().forEach((v, k) => rar.set(k, v));
@@ -75,7 +75,7 @@
       return { gain, names };
     }
     function offersOf(d, today) { if (!d.offers || d.offers.day !== today) d.offers = { day: today, pack: 0, card: 0 }; return d.offers; }
-    async function readCol(tx, uid) { const s = await tx.get(col("collections").doc(uid)); return s.exists ? Object.assign(core.blankCollection(), s.data()) : core.blankCollection(); }
+    async function readCol(tx, uid) { const s = await tx.get(col("collections").doc(uid)); return s.exists ? core.foldDupes(Object.assign(core.blankCollection(), s.data())) : core.blankCollection(); }
     /** partie PUBLIQUE d'une collection (profils, classements, échanges) : jamais les cristaux, l'historique des cristaux, les missions ni les réglages du jeu */
     const PUBLIC_KEYS = ["owned", "count", "specials", "circuits", "liveries", "opened", "trades", "chal", "pics", "lv", "best", "packsAll", "bt", "cosm", "season"];
     function pubOf(d) { const o = {}; PUBLIC_KEYS.forEach((k) => { if (d[k] !== undefined) o[k] = d[k]; }); o.updatedAt = d.updatedAt; return o; }

@@ -66,7 +66,7 @@
   const sub = (t) => `<p class="bm-sub">${T(t)}</p>`;
   function render(params) {
     const root = $("brand-root"); if (!root) return; const key = norm(decodeURIComponent(params.key || "")), b = brands().find((x) => x.key === key);
-    if (!b) { root.innerHTML = `<div class="empty-note">${T("Cette marque n'existe pas dans le catalogue.")} <a href="#/catalogue/marques">${T("Toutes les marques")}</a></div>`; return; }
+    if (!b) { root.innerHTML = `<h1 class="fv-title nf-t">${T("Marque introuvable")}</h1><div class="empty-note">${T("Cette marque n'existe pas dans le catalogue.")} <a href="#/catalogue/marques">${T("Toutes les marques")}</a></div>`; return; }
     const esc = C.esc, m = mag(key), l = brands(), at = l.indexOf(b), near = (d) => { const x = l[(at + d + l.length) % l.length]; return { path: "/marque/" + encodeURIComponent(x.key), src: C.safeUrl(x.cover && x.cover.image) || "", title: x.name }; }, Z = window.MAFicheMag;
     const fast = b.cars.filter((c) => c.stats && c.stats.speed > 0).sort((x, y) => y.stats.speed - x.stats.speed)[0], zero = b.cars.filter((c) => c.stats && c.stats.zero > 0).sort((x, y) => x.stats.zero - y.stats.zero)[0], top = b.pow[0];
     const old = b.cars.filter((c) => fyear(c) > 0).sort((x, y) => fyear(x) - fyear(y))[0], fam = window.MAGameCore && window.MAGameCore.familyOf ? window.MAGameCore.familyOf(b.name) : b.group;

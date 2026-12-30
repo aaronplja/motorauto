@@ -8,6 +8,8 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
 
+const { refused } = require("./guard");
+
 const SITE = "https://motorauto.fr";
 const CATEGORY = { reply: "reply", mention: "mention", dm: "dm", follow: "follow", like: "like", comment: "comment", event: "event", maint: "maint", game: "game", trade: "trade", contest: "contest", season: "season", daily: "daily" };
 /** Heure de Paris en minutes depuis minuit. */
@@ -57,7 +59,9 @@ function bodyOf(n) {
     default: return t ? titleOf(n) + " : " + t : titleOf(n);
   }
 }
-const absolute = (link) => { link = String(link || ""); if (/^https?:/.test(link)) return link; if (link.startsWith("#")) return SITE + "/" + link; return SITE + "/" + link.replace(/^\//, ""); };
+/** lien toujours interne pour une notification écrite par un pilote ; le jeu et l'administration peuvent ouvrir une autre adresse https */
+const PILOT = ["reply", "mention", "dm", "follow", "like", "comment", "event"];
+const absolute = (link, type) => { link = String(link || "").trim(); const own = /^https:\/\/(www\.)?motorauto\.fr([/?#]|$)/i.test(link); if (/^https:/i.test(link)) return own || PILOT.indexOf(type) < 0 ? link : SITE + "/"; if (!/^((index|chat)\.html)?([?#][^\s<>"]*)?$/.test(link)) return SITE + "/"; if (link.startsWith("#")) return SITE + "/" + link; return SITE + "/" + link.replace(/^\//, ""); };
 
 function createPush({ db, messaging, region }) {
   // onDocumentWritten : les messages privés réécrivent la même notification (une ligne par expéditeur) — chaque réécriture doit aussi notifier
@@ -71,6 +75,7 @@ function createPush({ db, messaging, region }) {
       const t = (x) => (x && x.toMillis ? x.toMillis() : 0);
       if (!b.read && t(b.createdAt) === t(n.createdAt) && b.text === n.text) return;   // simple mise à jour sans nouveau message
     }
+    if (PILOT.indexOf(n.type) >= 0 && await refused(db, uid, n)) { await after.ref.delete().catch(() => {}); return; }   // pilote bloqué ou envois en rafale
     const cat = CATEGORY[n.type];
     if (ALWAYS.indexOf(n.type) < 0) {
       try {
@@ -85,7 +90,7 @@ function createPush({ db, messaging, region }) {
     const toks = await db.collection("push_tokens").where("uid", "==", uid).limit(10).get();
     if (toks.empty) return;
     const docs = toks.docs.filter((d) => d.data().token);
-    const data = { title: "MOTORAUTO", body: bodyOf(n).slice(0, 160), link: absolute(n.link), tag: String(n.type || "n") + ":" + String(n.fromUid || "") };
+    const data = { title: "MOTORAUTO", body: bodyOf(n).slice(0, 160), link: absolute(n.link, n.type), tag: String(n.type || "n") + ":" + String(n.fromUid || "") };
     const plat = (d) => d.data().platform, web = docs.filter((d) => plat(d) !== "ios" && plat(d) !== "android"), ios = docs.filter((d) => plat(d) === "ios"), droid = docs.filter((d) => plat(d) === "android");
     const jobs = [];
     if (web.length) jobs.push({ docs: web, msg: { tokens: web.map((d) => d.data().token), data, webpush: { headers: { Urgency: "high", TTL: "86400" } }, android: { priority: "high" } } });

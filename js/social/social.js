@@ -379,7 +379,7 @@
     try {
       if (!car) { const d = await C.db.collection("community_cars").doc(id).get(); if (d.exists) car = Object.assign({ id: d.id }, d.data()); }
     } catch (e) { /* géré plus bas */ }
-    if (!car) { root.innerHTML = `<div class="empty-note error">Cette voiture n'existe pas (ou plus).</div>`; return; }
+    if (!car) { root.innerHTML = `<h1 class="fv-title nf-t">Voiture introuvable</h1><div class="empty-note">Cette voiture n'existe pas (ou plus).</div>`; return; }
     document.title = (car.name || "Voiture") + " | MOTORAUTO";
     const photos = (car.photos || []).filter((u) => C.safeUrl(u));
     const dec = (v) => String(v).replace(".", ","), Z = window.MAFicheMag, T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x);

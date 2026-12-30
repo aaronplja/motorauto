@@ -179,10 +179,12 @@
     const map = new Map();
     MOTORAUTO_DATABASE.forEach((c) => map.set(c.id, c));
     cloudCars.forEach((c) => map.set(c.id, c));
-    const all = Array.from(map.values()).map(normalizeCar);
+    const DUP = (window.MAGameCore && window.MAGameCore.DUPES) || {}, twin = {};   // fiches en double réunies (js/game-core.js)
+    Object.keys(DUP).forEach((k) => { if (map.has(k)) { twin[DUP[k]] = map.get(k); map.delete(k); } });
+    const all = Array.from(map.values()).map(normalizeCar).map((c) => { const t = twin[c.id]; return t && !c.image && t.image ? normalizeCar(Object.assign({}, c, { image: t.image, images: t.images })) : c; });
     // fiche « draft » sans image : ni catalogue ni jeu de cartes (l'admin la retrouve via « Sans image » et lui ajoute une photo par URL)
     CATALOGUE = all.filter((c) => !(c.draft && !c.image)); PENDING = all.filter((c) => c.draft && !c.image);
-    carsById = new Map(all.map((c) => [c.id, c]));
+    carsById = new Map(all.map((c) => [c.id, c])); Object.keys(DUP).forEach((k) => { if (carsById.has(DUP[k])) carsById.set(k, carsById.get(DUP[k])); });
     populateBrandSelect();
   }
 
@@ -811,6 +813,9 @@
       return;
     }
 
+    const low = window.MAGameCore ? window.MAGameCore.lapFloor(track) : 0;
+    if (low && ms < low) { errBox.textContent = "Ce chrono est impossible sur ce circuit : vérifie les minutes."; return; }
+
     try { await fetchAllLaps(); } catch (_) { /* hors-ligne : pas de détection de record */ }
     const tk = canonKeyOf(track);
     const isRecord = !allLaps.some((l) => lapKey(l) === tk && l.chronoMs <= ms);
@@ -1426,7 +1431,8 @@
       const doc = await Promise.race([db.collection("users").doc(userId).get(), new Promise((_, no) => setTimeout(() => no(new Error("délai dépassé")), 8000))]);
       if (stale()) { console.info("Profil public : demande remplacée", userId); return; }
       step = "lecture des administrateurs";
-      if (!doc.exists) { page.dataset.puid = userId; $("pub-profile-name").textContent = "Pilote introuvable"; return; }
+      if (!doc.exists) { page.dataset.puid = userId; page.classList.add("pfm-none"); $("pub-profile-name").textContent = "Pilote introuvable"; $("pub-profile-bio").textContent = "Ce profil n'existe pas ou a été supprimé."; return; }
+      page.classList.remove("pfm-none");
       const data = doc.data();
       await Promise.race([MA.admins.load(db), new Promise((r) => setTimeout(r, 3000))]);
       if (stale()) return;
@@ -2162,14 +2168,14 @@
         if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title, text: car ? `${carFull(car)} (${car.years}) sur MOTORAUTO` : "", url }); return; }
       } catch (e) { if (e && e.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(url); MA.toast("Lien copié dans le presse-papiers.", "ok"); }
-      catch (_) { MA.toast(url); }
+      catch (_) { MA.toast("Copie impossible sur ce navigateur.", "err"); }
     },
     "suggest-car": (d) => openSuggest(d.id),
     "open-archives": (d) => openArchives(d.id),
     "admin-edit-archives": (d) => { closeModal($("archives-modal")); const c = carsById.get(d.id); if (c) openAdminEditor(c); },
     "edit-car": (d) => openAdminEditor(carsById.get(d.id)),
     "quick-photo": (d) => quickPhotoPick(d.id),
-    "quick-photo-url": (d) => { const u = prompt("Adresse (https://…) de la photo à ajouter :"); if (u) quickAddPhoto(d.id, u.trim()); },
+    "quick-photo-url": async (d) => { const u = await MA.ask("Adresse de la photo à ajouter", { type: "url", placeholder: "https://…", ok: "Ajouter" }); if (u) quickAddPhoto(d.id, u); },
     "toggle-admin": (d) => toggleAdminGrade(d.uid, d.name),
     "toggle-block": async (d, node) => { if (!window.MABlocks || !d.uid) return; const was = window.MABlocks.has(d.uid); if (!was && !await window.MA.confirm("Bloquer ce pilote ? Tu ne verras plus ses messages ni ses commentaires.", { ok: "Bloquer" })) return; const on = await window.MABlocks.toggle(d.uid); if (node) node.textContent = on ? "Débloquer" : "Bloquer"; MA.toast(on ? "Pilote bloqué." : "Pilote débloqué.", "ok"); },
     "mycar-new": () => openMyCarEditor(null),

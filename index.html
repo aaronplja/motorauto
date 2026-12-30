@@ -4,7 +4,7 @@
 <!-- FICHIER GÉNÉRÉ par scripts/build.js — ne pas modifier : éditer index.src.html puis relancer « node scripts/build.js » -->
   <meta charset="UTF-8">
   <script>/* ADD-201 : adresses propres à l'ouverture (motorauto.fr/catalogue -> catalogue) ; la navigation interne reste en #/ */(function(){try{var m=/^\/(a-propos|accueil|admin|annonces|bataille|boutique|campagne|cartes|catalogue|chat|circuit|classement|classements|club|clubs|collection|communaute|comparateur|comparer|compte|concours|contact|defis|duel|echanges|fil|frise|fusion|garage|histoire|jeux|jouer|legal|marche|moteur|moteurs|notifications|nouveautes|parametres|pass|pilote|pilotes|plusmoins|pro|profil|quiz|reglages|souhaits|succes|voiture-pilote|voitures)(\/.*)?$/.exec(location.pathname);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#"+location.pathname.replace(/\/$/,""))}catch(e){}})()</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>/* Android : le clavier redimensionne la page (mesure faite par Chrome, juste aussi en bord à bord) ; ailleurs, la hauteur du clavier est mesurée par le site */if(/Android/i.test(navigator.userAgent)){document.querySelector('meta[name="viewport"]').content+=", interactive-widget=resizes-content";document.documentElement.classList.add("kb-resize")}</script>
   <meta name="referrer" content="no-referrer">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://motorauto.fr/assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://motorauto.fr/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MOTORAUTO","url":"https://motorautoireyv.web.app/","inLanguage":"fr","potentialAction":{"@type":"SearchAction","target":"https://motorautoireyv.web.app/index.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MOTORAUTO","url":"https://motorauto.fr/","inLanguage":"fr","potentialAction":{"@type":"SearchAction","target":"https://motorautoireyv.web.app/index.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
   <title>MOTORAUTO | Archive automobile & communauté de pilotes</title>
   <meta name="description" content="Générations, phases, motorisations et records de centaines de sportives, classement des chronos, salon des pilotes.">
   <link rel="manifest" href="manifest.webmanifest?v=petrole2">
@@ -43,10 +43,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
-  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=9793aea4bb","quiz":"js/lazy-quiz.min.js?v=5a17429001","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=294c88dd1c"};</script>
-  <script defer src="js/bundle1.min.js?v=545f12ab6e"></script>
-  <script defer src="js/bundle2.min.js?v=d9f412ac94"></script>
-  <script defer src="js/bundle3.min.js?v=69f7e6558a"></script>
+  <script>window.MA_LAZY={"proed":"js/lazy-proed.min.js?v=5373c87c40","admin":"js/lazy-admin.min.js?v=ad7be6b9d1","quiz":"js/lazy-quiz.min.js?v=5a17429001","quizbank":"js/lazy-quizbank.min.js?v=957b116121","marques":"js/lazy-marques.min.js?v=91f5fcaa70","circuits":"js/lazy-circuits.min.js?v=8346977cdb","story":"js/lazy-story.min.js?v=36853825a7","map":"js/lazy-map.min.js?v=f2eaaa6680","chat":"js/lazy-chat.min.js?v=294c88dd1c"};</script>
+  <script defer src="js/bundle1.min.js?v=353ab690bc"></script>
+  <script defer src="js/bundle2.min.js?v=9685bd8b1f"></script>
+  <script defer src="js/bundle3.min.js?v=6038c33494"></script>
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
@@ -54,7 +54,7 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/bundle.min.css?v=2a0cacc09a">
+  <link rel="stylesheet" href="css/bundle.min.css?v=2c71afb567">
 <style id="splash-css">#splash{display:none}
 #splash,#boot-splash{--sp-bg:var(--bg-core,#0b0e0c);--sp-ink:var(--color-ink,#fff);--sp-ac:var(--accent,#2fa9c0);background:var(--sp-bg);color:var(--sp-ink);overflow:hidden}
 html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-action:manipulation;contain:strict;animation:spLife 1.4s linear forwards}

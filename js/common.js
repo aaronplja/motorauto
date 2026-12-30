@@ -121,6 +121,17 @@
     if (on) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy"); }
     else { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.classList.remove("is-busy"); }
   };
+  /** adresse interne du site (« #/… », « index.html#/… », « chat.html#… ») ; toute autre adresse donne "" */
+  MA.inLink = (l) => { l = String(l || "").trim().replace(/^https:\/\/(www\.)?motorauto\.fr(?=[/?#]|$)\/?/i, ""); return /^((index|chat)\.html)?([?#][^\s<>"]*)?$/.test(l) ? l : ""; };
+
+  /** demande une ligne de texte dans une fenêtre du site (à la place de la fenêtre grise du navigateur) : texte saisi, ou null */
+  MA.ask = function (title, opts) {
+    opts = opts || {}; let i = null;
+    const p = MA.confirm(title, { ok: opts.ok || "Valider", danger: false }), box = document.querySelector(".ma-confirm:last-of-type .ma-confirm-box");
+    if (box) { i = document.createElement("input"); i.type = opts.type || "text"; i.placeholder = opts.placeholder || ""; i.setAttribute("aria-label", title); i.className = "ma-ask"; box.insertBefore(i, box.lastChild); i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); box.querySelector(".fill-btn").click(); } }); i.focus(); }
+    return p.then((ok) => (ok && i ? i.value.trim() || null : null));
+  };
+
   MA.confirm = function (message, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
@@ -433,15 +444,18 @@
       return p.catch((e) => console.warn("Notification non envoyée :", e.message));
     }
 
+    // écrites par un autre pilote : elles ne mènent jamais hors du site ; seules celles du jeu et de l'administration peuvent ouvrir une autre adresse
+    const FROM_PILOT = ["reply", "mention", "dm", "follow", "like", "comment", "event"];
     function go(n) {
       markRead(n.id);
       closePanel();
-      if (!n.link) return;
-      const [page, hash] = n.link.split("#");
+      const link = MA.inLink(n.link) || (!FROM_PILOT.includes(n.type) && /^https:\/\//i.test(n.link || "") ? n.link : "");
+      if (!link) return;
+      const [page, hash] = link.split("#");
       const here = location.pathname.split("/").pop() || "index.html";
       if (page === "chat.html" && here !== "chat.html") { location.hash = "#/chat" + (hash ? "/" + hash : ""); return; }
       if (hash !== undefined && page === here) { location.hash = "#" + hash; return; }
-      location.href = n.link;
+      location.href = link;
     }
 
     // phrase lisible : « pseudo a envoyé : « message » »

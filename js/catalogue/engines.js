@@ -19,7 +19,7 @@
   function render(params) {
     const root = $("engine-root"); if (!root) return;
     const it = engines().get(params.key);
-    if (!it) { root.innerHTML = `<div class="empty-note">Ce moteur n'existe pas dans le catalogue. <a href="#/catalogue">Retour au catalogue</a></div>`; return; }
+    if (!it) { root.innerHTML = `<h1 class="fv-title nf-t">Moteur introuvable</h1><div class="empty-note">Ce moteur n'existe pas dans le catalogue. <a href="#/catalogue">Retour au catalogue</a></div>`; return; }
     const esc = C.esc, ids = new Set(), cars = [];
     it.cars.forEach((x) => { if (!ids.has(x.car.id)) { ids.add(x.car.id); cars.push(x.car); } });
     const b = best(it), vs = it.variants, max = (k) => vs.reduce((m, v) => Math.max(m, Number(v[k]) || 0), 0);

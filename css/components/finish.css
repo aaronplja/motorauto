@@ -47,3 +47,8 @@ html :is(.pe-layer, #report-sheet) { align-items: center; padding: calc(.8rem + 
 /* textes d'aide : écrits pour un fond sombre, ils disparaissaient sur les ambiances claires */
 html .tcg-hint:not(.tcg-overlay .tcg-hint, [role="dialog"] .tcg-hint) { color: var(--color-secondary); }
 html .form-modal .sticky-save { padding-bottom: .9rem; } /* offres du jour : le pack et la carte à la même largeur sur téléphone, à leur taille sur ordinateur */
+
+/* page introuvable (moteur, marque, club, voiture de pilote, profil) : titre sous le bouton retour */
+.nf-t { margin: 0; padding: 4.4rem 0 1.1rem; text-align: center; }
+.pfm-none :is(.pfl-a, .fv-nums, .pfl-gear, .fv-body, .fv-brand) { display: none; }
+.ma-ask { width: 100%; margin: .2rem 0 1rem; padding: .8rem 1rem; font-size: 16px; border-radius: 14px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); }

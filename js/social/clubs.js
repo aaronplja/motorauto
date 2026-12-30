@@ -91,7 +91,7 @@
     if (!again) root.innerHTML = skel(); cur = id;
     try { await loadAll(); } catch (_) { root.innerHTML = `<div class="empty-note error">${T("Club indisponible.")}</div>`; return; }
     const club = clubs.find((c) => c.id === id); if (cur !== id) return;
-    if (!club) { if (title) title.textContent = T("Club introuvable"); root.innerHTML = `<div class="empty-note">${T("Ce club n'existe pas ou a été supprimé.")}</div>`; return; }
+    if (!club) { if (title) title.textContent = T("Club introuvable"); root.innerHTML = `<h1 class="fv-title nf-t">${T("Club introuvable")}</h1><div class="empty-note">${T("Ce club n'existe pas ou a été supprimé.")}</div>`; return; }
     if (title) title.textContent = "Club"; XP = await xpMap();
     let posts = []; try { const s = await C.db.collection("club_posts").where("clubId", "==", id).limit(80).get(); posts = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || tsMs(b.createdAt) - tsMs(a.createdAt)); } catch (_) { /* règles */ }
     if (cur !== id) return;
