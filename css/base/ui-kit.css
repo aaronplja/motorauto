@@ -18,7 +18,7 @@
 .ui-more[hidden] { display: none; }
 .ui-more-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 6px 13px; border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-raised); color: var(--ui-ink); font: inherit; font-size: .82rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .ui-more-btn[aria-expanded="true"] { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-on-accent); }
-.qz-tabs .ui-more-btn { padding: .45rem .95rem; font-size: .88rem; }
+
 .ui-more-pop { position: fixed; z-index: var(--z-more); min-width: 230px; max-width: min(92vw, 340px); display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-radius: var(--ui-r-md); box-shadow: var(--ui-shadow); }
 .ui-more-pop[hidden] { display: none; }
 .ui-more-pop > * { display: flex; align-items: center; gap: .55rem; width: 100%; min-height: var(--ui-tap); margin: 0; padding: 10px 14px; border: 0; border-radius: var(--ui-r-sm); background: transparent; color: var(--ui-ink); font: inherit; font-size: .95rem; font-weight: 600; text-align: left; cursor: pointer; box-shadow: none; }
@@ -58,7 +58,7 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 
 /* ===== Mobile : zones tactiles ≥ 44 px (barre du haut et barre de navigation inchangées) ===== */
 @media (pointer: coarse), (max-width: 720px) {
-  :is(.bs-chip, .chip, .filter-pill, .seg-btn, .tr-tab, .cg-recycle, .social-count, .secondary-destructive-btn, .link-more, .gh-chal-link, .ui-more-btn, .cta-btn, .custom-select, .qz-tabs button, .page-btn):not(.app-header *, .dock *) { min-height: var(--ui-tap); }
+  :is(.bs-chip, .chip, .filter-pill, .seg-btn, .tr-tab, .cg-recycle, .social-count, .secondary-destructive-btn, .link-more, .gh-chal-link, .ui-more-btn, .cta-btn, .custom-select, .page-btn):not(.app-header *, .dock *) { min-height: var(--ui-tap); }
   .guide-help { min-width: var(--ui-tap); min-height: var(--ui-tap); }
 }
 

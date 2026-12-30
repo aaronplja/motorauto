@@ -13,7 +13,7 @@ ok("logos de marques demandés seulement près de l'écran (DEL-203)", () => { a
 ok("banque de quiz : fichier séparé, même contenu qu'avant, copie serveur identique (DEL-204)", () => {
   const core = require("../js/game-core.js"); assert(core.QBANK.length >= 600 && typeof core.ensureBank === "function");
   assert.strictEqual(read("js/quiz-bank.js"), read("functions/quiz-bank.js")); assert.strictEqual(read("js/game-core.js"), read("functions/game-core.js"));
-  assert(!/QBANK = \[\n/.test(read("js/game-core.js")) && /ensureBank/.test(read("js/game/minigames.js")));
+  assert(!/QBANK = \[\n/.test(read("js/game-core.js")) && /ensureBank/.test(read("js/game/quiz.js")));
   const b = fs.readFileSync(path.join(root, "scripts/build.js"), "utf8"); assert(/quizbank: \["js\/quiz-bank\.js"\]/.test(b));
 });
 ok("démontage du catalogue et du profil pilote à la sortie (DEL-205)", () => { const j = read("js/unmount.js"); assert(/vehicles-grid/.test(j) && /pub-profile-cars/.test(j) && /unmount\.js/.test(read("index.src.html"))); });

@@ -1,6 +1,6 @@
 /**
  * MOTORAUTO — Bataille de cartes contre un autre joueur, en direct.
- *  • « Bataille » ouvre un choix : contre l'IA (js/game/card-battle.js) ou contre un joueur.
+ *  • La page Bataille (#/bataille, js/game/card-battle.js) lance une partie rapide ou ouvre la liste des pilotes.
  *  • Contre un joueur : on choisit un pilote, l'invitation part dans le chat privé (valable 2 minutes) et la partie se joue en direct.
  *  • Une notification volante prévient l'invité sur tout le site ; elle se désactive (Réglages → Notifications, ou « Ne plus afficher »).
  * Tout le jeu est réglé par le serveur (callables battleInvite / battleRespond / battlePlay / battleClaim) ; ici on ne fait qu'afficher le document card_battles/{id}.
@@ -18,7 +18,6 @@
   const carOf = (id) => (C.carsById && C.carsById.get(id)) || C.cars.find((c) => c.id === id) || (window.MACards.cardObj && window.MACards.cardObj(id));   // livrées et éditions limitées ne sont pas dans la liste des voitures
   const card = (id) => { const c = carOf(id); return c ? window.MACards.cardHtml(c, { owned: true }) : `<div class="bt-hidden">?</div>`; };
   const val = (id, k) => { const c = carOf(id); return Number(c && c.stats && c.stats[k]) || 0; };
-  const HA = (k) => { const A = window.MAEmoji && window.MAEmoji.hubArt; return A && A[k] ? A[k]() : ""; };
   const fmtT = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const call = (name, data) => window.MAGameAPI.call(name, data);
   const side = () => (bt && bt.a === C.user.uid ? "a" : "b"), other = () => (side() === "a" ? "b" : "a");
@@ -51,20 +50,6 @@
     close();
   }
 
-  // ------------------------------------------------------------------ choix du mode
-  function chooser() {
-    if (!C.user) { C.toast("Connecte-toi pour lancer une bataille.", "err"); return; }
-    close();
-    const box = shell("Choisir le mode de bataille");
-    box.innerHTML = `<h2>Bataille de cartes</h2><p class="tcg-hint">Choisis ton adversaire</p>
-      <div class="bl-modes">
-        <button type="button" class="bl-mode" data-bl="ai">${HA("bataille")}<b>Contre l'IA</b><small>Entraînement tout de suite, sans récompense.</small></button>
-        <button type="button" class="bl-mode" data-bl="search">${HA("duel")}<b>Multijoueur</b><small>Un pilote qui cherche aussi t'est trouvé, sinon une IA te défie après 20 s.</small></button>
-        <button type="button" class="bl-mode" data-bl="players">${HA("membres")}<b>Défier un pilote</b><small>Il reçoit une invitation dans le chat, vous jouez en direct.</small></button>
-      </div>`;
-  }
-
-
   // ------------------------------------------------------------------ recherche d'adversaire (file d'attente serveur, IA après 20 s)
   const SEARCH_MS = 20000;
   let sr = null;
@@ -85,7 +70,7 @@
       const r = await call("battleQueue", { action: "leave" }).catch(() => ({}));
       searchStop();
       if (r && r.status === "matched" && r.id) { watch(r.id); return; }
-      close(); C.toast("Aucun pilote disponible : une IA te défie.", "ok"); aiOpen();
+      close(); C.toast("Aucun pilote disponible : une IA te défie.", "ok"); window.MABattle.play();
     };
     // le réseau est interrogé toutes les 2,5 s, mais le compte à rebours s'affiche en continu : une seconde à la fois, sans à-coups
     const poll = async () => {
@@ -105,7 +90,7 @@
 
   // ------------------------------------------------------------------ liste des joueurs
   async function players() {
-    const box = shell(); box.innerHTML = `<h2>Choisis un joueur</h2><input type="search" class="bl-q" id="bl-q" placeholder="Rechercher un pilote…" autocomplete="off" aria-label="Rechercher un pilote"><div class="bl-list" id="bl-list"><p class="tcg-hint">Chargement…</p></div><button type="button" class="cta-btn btn-ghost" data-bl="back">Retour</button>`;
+    const box = shell(); box.innerHTML = `<h2>Choisis un joueur</h2><input type="search" class="bl-q" id="bl-q" placeholder="Rechercher un pilote…" autocomplete="off" aria-label="Rechercher un pilote"><div class="bl-list" id="bl-list"><p class="tcg-hint">Chargement…</p></div>`;
     let users = [], online = new Set();
     try {
       const [us, ps] = await Promise.all([C.db.collection("users").limit(300).get(), C.db.collection("presence").limit(300).get().catch(() => ({ docs: [] }))]);
@@ -274,11 +259,8 @@
         const a = b.dataset.bl || b.dataset.act;
         if (a === "rematch") { const to = bt.a === C.user.uid ? bt.b : bt.a; await invite(to); return; }
         if (a === "close") close();
-        else if (a === "ai") { close(); aiOpen(); }
-        else if (a === "search") await searchStart();
         else if (a === "srcancel") await searchCancel();
         else if (a === "players") { await window.MACards.load().catch(() => {}); players(); }
-        else if (a === "back") chooser();
         else if (a === "cancel") { call("battleCancel", { id: bid }).catch(() => {}); close(); }
         else if (a === "dsend") { if (pk && pk.sel.length === pk.size) { const to = pk.to, d = pk.sel.slice(); pk = null; await invite(to, d); } }
         else if (a === "dauto") { const to = pk && pk.to; pk = null; if (to) await invite(to); }
@@ -299,7 +281,6 @@
       }
     } catch (err) { busy = false; C.toast(err.message, "err"); }
   }
-  let aiOpen = () => {};
 
   // ------------------------------------------------------------------ notification volante (toute l'application)
   function hideToast() { clearTimeout(toastTimer); if (toastEl) { const t = toastEl; toastEl = null; t.classList.remove("on"); setTimeout(() => t.remove(), 250); } toastId = ""; }
@@ -362,7 +343,6 @@
   }
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = ctx;
-    if (window.MABattle) { aiOpen = window.MABattle.open; window.MABattle.open = chooser; }
     document.addEventListener("ma:auth", () => { setTimeout(() => { watchIncoming(); openFromLink(); }, 900); });
     if (C.user) { watchIncoming(); openFromLink(); }
     ctx.Router.register("pilot", { enter: (p) => { setTimeout(() => paintChallenge(p && p.uid), 300); } });
@@ -370,5 +350,5 @@
     document.addEventListener("ma:auth", () => setTimeout(() => paintChallenge(), 1200));
     document.addEventListener("click", (e) => { const t = e.target.closest("[data-battle-challenge]"); if (t && !t.disabled) { e.preventDefault(); challenge(t.dataset.uid || hashUid()); } });
   });
-  window.MABattleLive = { _test: { setDb: (d) => { C = Object.create(C, { db: { value: d } }); } }, alertOn, setAlert, open: chooser, watch: (id) => { shell(); watch(id); } };
+  window.MABattleLive = { _test: { setDb: (d) => { C = Object.create(C, { db: { value: d } }); } }, alertOn, setAlert, search: () => { if (!C.user) { C.toast("Connecte-toi pour lancer une bataille.", "err"); return; } searchStart(); }, players: () => { if (!C.user) { C.toast("Connecte-toi pour lancer une bataille.", "err"); return; } players(); }, watch: (id) => { shell(); watch(id); } };
 })();

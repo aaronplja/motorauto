@@ -30,7 +30,7 @@
     const list = cars.filter((c) => c.power > 0);
     if (!list.length) return mine ? `<div class="empty-note">Ajoute une voiture avec sa puissance (et son 0-100) pour afficher ta jauge.</div>` : "";
     const best = list.slice().sort((a, b) => b.power - a.power)[0];
-    return `<div class="panel-section-title">${mine ? "La jauge de ma voiture" : "Sa jauge"}</div><div class="my-gauge"><div class="my-gauge-box">${gaugeSvg(best.power, best.zero)}</div>
+    return `<div class="panel-section-title">La jauge de ma voiture</div><div class="my-gauge"><div class="my-gauge-box">${gaugeSvg(best.power, best.zero)}</div>
       <div class="my-gauge-side"><b>${C.esc(best.name)}</b><small>${[best.year, best.engine].filter(Boolean).map(C.esc).join(" · ")}</small>${window.MAShare ? `<button type="button" class="cta-btn btn-ghost compact-btn" data-gauge-share="${C.esc(best.id)}">↗ Partager en image</button>` : ""}</div></div>`;
   }
   let gaugeCars = [];
@@ -166,12 +166,6 @@
     } });
     // mes voitures chargées après coup
     document.addEventListener("ma:auth", () => { loadedFor = { costs: null, journal: null }; setTimeout(() => { if (ctx.Router.is("garage", { tab: "voitures" })) { const el = document.getElementById("my-gauge"); if (el) { gaugeCars = C.app.getMyCars() || []; el.innerHTML = gaugeBlock(gaugeCars, "", true); } } }, 900); });
-    // profil public
-    document.addEventListener("ma:profile-cars", (e) => {
-      gaugeCars = e.detail.list; let el = document.getElementById("pub-gauge");
-      if (!el) { const a = document.getElementById("pub-profile-cars"); if (!a) return; el = document.createElement("div"); el.id = "pub-gauge"; el.className = "game-zone"; a.insertAdjacentElement("afterend", el); }
-      el.innerHTML = gaugeBlock(e.detail.list, "", false);
-    });
     document.addEventListener("click", async (e) => {
       const ft = e.target.closest("[data-ft]");   // Suivi de ma voiture : Entretien · Budget · Journal
       if (ft) {

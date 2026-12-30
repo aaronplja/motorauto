@@ -1,127 +1,42 @@
 /**
- * MOTORAUTO — Quiz : mode « Survie » (3 vies, temps par question décroissant, corrigé par le serveur),
- * « Mes erreurs » (révision des questions ratées), questions proposées par les pilotes (validées par l'administration,
- * traduites en français, anglais, espagnol, allemand et italien) et jeu sur les questions de la communauté.
- * Les boutons s'ajoutent sous les onglets du quiz ; les questions proposées se relisent dans Administration › À traiter.
+ * MOTORAUTO — Quiz, la suite (chargée à l'arrivée sur la page) : « Mes erreurs » (révision des questions ratées), questions proposées
+ * par les pilotes (validées par l'administration, traduites en cinq langues) et jeu sur ces questions.
+ * Les parties se jouent sur l'écran commun du quiz (js/game/quiz.js) ; les questions proposées se relisent dans Administration › À traiter.
  */
 (function () {
   "use strict";
-  const G = window.MAGameCore;
-  if (!G || !G.survivalPlay) return;
-  let C = null, ov = null, timer = 0;
-  const T = (s) => (window.MAI18n && window.MAI18n.t ? window.MAI18n.t(s) : s);
-  const lang = () => (window.MAI18n && window.MAI18n.lang ? window.MAI18n.lang() : "fr");
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* ignoré */ } } };
-  const key = (n) => "ma_" + n + "_" + (C && C.user ? C.user.uid : "anon");
-  const wrongs = () => store.get(key("wrongs"), []);
-  const saveWrongs = (l) => store.set(key("wrongs"), l.slice(-120));
+  const G = window.MAGameCore, K = window.MA.train, Q = window.MA.quiz, T = K.T, esc = K.esc;
+  let C = null, ov = null;
+  const lang = () => (window.MAI18n && window.MAI18n.lang ? window.MAI18n.lang() : "fr"), needLogin = () => !(C && C.requireLogin && C.requireLogin());
   const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const quizPool = () => (C.cars || []).map((c) => ({ id: c.id, power: Number(c.stats && c.stats.power) || 0, speed: Number(c.stats && c.stats.speed) || 0, zero: Number(c.stats && c.stats.zero) || 0, name: ((c.brand || "") + " " + (c.model || "")).trim(), brand: c.brand || "", category: c.category || "", year: G.yearOf(c) }));
 
-  function addWrong(q) {   // q : { q, o, a:[indices] }
-    const l = wrongs(); if (l.some((x) => x.q === q.q)) return;
-    l.push({ q: q.q, o: q.o.slice(), a: q.a.slice(), t: Date.now() }); saveWrongs(l);
-  }
-  function mount(title, body) {
-    close();
-    ov = document.createElement("div"); ov.id = "qzp"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
-    ov.className = "dc-pop"; ov.innerHTML = `<div class="qp-win"><header><h2>${esc(title)}</h2><button type="button" class="dc-x" data-qp-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><div class="qp-body">${body || ""}</div></div>`;
-    document.body.appendChild(ov); document.body.classList.add("tcg-open");
-    ov.addEventListener("click", (e) => { if (e.target.closest("[data-qp-x]")) close(); });
-    document.addEventListener("keydown", esc2);
-    return ov.querySelector(".qp-body");
-  }
-  const esc2 = (e) => { if (e.key === "Escape") close(); };
-  function close() { clearInterval(timer); timer = 0; if (ov) { ov.remove(); ov = null; document.body.classList.remove("tcg-open"); } document.removeEventListener("keydown", esc2); }
-  const needLogin = () => !(C && C.requireLogin && C.requireLogin());
-
-  // ================================================================== SURVIE
-  function survivalMenu() {
-    if (needLogin()) return;
-    const best = store.get(key("survbest"), {});
-    const b = mount(T("Quiz survie"), `<p class="mut">${T("3 vies. Une erreur ou un temps écoulé coûte une vie. Le temps par question raccourcit avec ta série.")} ${G.SURVIVAL.reward} ${T("cristal par bonne réponse")} (${T("plafond")} ${G.SURVIVAL.cap} ${T("par jour")}).</p>
-      <div class="qp-lv">${[1, 2, 3, 4].map((l) => `<button type="button" data-lv="${l}"><b>${T(G.QLEVELS[l])}</b><br><small>${best[l] ? T("record") + " " + best[l] : "—"}</small></button>`).join("")}</div>`);
-    b.addEventListener("click", (e) => { const l = e.target.closest("[data-lv]"); if (l) survivalRun(Number(l.dataset.lv)); });
-  }
-  async function survivalRun(level) {
-    let r; const b = ov.querySelector(".qp-body"); b.innerHTML = `<p class="mut">${T("Préparation…")}</p>`;
-    try { r = await window.MAGameAPI.call("survivalStart", { level, lang: lang() }); } catch (e) { C.toast(e.message || "Erreur", "err"); return survivalMenu(); }
-    // le serveur envoie les questions qu'il corrigera ; un serveur plus ancien n'envoie que la graine (questions alors construites ici)
-    const qs = Array.isArray(r.qs) && r.qs.length ? (lang() === "fr" ? r.qs : r.qs.map((q) => Object.assign({}, q, { q: T(q.q), o: q.o.map((o) => T(o)) }))) : G.survivalQuestions(r.seed, r.level, quizPool(), { t: T, lang: lang() });
-    const st = { i: 0, ok: 0, lives: G.SURVIVAL.lives, answers: [], lock: false };
-    const draw = () => {
-      const q = qs[st.i]; if (!q) return finish();
-      const secs = G.survivalSecs(st.ok), end = Date.now() + secs * 1000;
-      b.innerHTML = `<div class="qp-hud"><span>${"❤️".repeat(st.lives)}${"🖤".repeat(G.SURVIVAL.lives - st.lives)}</span><span>✓ ${st.ok}</span></div><div class="qp-bar" aria-hidden="true"><i></i></div>
-        <h3 class="qp-q">${esc(q.q)}</h3><div>${q.o.map((o, i) => `<button type="button" class="qp-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
-      st.lock = false; clearInterval(timer);
-      const bar = b.querySelector(".qp-bar i");
-      timer = setInterval(() => { const left = end - Date.now(); if (bar) bar.style.width = Math.max(0, left / (secs * 10)) + "%"; if (left <= 0) answer(-1); }, 100);
-      const answer = (i) => {
-        if (st.lock) return; st.lock = true; clearInterval(timer); st.answers.push(i);
-        const good = i === q.a; if (good) st.ok++; else { st.lives--; addWrong({ q: q.q, o: q.o, a: [q.a] }); }
-        b.querySelectorAll(".qp-opt").forEach((el, k) => { el.disabled = true; if (k === q.a) el.classList.add("good"); else if (k === i) el.classList.add("bad"); });
-        setTimeout(() => { st.i++; if (st.lives <= 0) finish(); else draw(); }, good ? 450 : 1100);
-      };
-      b.onclick = (e) => { const o = e.target.closest("[data-i]"); if (o) answer(Number(o.dataset.i)); };
-    };
-    async function finish() {
-      clearInterval(timer); b.onclick = null; b.innerHTML = `<p class="mut">${T("Correction par le serveur…")}</p>`;
-      try {
-        const res = await window.MAGameAPI.call("survivalSubmit", { answers: st.answers });
-        if (res.doc && window.MACards) window.MACards.applyDoc(res.doc);
-        const bs = store.get(key("survbest"), {}); bs[level] = Math.max(bs[level] || 0, res.best || res.score); store.set(key("survbest"), bs);
-        b.innerHTML = `<div class="qp-card" style="text-align:center"><h2 style="margin:0">${res.score} ${T("bonnes réponses")}</h2><p class="mut">${res.record ? T("Nouveau record !") : T("Ton record") + " : " + res.best}${res.reward ? ` · +${res.reward} ${T("cristaux")}` : ` · ${T("plafond de cristaux du jour atteint")}`}</p>
-          <div class="qp-row" style="justify-content:center"><button type="button" class="cta-btn fill-btn" data-again>${T("Rejouer")}</button><button type="button" class="cta-btn btn-ghost" data-menu>${T("Autre niveau")}</button>${wrongs().length ? `<button type="button" class="cta-btn btn-ghost" data-review>${T("Revoir mes erreurs")}</button>` : ""}</div></div>`;
-        b.onclick = (e) => { if (e.target.closest("[data-again]")) survivalRun(level); else if (e.target.closest("[data-menu]")) survivalMenu(); else if (e.target.closest("[data-review]")) review(); };
-      } catch (e) { b.innerHTML = `<div class="empty-note error">${esc(e.message || "Erreur")}</div><button type="button" class="cta-btn btn-ghost" data-menu>${T("Retour")}</button>`; b.onclick = (ev) => { if (ev.target.closest("[data-menu]")) survivalMenu(); }; }
-    }
-    draw();
-  }
-
-  // ================================================================== MES ERREURS + QUESTIONS DE LA COMMUNAUTÉ
-  /** joue une liste de questions { q, o, a:[indices] } sans récompense ; onRight(q) / onWrong(q) appelés à chaque réponse */
-  function playList(title, list, hooks) {
-    const b = mount(title, ""); let i = 0, good = 0;
-    const draw = () => {
-      if (i >= list.length) { b.innerHTML = `<div class="qp-card" style="text-align:center"><h2 style="margin:0">${good} / ${list.length}</h2><p class="mut">${hooks.endText ? hooks.endText() : ""}</p><button type="button" class="cta-btn fill-btn" data-x2>${T("Terminer")}</button></div>`; b.onclick = (e) => { if (e.target.closest("[data-x2]")) close(); }; return; }
-      const q = list[i], order = shuffle(q.o.map((o, k) => k));
-      b.innerHTML = `<div class="qp-hud"><span>${i + 1} / ${list.length}</span><span>✓ ${good}</span></div><h3 class="qp-q">${esc(q.q)}</h3><div>${order.map((k) => `<button type="button" class="qp-opt" data-k="${k}">${esc(q.o[k])}</button>`).join("")}</div>`;
-      b.onclick = (e) => {
-        const o = e.target.closest("[data-k]"); if (!o || b.dataset.lock === String(i)) return; b.dataset.lock = String(i);
-        const k = Number(o.dataset.k), ok = q.a.indexOf(k) >= 0; if (ok) { good++; hooks.right && hooks.right(q); } else hooks.wrong && hooks.wrong(q);
-        b.querySelectorAll(".qp-opt").forEach((el) => { el.disabled = true; const kk = Number(el.dataset.k); if (q.a.indexOf(kk) >= 0) el.classList.add("good"); else if (kk === k) el.classList.add("bad"); });
-        b.insertAdjacentHTML("beforeend", `<button type="button" class="cta-btn fill-btn" data-next>${i + 1 >= list.length ? T("Voir mon résultat") : T("Question suivante")}</button>`);
-        const nx = b.querySelector("[data-next]"); nx.focus(); nx.onclick = () => { i++; delete b.dataset.lock; draw(); };
-      };
-    };
-    draw();
-  }
   function review() {
-    if (needLogin()) return;
-    const l = wrongs();
-    if (!l.length) { const b = mount(T("Mes erreurs"), `<div class="empty-note">${T("Aucune erreur à réviser pour l'instant : les questions que tu rates (quiz, survie) apparaîtront ici.")}</div>`); return b; }
-    playList(T("Mes erreurs") + " (" + l.length + ")", shuffle(l).slice(0, 15), {
-      right: (q) => { saveWrongs(wrongs().filter((x) => x.q !== q.q)); },    // question maîtrisée : elle sort de la liste
-      wrong: () => {},
-      endText: () => wrongs().length ? wrongs().length + " " + T("question(s) à revoir encore.") : T("Plus aucune erreur : bravo !")
+    if (needLogin()) return; const l = Q.wrongs(); if (!l.length) { C.toast(T("Aucune erreur à revoir : les questions que tu rates arriveront ici."), "ok"); return; }
+    Q.playList(T("Mes erreurs"), shuffle(l).slice(0, 15), {
+      right: (q) => Q.saveWrongs(Q.wrongs().filter((x) => x.q !== q.q)),   // question maîtrisée : elle sort de la liste
+      text: () => { const n = Q.wrongs().length; return n ? n + " " + T("question(s) à revoir encore.") : T("Plus aucune erreur : bravo !"); }
     });
   }
-
-  // ---- questions de la communauté
+  // ---- questions des pilotes
   const trOf = (d) => { const t = d.tr && d.tr[lang()]; return t && t.q && Array.isArray(t.o) && t.o.length === 4 && t.o.every(Boolean) ? { q: t.q, o: t.o } : { q: d.q, o: d.o }; };
   async function communityPlay() {
     if (needLogin()) return;
-    const b = mount(T("Questions de la communauté"), `<p class="mut">${T("Chargement…")}</p>`);
     try {
-      const snap = await C.db.collection("quiz_proposals").where("status", "==", "approved").limit(200).get();
-      const all = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
-      if (!all.length) { b.innerHTML = `<div class="empty-note">${T("Pas encore de question validée : propose les tiennes !")}</div>`; return; }
-      playList(T("Questions de la communauté"), shuffle(all).slice(0, 10).map((d) => { const t = trOf(d); return { q: t.q, o: t.o, a: [d.a] }; }), { wrong: (q) => addWrong(q), endText: () => T("Merci aux pilotes qui les ont proposées !") });
-    } catch (e) { b.innerHTML = `<div class="empty-note error">${esc(e.message || "Erreur")}</div>`; }
+      const snap = await C.db.collection("quiz_proposals").where("status", "==", "approved").limit(200).get(), all = snap.docs.map((d) => d.data());
+      if (!all.length) { C.toast(T("Pas encore de question validée : propose les tiennes !"), "ok"); return; } close();
+      Q.playList(T("Questions des pilotes"), shuffle(all).slice(0, 10).map((d) => { const t = trOf(d); return { q: t.q, o: t.o, a: [d.a] }; }), { wrong: (q) => Q.addWrong(q), text: () => T("Merci aux pilotes qui les ont proposées !") });
+    } catch (e) { C.toast(e.message || T("Impossible de charger les questions."), "err"); }
   }
 
+  // ---- fenêtre au centre
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  function close() { if (!ov) return; ov.remove(); ov = null; document.body.classList.remove("tcg-open"); document.removeEventListener("keydown", onKey); }
+  function mount(title, body) {
+    close(); ov = document.createElement("div"); ov.id = "qzp"; ov.className = "dc-pop"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
+    ov.innerHTML = `<div class="qp-win"><header><h2>${esc(title)}</h2><button type="button" class="dc-x" data-qp-x aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><div class="qp-body">${body || ""}</div></div>`;
+    document.body.appendChild(ov); document.body.classList.add("tcg-open"); ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-qp-x]")) close(); }); document.addEventListener("keydown", onKey);
+    return ov.querySelector(".qp-body");
+  }
   // ================================================================== PROPOSER UNE QUESTION
   async function propose() {
     if (needLogin()) return;
@@ -148,35 +63,6 @@
     };
   }
 
-  // ================================================================== boutons
-  function injectTabs() {
-    const root = document.getElementById("quizgame-root"), tabs = root && root.querySelector(".qz-tabs");
-    if (!tabs || tabs.querySelector("[data-qzp]")) return;
-    [["surv", T("Survie"), survivalMenu], ["review", T("Mes erreurs") + (wrongs().length ? " (" + wrongs().length + ")" : ""), review], ["prop", T("Proposer"), propose]].forEach(([k, label, fn]) => {
-      const bt = document.createElement("button"); bt.type = "button"; bt.className = "fx-chip"; bt.dataset.qzp = k; bt.textContent = label; bt.addEventListener("click", fn); tabs.appendChild(bt);
-    });
-  }
-  // « Mes erreurs » : on note les questions ratées du quiz habituel en lisant l'écran (bonne réponse colorée + réponse fausse)
-  const seenQ = new Set();
-  function capture() {
-    const root = document.getElementById("quizgame-root"); if (!root || !C || !C.user) return;
-    const q = root.querySelector(".qz-q"), opts = Array.from(root.querySelectorAll(".qz-opt"));
-    if (!q || opts.length < 2 || !opts.some((o) => o.classList.contains("bad") || o.classList.contains("miss"))) return;
-    const txt = q.textContent.trim(); if (seenQ.has(txt)) return; seenQ.add(txt);
-    const o = opts.map((x) => x.textContent.replace(/^\s*✓/, "").trim()), a = opts.map((x, i) => (x.classList.contains("good") || x.classList.contains("miss") ? i : -1)).filter((i) => i >= 0);
-    if (a.length) addWrong({ q: txt, o, a });
-  }
-  (window.MAModules = window.MAModules || []).push(function (ctx) {
-    C = ctx; let q = 0;
-    // surveille uniquement l'écran du quiz (et seulement quand il existe) : surveiller tout le site coûtait de la fluidité
-    let obsRoot = null;
-    const watch = () => {
-      const r = document.getElementById("quizgame-root");
-      if (!r || r === obsRoot) return; obsRoot = r;
-      new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; injectTabs(); capture(); }); }).observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-      injectTabs();
-    };
-    watch(); document.addEventListener("ma:route", () => setTimeout(watch, 0)); setTimeout(watch, 1500);
-  });
-  window.MAQuizPlus = { survivalMenu, review, propose, communityPlay, wrongs };
+  window.MAQuizPlus = { review, propose, communityPlay };
+  (window.MAModules = window.MAModules || []).push((ctx) => { C = ctx; });
 })();

@@ -11,7 +11,7 @@
   let menu = null, ghost = 0;
   K.menu = { open: openMenu, list: (title, l) => sheet(`<h2>${esc(title)}</h2><div class="tk-ml">${l.map((x, i) => `<button type="button" data-i="${i}" data-no-i18n>${esc(x[0])}</button>`).join("")}</div>`, (b) => l[Number(b.dataset.i)][1]()), close: closeMenu };
   function sheet(html, run, at) {
-    closeMenu(); const m = document.createElement("div"); m.className = "tk-menu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.innerHTML = `<div class="tk-mbox" data-no-icons data-noicons>${html}</div>`; document.body.appendChild(m); menu = m; ghost = Date.now();
+    closeMenu(); const m = document.createElement("div"); m.className = "tk-menu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.innerHTML = `<div class="tk-mbox" data-no-icons data-noicons>${html}</div>`; if (K.view.room) K.bg.skin(m); document.body.appendChild(m); menu = m; ghost = Date.now();
     const b = m.firstElementChild; if (at && wide()) { m.classList.add("pop"); const w = b.offsetWidth, h = b.offsetHeight; b.style.left = Math.max(10, Math.min(innerWidth - w - 10, at.x)) + "px"; b.style.top = Math.max(10, Math.min(innerHeight - h - 10, at.y)) + "px"; }
     requestAnimationFrame(() => m.classList.add("on"));
     m.addEventListener("click", (e) => { if (Date.now() - ghost < 350 && !wide()) return; const x = e.target.closest("button"); if (x) { closeMenu(); run(x); } else if (e.target === m) closeMenu(); }); return m;
@@ -36,6 +36,7 @@
   }
   function report(r, id, m) {
     const d = dialog("", `<h2>${T("Signaler ce message")}</h2><blockquote data-no-i18n>${esc(String(K.snippet(m)).slice(0, 200))}</blockquote><form><label class="input-stack"><span>${T("Motif")}</span><select>${[["insulte", "Insultes / harcèlement"], ["spam", "Spam / publicité"], ["illegal", "Contenu choquant ou illégal"], ["perso", "Informations personnelles"], ["autre", "Autre"]].map(([v, l]) => `<option value="${v}">${T(l)}</option>`).join("")}</select></label><label class="input-stack"><span>${T("Précisions (facultatif)")}</span><textarea rows="3" maxlength="200"></textarea></label><div class="ma-confirm-actions"><button type="button" class="cta-btn btn-ghost" data-x>${T("Annuler")}</button><button type="submit" class="cta-btn fill-btn">${T("Envoyer")}</button></div></form>`, T("Signaler ce message"));
+    K.bg.skin(d);
     d.querySelector("form").addEventListener("submit", async (e) => { e.preventDefault(); const b = d.querySelector("[type=submit]"); if (b.disabled) return; b.disabled = true; try { await r.report(id, d.querySelector("select").value, d.querySelector("textarea").value); d.shut(); MA.toast(T("Merci, le signalement a été transmis à l'administrateur."), "ok"); } catch (x) { b.disabled = false; MA.toast(T(x.code === "permission-denied" ? "Tu as déjà signalé ce message." : "Envoi impossible."), "err"); } });
   }
   function newChannel() {

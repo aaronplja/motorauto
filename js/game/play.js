@@ -148,6 +148,7 @@
   async function renderHub(group) {
     group = group === "apercu" || group === "minijeux" || group === "cartes" || group === "troc" ? group : "communaute";
     const root = document.getElementById("play-hub-" + group); if (!root) return;
+    if (group === "minijeux") { window.MA.train.hub(root, artTile); return; }
     const month = G.monthKey(), canDaily = (d) => d && d.lastPack !== G.dayKey();
     const tile = (href, ico, title, sub, badge, cls) => `<a class="hub-tile ${cls || ""}" href="${href}"><i class="hub-ico" aria-hidden="true">${ico}</i><b>${title}</b><small>${sub}</small>${badge ? `<span class="hub-badge">${badge}</span>` : ""}</a>`;
     const draw = (st) => {
@@ -164,12 +165,6 @@
         ${artTile("echanges", "#/jouer/echanges", "Échanges", T("Échange tes doublons."), st.tradeBadge, "hub-feature")}
         ${tile("#/marche", HUBI.market, T("Marché"), T("Achète et vends."), "")}
         ${tile("#/souhaits", HUBI.wish, T("Souhaits"), T("Cartes recherchées."), "")}
-      </div>` : group === "minijeux" ? `<div class="hub-grid">
-        ${artTile("devine", "#/quiz/devine", T("Devine la voiture"), T("Une voiture par jour."), "")}
-        ${artTile("duel", "#/duel", "Duel", T("Course en duel."), "")}
-        ${artTile("quiz", "#/quiz", "Quiz", T("Dix questions autos."), "")}
-        ${artTile("plusmoins", "#/plusmoins", T("Plus ou moins"), T("Compare les fiches."), "")}
-        ${artTile("bataille", "#/jouer/minijeux", "Bataille", T("Contre l'IA ou un joueur."), "", "hub-full", 'data-battle-tile role="button"')}
       </div>` : `<div class="hub-grid hub-grid-main">
         ${artTile("persos", "#/jouer/defis", T("Défis personnels"), T("Semaine et saison."), st.chalBadge)}
         ${artTile("commu", "#/jouer/communautaires", T("Défis communautaires"), T("Concours des pilotes."), "")}
@@ -197,7 +192,6 @@
       if (C.Router.is("play", { tab: "apercu" })) { draw(st); renderEvents(); if (window.MAReferral) window.MAReferral.mount(root); }
       return;
     }
-    if (group === "minijeux") return;
     if (group === "troc") {
       if (!C.user) return;
       const trades = await C.db.collection("trades").where("toUid", "==", C.user.uid).limit(60).get().then((s) => s.docs.filter((d) => d.data().status === "open").length).catch(() => 0);
@@ -271,11 +265,5 @@
     setTimeout(() => { if (C.user) loadWeekly().then(paintChalDot).catch(() => {}); paintBadgeDot(); }, 4000);
     document.addEventListener("ma:auth", () => { badgeInit = ""; setTimeout(paintBadgeDot, 2500); });
     document.addEventListener("ma:route", () => setTimeout(() => { paintShopDot(); paintBadgeDot(); }, 120));
-  });
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-battle-tile]"); if (!b) return;
-    e.preventDefault();
-    if (!window.MABattle) { location.hash = "#/jouer/collection"; return; }
-    Promise.resolve(window.MACards && window.MACards.load ? window.MACards.load() : null).catch(() => {}).then(() => window.MABattle.open());
   });
 })();

@@ -72,7 +72,7 @@ table { max-width: 100%; }
 }
 
 /* texte minimal 11 px partout (étiquettes, tags, mentions) */
-.status-tag-verified, .admin-tag, .car-showcase-kicker, .hub-badge { font-size: max(.7rem, 11px); }
+.status-tag-verified, .admin-tag, .hub-badge { font-size: max(.7rem, 11px); }
 .pilot-sub small, .stat-tile small, .touch-bar-item span { font-size: max(.7rem, 11px); }
 
 /* cibles tactiles confortables */

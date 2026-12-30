@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   let C = null, raf = 0, st = { mode: "100", surface: "dry", driver: "normal", a: null, b: null }, SA = null, SB = null, comm = [];
-  const E = () => window.MADuelEngine;
+  const E = () => window.MADuelEngine, K = window.MA.train;
   const nf = (n, d) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   const bestEngine = (c) => c.phases.flatMap((p) => p.engines).reduce((m, e) => (!m || e.power > m.power ? e : m), null) || { power: c.stats.power, torque: 0, name: "", zeroToHundred: c.stats.zero };
   const MODES = { "100": ["0 → 100 km/h", "t100"], "200": ["0 → 200 km/h", "t200"], "400": ["400 m D.A.", "t400"], "1000": ["1000 m D.A.", "t1000"] };
@@ -70,21 +70,20 @@
   // ------------------------------------------------------------------ page : les deux voitures, les réglages, la piste, le verdict, la comparaison
   const $ = (id) => document.getElementById(id), T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const photo = (c) => `<img src="${C.esc(C.safeUrl(c.image) || "")}" alt="" loading="lazy" data-fallback="car" draggable="false">`;
-  const GROUPS = [["mode", "Épreuve", [["100", "0-100", "km/h"], ["200", "0-200", "km/h"], ["400", "400 m", "départ arrêté"], ["1000", "1000 m", "départ arrêté"]]], ["surface", "Sol", [["dry", "Sec"], ["wet", "Mouillé"], ["dirt", "Terre"], ["snow", "Neige"]]], ["driver", "Pilote", [["amateur", "Amateur"], ["normal", "Normal"], ["pro", "Pro"]]]];
+  const GROUPS = [["mode", "Épreuve", [["100", "0-100"], ["200", "0-200"], ["400", "400 m"], ["1000", "1000 m"]]], ["surface", "Sol", [["dry", "Sec"], ["wet", "Mouillé"], ["dirt", "Terre"], ["snow", "Neige"]]], ["driver", "Pilote", [["amateur", "Amateur"], ["normal", "Normal"], ["pro", "Pro"]]]];
   const DRIVE = { F: "Traction", R: "Propulsion", A: "4×4", M: "Moteur central" };
   const tm = (S) => S[MODES[st.mode][1]];
   const side = (i) => { const c = window.MAEmoji && window.MAEmoji.car; return c ? `<svg class="du-car" id="dc${i}" viewBox="50 122 575 218" aria-hidden="true"><g transform="translate(675 0) scale(-1 1)"><path class="bo" d="${c.body}"/><path class="gl" d="${c.win}"/>${c.wheels.map((w) => `<circle class="ty" cx="${w[0]}" cy="${w[1]}" r="${c.wr}"/><circle class="ri" cx="${w[0]}" cy="${w[1]}" r="${c.hr}"/>`).join("")}</g></svg>` : `<i class="du-car" id="dc${i}"></i>`; };
-  const slot = (car, k) => { const sp = specOf(car); return `<button type="button" class="du-slot ${k}" data-slot="${k}" aria-label="${T("Changer")} : ${C.esc(label(car))}"><span class="du-ph">${photo(car)}</span><span class="du-n"><small data-no-i18n>${C.esc(car.brand || "")}</small><b data-no-i18n>${C.esc(shortModel(car))}</b><em>${nf(sp.hp)} ch · ${nf(sp.kg)} kg</em><u>${T("Changer")}</u></span></button>`; };
+  const slot = (car, k) => { const sp = specOf(car); return `<button type="button" class="tn-c ${k}" data-slot="${k}" aria-label="${T("Changer")} : ${C.esc(label(car))}"><small data-no-i18n>${C.esc(car.brand || "")}</small><b data-no-i18n>${C.esc(shortModel(car))}</b><span>${nf(sp.hp)} ch, ${nf(sp.kg)} kg</span><u>${T("Changer")}</u></button>`; };
   const lane = (car, i) => `<div class="du-lane ${i ? "b" : "a"}"><div class="du-lh"><b data-no-i18n>${C.esc(label(car))}</b><span id="dg${i}" class="du-gear">N</span><strong><span id="dv${i}">0</span><small>km/h</small></strong></div><div class="du-road">${side(i)}<i class="du-line" aria-hidden="true"></i></div><span class="du-rpm" aria-hidden="true"><u id="dr${i}"></u></span></div>`;
   const cars = () => [findCar(st.a), findCar(st.b)];
   function render() {
     const root = $("duel-root"); if (!root) return; stop();
     const ca = findCar(st.a) || C.cars[0], cb = findCar(st.b) || C.cars[1]; st.a = ca.id; st.b = cb.id;
-    root.innerHTML = `<div class="bq pj du"><section class="du-vs">${slot(ca, "a")}<span class="du-x" aria-hidden="true">VS</span>${slot(cb, "b")}
-        <div class="du-tools"><button type="button" class="fx-chip" id="duel-swap">${T("Inverser")}</button><button type="button" class="fx-chip" id="duel-rand">${T("Au hasard")}</button></div></section>
-      <section class="bq-s du-set">${GROUPS.map(([k, t, l]) => `<div class="du-g"><h2>${T(t)}</h2><div class="du-${k === "mode" ? "m" : "ch"}" role="group" aria-label="${T(t)}">${l.map((o) => `<button type="button" class="${k === "mode" ? "" : "fx-chip"}" data-opt="${k}" data-val="${o[0]}"><b>${T(o[1])}</b>${o[2] ? `<small>${T(o[2])}</small>` : ""}</button>`).join("")}</div></div>`).join("")}</section>
-      <section class="du-race" id="du-race"><header><span class="du-lights" id="du-lights" aria-hidden="true"><i></i><i></i><i></i></span><b id="duel-clock">0,00 s</b></header>${lane(ca, 0)}${lane(cb, 1)}<button type="button" class="cta-btn fill-btn" id="duel-go"></button></section>
-      <div id="duel-result" aria-live="polite" hidden></div><div id="duel-detail" class="bq"></div></div>`;
+    root.innerHTML = K.page(K.duo({ a: ca, b: cb, attr: ['data-slot="a"', 'data-slot="b"'], badge: "<b>VS</b>" })
+      + `<section class="tn-pm"><h1 class="fv-title">${T("Duel")}</h1><div class="tn-two">${slot(ca, "a")}${slot(cb, "b")}</div><div class="tn-acts"><button type="button" class="cta-btn btn-ghost" id="duel-swap">${T("Inverser")}</button><button type="button" class="cta-btn btn-ghost" id="duel-rand">${T("Au hasard")}</button></div></section>`
+      + K.sec("", `<div class="tn-set">${GROUPS.map(([k, t, l]) => `<div class="tn-seg" role="group" aria-label="${T(t)}"><b>${T(t)}</b><span>${l.map((o) => `<button type="button" data-opt="${k}" data-val="${o[0]}">${T(o[1])}</button>`).join("")}</span></div>`).join("")}</div>`, { cls: "du-opts" })
+      + `<section class="du-race" id="du-race"><header><span class="du-lights" id="du-lights" aria-hidden="true"><i></i><i></i><i></i></span><b id="duel-clock">0,00 s</b></header>${lane(ca, 0)}${lane(cb, 1)}<button type="button" class="cta-btn fill-btn tn-go" id="duel-go"></button></section><div id="duel-result" aria-live="polite" hidden></div><div id="duel-detail" class="tn-dt"></div>`, "du");
     paint();
   }
   /** réglages, calcul, piste remise au départ et tableau : sans toucher aux photos */
@@ -97,19 +96,17 @@
 
   // ------------------------------------------------------------------ comparaison
   const fmt = (v, d, u) => (v == null || !isFinite(v) ? "—" : nf(v, d) + (u ? " " + u : ""));
-  /** une mesure : deux barres qui partent du centre ; la meilleure valeur est en gras */
+  /** une mesure, comme dans le comparateur : la valeur de chaque voiture de part et d'autre du libellé ; la meilleure prend sa couleur */
   function row(l, x, y, d, u, low) {
     const ok = (v) => v != null && isFinite(v) && v > 0, best = !ok(x) || !ok(y) ? (ok(x) ? 0 : ok(y) ? 1 : -1) : fmt(x, d) === fmt(y, d) ? -1 : (x < y) === !!low ? 0 : 1, top = Math.max(ok(x) ? x : 0, ok(y) ? y : 0) || 1, w = (v) => (ok(v) ? Math.max(4, (v / top) * 100) : 0);
-    return `<div class="du-r"><span class="${best === 0 ? "win" : ""}">${fmt(x, d, u)}</span><b>${T(l)}</b><span class="${best === 1 ? "win" : ""}">${fmt(y, d, u)}</span><i class="a" aria-hidden="true"><u style="width:${w(x)}%"></u></i><i class="b" aria-hidden="true"><u style="width:${w(y)}%"></u></i></div>`;
+    const cell = (v, i) => `<div class="cx-v c${i}${best === i ? " win" : ""}"><b data-no-i18n>${fmt(v, d)}${ok(v) && u ? `<i>${u}</i>` : ""}</b><u><em style="width:${w(v)}%"></em></u></div>`;
+    return `<div class="cx-r"><h3>${T(l)}</h3>${cell(x, 0)}${cell(y, 1)}</div>`;
   }
-  const text = (l, x, y) => `<div class="du-r t"><span>${x}</span><b>${T(l)}</b><span>${y}</span></div>`;
+  const text = (l, x, y) => `<div class="cx-w"><h3>${T(l)}</h3><p class="c0">${x}</p><p class="c1">${y}</p></div>`;
   function detail() {
     const [ca, cb] = cars(), pa = specOf(ca), pb = specOf(cb), R = (l, k, d, u, low) => row(l, SA[k], SB[k], d, u, low), est = pa.est || pb.est ? " (≈)" : "";
-    $("duel-detail").innerHTML = `<section class="bq-s"><header class="bq-h"><h2>${T("Comparaison")}</h2></header><div class="du-cmp"><div class="du-top"><b class="a" data-no-i18n>${C.esc(shortModel(ca))}</b><b class="b" data-no-i18n>${C.esc(shortModel(cb))}</b></div>
-        ${row("Puissance", pa.hp, pb.hp, 0, "ch", false)}${row(T("Poids") + est, pa.kg, pb.kg, 0, "kg", true)}${row("Poids / puissance", pa.kg / pa.hp, pb.kg / pb.hp, 1, "kg/ch", true)}${R("0 → 100 km/h", "t100", 2, "s", true)}${R("0 → 200 km/h", "t200", 1, "s", true)}${R("400 m D.A.", "t400", 2, "s", true)}${R("Vitesse aux 400 m", "v400", 0, "km/h", false)}${R("1000 m D.A.", "t1000", 1, "s", true)}${R("Vitesse maxi", "vmax", 0, "km/h", false)}
-        ${text("Transmission", T(DRIVE[pa.drive] || "—"), T(DRIVE[pb.drive] || "—"))}${text("Boîte (estimée)", `${SA.gears} ${T("rapports")} · ${SA.shiftKind}`, `${SB.gears} ${T("rapports")} · ${SB.shiftKind}`)}</div></section>
-      <section class="bq-s"><header class="bq-h"><h2>${T("Pourquoi ce résultat ?")}</h2></header><ul class="du-why">${why(ca, cb).map((t) => `<li>${t}</li>`).join("")}</ul>
-        <p class="pj-lead">${T("Simulation à partir du 0-100 et de la vitesse maxi publiés. Les poids et le nombre de rapports sont des estimations : ce n'est pas un chrono officiel.")}</p></section>`;
+    $("duel-detail").innerHTML = K.sec("Comparaison", `<div class="cx-rs">${row("Puissance", pa.hp, pb.hp, 0, "ch", false)}${row(T("Poids") + est, pa.kg, pb.kg, 0, "kg", true)}${row("Poids / puissance", pa.kg / pa.hp, pb.kg / pb.hp, 1, "kg/ch", true)}${R("0 → 100 km/h", "t100", 2, "s", true)}${R("0 → 200 km/h", "t200", 1, "s", true)}${R("400 m D.A.", "t400", 2, "s", true)}${R("Vitesse aux 400 m", "v400", 0, "km/h", false)}${R("1000 m D.A.", "t1000", 1, "s", true)}${R("Vitesse maxi", "vmax", 0, "km/h", false)}${text("Transmission", T(DRIVE[pa.drive] || "—"), T(DRIVE[pb.drive] || "—"))}${text("Boîte (estimée)", `${SA.gears} ${T("rapports")} · ${SA.shiftKind}`, `${SB.gears} ${T("rapports")} · ${SB.shiftKind}`)}</div>`,
+        { cls: "n2", note: T("Simulation à partir du 0-100 et de la vitesse maxi publiés. Les poids et le nombre de rapports sont des estimations : ce n'est pas un chrono officiel.") });
   }
   function why(ca, cb) {
     const out = [], nm = [label(ca), label(cb)], S = [SA, SB], sp = [specOf(ca), specOf(cb)];
@@ -174,9 +171,9 @@
     last = { a: ca, b: cb, tA: aOK ? tA : 99, tB: bOK ? tB : 99, win, mode: st.mode };
     const tw = Math.min(aOK ? tA : 99, bOK ? tB : 99), gap = aOK && bOK ? Math.abs(E().at(SA, tw).x - E().at(SB, tw).x) : 0;
     const say = win < 0 ? (aOK ? T("Les deux passent la ligne en même temps.") : T("Aucune ne va au bout de l'épreuve.")) : !aOK || !bOK ? T("L'autre n'atteint pas l'objectif.") : `<b>${nf(Math.abs(tA - tB), 2)} s</b> ${T("d'avance")} (≈ ${nf(gap, 0)} m)`;
-    res.innerHTML = `<section class="du-win ${win === 1 ? "b" : "a"}">${win < 0 ? "" : `<span class="du-ph">${photo(w)}</span>`}<div><small>${T(win < 0 ? "Résultat" : "Gagnante")}</small><h2 ${win < 0 ? "" : "data-no-i18n"}>${win < 0 ? T(aOK ? "Égalité parfaite" : "Pas de gagnante") : C.esc(label(w))}</h2><p>${say}</p>
-      <dl><div class="${win === 0 ? "win" : ""}"><dt data-no-i18n>${C.esc(shortModel(ca))}</dt><dd>${fmt(tA, 2, "s")}</dd></div><div class="${win === 1 ? "win" : ""}"><dt data-no-i18n>${C.esc(shortModel(cb))}</dt><dd>${fmt(tB, 2, "s")}</dd></div></dl>
-      <button type="button" class="cta-btn btn-ghost" id="duel-share">${T("Partager le résultat")}</button></div></section>`;
+    res.innerHTML = `<section class="tn-win ${win === 1 ? "b" : "a"}">${win < 0 ? "" : `<div class="tn-wp">${photo(w)}</div>`}<div><small>${T(win < 0 ? "Résultat" : "Gagnante")}</small><h2 ${win < 0 ? "" : "data-no-i18n"}>${win < 0 ? T(aOK ? "Égalité parfaite" : "Pas de gagnante") : C.esc(label(w))}</h2><p>${say}</p>
+      <div class="fv-nums n2"><div class="fv-num"><b data-no-i18n>${fmt(tA, 2)}<i>s</i></b><small data-no-i18n>${C.esc(shortModel(ca))}</small></div><div class="fv-num"><b data-no-i18n>${fmt(tB, 2)}<i>s</i></b><small data-no-i18n>${C.esc(shortModel(cb))}</small></div></div>
+      <button type="button" class="cta-btn btn-ghost" id="duel-share">${T("Partager le résultat")}</button></div></section>` + K.sec("Pourquoi ce résultat ?", `<ul class="tn-why">${why(ca, cb).map((t) => `<li>${t}</li>`).join("")}</ul>`);
     res.hidden = false; $("duel-clock").textContent = nf(Math.max(tA || 0, tB || 0), 2) + " s";
   }
 

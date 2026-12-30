@@ -1086,24 +1086,6 @@
     }
   }
 
-  function renderCarShowcase(data) {
-    const box = $("pub-profile-carcard");
-    const photo = safeUrl(data.carPhoto);
-    const mods = String(data.mods || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 12);
-    const name = data.currentCar && data.currentCar !== "Projet Principal" && data.currentCar !== "Non renseignée" ? data.currentCar : "";
-    if (!photo && !mods.length && !name) { box.hidden = true; return; }
-    box.innerHTML = `
-      ${photo ? `<img src="${esc(photo)}" alt="${esc(name || "Voiture du pilote")}" data-fallback="car" loading="lazy">` : ""}
-      <div class="car-showcase-body">
-        <span class="car-showcase-kicker">Sa voiture</span>
-        <h3>${esc(name || "Projet en cours")}</h3>
-        ${mods.length ? `<ul class="mods-list">${mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : `<p class="lap-meta">Aucune modification renseignée.</p>`}
-        ${mods.length ? `<p class="track-legal">Pièces et modifications : en cas de problème, la responsabilité incombe au garagiste ayant réalisé le montage, pas à l'équipe MOTORAUTO.</p>` : ""}
-      </div>`;
-    box.hidden = false;
-  }
-
-
   // ------------------------------------------------- voitures de la communauté
   // community_cars/{id} : une voiture = un document (uid du propriétaire, photos[], motorisation, description…).
   // Un pilote peut en publier autant qu'il veut ; la page « Voitures de la communauté » les rassemble toutes.
@@ -1152,19 +1134,19 @@
       : `<p class="lap-meta">Aucune voiture pour l'instant. Ajoute-en autant que tu en as : elles apparaîtront sur ton profil et dans « Voitures de la communauté ».</p>`;
   }
 
-  async function renderUserCars(uid) {
-    const box = $("pub-profile-cars");
+  /** garage du profil : voiture actuelle et voitures publiées dans la même rangée (js/social/profile-garage.js) */
+  async function renderUserCars(uid, data) {
+    let list = [];
     try {
       await MA.admins.load(db);
       const s = await db.collection("community_cars").where("uid", "==", uid).get();
-      if (pubUid !== uid) return;
-      const list = s.docs.map((d) => Object.assign({ id: d.id }, d.data()))
+      list = s.docs.map((d) => Object.assign({ id: d.id }, d.data()))
         .sort((x, y) => (x.createdAt && y.createdAt ? x.createdAt.toMillis() - y.createdAt.toMillis() : 0));
-      if (!list.length) { box.hidden = true; return; }
-      box.innerHTML = `<div class="settings-sep">Ses voitures (${list.length})</div><div class="comm-grid">${list.map((c) => commCarHtml(c)).join("")}</div>`;
-      box.hidden = false;
-      document.dispatchEvent(new CustomEvent("ma:profile-cars", { detail: { uid, list } }));
-    } catch (_) { box.hidden = true; }
+    } catch (_) { /* la voiture actuelle s'affiche quand même */ }
+    if (pubUid !== uid) return;
+    const mine = !!(currentUser && currentUser.uid === uid), admin = isAdmin && !mine;
+    if (admin) list.forEach((c) => adminCars.set(c.id, c));
+    MA.pgarage.render(data, list, { safe: safeUrl, none: FALLBACK_CAR, mine, admin, base: (id) => (carsById.get(id) ? catLabel(carsById.get(id)) : "") });
   }
 
   function renderMcImages() {
@@ -1439,20 +1421,17 @@
       delete page.dataset.puid; pubName = ""; pubAvatar = "";
       $("pub-profile-name").textContent = "Chargement...";
       $("pub-profile-avatar").removeAttribute("src");
-      $("pub-profile-car").textContent = "";
       $("pub-profile-bio").textContent = "";
       $("pub-profile-telemetry").innerHTML = "";
       $("pub-profile-favorites").innerHTML = "";
       $("pub-profile-private-warning").style.display = "none";
       $("pub-profile-public-content").style.display = "block";
-      $("pub-profile-carcard").hidden = true;
-      $("pub-profile-cars").hidden = true;
+      $("pub-profile-cars").innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:320px"></i></div>`;
       $("pub-admin-btn").hidden = true;
     }
     const paintHead = (d) => {
       pubName = d.username || "Pilote"; pubAvatar = d.avatar || "";
       $("pub-profile-name").innerHTML = esc(pubName) + MA.admins.tag(userId) + (window.MATitles ? window.MATitles.slot(userId) : "");
-      $("pub-profile-car").textContent = d.currentCar && d.currentCar !== "Non renseignée" && d.currentCar !== "Projet Principal" ? d.currentCar : "";
       const cv = $("pub-cover"), cu = safeUrl(d.carPhoto) || safeUrl(d.avatar); if (cv) {   // sans bannière : sa photo de profil
         cv.style.backgroundImage = cu ? `url("${cu}")` : ""; cv.classList.toggle("has-photo", !!cu); cv.classList.toggle("from-av", !!cu && !safeUrl(d.carPhoto)); if (cv.dataset.tint !== userId + cu) { cv.dataset.tint = userId + cu; window.MAFicheMag.show({ key: userId, page: "public-profile-modal", src: cu || "", words: ["", ""], near: () => null }); } }
       const av = $("pub-profile-avatar"), src = safeUrl(d.avatar) || FALLBACK_AVATAR; av.dataset.fallback = "avatar"; if (av.getAttribute("src") !== src) av.src = src;
@@ -1471,9 +1450,8 @@
       if (stale()) return;
       paintHead(data);
       refreshPubAdminBtn(userId);
-      renderUserCars(userId);
+      renderUserCars(userId, data);
       renderSocial("pub", userId);
-      renderCarShowcase(data);
       if (window.MAPilot) window.MAPilot.render(userId, data);
       fetchAllLaps().then(() => {
         if (pubUid === userId) {

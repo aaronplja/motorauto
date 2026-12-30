@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="studio-creme">
 <head>
   <meta charset="UTF-8">
-  <script>/* ADD-201 : adresses propres à l'ouverture (motorauto.fr/catalogue -> catalogue) ; la navigation interne reste en #/ */(function(){try{var m=/^\/(a-propos|accueil|admin|annonces|boutique|campagne|cartes|catalogue|chat|circuit|classement|classements|club|clubs|collection|communaute|comparateur|comparer|compte|concours|contact|defis|duel|echanges|fil|frise|fusion|garage|histoire|jeux|jouer|legal|marche|moteur|moteurs|notifications|nouveautes|parametres|pass|pilote|pilotes|plusmoins|pro|profil|quiz|reglages|souhaits|succes|voiture-pilote|voitures)(\/.*)?$/.exec(location.pathname);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#"+location.pathname.replace(/\/$/,""))}catch(e){}})()</script>
+  <script>/* ADD-201 : adresses propres à l'ouverture (motorauto.fr/catalogue -> catalogue) ; la navigation interne reste en #/ */(function(){try{var m=/^\/(a-propos|accueil|admin|annonces|bataille|boutique|campagne|cartes|catalogue|chat|circuit|classement|classements|club|clubs|collection|communaute|comparateur|comparer|compte|concours|contact|defis|duel|echanges|fil|frise|fusion|garage|histoire|jeux|jouer|legal|marche|moteur|moteurs|notifications|nouveautes|parametres|pass|pilote|pilotes|plusmoins|pro|profil|quiz|reglages|souhaits|succes|voiture-pilote|voitures)(\/.*)?$/.exec(location.pathname);if(m&&!location.hash)history.replaceState(null,"","/"+location.search+"#"+location.pathname.replace(/\/$/,""))}catch(e){}})()</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <script>/* Android : le clavier redimensionne la page (mesure faite par Chrome, juste aussi en bord à bord) ; ailleurs, la hauteur du clavier est mesurée par le site */if(/Android/i.test(navigator.userAgent)){document.querySelector('meta[name="viewport"]').content+=", interactive-widget=resizes-content";document.documentElement.classList.add("kb-resize")}</script>
   <meta name="referrer" content="no-referrer">
@@ -130,6 +130,7 @@
   <link rel="stylesheet" href="css/components/pages-marques.css">
   <link rel="stylesheet" href="css/components/pages-classements.css">
   <link rel="stylesheet" href="css/components/pages-divers.css">
+  <link rel="stylesheet" href="css/components/train.css">
   <link rel="stylesheet" href="css/components/story-share.css">
   <link rel="stylesheet" href="css/components/pop-top.css">
   <link rel="stylesheet" href="css/components/finish.css">
@@ -285,6 +286,8 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 
   <!--@include pages/plusmoins.html-->
   </div>
+  <!--@include pages/battle.html-->
+  </div>
 
   <!--@include pages/quizgame.html-->
   </div>
@@ -386,6 +389,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/maintenance.js"></script>
   <script defer src="js/catalogue/brand-logos.js"></script>
   <script defer src="js/game/collection-plus.js"></script>
+  <script defer src="js/social/profile-garage.js"></script>
   <script defer src="js/social/profile-extra.js"></script>
   <script defer src="js/loading-tips.js"></script>
   <script defer src="js/draft.js"></script>
@@ -479,6 +483,10 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/titles.js"></script>
   <script defer src="js/game-engine.js"></script>
   <script defer src="js/game/game-api.js"></script>
+  <script defer src="js/game/train.js"></script>
+  <script defer src="js/game/plusmoins.js"></script>
+  <script defer src="js/game/quiz.js"></script>
+  <script defer src="js/game/devine.js"></script>
   <script defer src="js/game/quiz-plus.js"></script>
   <script defer src="js/social/pilot-card.js"></script>
   <script defer src="js/game/shop-plus.js"></script>
@@ -568,7 +576,6 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/game/exchange.js"></script>
   <script defer src="js/game/exchange-market.js"></script>
   <script defer src="js/game/exchange-wish.js"></script>
-  <script defer src="js/game/minigames.js"></script>
   <script defer src="js/game/achievements.js"></script>
   <script defer src="js/game/frise.js"></script>
   <script defer src="js/game/campaign-story.js"></script>

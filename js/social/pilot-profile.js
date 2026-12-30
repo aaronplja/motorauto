@@ -12,16 +12,16 @@
 
   const T = (x) => (window.MAI18n ? window.MAI18n.t(x) : x), calm = () => document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ---------------------------------------------------------------- la page se lit à la suite
-  /** « badges », « chronos »… ouvrent la fenêtre ; « vitrine » et « garage » amènent à leur partie */
-  function setTab(name) { if (name !== "vitrine" && name !== "garage") return carac(name); const b = document.querySelector(`#public-profile-modal [data-fv-go="${name}"]`); if (b) b.click(); }
-  // ---------------------------------------------------------------- fenêtre « Caractéristiques » : niveau, badges, chronos, écurie
-  const CT = [["niveau", "Niveau"], ["badges", "Badges"], ["chronos", "Chronos"], ["ecurie", "Écurie"]];
+  /** « niveau », « badges », « vitrine », « chronos »… : tout s'ouvre dans la fenêtre */
+  function setTab(name) { carac(name); }
+  // ---------------------------------------------------------------- fenêtre « Caractéristiques » : niveau, badges, vitrine, chronos, écurie
+  const CT = [["niveau", "Niveau"], ["badges", "Badges"], ["vitrine", "Vitrine"], ["chronos", "Chronos"], ["ecurie", "Écurie"]];
   function carac(name) {
     const body = $("pub-carac"), home = $("pub-carac-home"); if (!body || !home || !window.MAShop) return;
-    const shut = $("pub-profile-public-content").style.display === "none", list = CT.filter((x) => !shut || x[0] === "niveau" || x[0] === "badges"), go = (k) => { w.querySelectorAll("[data-ct]").forEach((b) => { const on = b.dataset.ct === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }); body.querySelectorAll(".pfc-p").forEach((p) => { p.hidden = p.dataset.cp !== k; }); const box = w.querySelector(".pfc-slot"); if (box) box.scrollTop = 0; };
+    const shut = $("pub-profile-public-content").style.display === "none", list = CT.filter((x) => !shut || x[0] === "niveau" || x[0] === "badges" || x[0] === "vitrine"), go = (k) => { w.querySelectorAll("[data-ct]").forEach((b) => { const on = b.dataset.ct === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }); body.querySelectorAll(".pfc-p").forEach((p) => { p.hidden = p.dataset.cp !== k; }); const box = w.querySelector(".pfc-slot"); if (box) box.scrollTop = 0; };
     const w = window.MAShop.pop(T("Caractéristiques"), `<h2>${T("Caractéristiques")}</h2><div class="fx-quick pfc-tabs" role="tablist" aria-label="${T("Caractéristiques")}">${list.map((x) => `<button type="button" role="tab" class="fx-chip" data-ct="${x[0]}">${T(x[1])}</button>`).join("")}</div><div class="pfc-slot"></div>`, "pfc-pop"), close = w.close;
     w.querySelector(".pfc-slot").appendChild(body); w.close = () => { home.appendChild(body); close(); };   // les blocs reviennent dans la page : app.js et les jeux continuent de les remplir
-    w.addEventListener("click", (e) => { const b = e.target.closest("[data-ct]"); if (b) go(b.dataset.ct); else if (e.target.closest('[data-action="show-stats"], [data-lv-open]')) w.close(); });
+    w.addEventListener("click", (e) => { const b = e.target.closest("[data-ct]"); if (b) go(b.dataset.ct); else if (e.target.closest('[data-action="show-stats"], [data-lv-open], [data-close-pop]')) w.close(); });
     go(list.some((x) => x[0] === name) ? name : "niveau");
   }
   document.addEventListener("click", (e) => { if (!e.target.closest) return; const c = e.target.closest("[data-carac]"); if (c) carac(c.dataset.carac); else if (e.target.closest("[data-pfl-card]") && window.MAPilotCard) window.MAPilotCard.open(); });
@@ -68,16 +68,18 @@
     } catch (_) { /* niveau indisponible */ }
     if (my !== token) return;
     shown = uid;
-    if (!ids.length) { if (coll) coll.innerHTML = ""; vit.innerHTML = `<div class="empty-note">Ce pilote n'a pas encore ouvert de pack.</div>`; return; }
+    if (!ids.length) { if (coll) coll.innerHTML = `<div class="empty-note">${T("Ce pilote n'a pas encore ouvert de pack.")}</div>`; { const bx = $("pub-best"), n = vit.closest(".pn-p").querySelector("[data-sld-n]"); if (bx) bx.innerHTML = ""; if (n) n.textContent = ""; } vit.innerHTML = `<div class="empty-note">Ce pilote n'a pas encore ouvert de pack.</div>`; return; }
     ids.sort((a, b) => (WEIGHT[window.MACards.rarityOf(b)] - WEIGHT[window.MACards.rarityOf(a)]) || ((b.stats && b.stats.power) || 0) - ((a.stats && a.stats.power) || 0));
-    const best = ids.slice(0, 6);
+    const best = ids.slice(0, 14), cards = (l) => l.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join(""), mine = !!(C.user && C.user.uid === uid);
     const RAR = [["mythic", "Héritage"], ["special", "Édition limitée"], ["shiny", "Apex"], ["legendary", "Prestige"], ["epic", "Élite"], ["rare", "Sport"], ["common", "Série"]], cnt = {};
     ids.forEach((c) => { const r = window.MACards.rarityOf(c); cnt[r] = (cnt[r] || 0) + 1; });
     const nCat = Math.max(1, ((C.cars || []).length) || 1), pct = Math.min(100, Math.round((ids.length / nCat) * 100));
     const dist = `<div class="pv2-coll"><div class="pv2-ring" style="--p:${pct}%"><b>${pct}%</b><small>collection</small></div>
       <div class="pv2-rar"><div class="pv2-rar-bar" role="img" aria-label="Répartition des raretés">${RAR.filter(([k]) => cnt[k]).map(([k]) => `<i class="r-${k}" style="flex:${cnt[k]}"></i>`).join("")}</div>
         <ul>${RAR.filter(([k]) => cnt[k]).map(([k, l]) => `<li><i class="r-${k}"></i>${l}<b>${cnt[k]}</b></li>`).join("")}</ul></div></div>`;
-    if (coll) coll.innerHTML = dist; vit.innerHTML = `<div class="tcg-grid pro-vitrine-grid">${best.map((c) => window.MACards.cardHtml(c, { owned: true, count: owned[c.id] })).join("")}</div>`;
+    if (coll) coll.innerHTML = dist; vit.innerHTML = `<div class="tcg-grid sld sld-v" tabindex="0" aria-label="${T("Vitrine")}">${cards(best)}</div>`;
+    { const bx = $("pub-best"); if (bx) bx.innerHTML = `<div class="tcg-grid pro-vitrine-grid">${cards(best.slice(0, 6))}</div>${mine ? `<a class="cta-btn btn-ghost w-100" href="#/jouer/collection" data-close-pop>${T("Toute ma collection")}</a>` : ""}`; }
+    { const sec = vit.closest(".pn-p"), n = sec.querySelector("[data-sld-n]"); if (n) n.textContent = `${ids.length} ${T(ids.length > 1 ? "cartes" : "carte")}`; if (window.MA.pgarage) window.MA.pgarage.arrows(sec); }
     if (window.MAIcons) window.MAIcons.apply(vit);
   }
   // ---------------------------------------------------------------- classement des collectionneurs

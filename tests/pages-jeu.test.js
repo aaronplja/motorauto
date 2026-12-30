@@ -1,6 +1,6 @@
 "use strict";
 const { assert, ok, read } = (() => { const h = require("./_helpers.js"), fs = require("fs"), path = require("path"); return { assert: require("assert"), ok: h.ok, read: (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8") }; })();
-const A = read("js/game/achievements.js"), D = read("js/game/duel.js"), M = read("js/game/minigames.js"), P = read("js/game/play.js"), K = read("js/game/cards.js"), H = read("js/game/hub-art.js");
+const A = read("js/game/achievements.js"), D = read("js/game/duel.js"), M = read("js/game/devine.js"), P = read("js/game/play.js"), K = read("js/game/cards.js"), H = read("js/game/hub-art.js");
 ok("succès : les filtres du site, et chaque famille trouve ses succès", () => {
   assert(/MAFilters\.mount/.test(A) && /key: "etat"/.test(A) && /key: "palier"/.test(A) && /key: "famille"/.test(A)); assert(!/ac-tile|data-ac-f/.test(M));
   const G = require("../js/game-core.js"), fams = Array.from(A.matchAll(/\["(\w+)", "[^"]+", (\/\^[^\]]+\/)\]/g)).map((m) => [m[1], new RegExp(m[2].slice(1, -1))]); assert(fams.length === 7, fams.length);
@@ -9,7 +9,7 @@ ok("succès : les filtres du site, et chaque famille trouve ses succès", () => 
 });
 ok("défis personnels : jour, semaine, tout récupérer", () => { ["data-chal-claim", "data-chal-all", "chal-left", "data-chal-day"].forEach((x) => assert(P.includes(x), x)); });
 ok("entraînement : deux dés, jamais de manette", () => { const j = H.slice(H.indexOf("art.jeux ="), H.indexOf("art.jeux =") + 260); assert((j.match(/die\(/g) || []).length === 2); assert(!/manette/i.test(H.replace(/ne pas les remplacer/, ""))); });
-ok("devine : la difficulté reste choisie après la connexion", () => { assert(/brand: "", level: dv\.level \}; pm\.state/.test(M)); assert(/class="dv-d"/.test(M)); });
+ok("devine : la difficulté reste choisie après la connexion", () => { assert(/localStorage\.setItem\("ma_dv_lv", s\.level\)/.test(M) && /level: store\(\)/.test(M)); });
 ok("duel : l'essentiel est là et la course s'arrête en quittant", () => {
   ["data-slot", "duel-swap", "duel-rand", "duel-go", "duel-share", "ma:duel-done", "window.MADuel = { profile, curve }"].forEach((x) => assert(D.includes(x), x));
   assert(/clearTimeout\(timer\)/.test(D) && /window\.MAShop\.pop\(/.test(D)); assert(/e\.detail\.name !== "duel"\) stop\(\)/.test(D));

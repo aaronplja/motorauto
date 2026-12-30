@@ -1373,7 +1373,7 @@
       if (wa) { addWish(wa.dataset.wishAdd, wa); return; }
       const gp = e.target.closest("[data-gpage]");
       if (gp) { gridPage = Math.max(0, Number(gp.dataset.gpage) || 0); renderGrid(); const g = document.getElementById("tcg-grid"); if (g) g.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-      if (e.target.closest("#cards-root [data-battle]")) { if (window.MABattle) window.MABattle.open(); return; }
+      if (e.target.closest("#cards-root [data-battle]")) { location.hash = "#/bataille"; return; }
       const atg = e.target.closest("#cards-root [data-atelier-toggle]");
       if (atg) { if (selMode) atOff(); else { selMode = true; sel = []; atRender(); } return; }
       const atb = e.target.closest("#atelier-bar [data-at]");

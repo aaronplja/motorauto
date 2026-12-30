@@ -42,3 +42,12 @@ html:is([data-theme="studio-creme"], [data-theme="neutre-clair"], [data-theme="n
 
 /* ce qui attend le pilote (« Gratuit », nombre, point) : toujours en rouge, quel que soit le thème */
 :root { --alert: #d32f2f; } html[data-theme] :is(.bq-tag.red, .notif-badge, .hub-badge, .unread-dot-indicator, .nav-dot, .touch-dot, .tk-pip) { background: var(--alert); color: #fff; } html[data-theme] :is(.play-sub-tab.has-dot, .page-tab.has-dot, .tk-tabs .dot, .notif-item.unread .notif-line)::after { background: var(--alert); }
+
+/* succès à obtenir : seul le dessin est estompé, le texte se lit */
+html .badge-tile.off { opacity: 1 !important; } html .badge-tile.off :is(svg, i, img) { opacity: .6; } html .badge-tile.off :is(b, small, span) { color: var(--color-secondary) !important; }
+/* bouton secondaire posé sur un bloc de la même couleur que lui : un contour */
+html li.now > .cta-btn.btn-ghost { border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent) !important; }
+/* pastilles de choix non sélectionnées : un contour qui se voit sur chaque thème */
+html .fx-chip.fx-chip:not(.on) { border-color: color-mix(in srgb, var(--color-ink) 30%, transparent) !important; }
+html .ph-tile.off :is(b, small, .ph-title) { color: var(--color-ink); }
+

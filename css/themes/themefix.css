@@ -4,15 +4,7 @@
 :root{--bronze-ink:#d79a5c;--ice-ink:#7fd0ff}
 
 /* quiz : réponses multiples */
-.qz-multi{margin:.1rem 0 .7rem;font-size:.85rem;font-weight:700;color: var(--accent-ink, var(--accent))}
-.qz-opt{display:flex;align-items:center;gap:.7rem}
-.qz-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--stroke-line);display:grid;place-items:center;font-style:normal;font-size:.8rem;font-weight:900;color:var(--on-accent);transition:background .15s,border-color .15s}
-.qz-opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg-surface))}
-.qz-opt.sel .qz-box{background:var(--accent);border-color:var(--accent)}
-.qz-opt.good .qz-box{background:#22c55e;border-color:#22c55e;color:#fff}
-.qz-opt.miss{border-color:#22c55e;border-style:dashed}
-.qz-opt.miss .qz-box{border-color:#22c55e;color:var(--t-ok)}
-.qz-opt.bad .qz-box{background:#ef4444;border-color:#ef4444}
+
 /* pass de saison : 3 onglets */
 .ssn-tabs{display:flex;gap:.3rem;padding:.3rem;border-radius:999px;border:1px solid var(--stroke-line);background:color-mix(in srgb,var(--bg-elevated) 70%,transparent);margin:.2rem 0 .4rem;overflow-x:auto;scrollbar-width:none}
 .ssn-tabs::-webkit-scrollbar{display:none}
@@ -58,20 +50,7 @@
 @media (prefers-reduced-motion:reduce){.adv-c.can{animation:none}}
 
 /* lot 2 : quiz 4 niveaux, onglets, entraînement, chrono */
-.qz-tabs{display:flex;gap:6px;margin:.2rem 0 .8rem;flex-wrap:wrap}
-.qz-tabs button{border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);border-radius: 999px;padding:.45rem .95rem;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
-.qz-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.qz-tabs.small button{padding:.3rem .7rem;font-size:.8rem}
-.qz-explain{margin:.8rem 0 .2rem;padding:.8rem .9rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated);display:grid;gap:.4rem;font-size:.9rem}
-.qz-ex{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
-.qz-ex li{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--stroke-line);padding:.2rem 0}
-.qz-ex li small{color:var(--color-muted)}.qz-ex li.good a{color:var(--t-ok);font-weight:700}
-.qz-note{margin:0}
-.qz-explain a{color: var(--accent-ink, var(--accent))}
-.qz-clock{display:flex;align-items:baseline;gap:.3rem;position:relative;margin:.2rem 0 .4rem}
-.qz-clock b{font-size:2.4rem;font-family:var(--font-tech,inherit);color: var(--accent-ink, var(--accent))}
-.qz-fl{position:absolute;right:0;top:0;font-style:normal;font-weight:800;font-size:1.3rem;animation:qzFl .6s ease-out forwards}
-.qz-fl.good{color:var(--t-ok)}.qz-fl.bad{color:var(--t-bad)}
+
 @keyframes qzFl{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-8px);opacity:.9}}
 
 /* ---- cartes Circuit */
@@ -267,19 +246,14 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 .vt .cg-pickcard{width:100%;min-width:0}
 
 @media (min-width:900px){
-  
-  
-  
+
   .vt-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
-  
+
 }
 
 /* ---- Bataille contre un joueur : choix du mode, liste des pilotes, partie en direct, notification volante */
 .bl{max-width:760px;width:100%;margin:0 auto}
-.bl-modes{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:100%}
-.bl-mode{display:flex;flex-direction:column;gap:.35rem;text-align:left;padding:1rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);cursor:pointer;font:inherit}
-.bl-mode b{font-size:1.05rem}.bl-mode small{color:var(--color-muted)}
-.bl-mode:hover,.bl-mode:focus-visible{border-color:var(--accent)}
+
 .bl-q{width:100%;padding:.7rem .9rem;border-radius: 12px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:var(--color-ink);font:inherit}
 .bl-list{display:grid;gap:.5rem;width:100%;max-height:52vh;overflow:auto}
 .bl-user{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius: 16px;border:1px solid var(--stroke-line);background:var(--bg-elevated);color:var(--color-ink);text-align:left;cursor:pointer;font:inherit}
@@ -289,7 +263,7 @@ html[data-chal-ready] .gh-chal-link::after,html[data-chal-ready] .play-subtabs a
 .bl-clock{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;color: var(--accent-ink, var(--accent))}
 .bt-hand.dim{opacity:.55}.bt-hand .pick.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius: 12px}
 .bt-hand .pick:disabled{cursor:default}
-@media (max-width:640px){.bl-modes{grid-template-columns:1fr}@media (prefers-reduced-motion:reduce){
+@media (max-width:640px){@media (prefers-reduced-motion:reduce){
 /* prix en cristaux : couleur normale du texte (noir, ou blanc sur fond sombre) quand on a assez, rouge sinon */
 
 /* bandeau « Comparer » : le bouton ne se coupe plus en deux, et le bouton flottant « Pack du jour » se place au-dessus du bandeau au lieu de le recouvrir (mobile) */

@@ -17,13 +17,13 @@
     cache.set(uid, d); return d;
   }
   const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const ICO = { dream: ico('<path d="M12 3.500l2.600 5.300 5.900.900-4.200 4.100 1 5.800L12 16.900l-5.300 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), first: ico('<circle cx="8" cy="15.500" r="4.500"/><path d="M11.300 12.200L20 3.500M16.500 7l3 3"/>'), city: ico('<path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>') };
+  const ICO = { dream: ico('<path d="M12 3.500l2.600 5.300 5.900.900-4.200 4.100 1 5.800L12 16.900l-5.300 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), first: ico('<circle cx="8" cy="15.500" r="4.500"/><path d="M11.300 12.200L20 3.500M16.500 7l3 3"/>') };
   // ---- affichage sur le profil public
   async function paint(uid) {
     const box = document.getElementById("pub-facts"); if (!box || !uid) return;
-    const wipe = () => box.querySelectorAll("[data-x]").forEach((n) => n.remove()), my = box.dataset.uid = uid; wipe();
-    const d = await get(uid); if (box.dataset.uid !== my) return; wipe();
-    [["dream", "Voiture de rêve", d.dreamCar], ["first", "Première voiture", d.firstCar], ["city", "Ville", d.city]].filter((r) => r[2])
+    const wipe = () => box.querySelectorAll("[data-x]").forEach((n) => n.remove()), my = box.dataset.uid = uid, city = document.getElementById("pub-city"); wipe(); if (city) city.hidden = true;
+    const d = await get(uid); if (box.dataset.uid !== my) return; wipe(); if (city) { city.textContent = d.city || ""; city.hidden = !d.city; }
+    [["dream", "Voiture de rêve", d.dreamCar], ["first", "Première voiture", d.firstCar]].filter((r) => r[2])
       .forEach((r) => box.insertAdjacentHTML("beforeend", `<div data-x><dt>${ICO[r[0]]}<span>${T(r[1])}</span></dt><dd data-no-i18n>${esc(r[2])}</dd></div>`));
   }
   // ---- édition : Réglages › Profil (js/settings-me.js)

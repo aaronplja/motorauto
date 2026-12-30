@@ -121,8 +121,8 @@
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem}
 .ph-grid-t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .ph-tile{display:grid;justify-items:center;gap:.3rem;text-align:center;padding:.8rem .4rem;border-radius: 16px;border:1px solid color-mix(in srgb,var(--color-ink) 10%,transparent);background:color-mix(in srgb,var(--color-ink) 3%,transparent)}
-.ph-tile b{font-size:.8rem}.ph-tile small{font-size:.75rem;opacity:.7}
-.ph-tile.off{opacity:.42;filter:grayscale(1)}
+.ph-tile b{font-size:.8rem}.ph-tile small{font-size:.75rem;opacity:.85}
+.ph-tile.off{filter:grayscale(1)} .ph-tile.off :is(.ph-frame, img, svg, i){opacity:.5} html .ph-tile.off :is(b, small, .ph-title){color:var(--color-secondary)}
 .ph-tile.eq{border-color:#ffb300;background:rgba(255,179,0,.08)}.ph-tile.eq small{color:var(--gold);opacity:1;font-weight:700}
 .ph-av{display:block;width:54px;height:54px;border-radius:50%}
 .ph-av img,.ph-av i{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:color-mix(in srgb,var(--color-ink) 10%,transparent)}

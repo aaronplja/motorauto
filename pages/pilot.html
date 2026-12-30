@@ -7,7 +7,7 @@
       <button type="button" class="pfl-gear fv-sh" id="pub-menu-btn" aria-haspopup="dialog" aria-label="Options du profil" title="Options du profil"><span class="pg-own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="pg-visit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span></button>
       <header class="fv-head">
         <div class="pfl-av"><img id="pub-profile-avatar" src="" alt="Avatar du pilote" class="profile-avatar" data-fallback="avatar"></div>
-        <p class="fv-brand"><span id="pub-profile-subtitle">Pilote</span><span class="presence-line" id="pub-presence" hidden></span></p>
+        <p class="fv-brand"><span id="pub-profile-subtitle">Pilote</span><span id="pub-city" data-no-i18n hidden></span><span class="presence-line" id="pub-presence" hidden></span></p>
         <div class="pfl-id"><h1 class="fv-title" id="pub-profile-name">Pilote</h1></div>
         <div class="fv-nums" id="pub-social">
           <button type="button" class="fv-num social-count" data-action="show-follow-list" data-kind="followers"><b data-sc="followers">–</b><small>abonnés</small></button>
@@ -39,29 +39,25 @@
     </section>
     <!-- tableau de bord personnel : visible seulement sur son propre profil, rempli par js/garage-home.js -->
     <section class="gh gh-rest pilot-garage" id="pilot-garage" aria-label="Mon garage" hidden></section>
-    <section class="fv-data"><dl class="fv-facts" id="pub-facts"><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3l2-5a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 8l2 5v3M3.500 13h17M4 16h16v2.500h-2.500V16M6.500 16v2.500H4V16"/></svg><span>Voiture actuelle</span></dt><dd id="pub-profile-car" data-no-i18n></dd></div></dl></section>
     <div id="pub-socials"></div>
     <div id="pub-profile-private-warning" class="private-warning" style="display:none">🔒 Ce pilote garde son garage privé.</div>
     <div class="fv-body pn">
-      <nav class="fx-quick fv-go" aria-label="Sections du profil"><button type="button" class="fx-chip" data-fv-go="niveau">Niveau</button><button type="button" class="fx-chip" data-fv-go="badges">Badges</button><button type="button" class="fx-chip" data-fv-go="vitrine">Vitrine</button><button type="button" class="fx-chip" data-fv-go="garage">Garage</button></nav>
-      <!-- tout le détail (niveau, collection, badges, chronos, écurie) est dans la fenêtre « Caractéristiques » -->
-      <section class="pn-p" data-pn="niveau"><h2 class="sheet-section-head">Niveau</h2><button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau"><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b></span><span class="pfl-cbt"><b id="pub-carac-sub">Niveau, badges, chronos et écurie</b><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i><small id="pub-carac-xp">Voir le détail</small></span></button></section>
-      <section class="pn-p" data-pn="badges"><h2 class="sheet-section-head">Badges</h2><div id="pub-honors" class="ph-honors" hidden></div></section>
-      <section class="pn-p" data-pn="vitrine" aria-label="Vitrine"><h2 class="sheet-section-head">Vitrine</h2><div id="pub-vitrine"></div></section>
-      <section class="pn-p pfl-g" data-pn="garage" aria-label="Garage"><h2 class="sheet-section-head">Garage</h2>
-        <div class="car-showcase" id="pub-profile-carcard" hidden></div>
-        <div id="pub-profile-cars" hidden></div>
-        <div class="empty-note pfl-no">Aucune voiture dans ce garage.</div>
+      <!-- tout le détail (niveau, badges, vitrine, chronos, écurie) est dans la fenêtre « Caractéristiques » -->
+      <section class="pn-p" data-pn="niveau"><h2 class="sheet-section-head">Niveau</h2><button type="button" class="pfl-cb" id="pub-carac-btn" data-carac="niveau"><span class="pfl-cbr" id="pub-carac-ring" aria-hidden="true"><b>–</b></span><span class="pfl-cbt"><b id="pub-carac-sub">Niveau, badges, vitrine, chronos et écurie</b><i class="pj-bar"><u id="pub-carac-bar" style="width:0%"></u></i><small id="pub-carac-xp">Voir le détail</small></span></button></section>
+      <section class="pn-p" data-pn="vitrine" aria-label="Vitrine"><div class="sld-h"><h2 class="sheet-section-head">Vitrine</h2><small data-sld-n></small><span class="sld-a" hidden><button type="button" data-sld="-1" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-sld="1" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div id="pub-vitrine"></div></section>
+      <section class="pn-p pfl-g" data-pn="garage" aria-label="Garage"><div class="sld-h"><h2 class="sheet-section-head">Garage</h2><small data-sld-n></small><span class="sld-a" hidden><button type="button" data-sld="-1" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-sld="1" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+        <div id="pub-profile-cars"></div>
+        <dl class="fv-facts" id="pub-facts"></dl>
       </section>
     </div>
     <div id="pub-carac-home" hidden><div class="pfc" id="pub-carac">
       <section class="pfc-p" data-cp="niveau">
         <div class="pv2-level" id="pub-level-card" hidden></div>
         <div class="gh gh-rest pfc-own" id="pub-own-tiles"></div>
-        <div id="pub-coll"></div>
         <button type="button" class="cta-btn btn-ghost w-100" data-action="show-stats">Toutes les statistiques</button>
       </section>
-      <section class="pfc-p" data-cp="badges" hidden><div id="pub-badges-slot"></div></section>
+      <section class="pfc-p" data-cp="badges" hidden><div id="pub-honors" class="ph-honors" hidden></div><div id="pub-badges-slot"></div></section>
+      <section class="pfc-p" data-cp="vitrine" hidden><div id="pub-coll"></div><div id="pub-best"></div></section>
       <div id="pub-profile-public-content">
         <section class="pfc-p" data-cp="chronos" hidden><div class="telemetry-stack" id="pub-profile-telemetry"></div></section>
         <section class="pfc-p" data-cp="ecurie" hidden><div class="vehicles-dynamic-grid compact-subgrid" id="pub-profile-favorites"></div></section>

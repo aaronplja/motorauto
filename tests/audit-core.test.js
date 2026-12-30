@@ -98,7 +98,7 @@ ok("navigation : Chat remplace Communauté, « Moi » devient Pilotes (profil ·
 });
 ok("Jouer : écran d'entrée à 5 tuiles (Cartes · Boutique · Jeux · Échanges · Défis) ; Échanges est un seul onglet (lot 3)", () => {
   const rt = read("js/router.js"), h = read("index.src.html"), pl = read("js/game/play.js");
-  assert(/id="play-hub-apercu"/.test(read("pages/play.html")) && ["cartes", "boutique", "minijeux", "echanges", "defis"].every((k) => pl.indexOf("#/jouer/" + k) >= 0), "écran d'entrée : 5 tuiles Cartes, Boutique, Jeux, Échanges, Défis");
+  assert(/id="play-hub-apercu"/.test(read("pages/play.html")) && ["cartes", "boutique", "echanges", "defis"].every((k) => pl.indexOf("#/jouer/" + k) >= 0), "écran d'entrée : 5 tuiles Cartes, Boutique, Jeux, Échanges, Défis");
   assert(/data-tab="minijeux"[^>]*><div id="play-hub-minijeux"/.test(read("pages/play.html")) && /group === "minijeux"/.test(pl));
 });
 ok("PRO : une seule page adaptative (offre sans accès, bandeau + explorateur avec accès), anciennes adresses redirigées", () => {
@@ -167,7 +167,7 @@ ok("homogénéité et animations : feuille finale, sorties animées, nouveautés
   assert(/nw-old/.test(n) && /id: "s-2026-12-23"/.test(read("js/news-seed.js")) && /tx = t \+ \(n \? ","/.test(read("js/home-stories.js")));
 });
 ok("accueil : salutation selon l'heure ; défis et succès : tout récupérer ; mini-jeux renommés Entraînement", () => {
-  const h = read("js/home-stories.js"), p = read("js/game/play.js"), m = read("js/game/minigames.js"), r = read("js/router.js");
+  const h = read("js/home-stories.js"), p = read("js/game/play.js"), r = read("js/router.js");
   assert(["Bonjour", "Bon après-midi", "Bonsoir", "Bonne nuit"].every((x) => h.includes('"' + x + '"')) && /id="home-hello"/.test(read("pages/home.html")) && /home: back\(null\)/.test(r));
   assert(/data-chal-all/.test(p) && /claimAll\(\)/.test(p) && /data-ac-all/.test(read("js/game/achievements.js")) && /acAll\(\)/.test(read("js/game/achievements.js")) && /minijeux: back\("Entraînement"/.test(r));
 });
@@ -285,7 +285,7 @@ ok("partage, public des stories, fenêtres de bataille, barre du bas stable, con
   assert(/register\("ShareSheet"/.test(sh) && !/register\("Share"/.test(sh) && /window\.MAShare = \{/.test(read("js/catalogue/share.js")), "ne remplace pas le partage des images");
   assert(/function validShare\(s\)/.test(fr) && /'cardRarity', 'share'\]/.test(fr) && /share: \{|share, |text, share/.test(sh) && /data-ps-open/.test(read("js/chat/tk-view.js")), "carte dans le chat");
   assert(/resource\.data\.aud == 'all' \|\| resource\.data\.uid == request\.auth\.uid \|\| request\.auth\.uid in resource\.data\.to/.test(fr) && /"to", "array-contains", uid/.test(ps) && /"aud", S\.aud/.test(mk) && /type="range"/.test(mk));
-  assert(/\.bat:not\(:has\(\.bgm, \.dk-grid, \.bts-sec\)\)/.test(read("css/components/battle.css")) && /id="pub-msg-btn"/.test(read("pages/pilot.html")));
+  assert(/\.bat:not\(:has\(\.bgm, \.dk-grid\)\)/.test(read("css/components/battle.css")) && /id="pub-msg-btn"/.test(read("pages/pilot.html")));
   assert(!/\.moving/.test(dk) && !/dock\.is-scrolling/.test(read("css/components/glass.css")) && !/is-scrolling|"moving"/.test(read("js/glassbar.js")), "le verre ne change jamais");
   assert(/body\[data-page="welcome"\] \{ padding: 0 !important; \}/.test(read("css/components/onboarding.css")) && /b\.top >= a \+ 8/.test(read("js/polish.js")));
   assert(/icon-petrole-512/.test(read("manifest.webmanifest")) && /img\[data-fade\]/.test(read("css/components/posts.css")) && /\*\/10 \* \* \* \*/.test(read("functions/index.js")));

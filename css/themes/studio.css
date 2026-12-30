@@ -133,7 +133,6 @@ textarea:focus:where(:not(.app-header *, .dock *)) { outline: none; border-color
 /* ------------------------------------------------------------------ fiche voiture */
 .car-hero:where(:not(.app-header *, .dock *)),
 .vehicle-hero:where(:not(.app-header *, .dock *)),
-.car-showcase:where(:not(.app-header *, .dock *)) { border-radius: var(--st-lg); }
 .back-link:where(:not(.app-header *, .dock *)),
 .page-back:where(:not(.app-header *, .dock *)) { font-weight: 600; color: var(--color-secondary); }
 @media (min-width: 880px) {

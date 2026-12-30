@@ -15,7 +15,7 @@
   let lastCheck = Date.now(), target = "", hiddenAt = 0, running = false;
   const tried = () => { try { return sessionStorage.getItem("ma_upd") || ""; } catch (_) { return "?"; } };
   const typing = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
-  const playing = () => document.documentElement.classList.contains("on-chat") || !!document.querySelector(".qz-card, .qp-q, .pk3, .tcg-flips, .pm-duel, .bl-live, dialog[open]");
+  const playing = () => document.documentElement.classList.contains("on-chat") || !!document.querySelector(".tn-on, .bgm, .pk3, .tcg-flips, dialog[open]");
   function apply() {
     if (!target || tried() === target || tried() === "?") return;
     try { sessionStorage.setItem("ma_upd", target); } catch (_) { return; }

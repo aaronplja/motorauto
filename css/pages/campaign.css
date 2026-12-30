@@ -76,7 +76,7 @@
 .cp-lv { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; padding: .3rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
 .cp-lvb { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; border: 0; border-radius: 999px; padding: .55rem .3rem; background: transparent; color: var(--color-secondary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .cp-lvb.on { background: var(--accent); color: var(--on-accent); }
-.cp-lvb.locked { opacity: .74; }
+.cp-lvb.locked { opacity: .86; }
 .cp-lvb svg { width: 14px; height: 14px; flex: none; }
 .cp-lvhint { margin: .5rem .2rem .2rem; color: var(--color-secondary); font-size: .8rem; }
 .cp-story { margin: .6rem 0 .8rem; padding: .8rem 1rem; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); }

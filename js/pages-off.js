@@ -16,6 +16,7 @@
     ["histoire", "Histoire", "La campagne, pays par pays", ["/campagne"]],
     ["duel", "Duel", "Course entre deux voitures", ["/duel"]],
     ["quiz", "Quiz", "Quiz et voiture mystère", ["/quiz"]],
+    ["bataille", "Bataille", "Parties de cartes et défi du jour", ["/bataille"]],
     ["plusmoins", "Plus ou moins", "Le jeu des chiffres", ["/plusmoins"]],
     ["echanges", "Échanges et marché", "Échanges, ventes et souhaits", ["/jouer/echanges", "/echanges", "/marche", "/souhaits"]],
     ["fusion", "Fusion", "Cinq doublons contre une carte", ["/fusion", "/jouer/fusion"]],

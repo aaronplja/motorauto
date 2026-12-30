@@ -44,7 +44,7 @@
   const VIEWS = [
     ["[data-fx-k], [data-fx-view], button[data-page], button[data-gpage], .pagination-bar button", () => all(":is(#vehicles-grid, #tcg-grid, .x-grid)")],
     ["[data-x-tab]", () => all("#x-body")], ["[data-x-box]", () => all("#x-body .x-rows")],
-    [".qz-tabs button", () => all("#quizgame-root > :not(.qz-tabs)")], ["[data-fz-tab]", () => all(".fz2 .bq-s:nth-child(n+2)")],
+    ["[data-fz-tab]", () => all(".fz2 .bq-s:nth-child(n+2)")],
     ["[data-bq-kind]", () => all(".bq-grid")], ["[data-rar-pick], [data-rar-back], [data-akind]", () => all("#cg-mine")], ["[data-cr]", () => all("#club-rankbox .cl-card")]
   ];
   document.addEventListener("click", (e) => {

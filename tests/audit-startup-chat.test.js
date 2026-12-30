@@ -104,12 +104,12 @@ ok("traductions : les libellés de jeu, de marque et d'accueil ajoutés existent
 });
 ok("frise : quatre voitures par année au départ, photos chargées à l'approche", () => { const f = read("js/game/frise.js"); assert.ok(/MAX = 4/.test(f) && /loading="lazy"/.test(f) && /data-fr-more/.test(f)); });
 ok("quiz, chrono, survie : le site joue les questions envoyées par le serveur (plus de reconstruction côté site), repli prévu si le serveur n'est pas à jour", () => {
-  const m = read("js/game/minigames.js"), q = read("js/game/quiz-plus.js"), g = read("functions/game.js"), i = read("functions/index.js");
+  const m = read("js/game/quiz.js"), q = read("js/game/quiz-plus.js"), g = read("functions/game.js"), i = read("functions/index.js");
   assert.ok(/MAGameAPI\.call\("quizSubmit", \{ op: "start", cat, level, lang: lang\(\) \}\)/.test(m), "partie notée lancée par le serveur");
-  assert.ok(/qz\.seed = r\.seed; qz\.qs = fromServer\(r\.qs\)/.test(m), "questions du serveur affichées telles quelles");
-  assert.ok(/e\.code === "invalid-argument"\) old = true/.test(m) && /G\.quizBuild\(qz\.seed, cat, level, quizPool\(\)/.test(m), "repli sur l'ancienne méthode si le serveur n'a pas encore la mise à jour");
-  assert.ok(/Array\.isArray\(r\.qs\) && r\.qs\.length \? fromServer\(r\.qs\) : G\.chronoQuestions/.test(m), "chrono : questions du serveur");
-  assert.ok(/Array\.isArray\(r\.qs\) && r\.qs\.length \? \(lang\(\) === "fr" \? r\.qs/.test(q), "survie : questions du serveur");
+  assert.ok(/seed: r\.seed, qs: tr\(r\.qs\)/.test(m), "questions du serveur affichées telles quelles");
+  assert.ok(/e\.code !== "invalid-argument"\) throw e/.test(m) && /qs: await build\(sd, cat, level\)/.test(m), "repli sur l'ancienne méthode si le serveur n'a pas encore la mise à jour");
+  assert.ok(/has\(r\) \? tr\(r\.qs\) : G\.chronoQuestions/.test(m), "chrono : questions du serveur");
+  assert.ok(/has\(r\) \? tr\(r\.qs\) : G\.survivalQuestions/.test(m), "survie : questions du serveur");
   assert.ok(/g\.quizCur = \{ seed, cat, level, key: keyOf\(qs\), t0: now\(\) \}/.test(g) && /questions = keyQs\(cur\.key\)/.test(g) && /delete g\.quizCur/.test(g), "clé de correction gardée par le serveur puis effacée");
   assert.ok(/qs = c\.key \? keyQs\(c\.key\) : core\.chronoQuestions/.test(g) && /qs = c\.key \? keyQs\(c\.key\) : core\.survivalQuestions/.test(g), "chrono et survie corrigés avec la clé enregistrée");
   assert.strictEqual(read("js/game-engine.js"), g, "js/game-engine.js identique à functions/game.js");
@@ -124,7 +124,7 @@ ok("clignotements et sauts : pied de page hors écran pendant les chargements, b
 ok("voiture du jour (téléphone), niveaux du quiz (ordinateur), bandeau Comparer dans le salon", () => {
   const t = read("css/themes/themefix.css");
   assert.ok(/@media \(max-width:480px\)\{#page-main \.cod-card img,#page-main \.cod-ph\{width:104px;height:72px\}/.test(t), "photo de la voiture du jour réduite sur téléphone");
-  assert.ok(/\.qz-g \{ display: grid; grid-template-columns: repeat\(2/.test(read("css/components/pages-divers.css")), "catégories du quiz en tuiles");
+  assert.ok(/\.tn-cats \{[^}]*grid-template-columns: repeat\(2/.test(read("css/components/train.css")), "catégories du quiz en tuiles");
   assert.ok(/html\.on-chat #compare-tray\{display:none!important\}/.test(t), "bandeau Comparer masqué dans le salon");
   assert.ok(!require("fs").existsSync(require("path").join(__dirname, "..", "css/chat2.css")) && !require("fs").existsSync(require("path").join(__dirname, "..", "css/chatglass.css")), "anciennes feuilles du salon supprimées");
 });
@@ -133,7 +133,7 @@ ok("site ouvert depuis longtemps : il se recharge seul quand une nouvelle versio
   assert.ok(/<script defer src="js\/update-check\.js"><\/script>/.test(s), "script chargé par la page");
   assert.ok(/cache: "no-store"/.test(u) && /next !== mine/.test(u), "comparaison avec la page réellement servie");
   assert.ok(/tried\(\) === target/.test(u) && /sessionStorage\.setItem\("ma_upd", target\)/.test(u), "un seul rechargement par version");
-  assert.ok(/!typing\(\) && !playing\(\)/.test(u) && /on-chat/.test(u) && /\.qz-card/.test(u), "jamais pendant une saisie, une partie ou dans le salon");
+  assert.ok(/!typing\(\) && !playing\(\)/.test(u) && /on-chat/.test(u) && /\.tn-on, \.bgm/.test(u), "jamais pendant une saisie, une partie ou dans le salon");
 });
 ok("traductions : salon entièrement traduit et questions de quiz écrites disponibles en anglais", () => {
   const keys = ["Salon général", "Chercher un canal ou un pilote", "Écris un message…", "Aucun message pour l'instant", "Sois le premier à écrire dans ce canal.", "Enregistrer un message vocal", "Supprimer ce message pour tout le monde ?", "Envoi impossible : {0}", "Laquelle de ces voitures est japonaise ?"];

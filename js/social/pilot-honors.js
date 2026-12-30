@@ -43,7 +43,7 @@
     const badgesHtml = top.map((b) => `<span class="ph-badge ${esc(b.tier || "")}" title="${esc(b.label)} — ${esc(b.desc || "")}">${b.icon}</span>`).join("");
     if (hero) { hero.dataset.uid = uid; if (!top.length) hero.hidden = true; }
     if (hero && top.length) {
-      hero.innerHTML = `<div class="ph-badges" aria-label="${T("Meilleurs succès")}">${badgesHtml}${earned.size > top.length ? `<button type="button" class="ph-more" data-pt-go="badges">+${earned.size - top.length}</button>` : `<button type="button" class="ph-more" data-pt-go="badges">${T("Tout voir")} ›</button>`}</div>`;
+      hero.innerHTML = `<div class="ph-badges" aria-label="${T("Meilleurs succès")}">${badgesHtml}</div>`;
       hero.hidden = false;
     }
     // onglet Badges : collection de cadres et titres
@@ -62,11 +62,10 @@
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);
     ctx.Router.register("pilot", { enter: (p) => {
-      { const h = ensure("pub-honors", "#pub-profile-bio", "afterend", "ph-honors"); if (h.dataset.uid !== p.uid) h.hidden = true; }
+      { const h = ensure("pub-honors", "#pub-badges-slot", "beforebegin", "ph-honors"); if (h.dataset.uid !== p.uid) h.hidden = true; }
       ensure("pub-cosm-slot", "#pub-badges-slot", "afterend", "ph-cosm");
       render(p.uid);
     } });
     document.addEventListener("ma:profile-ready", (e) => render(e.detail.uid));
-    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-pt-go]"); if (b && window.MAPilot) window.MAPilot.setTab(b.dataset.ptGo); });
   });
 })();
