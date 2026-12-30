@@ -1,22 +1,22 @@
-/* Packs : la même silhouette que les cartes. Le décor occupe le haut, la ligne courbe de deux couleurs le sépare du nom.
+/* Packs : la même silhouette que les cartes. Le décor occupe le haut, la courbe de deux couleurs le sépare du nom.
  * Dessinés sur 300 x 420 (--u), comme les cartes : mêmes proportions à toute taille. */
 .pkw { display: block; position: relative; width: 100%; aspect-ratio: 5 / 7; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .5)); }
 .pkx { --u: .33333cqw; position: absolute; inset: 0; display: block; overflow: hidden; color: var(--cc-ink); text-align: center; container-type: inline-size; isolation: isolate; background: var(--cc-pa); border-radius: var(--cc-r); line-height: 1; }
 .pkx > * { display: block; }
-.pkx-bg { position: absolute; left: 0; top: 0; width: 100%; height: 80.95%; z-index: 0; clip-path: ellipse(118% 100% at 50% 0); }
-.pkw.back .pkx-bg { height: 100%; clip-path: none; }
+.pkx-bg { position: absolute; left: 0; top: 0; width: 100%; height: 64.2%; z-index: 2; clip-path: ellipse(78.6% 100% at 50% 0); }
+.pkw.back .pkx-bg { height: 100%; z-index: 0; clip-path: none; }
 /* soudures du sachet, en haut et en bas */
 .pkx::before, .pkx::after { content: ""; position: absolute; left: 0; right: 0; height: 5.5%; z-index: 4; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 calc(3 * var(--u)), rgba(0, 0, 0, .2) calc(3 * var(--u)) calc(7 * var(--u))); }
 .pkx::before { top: 0; } .pkx::after { bottom: 0; opacity: .45; } .pkw.back .pkx::after { opacity: 1; }
-.pkx-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; fill: none; stroke-width: 8; }
-.pkx-sh { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, .26) 45%, transparent 60%); }
-.pkx-brand { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: calc(42 * var(--u)) 0 calc(40 * var(--u)); background: linear-gradient(rgba(10, 18, 20, .72), transparent); color: #fff; font: 400 calc(17 * var(--u))/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: .04em; }
-.pkx-tx { position: absolute; z-index: 4; left: 0; right: 0; top: 83%; bottom: 6.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5 * var(--u)); }
-.pkx-name { max-width: 88%; overflow: hidden; white-space: nowrap; font: 400 calc(var(--n, 24) * var(--u))/1.14 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; }
-.pkx-name.two { max-width: 74%; white-space: normal; font-size: calc(17 * var(--u)); }
-.pkx-cnt { font-size: calc(14 * var(--u)); font-weight: 700; color: #3f4f4d; }
-.pkx.gold { background: #0c0a08; color: #f6e3a0; } .pkx.gold .pkx-cnt { color: #d9c88f; }
-@container (max-width: 150px) { .pkx-name { font-size: calc(var(--ns, 28) * var(--u)); line-height: 1.25; } .pkx-name.two { font-size: calc(20 * var(--u)); line-height: 1.1; } .pkx-cnt { display: none; } .pkx-brand { font-size: calc(22 * var(--u)); } .pkx-tx { gap: calc(4 * var(--u)); top: 83.5%; } }
+.pkx-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; fill: none; stroke-width: 19; }
+.pkx-sh { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, .26) 45%, transparent 60%); }
+.pkx-brand { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: calc(42 * var(--u)) 0 calc(40 * var(--u)); background: linear-gradient(rgba(10, 18, 20, .72), transparent); color: #fff; font: 400 calc(17 * var(--u))/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: .04em; }
+.pkx-tx { position: absolute; z-index: 4; left: 0; right: 0; top: 70%; bottom: 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12 * var(--u)); }
+.pkx-name { max-width: 88%; overflow: hidden; white-space: nowrap; font: 400 calc(var(--n, 28) * var(--u))/1.14 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; }
+.pkx-name.two { white-space: normal; font-size: calc(23 * var(--u)); }
+.pkx-cnt { padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: 99px; background: rgba(22, 35, 28, .08); font-size: calc(15 * var(--u)); font-weight: 700; color: #3f4f4d; }
+.pkx.gold { background: #0c0a08; color: #f6e3a0; } .pkx.gold .pkx-cnt { color: #f0dfa4; background: rgba(255, 255, 255, .12); }
+@container (max-width: 150px) { .pkx-name { font-size: calc(var(--ns, 28) * var(--u)); line-height: 1.25; } .pkx-name.two { font-size: calc(25 * var(--u)); line-height: 1.14; } .pkx-cnt { font-size: calc(21 * var(--u)); } .pkx-brand { font-size: calc(22 * var(--u)); } .pkx-tx { gap: calc(8 * var(--u)); } }
 
 /* tuile de la boutique : le pack remplace l'ancienne vignette */
 

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Carte du jeu « Croissant » : la photo occupe le haut de la carte, une fine ligne courbe de deux couleurs la sépare du bas.
-   Moitié gauche = IC (matière), moitié droite = IP (du froid au chaud). Rareté = filet et losange. Amélioration = métal du cadre, étoiles et fond.
+   Carte du jeu « Fiche » : comme les fiches du site. La photo finit en courbe, bordée de deux couleurs ; le bas prend la teinte de la photo.
+   Moitié gauche et pastille gauche = IC (matière), moitié droite et pastille droite = IP (du froid au chaud). Rareté = filet et losange.
+   Amélioration = métal du cadre, étoiles, puis fond sombre. En bas, trois tuiles : puissance, vitesse, 0 à 100.
    Dessinée sur 300 x 420 : --u = 1 unité du dessin, la carte garde ses proportions à toute taille.
    Forme commune (cartes, dos, packs, halos) : --cc-r.
    ========================================================================== */
@@ -36,35 +37,39 @@
 .cc-in { position: absolute; inset: calc(var(--ring) * var(--u)); border-radius: var(--cc-r); overflow: hidden; background: var(--bg); }
 .cc-in::after { content: ""; position: absolute; inset: 0; z-index: 5; border: calc(var(--ln) * var(--u)) solid var(--m); border-radius: inherit; pointer-events: none; }
 .tcg s { text-decoration: none; }
-/* la photo : entière, son ciel et son sol prolongés en flou jusqu'aux bords */
-.cc-ph { position: absolute; inset: 0 0 auto; height: 80.95%; display: flex; flex-direction: column; overflow: hidden; clip-path: ellipse(118% 100% at 50% 0); background: #1a2426; }
-.cc-ph > s { position: relative; flex: 1.05 1 0; min-height: 0; overflow: hidden; margin: 0 0 -8%; }
-.cc-ph > s:last-of-type { flex-grow: 1; margin: -8% 0 0; }
-.cc-ph img { display: block; width: 114%; max-width: none; margin-left: -7%; aspect-ratio: auto 3 / 2; object-fit: cover; }
-.cc-ph > s img { position: absolute; left: 0; height: auto; filter: blur(calc(3 * var(--u))); }
-.cc-ph > s:first-child img { top: calc(100% + 42 * var(--u)); transform-origin: 50% 0; transform: scaleY(-6); }
-.cc-ph > s:last-of-type img { bottom: calc(100% + 42 * var(--u)); transform-origin: 50% 100%; transform: scaleY(-6); }
-.cc-ph > img { position: relative; z-index: 1; flex: none; height: auto; min-height: 56%; max-height: 100%; -webkit-mask: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
-.cc-ph::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(rgba(10, 18, 20, .62), transparent 24%, transparent 76%, rgba(10, 18, 20, .42)); }
+/* le bas : le milieu de la photo, réduit puis agrandi en flou, donne sa teinte à la carte ; il s'éclaircit (ou s'assombrit) vers le bas */
+.cc-bg { position: absolute; inset: 44% 0 0; z-index: 0; overflow: hidden; background: linear-gradient(color-mix(in srgb, var(--m) 55%, var(--cc-pa)), var(--cc-pa)); }
+.cc-bg img { position: absolute; left: 40%; top: 30%; display: block; width: 20%; height: 24%; margin: 0; object-fit: cover; filter: blur(1.6px) saturate(2.1); transform: scale(13); }
+.cc-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 253, 248, .3), rgba(255, 253, 248, .62) 42%, rgba(255, 253, 248, .84) 68%, rgba(255, 253, 248, .96)); }
+:is(.lvl4, .lvl5) .cc-bg { background: var(--bg); } :is(.lvl4, .lvl5) .cc-bg::after { background: linear-gradient(rgba(6, 14, 20, .3), rgba(6, 14, 20, .56) 40%, rgba(6, 14, 20, .8)); }
+/* la photo : elle remplit tout le haut */
+.cc-ph { position: absolute; z-index: 2; inset: 0 0 auto; height: 64.2%; overflow: hidden; clip-path: ellipse(78.6% 100% at 50% 0); background: #1a2426; }
+.cc-ph > img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; object-position: 50% 56%; }
+.cc-ph::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(rgba(10, 18, 20, .66), transparent 27%); }
 /* dans une story, toutes les images et tous les dessins ont une taille imposée : la carte garde les siennes */
-:is(.sty, .sm) .tcg.tcg .cc-ph > s img { position: absolute; } :is(.sty, .sm) .tcg.tcg .cc-ph > img { position: relative; } :is(.sty, .sm) .tcg.tcg.locked .cc-ph > img { position: absolute; }
+:is(.sty, .sm) .tcg.tcg :is(.cc-bg, .locked .cc-ph) > img { position: absolute; }
 /* sans photo entière : circuit dessiné, plusieurs images, carte à débloquer */
 .cc-ph.tr { display: grid; place-items: center; background: linear-gradient(160deg, var(--m2, #333), var(--m3, #111)); color: #fff; } .cc-ph.tr svg { width: 68%; height: auto; aspect-ratio: 1; }
-.cc-ph.mo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); background: var(--cc-pa); } .cc-ph.mo img { width: 100%; height: 100%; min-height: 0; margin: 0; -webkit-mask: none; mask: none; } .cc-ph.mo.m2 { grid-template-columns: 1fr; } .cc-ph.mo.m3 img:first-child { grid-column: 1 / -1; }
-.locked .cc-ph { display: grid; place-items: center; } .locked .cc-ph > img { position: absolute; width: 20%; height: 20%; min-height: 0; margin: 0; filter: blur(1.6px) grayscale(.7) brightness(.8); transform: scale(6.4); -webkit-mask: none; mask: none; }
+.cc-ph.mo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); background: var(--cc-pa); } .cc-ph.mo img { width: 100%; height: 100%; min-height: 0; margin: 0; } .cc-ph.mo.m2 { grid-template-columns: 1fr; } .cc-ph.mo.m3 img:first-child { grid-column: 1 / -1; }
+.locked .cc-ph { display: grid; place-items: center; } .locked .cc-ph > img { position: absolute; width: 20%; height: 20%; filter: blur(1.6px) grayscale(.7) brightness(.8); transform: scale(6.4); }
 .cc-q { position: relative; z-index: 3; color: rgba(255, 255, 255, .85); font: 400 calc(76 * var(--u))/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
-/* la ligne courbe */
-.tcg .cc-v { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; fill: none; stroke-width: 7; pointer-events: none; }
-.cc-l, .cc-p { position: absolute; z-index: 4; top: 82.3%; width: 16%; font-weight: 800; font-size: calc(15 * var(--u)); } .cc-l { left: 2%; } .cc-p { right: 2%; }
-.cc-t { position: absolute; z-index: 4; left: 0; right: 0; top: 83%; bottom: 3.4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
-.cc-n { display: block; max-width: 86%; overflow: hidden; white-space: nowrap; font: 400 calc(var(--n, 22) * var(--u))/1.14 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--ink); }
-.cc-2 .cc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 72%; white-space: normal; text-overflow: ellipsis; }
-.cc-2 .cc-t { gap: calc(3 * var(--u)); }
-.cc-s { white-space: nowrap; font-size: calc(13 * var(--u)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; } .cc-s b { font-weight: inherit; }
+/* la courbe, sous la photo, et les deux pastilles */
+.tcg .cc-v { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; fill: none; stroke-width: 19; pointer-events: none; }
+.cc-l, .cc-p { position: absolute; z-index: 4; top: 66.4%; display: grid; place-items: center; width: 14%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2, var(--c1))); color: var(--ci, #fff); font-weight: 800; font-size: calc(17 * var(--u)); } .cc-l { left: 7.7%; } .cc-p { right: 7.7%; } .cc-p.w { font-size: calc(14 * var(--u)); }
+.cc-t { position: absolute; z-index: 4; left: 6%; right: 6%; top: 69.4%; height: 11.4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--u)); } .cc-dx .cc-t { left: 23%; right: 23%; } .cc-no .cc-t { top: 71%; height: 22%; gap: calc(10 * var(--u)); }
+.cc-n { display: block; max-width: 100%; white-space: nowrap; font: 400 calc(var(--n, 22) * var(--u))/1.14 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.01em; color: var(--ink); }
+.cc-2 .cc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; text-overflow: ellipsis; overflow-wrap: anywhere; }
+.cc-s { white-space: nowrap; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; } .cc-s b { font-weight: inherit; }
+/* les tuiles du bas */
+.cc-k { position: absolute; z-index: 4; left: 5.3%; right: 5.3%; top: 81.9%; height: 13.4%; display: flex; gap: calc(8 * var(--u)); }
+.cc-k > s { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); border-radius: calc(16 * var(--u)); background: rgba(255, 255, 255, .88); white-space: nowrap; }
+.cc-k b { font: 400 calc(var(--v, 19) * var(--u))/1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; color: var(--ink); } .cc-k .tx { font: 800 calc(var(--v, 13) * var(--u))/1.2 var(--font-sans, Inter, system-ui, sans-serif); letter-spacing: 0; }
+.cc-k s s { font-size: calc(12 * var(--u)); font-weight: 700; color: var(--sub); }
+:is(.lvl4, .lvl5) .cc-k > s { background: rgba(255, 255, 255, .17); }
 /* rareté et étoiles, sur la photo */
-.cc-ra { position: absolute; z-index: 4; top: 6%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); color: #fff; font-size: calc(13 * var(--u)); font-weight: 700; white-space: nowrap; }
+.cc-ra { position: absolute; z-index: 4; top: 5.6%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); color: #fff; font-size: calc(13.5 * var(--u)); font-weight: 700; white-space: nowrap; }
 .cc-ra s { width: calc(8.5 * var(--u)); height: calc(8.5 * var(--u)); box-sizing: content-box; border: max(1px, calc(1.3 * var(--u))) solid #fff; background: var(--m); transform: rotate(45deg); }
-.tcg .cc-st { position: absolute; z-index: 4; left: 50%; top: 73.4%; width: 20%; height: auto; transform: translateX(-50%); fill: var(--star, #fff); overflow: visible; } .tcg .cc-st .no { fill: rgba(255, 255, 255, .34); }
+.tcg .cc-st { position: absolute; z-index: 4; left: 50%; top: 10.8%; width: 25%; height: auto; transform: translateX(-50%); fill: var(--star, #fff); overflow: visible; } .tcg .cc-st .no { fill: rgba(255, 255, 255, .34); }
 /* éclats du niveau Platine */
 .tcg .cc-sp { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; fill: #fff; pointer-events: none; }
 /* repères de collection : à gauche nouveauté et images, à droite exemplaires, souhait, verrou */
@@ -75,15 +80,16 @@
 .cc-gl { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx, var(--hx, 50%)) var(--my, var(--hy, 25%)), rgba(255, 255, 255, .75), rgba(160, 230, 255, .28) 22%, rgba(255, 180, 240, .16) 40%, transparent 58%); }
 :is(.tcg-legendary, .tcg-shiny, .tcg-mythic, .tcg-special):not(.locked) .cc-gl { opacity: .16; } .tcg.tcg-tilting .cc-gl { opacity: .42; }
 /* carte à débloquer : gris ; seul le losange garde la couleur de la rareté */
-.tcg.locked { --lv: #9aa6a8; --cv: #9aa6a8; --bg: #f1efe8; --ink: #55625f; --sub: #6b7774; box-shadow: none; } .locked .cc-in::after { border-color: #9aa6a8; }
+.tcg.locked { --lv: #9aa6a8; --cv: #9aa6a8; --bg: #f1efe8; --ink: #55625f; --sub: #6b7774; box-shadow: none; } .locked .cc-in::after { border-color: #9aa6a8; } .locked .cc-bg { display: none; }
 
-/* petites cartes : moins d'informations, plus grandes */
-@container (max-width: 172px) {
-  .cc-n { font-size: calc(var(--ns, 27) * var(--u)); } .cc-l, .cc-p { font-size: calc(22 * var(--u)); top: 81.6%; } .cc-ra { font-size: calc(18 * var(--u)); } .cc-ra s { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
-  .cc-s { font-size: calc(20 * var(--u)); } .cc-s s { display: none; } .cc-t { gap: calc(4 * var(--u)); top: 84%; bottom: 3%; } .cc-2 .cc-s { display: none; } .cc-2 .cc-n { max-width: 70%; font-size: calc(21 * var(--u)); line-height: 1.08; } .tcg .cc-st { width: 27%; top: 72.4%; } .tcg .cc-v { stroke-width: 9; }
+/* petites cartes : mêmes repères, textes plus grands */
+@container (max-width: 176px) {
+  .cc-n { font-size: calc(var(--ns, 26) * var(--u)); } .cc-l, .cc-p { top: 65.8%; width: 16.4%; font-size: calc(23 * var(--u)); } .cc-l { left: 5.6%; } .cc-p { right: 5.6%; } .cc-p.w { font-size: calc(18 * var(--u)); } .cc-ra { font-size: calc(18.5 * var(--u)); } .cc-ra s { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+  .cc-dx .cc-t { left: 23.4%; right: 23.4%; } .cc-t { top: 68.8%; height: 11.2%; } .cc-2s .cc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.06; } .cc-s { font-size: calc(20 * var(--u)); } .cc-s s { display: none; } .tcg .cc-st { width: 34%; top: 11.6%; } .tcg .cc-v { stroke-width: 22; }
+  .cc-k { left: 4.4%; right: 4.4%; top: 80.7%; height: 15.8%; gap: calc(6 * var(--u)); } .cc-k > s { gap: calc(4 * var(--u)); } .cc-k b { font-size: calc(var(--vs, 24) * var(--u)); } .cc-k .tx { font-size: calc(var(--vs, 17) * var(--u)); } .cc-k s s { font-size: calc(18 * var(--u)); }
   .cc-x > * { height: calc(32 * var(--u)); min-width: calc(34 * var(--u)); font-size: calc(20 * var(--u)); } .cc-x .ic { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .tcg .cc-x svg { width: calc(19 * var(--u)); height: calc(19 * var(--u)); }
 }
-@container (max-width: 92px) { .cc-ra span, .cc-s, .tcg .cc-st { display: none; } .cc-ra s { width: calc(17 * var(--u)); height: calc(17 * var(--u)); } .cc-l, .cc-p { font-size: calc(30 * var(--u)); } .cc-n, .cc-2 .cc-n { max-width: 68%; font-size: calc(max(26, var(--ns, 27)) * var(--u)); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+@container (max-width: 92px) { .cc-ra span, .cc-s, .cc-k, .tcg .cc-st { display: none; } .cc-ra s { width: calc(17 * var(--u)); height: calc(17 * var(--u)); } .cc-l, .cc-p { width: 21%; top: 63%; font-size: calc(31 * var(--u)); } .cc-l { left: 4.5%; } .cc-p { right: 4.5%; } .cc-p.w { font-size: calc(24 * var(--u)); } .cc-t, .cc-dx .cc-t, .cc-no .cc-t { left: 5%; right: 5%; top: 77%; height: 19%; } .cc-n, .cc-2 .cc-n { font-size: calc(max(33, var(--ns, 33)) * var(--u)); line-height: 1.06; white-space: normal; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 
 /* dos de la carte : même forme, couleurs sombres de la rareté */
 .tcg-3d-face.rev { padding: 0; border: 0; border-radius: var(--cc-r); box-shadow: inset 0 0 0 3px var(--m), 0 10px 24px color-mix(in srgb, var(--m) 40%, transparent); overflow: hidden; display: block; background: linear-gradient(160deg, var(--m2), var(--m3)); }
@@ -99,11 +105,11 @@
 html[data-tone="dark"] .tcg-rar-chip { --m: #8b9ab0; } html[data-tone="dark"] .tcg-rar-chip.rare { --m: #5b93f2; } html[data-tone="dark"] .tcg-rar-chip.epic { --m: #a86bf0; } html[data-tone="dark"] .tcg-rar-chip.legendary { --m: #f2a52b; } html[data-tone="dark"] .tcg-rar-chip.shiny { --m: #22c3cd; } html[data-tone="dark"] .tcg-rar-chip.mythic { --m: #d8486e; }
 @media (prefers-reduced-motion: reduce) { .tcg, .cc-gl { transition: none; } }
 
-/* miniature : seulement la photo et les couleurs (ligne IC | IP, rareté en bas, métal du cadre). Le nom, s'il est utile, s'écrit à côté ou dessous. */
-:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) :is(.cc-ra, .cc-t, .cc-l, .cc-p, .cc-st) { display: none; } .tcg.tcg-mini .cc-x { display: none; }
+/* miniature : seulement la photo et les couleurs (courbe IC | IP, rareté en bas, métal du cadre). Le nom, s'il est utile, s'écrit à côté ou dessous. */
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) :is(.cc-ra, .cc-t, .cc-l, .cc-p, .cc-st, .cc-k, .cc-bg) { display: none; } .tcg.tcg-mini .cc-x { display: none; }
 :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg):not(.locked) .cc-in { background: linear-gradient(100deg, var(--m2), var(--m)); }
-:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph { height: 90%; } :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph::after { background: linear-gradient(rgba(10, 18, 20, .3), transparent 20%); }
-:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-v { transform: translateY(9%); stroke-width: 15; }
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph { height: 84%; } :is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-ph::after { background: linear-gradient(rgba(10, 18, 20, .3), transparent 20%); }
+:is(.tcg.tcg-mini, .tcg-grid.compact > .tcg) .cc-v { transform: translateY(19.4%); stroke-width: 28; }
 .mi-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .4rem; color: var(--color-ink); font: 600 .76rem/1.25 var(--font-sans, Inter, system-ui, sans-serif); text-align: center; }
 /* circuit : tracé en entier, sur blanc */
-html .cc-ph.plan, html .cc-ph.plan > img { background: #fff; } .cc-ph.plan > img { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: calc(46 * var(--u)) calc(26 * var(--u)) calc(40 * var(--u)); object-fit: contain; -webkit-mask: none; mask: none; } .cc-ph.plan::after { background: linear-gradient(rgba(10, 18, 20, .78), rgba(10, 18, 20, .5) 9%, transparent 19%); }
+html .cc-ph.plan, html .cc-ph.plan > img { background: #fff; } .cc-ph.plan > img { box-sizing: border-box; padding: calc(44 * var(--u)) calc(30 * var(--u)) calc(34 * var(--u)); object-fit: contain; } .cc-ph.plan::after { background: linear-gradient(rgba(10, 18, 20, .78), rgba(10, 18, 20, .5) 9%, transparent 19%); }

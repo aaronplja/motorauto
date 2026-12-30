@@ -47,7 +47,7 @@
   }
 
   // ------------------------------------------------------------------ carte à collectionner
-  /** l'image partagée : la même carte que sur le site (photo entière, ligne courbe IC / IP, nom, chiffres) */
+  /** l'image partagée : la même carte que sur le site (photo, courbe et pastilles IC / IP, nom, trois tuiles) */
   async function shareCard(car, rarityLabel) {
     const W = 1080, H = 1500, k = 2.8, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d"), M = window.MACards, G = window.MAGameCore, accent = css("--accent", "#0b6477"), U = "Unbounded, 'Arial Black', sans-serif", T = "Inter, system-ui, sans-serif";
@@ -57,25 +57,24 @@
     ctx.save(); ctx.translate((W - 300 * k) / 2, 90); ctx.scale(k, k);
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.fillStyle = "#fffdf8"; rr(ctx, 0, 0, 300, 420, 44); ctx.fill(); ctx.restore();
     ctx.save(); rr(ctx, 0, 0, 300, 420, 44); ctx.clip();
-    ctx.save(); ctx.beginPath(); ctx.ellipse(150, 0, 354, 340, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = "#1a2426"; ctx.fillRect(0, 0, 300, 342);
-    if (img) {
-      const w = 342, h = Math.max(190, Math.min(342, w * img.height / img.width)), y = (340 - h) * .52, s = Math.max(w / img.width, h / img.height), sw = w / s, sh2 = h / s, sx = (img.width - sw) / 2, sy = (img.height - sh2) / 2, e = Math.max(2, sh2 * .03);
-      const cvs = (a, b) => { const c = document.createElement("canvas"); c.width = a; c.height = b; return c; }, f = h * .12, big = cvs(Math.round(w * k), Math.round(h * k)), bc = big.getContext("2d");
-      // ciel et sol : le bord de la photo réduit à quelques points puis agrandi, ce qui le floute
-      [[sy, -4, y + f + 4], [sy + sh2 - e, y + h - f, 346 - y - h + f]].forEach((q) => { const t = cvs(12, 2); t.getContext("2d").drawImage(img, sx, q[0], sw, e, 0, 0, 12, 2); ctx.imageSmoothingQuality = "high"; ctx.drawImage(t, 0, 0, 12, 2, -21, q[1], w, q[2]); });
-      bc.drawImage(img, sx, sy, sw, sh2, 0, 0, big.width, big.height); const fg = bc.createLinearGradient(0, 0, 0, big.height); [[0, 0], [.12, 1], [.88, 1], [1, 0]].forEach((q) => fg.addColorStop(q[0], `rgba(0,0,0,${q[1]})`)); bc.globalCompositeOperation = "destination-in"; bc.fillStyle = fg; bc.fillRect(0, 0, big.width, big.height); ctx.drawImage(big, -21, y, w, h);
-    }
-    const g1 = ctx.createLinearGradient(0, 0, 0, 84); g1.addColorStop(0, "rgba(10,18,20,.62)"); g1.addColorStop(1, "rgba(10,18,20,0)"); ctx.fillStyle = g1; ctx.fillRect(0, 0, 300, 84); ctx.restore();
-    ctx.lineWidth = 7; const arc = (a, b, c) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(150, 4, 354, 340, 0, a, b, true); ctx.stroke(); }, L = Math.acos(-150 / 354), Rr = Math.acos(150 / 354), mid = Math.PI / 2;
-    if (x && M.IC_COL) { arc(L, mid + .01, M.IC_COL[x.ic]); arc(mid - .01, Rr, M.IP_COL[x.ip]); } else arc(L, Rr, m);
+    // le bas prend la teinte du milieu de la photo, puis s'éclaircit
+    if (img) { const t = document.createElement("canvas"); t.width = 6; t.height = 5; t.getContext("2d").drawImage(img, img.width * .22, img.height * .3, img.width * .56, img.height * .5, 0, 0, 6, 5); ctx.save(); ctx.filter = "saturate(2)"; ctx.imageSmoothingQuality = "high"; ctx.drawImage(t, 0, 0, 6, 5, -30, 170, 360, 290); ctx.restore(); }
+    const g2 = ctx.createLinearGradient(0, 185, 0, 420); [[0, .3], [.42, .62], [.68, .84], [1, .96]].forEach((q) => g2.addColorStop(q[0], `rgba(255,253,248,${q[1]})`)); ctx.fillStyle = g2; ctx.fillRect(0, 185, 300, 235);
+    const grad = (a, x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); a.forEach((c, i) => g.addColorStop(i / Math.max(1, a.length - 1), c)); return g; }, ic = x && M.IC_GR ? M.IC_GR[x.ic] : null;
+    ctx.lineWidth = 19; const arc = (a, b, c) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(150, 0, 244, 277.5, 0, a, b, true); ctx.stroke(); }, L = Math.acos(-162 / 244), Rr = Math.acos(162 / 244), mid = Math.PI / 2;
+    if (ic) { arc(L, mid - .004, grad(ic, 0, 0, 150, 0)); arc(mid, Rr, M.IP_COL[x.ip]); } else arc(L, Rr, m);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(150, 0, 235.8, 269.6, 0, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = "#1a2426"; ctx.fillRect(0, 0, 300, 270); if (img) cover(ctx, img, 0, 0, 300, 270);
+    const g1 = ctx.createLinearGradient(0, 0, 0, 74); g1.addColorStop(0, "rgba(10,18,20,.66)"); g1.addColorStop(1, "rgba(10,18,20,0)"); ctx.fillStyle = g1; ctx.fillRect(0, 0, 300, 74); ctx.restore();
     ctx.lineWidth = 10; ctx.strokeStyle = m; rr(ctx, 0, 0, 300, 420, 44); ctx.stroke(); ctx.restore();
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff"; ctx.font = "700 13px " + T; const tw = ctx.measureText(rarityLabel).width; ctx.fillText(rarityLabel, 158, 36.5);
     ctx.save(); ctx.translate(158 - tw / 2 - 12, 32); ctx.rotate(Math.PI / 4); ctx.fillStyle = m; ctx.fillRect(-4.5, -4.5, 9, 9); ctx.lineWidth = 1.3; ctx.strokeStyle = "#fff"; ctx.strokeRect(-4.5, -4.5, 9, 9); ctx.restore();
     let name = String(car.model).replace(/\s*\(.*$/, ""); if (name.toLowerCase().startsWith(String(car.brand).toLowerCase() + " ")) name = name.slice(String(car.brand).length + 1);
-    ctx.fillStyle = "#16231c"; if (x) { ctx.font = "800 15px " + T; ctx.fillText(x.ic, 30, 357); ctx.fillText(x.ip, 270, 357); }
-    let z = 22; do { ctx.font = "400 " + z + "px " + U; z -= .5; } while (ctx.measureText(name).width > 236 && z > 9); ctx.fillText(name, 150, 377);
-    const st = car.stats || {}, line = car.circuit ? [String(car.km).replace(".", ",") + " km", car.countryLabel] : [st.power ? st.power + " ch" : "", st.speed ? st.speed + " km/h" : "", st.zero ? String(st.zero).replace(".", ",") + " s" : ""];
-    ctx.fillStyle = "#3f4f4d"; ctx.font = "700 13px " + T; ctx.fillText(line.filter(Boolean).join(" · "), 150, 399); ctx.restore();
+    const ink = (q) => (/^(F|D|C|B|IV|VIII|IX|X)$/.test(q) ? "#fff" : "#16231c");
+    if (ic) [[44, grad(ic, 23, 279, 65, 321), x.ic, 17], [256, M.IP_COL[x.ip], x.ip, x.ip.length > 3 ? 14 : 17]].forEach((q) => { ctx.fillStyle = q[1]; ctx.beginPath(); ctx.arc(q[0], 300, 21, 0, 7); ctx.fill(); ctx.fillStyle = ink(q[2]); ctx.font = "800 " + q[3] + "px " + T; ctx.fillText(q[2], q[0], 300 + q[3] * .36); });
+    ctx.fillStyle = "#16231c"; let z = 24; do { ctx.font = "400 " + z + "px " + U; z -= .5; } while (ctx.measureText(name).width > (ic ? 162 : 262) && z > 9); ctx.fillText(name, 150, 322);
+    const st = car.stats || {}, n = (v) => String(v).replace(".", ","), tl = (car.circuit ? [[n(car.km), "km"], [car.countryLabel, ""], [car.since, ""]] : [[st.power, "ch"], [st.speed, "km/h"], [st.zero && n(st.zero), "s"]]).filter((q) => q[0]), tw2 = (268 - 8 * (tl.length - 1)) / (tl.length || 1);
+    tl.forEach((q, i) => { const tx = 16 + i * (tw2 + 8), v = String(q[0]); ctx.fillStyle = "rgba(255,255,255,.88)"; rr(ctx, tx, 344, tw2, 56, 16); ctx.fill(); ctx.fillStyle = "#16231c"; let f = q[1] ? 19 : 14; do { ctx.font = (q[1] ? "400 " : "800 ") + f + "px " + (q[1] ? U : T); f -= .5; } while (ctx.measureText(v).width > tw2 - 10 && f > 7); ctx.fillText(v, tx + tw2 / 2, q[1] ? 372 : 377); if (q[1]) { ctx.fillStyle = "#3f4f4d"; ctx.font = "700 12px " + T; ctx.fillText(q[1], tx + tw2 / 2, 389); } });
+    ctx.restore();
     ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "400 46px " + U; ctx.fillText("MOTORAUTO", W / 2, H - 88); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "600 28px " + T; ctx.fillText("motorauto.fr", W / 2, H - 42);
     shareBlob(await toBlob(cv), "carte-" + car.id + ".png", car.brand + " " + car.model);
   }

@@ -17,10 +17,9 @@
     ["maint", "Entretien", "Rappels d'entretien de ta voiture"],
     ["trade", "Échanges de cartes", "Proposition d'échange reçue, acceptée ou refusée"],
     ["contest", "Concours photo", "Ouverture du concours du mois"],
-    ["season", "Fin de saison", "Rappel 3 jours avant la fin de la saison"],
     ["daily", "Rappel du jour", "Chaque soir si tu n'as pas pris ton pack ou ta roue (désactivé par défaut)"]
   ];
-  const CAT = { reply: "reply", mention: "mention", dm: "dm", follow: "follow", like: "like", comment: "comment", event: "event", maint: "maint", game: "game", trade: "trade", contest: "contest", season: "season", daily: "daily" };
+  const CAT = { reply: "reply", mention: "mention", dm: "dm", follow: "follow", like: "like", comment: "comment", event: "event", maint: "maint", game: "game", trade: "trade", contest: "contest", daily: "daily" };
   let C = null, prefs = null, deferredInstall = null, dnd = { on: false, from: "22:00", to: "08:00" };
   const TOKEN_KEY = "motorauto_push_token";
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };

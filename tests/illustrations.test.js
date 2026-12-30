@@ -4,6 +4,10 @@ const w = {}; const doc = { body: null, addEventListener() {} };
 new Function("window", "document", read("js/emoji-icons.js"))(w, doc);
 new Function("window", "document", read("js/game/hub-art.js"))(w, doc);
 const A = w.MAEmoji.hubArt, SKIP = ["globe", "lot", "wheel", "PIN", "roue"];
+ok("carte « Fiche » : la même courbe sur les cartes, les packs, les illustrations et l'image partagée", () => {
+  const c = read("js/game/cards.js"), k = read("css/components/card-face.css"), q = "A244 277.500 0 0 0";
+  assert(c.includes(q) && read("js/game/pack-art.js").includes(q) && /ellipse\(150, 0, 244, 277\.5/.test(read("js/catalogue/share.js"))); assert(/clip-path: ellipse\(78\.6% 100% at 50% 0\)/.test(k) && /ellipse\(78\.6% 100% at 50% 0\)/.test(read("css/components/pack-style.css")));
+  assert(/class="cc-k"/.test(c) && /class="cc-bg"/.test(c) && /-19\.500, -5\.500, 8\.500/.test(read("js/game/hub-art.js"))); });
 ok("illustrations : même cadre, même disque, aucune couleur en dur", () => {
   Object.keys(A).filter((k) => !SKIP.includes(k)).forEach((k) => { const s = A[k](); assert(/viewBox="0 0 160 120"/.test(s), k); assert(/class="a-disc"/.test(s), k); assert(!/#[0-9a-f]{3,6}\b|NaN|undefined/i.test(s), k); });
 });

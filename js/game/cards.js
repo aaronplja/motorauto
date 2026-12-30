@@ -95,8 +95,10 @@
   const cardStars = (lv) => `<svg class="cc-st" viewBox="0 0 120 20" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<use href="#cc-star" x="${10 + i * 25}" y="10"${i < lv ? "" : ' class="no"'}/>`).join("")}</svg>`;
   const SPARKS = `<svg class="cc-sp" viewBox="0 0 300 420" aria-hidden="true">${[[295, 197, .8], [5, 176, .6], [90, 5, .6], [216, 415, .8]].map((q) => `<path transform="translate(${q[0]} ${q[1]}) scale(${q[2]})" d="M0 -10Q1.500 -1.500 10 0Q1.500 1.500 0 10Q-1.500 1.500 -10 0Q-1.500 -1.500 0 -10Z"/>`).join("")}</svg>`;
   const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>`, HEART = `<svg viewBox="-11 -11 22 22" fill="currentColor" aria-hidden="true"><use href="#cc-star"/></svg>`;
-  /** taille du nom, en unités du dessin (300 de large) : il tient sur une ligne, ou sur deux s'il est long */
-  const nameFit = (t) => { const k = t.length * .72, two = t.length > 17; return { two, n: two ? 16.5 : Math.min(22, 236 / k), s: two ? 20 : Math.min(27, 254 / k) }; };
+  /** taille du nom, en unités du dessin (300 de large) : il tient sur une ligne, ou sur deux s'il est long. w : largeur libre (entre les pastilles, ou toute la carte) */
+  const nameFit = (t, w) => { const k = t.length * .74, two = w / k < 14.5, st = w / k < 19.5 && / /.test(t), l = Math.max(...t.split(/[\s-]+/).map((x) => x.length)) * .76, m = (a, q) => Math.min(a, w / l, (w * 1.7) / (k * q)); return { two, st: st || two, n: two ? m(17, 1) : Math.min(24, w / k), s: two || st ? m(20.5, 1) : Math.min(27, w / k) }; };
+  /** une tuile : la valeur et son unité. Un mot (pays) s'écrit en petit */
+  const tile = (v, unit) => { const t = String(v), tx = !/^[\d.,]+$/.test(t), k = t.length * (tx ? .6 : .76); return `<s><b${tx ? ' class="tx"' : ""} style="--v:${Math.min(tx ? 13 : 19, 76 / k).toFixed(1)};--vs:${Math.min(tx ? 18 : 24, 82 / k).toFixed(1)}">${C.esc(t)}</b>${unit ? `<s>${unit}</s>` : ""}</s>`; };
   const num = (v) => String(v).replace(".", ",");
   /** (les éléments décoratifs sont des <s> : les pages stylent leurs <i> et leurs <span>, jamais leurs <s>)
    *  une carte du jeu. o : owned, count, lv (niveau, étoiles affichées seulement s'il est connu), isNew, wish, image, cls */
@@ -109,21 +111,21 @@
     const photo = !owned ? `<span class="cc-ph">${src && !circ ? im(src) : ""}${q}</span>`
       : mosaic && mosaic.length > 1 ? `<span class="cc-ph mo m${mosaic.length}">${mosaic.map((u) => im(u)).join("")}</span>`
       : src && circ && window.MA.circBook.plan(src) ? `<span class="cc-ph plan">${im(src)}</span>`
-      : src ? `<span class="cc-ph"><s aria-hidden="true">${im(src)}</s>${im(src)}<s aria-hidden="true">${im(src)}</s></span>`
+      : src ? `<span class="cc-ph">${im(src)}</span>`
       : `<span class="cc-ph tr">${circ ? traceSvg(car) : q}</span>`;
     let model = String(car.model || "").replace(/\s*\(.*$/, "");
     { const bl = String(car.brand || "").toLowerCase(); if (bl && model.toLowerCase().startsWith(bl + " ")) model = model.slice(bl.length + 1); }   // « Nissan » + « Nissan Silvia » : on n'écrit la marque qu'une fois
     const st = car.stats || {}, no = car.mine ? "" : circ ? circNo(car) : car.livery ? "LV" : sp ? "" : "#" + String(numberOf(car)).padStart(3, "0");
-    const bits = !owned ? [no] : circ ? [num(car.km) + " km", car.countryLabel, car.since] : st.power > 0 ? [st.power + " ch", st.speed ? st.speed + " km/h" : "", st.zero ? num(st.zero) + " s" : ""] : [sp ? car.brand : ""];
-    const line = bits.filter(Boolean).map((x, i) => (i ? `<s> · ${esc(x)}</s>` : `<b>${esc(x)}</b>`)).join("");
-    const dx = owned ? dualOf(car) : null, name = owned || sp ? model : "Carte à débloquer", f = nameFit(name);
-    const curve = dx ? `<path d="M0 312A354 340 0 0 0 146.500 344" stroke="url(#cc-ic${dx.ic})"/><path d="M153.500 344A354 340 0 0 0 300 312" stroke="${IP_COL[dx.ip]}"/>` : `<path d="M0 312A354 340 0 0 0 300 312" stroke="var(--cv, var(--m))"/>`;
+    const bits = !owned ? [] : circ ? [[num(car.km), "km"], [car.countryLabel], [car.since]] : st.power > 0 ? [[st.power, "ch"], [st.speed, "km/h"], [st.zero ? num(st.zero) : 0, "s"]] : [], tiles = bits.filter((x) => x[0]).map((x) => tile(x[0], x[1])).join(""), line = owned ? (tiles || !sp ? "" : car.brand) : no;
+    const tint = owned && src && !(circ && window.MA.circBook.plan(src)) ? im(src) : "";
+    const dx = owned ? dualOf(car) : null, name = owned || sp ? model : "Carte à débloquer", f = nameFit(name, dx ? 160 : 262);
+    const curve = dx ? `<path d="M-12 207.500A244 277.500 0 0 0 150 277.500" stroke="url(#cc-ic${dx.ic})"/><path d="M150 277.500A244 277.500 0 0 0 312 207.500" stroke="${IP_COL[dx.ip]}"/>` : `<path d="M-12 207.500A244 277.500 0 0 0 312 207.500" stroke="var(--cv, var(--m))"/>`;
     const left = (o.isNew ? `<span class="nw">NEW</span>` : "") + (pi ? `<span title="Images débloquées : ${pi.have.length} sur ${pi.keys.length}">${pi.have.length}/${pi.keys.length}</span>` : "");
     const right = (o.count > 1 ? `<span>×${o.count}</span>` : "") + (o.wish ? `<span class="ic wi" title="Dans ta wishlist" aria-label="Dans ta wishlist">${HEART}</span>` : "") + (owned && isLk(car.id) ? `<span class="ic" aria-hidden="true">${LOCK}</span>` : "");
-    return `<div class="tcg tcg-${r}${sp && sp.color ? " tcg-c-" + esc(sp.color) : ""}${lv > 1 ? " lvl" + lv : ""}${owned ? "" : " locked"}${f.two ? " cc-2" : ""} ${o.cls || ""}" style="--n:${f.n.toFixed(1)};--ns:${f.s.toFixed(1)}" data-card="${esc(car.id)}" role="button" tabindex="0" aria-label="${owned ? esc(car.brand + " " + model) : "Carte non débloquée " + no}, ${R.label}${dx ? `, IC ${dx.ic}, IP ${dx.ip}` : ""}">
-      <span class="cc-in">${photo}<svg class="cc-v" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">${curve}</svg><s class="cc-gl" aria-hidden="true"></s>
-      <span class="cc-ra"><s aria-hidden="true"></s><span>${R.label}</span></span>${owned && o.lv ? cardStars(lv) : ""}${dx ? `<b class="cc-l" title="Indice de Collection ${dx.ic}">${dx.ic}</b><b class="cc-p" title="Indice de Performance ${dx.ip}">${dx.ip}</b>` : ""}
-      <span class="cc-t"><b class="cc-n">${esc(name)}</b>${line ? `<span class="cc-s">${line}</span>` : ""}</span></span>${lv === 5 ? SPARKS : ""}
+    return `<div class="tcg tcg-${r}${sp && sp.color ? " tcg-c-" + esc(sp.color) : ""}${lv > 1 ? " lvl" + lv : ""}${owned ? "" : " locked"}${f.two ? " cc-2" : ""}${f.st ? " cc-2s" : ""}${dx ? " cc-dx" : ""}${tiles ? "" : " cc-no"} ${o.cls || ""}" style="--n:${f.n.toFixed(1)};--ns:${f.s.toFixed(1)}" data-card="${esc(car.id)}" role="button" tabindex="0" aria-label="${owned ? esc(car.brand + " " + model) : "Carte non débloquée " + no}, ${R.label}${dx ? `, IC ${dx.ic}, IP ${dx.ip}` : ""}">
+      <span class="cc-in"><s class="cc-bg" aria-hidden="true">${tint}</s>${photo}<svg class="cc-v" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">${curve}</svg><s class="cc-gl" aria-hidden="true"></s>
+      <span class="cc-ra"><s aria-hidden="true"></s><span>${R.label}</span></span>${owned && o.lv ? cardStars(lv) : ""}${dx ? `<b class="cc-l" title="Indice de Collection ${dx.ic}" style="--c1:${IC_GR[dx.ic][0]};--c2:${IC_GR[dx.ic][1]}${INKW.test(dx.ic) ? "" : ";--ci:#16231c"}">${dx.ic}</b><b class="cc-p${dx.ip.length > 3 ? " w" : ""}" title="Indice de Performance ${dx.ip}" style="--c1:${IP_COL[dx.ip]}${INKW.test(dx.ip) ? "" : ";--ci:#16231c"}">${dx.ip}</b>` : ""}
+      <span class="cc-t"><b class="cc-n">${esc(name)}</b>${line ? `<span class="cc-s"><b>${esc(line)}</b></span>` : ""}</span>${tiles ? `<span class="cc-k">${tiles}</span>` : ""}</span>${lv === 5 ? SPARKS : ""}
       ${left ? `<span class="cc-x">${left}</span>` : ""}${right ? `<span class="cc-x r">${right}</span>` : ""}
     </div>`;
   }
@@ -1320,7 +1322,7 @@
   async function myCollection() { try { await load(); return doc; } catch (_) { return null; } }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet-card]"); if (b && C && C.user) showDetail(b.dataset.sheetCard, [], { peek: true }); else if (b) C && C.toast && C.toast("Connecte-toi pour voir la carte.", "err"); });
-  window.MACards = { unveil, redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
+  window.MACards = { unveil, redraw: () => { if (isCardsRoute()) renderHero(); }, showReward, albumDot, editShowcase: () => editShowcase(), loadRarOv, sheetBadge, setRarOv: (m) => { rarOv = m || {}; }, rarOv: () => rarOv, autoRarity: (car) => { indexCars(); return rarityMap.get(car.id) || "common"; }, lvOf, pool: () => C.cars, rarityOf, numberOf, cardHtml, cardObj, RAR, RC, IC_COL, IP_COL, IC_GR, load: (f) => load(f), mine: () => doc, myWish: () => wish || [], toggleWish, loadSpecials, specials: () => specials, loadWish, applyDoc, isOwned, countOf };
 
   (window.MAModules = window.MAModules || []).push(function (ctx) {
     C = Object.create(ctx);

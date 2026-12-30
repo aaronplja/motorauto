@@ -1182,18 +1182,13 @@
       for (const d of snap.docs) { await notify(d.id, { uid: "motorauto", name: "MOTORAUTO" }, text, link, type); n++; }
       return n;
     }
-    /** chaque soir : rappel du jour (pack / roue pas encore pris, pour ceux qui l'ont activé) et rappel de fin de saison (3 jours avant) */
+    /** chaque soir : rappel du jour (pack / roue pas encore pris, pour ceux qui l'ont activé) */
     async function dailyReminder() {
       const today = core.dayKey(now()); let sent = 0;
       const prefs = await col("notif_prefs").where("daily", "==", true).limit(2000).get();
       for (const p of prefs.docs) {
         const c = await col("collections").doc(p.id).get(), d = c.exists ? c.data() : {};
         if (d.lastPack !== today || d.wheelDay !== today) { await notify(p.id, { uid: "motorauto", name: "MOTORAUTO" }, "🎁 Ton pack du jour et ta roue t'attendent !", "#/jouer/boutique", "daily"); sent++; }
-      }
-      const sn = core.seasonInfo(now());
-      if (sn.daysLeft === 3) {
-        const all = await col("collections").limit(5000).get();
-        for (const c of all.docs) { if ((c.data().opened || 0) > 0) { await notify(c.id, { uid: "motorauto", name: "MOTORAUTO" }, "⏳ Plus que 3 jours pour finir la saison " + sn.n + " !", "#/jouer/saison", "season"); sent++; } }
       }
       return { sent };
     }

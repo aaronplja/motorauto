@@ -54,8 +54,8 @@
     /** le pack entier ; { back:true } : sans nom, sans « MOTORAUTO » ni « 3 cartes » (dos des cartes du pack) */
     face(id, o) {
       const d = DEFS[id] || DEFS.mo, back = !!(o && o.back), u = ++uid;
-      const n = Math.min(23, 240 / (d.name.length * .72)).toFixed(1), ns = Math.min(29, 250 / (d.name.length * .72)).toFixed(1), cv = d.cv || [d.k, "#16231c"];
-      const txt = back ? "" : `<svg class="pkx-cv" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><path d="M0 312A354 340 0 0 0 146.500 344" stroke="${cv[0]}"/><path d="M153.500 344A354 340 0 0 0 300 312" stroke="${cv[1]}"/></svg><span class="pkx-brand">MOTORAUTO</span><span class="pkx-tx"><span class="pkx-name${d.name.length > 17 ? " two" : ""}" style="--n:${n};--ns:${ns}">${esc(d.name)}</span><span class="pkx-cnt">${esc(d.cnt)}</span></span>`;
+      const n = Math.min(28, 262 / (d.name.length * .72)).toFixed(1), ns = Math.min(33, 268 / (d.name.length * .72)).toFixed(1), cv = d.cv || [d.k, "#16231c"];
+      const txt = back ? "" : `<svg class="pkx-cv" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><path d="M-12 207.500A244 277.500 0 0 0 150 277.500" stroke="${cv[0]}"/><path d="M150 277.500A244 277.500 0 0 0 312 207.500" stroke="${cv[1]}"/></svg><span class="pkx-brand">MOTORAUTO</span><span class="pkx-tx"><span class="pkx-name${d.name.length > 17 ? " two" : ""}" style="--n:${n};--ns:${ns}">${esc(d.name)}</span><span class="pkx-cnt">${esc(d.cnt)}</span></span>`;
       return `<span class="pkw${back ? " back" : ""}"><span class="pkx${d.gold ? " gold" : ""}" style="--k:${d.k};--a:${d.a}" data-pk="${id}">${svg(d.bg(u))}${txt}<i class="pkx-sh"></i></span></span>`;
     },
     /** fond de la page d'ouverture : le décor du pack seul (flouté et assombri en CSS) */
