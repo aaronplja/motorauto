@@ -34,9 +34,9 @@
     function finish() {
       p = 1; draw(); o.buzz([25, 30, 50]); const d = dir;
       glow.classList.add("burst");
-      flap.animate([{ transform: flap.style.transform, opacity: 1 }, { transform: `translate(${d * 46}%, -46%) rotate(${d * 64}deg)`, opacity: 0 }], { duration: 520, easing: "cubic-bezier(.2, .7, .4, 1)", fill: "forwards" });
-      face.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(3%) scale(1.02)", opacity: 1, offset: .35 }, { transform: "translateY(46%) scale(.9)", opacity: 0 }], { duration: 620, easing: "cubic-bezier(.5, 0, .6, 1)", fill: "forwards" });
-      setTimeout(o.done, 560);
+      flap.animate([{ transform: flap.style.transform, opacity: 1 }, { transform: `translate(${d * 46}%, -46%) rotate(${d * 64}deg)`, opacity: 0 }], { duration: 380, easing: "cubic-bezier(.2, .7, .4, 1)", fill: "forwards" });
+      face.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(3%) scale(1.02)", opacity: 1, offset: .35 }, { transform: "translateY(46%) scale(.9)", opacity: 0 }], { duration: 440, easing: "cubic-bezier(.5, 0, .6, 1)", fill: "forwards" });
+      setTimeout(o.done, 400);
     }
     function complete(ms) { if (over) return; over = true; btn.classList.add("opened"); if (calm()) { o.done(); return; } slide(1, ms, finish); }
 

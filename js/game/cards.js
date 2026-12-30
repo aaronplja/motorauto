@@ -321,7 +321,7 @@
         const seg = idx[Math.floor(Math.random() * idx.length)] || 0, to = 360 * 6 - (seg * 36 + 18) + (Math.random() * 22 - 11);   // s'arrête dans la part, jamais sur un trait
         applyDoc(r.doc);
         const still = document.documentElement.dataset.anim === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-        spin(to, still ? 1 : 4200, () => {
+        spin(to, still ? 1 : 3000, () => {
           o.querySelector(".wh-box").classList.add("won"); o.querySelectorAll(".wh-s").forEach((x) => x.classList.toggle("win", x.dataset.i === String(seg)));
           o.querySelector("#wh-res").innerHTML = `<div class="wh-won"><i>${A.lot(pr.k)}</i><span><small>Tu gagnes</small><b>${C.esc(pr.text)}</b></span></div>`;
           go.dataset.done = "1"; go.disabled = false; const card = pr.k === "card" && pr.cardId && cardObj(pr.cardId);
@@ -496,7 +496,7 @@
     if (solo) stage();
     else {
       openBtn.focus(); let started = false;
-      const plain = () => { if (started) return; started = true; buzz(20); openBtn.classList.add("shake"); setTimeout(() => { openBtn.classList.remove("shake"); openBtn.classList.add("gone"); }, 560); setTimeout(stage, 980); };
+      const plain = () => { if (started) return; started = true; buzz(20); openBtn.classList.add("shake"); setTimeout(() => { openBtn.classList.remove("shake"); openBtn.classList.add("gone"); }, 320); setTimeout(stage, 600); };
       if (window.MAPackTear && pa) window.MAPackTear(openBtn, { buzz, done: stage }); else openBtn.addEventListener("click", plain);
     }
     function stage() {
@@ -622,7 +622,7 @@
       // l'animation d'arrivée ne sert qu'une fois : tant que sa classe restait, elle repartait de zéro (carte invisible) à la fin de chaque autre effet
       setTimeout(() => { if (stackEl) stackEl.classList.remove("enter"); if (!pa) flips.forEach((f) => f.classList.remove("deal")); }, 700 + flips.length * 90);
       flips.forEach((f) => { f.addEventListener("click", () => tap(f)); f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(f); } }); });
-      o.querySelector("#tcg-all").addEventListener("click", () => { if (stackOn) playAll(); else o.querySelectorAll(".flip").forEach((f, i) => setTimeout(() => reveal(f), i * 260)); });
+      o.querySelector("#tcg-all").addEventListener("click", () => { if (stackOn) playAll(); else o.querySelectorAll(".flip").forEach((f, i) => setTimeout(() => reveal(f), i * 160)); });
       const f0 = o.querySelector(".flip"); if (f0) f0.focus({ preventScroll: true });
     }
   }

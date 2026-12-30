@@ -83,11 +83,34 @@
     }
     finally { if (btn) { btn.classList.remove("ma-busy"); btn.removeAttribute("aria-busy"); } }
   }
+  // ---- entrée unique « play » : un seul serveur pour tout le jeu, réveillé d'avance (functions/index.js). Absente (pas encore déployée) → une fonction par action, comme avant
+  let playOk = null, pinged = 0, pinging = null;
+  function wake() {
+    const fns = window.MAFB && window.MAFB.functions, u = window.MAFB && window.MAFB.auth && window.MAFB.auth.currentUser; if (!fns || !u || localMode) return Promise.resolve();
+    if (pinging) return pinging; if (playOk !== null && Date.now() - pinged < 240000) return Promise.resolve();
+    return (pinging = fns.httpsCallable("play")({ fn: "ping" }).then((r) => { playOk = !!(r && r.data && r.data.ok); }, () => { if (playOk === null) playOk = false; }).finally(() => { pinged = Date.now(); pinging = null; }));
+  }
+  const GAME_PAGE = /^#\/(jouer|quiz|bataille|duel|pilote|cartes)/;
+  document.addEventListener("ma:auth", (e) => { if (e.detail && e.detail.user) setTimeout(wake, GAME_PAGE.test(location.hash) ? 0 : 1200); });
+  document.addEventListener("ma:route", () => { if (GAME_PAGE.test(location.hash)) wake(); });
+  /** plusieurs récompenses d'un coup : [{ r } | { error }], dans l'ordre ; done(i) après chacune quand elles partent une par une */
+  async function many(name, datas, done) {
+    if (playOk === null) await wake();
+    if (playOk && !localMode && datas.length > 1) {
+      try { const l = (await window.MAFB.functions.httpsCallable("play")({ fn: "many", list: datas.map((d) => ({ fn: name, data: d })) })).data.list; pinged = Date.now(); return datas.map((d, i) => (l[i] ? (l[i].r ? { r: l[i].r } : { error: new Error(l[i].error.message) }) : { error: new Error("Récupère la suite dans un instant.") })); }
+      catch (e) { const er = friendly(e); return datas.map(() => ({ error: er })); }
+    }
+    const out = []; for (let i = 0; i < datas.length; i++) { if (done) done(i); try { out.push({ r: await call(name, datas[i]) }); } catch (e) { out.push({ error: e }); } } return out;
+  }
   async function callInner(name, data) {
+    if (!localMode && playOk === null) await wake();
     if (!localMode) {
       const fns = window.MAFB && window.MAFB.functions;
       if (fns) {
-        const run = async () => (await fns.httpsCallable(name)(data || {})).data;
+        let one = playOk; const run = async () => {
+          if (one) try { const v = (await fns.httpsCallable("play")({ fn: name, data: data || {} })).data; pinged = Date.now(); return v; } catch (e) { if (clean(e) !== "unimplemented") throw e; one = false; }
+          return (await fns.httpsCallable(name)(data || {})).data;
+        };
         try { return await run(); }
         catch (e0) {
           let e = e0; const down = (x) => FALLBACK_CODES.test(clean(x)) || !!(x && /fetch|network|cors/i.test(x.message || ""));
@@ -100,5 +123,5 @@
     }
     return callLocal(name, data);
   }
-  window.MAGameAPI = { call, mode: () => (localMode ? "local" : "serveur") };
+  window.MAGameAPI = { call, many, wake, mode: () => (localMode ? "local" : "serveur") };
 })();

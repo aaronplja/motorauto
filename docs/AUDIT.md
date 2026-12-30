@@ -15,10 +15,11 @@ Phase 1 faite le 30 décembre 2026. État audité : branche `refonte` (7f01c06) 
 | 3. Petits écarts d'affichage et accessibilité | 8, 9, 10, 11, 13, 17, 18, 19, 20 | **Fait**. Le point 20 s'appliquera aux pages Google à la prochaine génération (`scripts/build-seo.js`) |
 | 4. Nettoyage | 38, section 7 | **Fait** : fichiers supprimés, 465 classes CSS sans usage retirées (85 Ko). Les règles des barres ne sont pas touchées |
 | 5. Vitesse et coûts | 21, 32, 33 | **Fait**, mesures ci-dessous. L'objectif de 90 n'est pas atteint |
-| 5 bis. Images et CSS | 22, 23 | CSS réduit de 905 à 815 Ko. Images en WebP : **à faire** |
-| 6. Administration | 45 | **Fait** : carte de tête, chiffres en tuiles, onglets en pilules. L'écran PRO garde sa présentation, sans carte de tête |
-| 6 bis. Petits restes | 48, 49, 50 | **À faire** : émojis dans quelques titres, messages vides, carte de tête des réglages |
-| 7. Animations | section 6 | **Fait** : deux durées partout (160 et 250 ms), arrivée des pages en 250 ms au lieu de 520. Barres et ouverture de cartes inchangées. Animations sans fin hors écran : **à faire** |
+| 5 bis. Images et CSS | 22, 23 | **Fait** : CSS réduit de 905 à 816 Ko ; 186 photos allégées (28,6 → 20,2 Mo), même nom et même aspect, à copier dans `img/` |
+| 6. Administration | 45 | **Fait** : carte de tête, chiffres en tuiles, onglets en pilules. L'écran PRO a aussi sa carte de tête |
+| 6 bis. Petits restes | 48, 49, 50 | **Fait** : messages vides identiques partout, noms de pilotes longs sur deux lignes au podium. Sans objet : les émojis de l'interface sont déjà remplacés par des icônes dessinées, et les réglages ont déjà leur carte de tête |
+| 8. Jeu (demande du 30/12) | hors audit | **Fait** : une seule fonction serveur `play` pour tout le jeu, réveillée d'avance ; catalogue de jeu gardé prêt dans `server_cache/pool` ; « Tout récupérer » en un seul appel ; ouvertures de pack et roue raccourcies ; titre de l'ouverture de pack lisible en thème clair. Les anciennes fonctions restent en secours |
+| 7. Animations | section 6 | **Fait** : deux durées partout (160 et 250 ms), arrivée des pages en 250 ms au lieu de 520. Barres et ouverture de cartes inchangées. Les animations sans fin s'arrêtent hors de l'écran (barres exclues) |
 
 ### Mesures avant et après (téléphone moyen, 4G lente simulée, fausses données)
 
@@ -39,6 +40,25 @@ Note Lighthouse dans ces conditions, avant puis après : accueil 36 → 56, fich
 **Pas un problème, après vérification** : 4 et 5 (un message court prévient déjà).
 **Décisions d'Aaron** : les six thèmes restent ; les administrateurs délégués gardent leurs droits (30) ; doublons réunis sur `audi-rs3-8y` et `aston-martin-dbx707`.
 **En attente** : 34 (nombre de voitures sans image dans la base), 36 (valeurs techniques manquantes), 29 (App Check), 7, 12, 14 et 31 (adresses extérieures des photos de profil ; les SVG sont déjà refusés).
+
+### Jeu : ce que le serveur lit à son réveil (fausse base de 2 000 fiches)
+
+| | Avant | Après |
+|---|---|---|
+| Documents lus avant le premier pack | environ 2 000 | 5 |
+| Appels pour récupérer 3 défis | 3, l'un après l'autre | 1 |
+| Du toucher à l'apparition des cartes (sans compter le geste) | 0,56 s | 0,40 s |
+
+Le temps réel de réveil du serveur n'a pas pu être mesuré ici : il se verra une fois la fonction déployée.
+
+### Contrôle final (avant l'ajout sur les packs)
+
+- 97 pages en clair à 320, 390, 768, 844 et 1440 px ; en sombre, néon, neutre sombre, visiteur et anglais à 390 px : aucun débordement, aucun texte coupé, aucune erreur JavaScript relevée.
+- Les ouvertures de pack ont été recontrôlées après la modification, sur six packs.
+
+### Fichiers supprimés
+
+36 fichiers suivis par Git, 4,9 Mo : 3 icônes en double dans `assets`, 13 listes de travail dans `data`, 5 maquettes dans `docs/maquettes`, 3 anciens `js/bundle1-3.min.js`, 12 anciens scripts. Tous restent récupérables avec l'étiquette `avant-audit`.
 
 ## 1. Ce qui a été testé
 

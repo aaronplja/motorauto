@@ -4219,5 +4219,6 @@
   "Ce profil n'existe pas ou a été supprimé.": "Este perfil no existe o fue eliminado.",
   "Copie impossible sur ce navigateur.": "No se puede copiar en este navegador.",
   "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "Este tiempo es imposible en este circuito: revisa los minutos.",
-  "Adresse de la photo à ajouter": "Dirección de la foto que quieres añadir"
+  "Adresse de la photo à ajouter": "Dirección de la foto que quieres añadir",
+  "Récupère la suite dans un instant.": "Recoge el resto en un momento."
 }]);

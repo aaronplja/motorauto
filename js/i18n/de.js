@@ -4219,5 +4219,6 @@
   "Ce profil n'existe pas ou a été supprimé.": "Dieses Profil existiert nicht oder wurde gelöscht.",
   "Copie impossible sur ce navigateur.": "Kopieren ist in diesem Browser nicht möglich.",
   "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "Diese Rundenzeit ist auf dieser Strecke unmöglich: Prüfe die Minuten.",
-  "Adresse de la photo à ajouter": "Adresse des Fotos"
+  "Adresse de la photo à ajouter": "Adresse des Fotos",
+  "Récupère la suite dans un instant.": "Hol dir den Rest gleich ab."
 }]);

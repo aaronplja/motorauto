@@ -90,7 +90,8 @@
   function tabsHtml() {
     if (member()) return "";
     const n = all.filter((m) => m.status !== "published").length;
-    return `<nav class="mpa-tabs" role="tablist" aria-label="Sections PRO">${VIEWS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${view === k}" class="mpa-tab${view === k ? " on" : ""}" data-pa-view="${k}">${l}${k === "review" && n ? ` <b class="mpa-n">${n}</b>` : k === "props" && props.length ? ` <b class="mpa-n hot">${props.length}</b>` : ""}</button>`).join("")}</nav>`;
+    const top = C.MA.rankHero ? `<div class="mpa-head">${C.MA.rankHero({ small: "Fiches PRO", big: String(all.length - n), text: n ? `${n} à relire ou à publier.` : "Tout est publié.", art: "moteurs" })}</div>` : "";
+    return top + `<nav class="mpa-tabs" role="tablist" aria-label="Sections PRO">${VIEWS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${view === k}" class="mpa-tab${view === k ? " on" : ""}" data-pa-view="${k}">${l}${k === "review" && n ? ` <b class="mpa-n">${n}</b>` : k === "props" && props.length ? ` <b class="mpa-n hot">${props.length}</b>` : ""}</button>`).join("")}</nav>`;
   }
 
   // ------------------------------------------------------------ section Fiches

@@ -95,6 +95,8 @@
 - Un pilote que tu as bloqué ne peut plus t'écrire.
 - Tu peux agrandir la page avec deux doigts.
 - Le site s'ouvre bien plus vite, surtout sur téléphone.
+- Les packs se préparent plus vite et leur ouverture est plus courte.
+- « Tout récupérer » prend toutes tes récompenses d'un seul coup.
 
 ## 2026-12-28 — Le nouveau MOTORAUTO est là
 

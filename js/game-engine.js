@@ -21,8 +21,13 @@
 
     // ---------------------------------------------------------------- catalogue (réduit à identifiant + puissance)
     let poolCache = { at: 0, ids: [] }, autoSig = "";
-    async function getPool() {
-      if (poolCache.ids.length && now() - poolCache.at < 300000) return poolCache;
+    let poolJob = null;   // plusieurs actions en même temps : une seule préparation
+    function getPool() {
+      if (poolCache.ids.length && now() - poolCache.at < 300000) return Promise.resolve(poolCache);
+      return poolJob || (poolJob = buildPool().finally(() => { poolJob = null; }));
+    }
+    async function buildPool() {
+      const cfg = (id) => col("config").doc(id).get().catch(() => null), ovP = cfg("rarities"), shotsP = deps.noCircuits ? null : cfg("circuitPhotos"), autoP = autoSig ? null : cfg("rarityAuto");
       const list = (await deps.cardPool()).filter((c) => !core.DUPES[c.id]);
       if (!list.length) fail("unavailable", "Catalogue indisponible, réessaie dans un instant.");
       const rar = core.computeRarities(list);
@@ -33,15 +38,16 @@
       try {
         const auto = {}; list.forEach((c) => { auto[c.id] = rar.get(c.id); });
         const sig = Object.keys(auto).sort().map((k) => k + auto[k][0]).join("").length + ":" + Object.keys(auto).sort().map((k) => k + auto[k]).join("|");
+        if (!autoSig) { const s = await autoP, m = s && s.exists ? s.data().map || {} : null, k = Object.keys(auto); if (m && Object.keys(m).length === k.length && k.every((id) => m[id] === auto[id])) autoSig = sig; }   // déjà publiée : on ne réécrit pas à chaque réveil
         if (sig !== autoSig) { await col("config").doc("rarityAuto").set({ map: auto, n: list.length }); autoSig = sig; }
       } catch (_) { /* publication facultative */ }
       try { // raretés modifiées à la main par l'admin (config/rarities)
-        const ov = await col("config").doc("rarities").get();
-        const m = ov.exists ? ov.data().map || {} : {};
+        const ov = await ovP;
+        const m = ov && ov.exists ? ov.data().map || {} : {};
         Object.keys(m).forEach((id) => { if (rar.has(id) && core.ORDER.indexOf(m[id]) >= 0) rar.set(id, m[id]); });
       } catch (_) { /* pas de surcharge */ }
       // un circuit sans photo n'est pas dans le jeu (comme une voiture en préparation) : photos dans config/circuitPhotos, posées dans l'administration
-      let shots = {}; try { const s = await col("config").doc("circuitPhotos").get(); shots = (s.exists && s.data().map) || {}; } catch (_) { shots = {}; }
+      let shots = {}; try { const s = await shotsP; shots = (s && s.exists && s.data().map) || {}; } catch (_) { shots = {}; }
       const circ = deps.noCircuits ? [] : core.CIRCUIT_CARDS.map((r) => r[0]).filter((id) => shots[id]);
       poolCache = { at: now(), list, circ: new Set(circ), ids: list.map((c) => c.id).concat(circ).concat(lvs.map((c) => c.id)), byId: new Map(list.map((c) => [c.id, c]).concat(Array.from(core.CIRCUIT_BY_ID.entries())).concat(lvs.map((c) => [c.id, c]))), rar };
       // plus ou moins : un modèle = une entrée (les fiches multi-modèles sont éclatées par motorisation, cf. scripts/sync-functions.js)
@@ -180,7 +186,7 @@
       if (kind === "test") await requireAdmin(caller);   // pack de test illimité : réservé à l'administration, sans effet sur les défis ni les compteurs
       const pool = await getPool(), today = core.dayKey(now()), wk = core.weekKey(now());
       return db.runTransaction(async (tx) => {
-        const d = await readCol(tx, uid), w = await readWeekly(tx, uid, wk);
+        const [d, w] = await Promise.all([readCol(tx, uid), readWeekly(tx, uid, wk)]);
         if (kind === "daily" && d.lastPack === today) fail("failed-precondition", "Ton pack du jour est déjà ouvert : reviens demain !");
         if (kind === "bonus" && d.bonus < 1) fail("failed-precondition", "Aucun pack bonus disponible.");
         let src = pool.ids;
@@ -746,7 +752,7 @@
       const qv = isFeat ? {} : await queryValues(uid, [ch], isDaily ? dayStartMs() : null);
       const fvals = isFeat ? await featValues(uid, feat.id, await col("weekly").doc(uid).get().then((s) => normWeekly(s, wk)), core.weekStart(now())) : null;
       return db.runTransaction(async (tx) => {
-        const d = await readCol(tx, uid), w = await readWeekly(tx, uid, wk);
+        const [d, w] = await Promise.all([readCol(tx, uid), readWeekly(tx, uid, wk)]);
         const key = today + ":" + id;
         if (isDaily ? (w.claimedDaily || []).indexOf(key) >= 0 : w.claimed.indexOf(id) >= 0) fail("failed-precondition", "Récompense déjà récupérée.");
         if ((isFeat ? (fvals[ch.id] || 0) : valueOf(ch, w, qv, isDaily)) < ch.goal) fail("failed-precondition", "Défi pas encore accompli.");

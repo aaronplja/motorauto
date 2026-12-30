@@ -4219,5 +4219,6 @@
   "Ce profil n'existe pas ou a été supprimé.": "This profile does not exist or was deleted.",
   "Copie impossible sur ce navigateur.": "Copying is not possible in this browser.",
   "Ce chrono est impossible sur ce circuit : vérifie les minutes.": "This lap time is impossible on this track: check the minutes.",
-  "Adresse de la photo à ajouter": "Address of the photo to add"
+  "Adresse de la photo à ajouter": "Address of the photo to add",
+  "Récupère la suite dans un instant.": "Collect the rest in a moment."
 }]);

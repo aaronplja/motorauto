@@ -85,11 +85,12 @@
   async function claimAll() {
     if (busy || !weekly) return; const list = weekly.items.concat(weekly.daily ? [weekly.daily] : []).filter((x) => x.done && !x.claimed); if (!list.length) return;
     busy = true; let dust = 0, packs = 0, ok = 0, err = "";
-    for (let i = 0; i < list.length; i++) {
-      allRun = (i + 1) + " / " + list.length; busyId = list[i].id; renderChallenges();
-      try { const r = await window.MAGameAPI.call("claimChallenge", { id: list[i].id }); window.MACards.applyDoc(r.doc); list[i].claimed = true; ok++; dust += (r.reward && r.reward.dust) || 0; packs += ((r.reward && r.reward.bonus) || 0) + (r.perfect ? weekly.perfectBonus || 1 : 0); }
-      catch (e) { err = (e && e.message) || "Erreur"; }
-    }
+    allRun = String(list.length); renderChallenges();
+    const res = await window.MAGameAPI.many("claimChallenge", list.map((x) => ({ id: x.id })), (i) => { allRun = (i + 1) + " / " + list.length; busyId = list[i].id; renderChallenges(); });
+    res.forEach((x, i) => {
+      if (x.error) { err = x.error.message || "Erreur"; return; } const r = x.r;
+      window.MACards.applyDoc(r.doc); list[i].claimed = true; ok++; dust += (r.reward && r.reward.dust) || 0; packs += ((r.reward && r.reward.bonus) || 0) + (r.perfect ? weekly.perfectBonus || 1 : 0);
+    });
     busy = false; busyId = ""; allRun = ""; renderChallenges(); paintChalDot();
     if (ok) C.toast(ok + " " + T(ok > 1 ? "défis récupérés" : "défi récupéré") + " : " + [dust ? "+" + dust + " " + T("cristaux") : "", packs ? "+" + packs + " " + T(packs > 1 ? "packs bonus" : "pack bonus") : ""].filter(Boolean).join(" · "), "ok");
     if (err) C.toast(err, "err");

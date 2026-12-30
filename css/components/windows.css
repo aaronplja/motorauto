@@ -42,3 +42,17 @@ html .lb-pop .fx-search { justify-self: stretch; width: 100%; box-sizing: border
 html #spotlight .spot-box { background: var(--bg-surface); border-radius: var(--win-r); }
 html .bat .tcg-stage:has(> .bls) { background: var(--bg-surface); }
 html[data-theme="studio-creme"] :is(textarea, .input-stack input, .bo-f input):not(:disabled):not([readonly]):not(#chat-input-message) { background-color: var(--bg-surface) !important; }
+
+/* « rien à afficher » : un seul dessin sur tout le site */
+html :is(.empty-note:not(.small, .todo-clear), .empty-state, .mkt-empty, .po-empty, .tk-none, .bo-empty, .notif-empty):not([hidden]) { display: grid; justify-items: center; gap: .7rem; padding: 2.2rem 1.3rem; border: 1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent); border-radius: 26px; background: var(--bg-surface); color: var(--color-secondary); font-size: 1rem; line-height: 1.5; text-align: center; }
+html :is(.empty-state, .po-empty, .tk-none, .bo-empty, .notif-empty) > b { color: var(--color-ink); font: 400 1.05rem/1.3 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; }
+html :is(.empty-state, .po-empty, .tk-none, .bo-empty) > p { max-width: 38ch; margin: 0; font-size: 1rem; }
+html .empty-note.error { border-style: solid; }
+html :is(.empty-note .empty-note, .empty-state .empty-note, .bo-hot .bo-empty) { padding: 0; border: 0; background: none; }
+html :is(.pc-none, .x-none, .sh-none, .bo-none, .sp-none) { margin: 0; padding: 1.4rem .8rem; color: var(--color-secondary); font-size: 1rem; line-height: 1.5; text-align: center; }
+.mpa-head { margin-bottom: 1.1rem; } .mpa-head .pj-hero { margin: 0; }
+/* animations sans fin : arrêtées hors de l'écran (js/anim-idle.js) */
+html .an-off, html .an-off::before, html .an-off::after { animation-play-state: paused !important; }
+/* ouverture de pack : un voile sombre passe DEVANT le dessin du pack (il était derrière : z-index 2), titre et consigne restent lisibles sur tous les packs et tous les thèmes */
+html .tcg-overlay.pk-themed > .pkbg::after { z-index: 3; background: linear-gradient(rgba(3, 4, 10, .68), rgba(3, 4, 10, .5) 45%, rgba(3, 4, 10, .72)); }
+html .tcg-overlay.pk-themed:has(> .pkbg) .pk3 > :is(h2, .tcg-hint) { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }

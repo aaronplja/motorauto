@@ -42,10 +42,14 @@ function poolEntry(id, x) {
 
 /** voitures tirables : catalogue local (catalog-static.json) + voitures ajoutées dans l'administration (Firestore) */
 let poolMem = null, poolV = -1;
+// catalogue de jeu déjà préparé, gardé compressé dans server_cache/pool (lisible par le serveur seulement) : au réveil, un document à lire au lieu de tout le catalogue
+const zlib = require("zlib"), poolDoc = db.collection("server_cache").doc("pool"), POOL_SIG = crypto.createHash("md5").update(JSON.stringify(STATIC_CATALOG)).update(poolEntry.toString()).digest("hex");
 async function loadPool() {
-  let v = 0; try { const s = await db.collection("config").doc("catalogLog").get(); v = s.exists ? Number(s.data().v) || 0 : 0; } catch (_) { /* lecture complète */ }
+  const [log, kept] = await Promise.all([db.collection("config").doc("catalogLog").get().catch(() => null), poolMem ? null : poolDoc.get().catch(() => null)]), v = log && log.exists ? Number(log.data().v) || 0 : 0;
   if (v && poolMem && v === poolV) return poolMem;   // rien n'a changé depuis la dernière lecture
+  if (v && kept && kept.exists) { const k = kept.data(); if (k.v === v && k.sig === POOL_SIG) try { poolMem = JSON.parse(zlib.gunzipSync(k.z).toString("utf8")); poolV = v; return poolMem; } catch (e) { logger.warn("Catalogue de jeu gardé illisible", e); } }
   const map = new Map(STATIC_CATALOG.filter((c) => !c.draft).map((c) => [c.id, { id: c.id, power: c.power, speed: c.speed || 0, zero: c.zero || 0, name: c.name, brand: c.brand || "", category: c.category || "", year: c.year || 0, pics: c.pics || [] }]));
+  let whole = true;
   try {
     const snap = await db.collection("motorauto_catalog").limit(5000).get();
     snap.forEach((d) => {
@@ -53,8 +57,10 @@ async function loadPool() {
       if (x.draft && !String(x.image || "").trim() && !(Array.isArray(x.images) && x.images.length)) { map.delete(d.id); return; } // fiche en préparation, sans image : pas dans le jeu
       map.set(d.id, poolEntry(d.id, x));
     });
-  } catch (e) { logger.warn("Catalogue Firestore illisible, catalogue local utilisé", e); }
-  poolMem = Array.from(map.values()); poolV = v; return poolMem;
+  } catch (e) { whole = false; logger.warn("Catalogue Firestore illisible, catalogue local utilisé", e); }
+  poolMem = Array.from(map.values()); poolV = whole ? v : -1;
+  if (v && whole) try { const z = zlib.gzipSync(Buffer.from(JSON.stringify(poolMem))); if (z.length < 900000) await poolDoc.set({ v, sig: POOL_SIG, z, at: Date.now() }); } catch (e) { logger.warn("Catalogue de jeu non gardé", e); }
+  return poolMem;
 }
 async function isAdmin(caller) {
   if (caller.token && caller.token.admin === true) return true;
@@ -80,9 +86,32 @@ function callable(name) {
     }
   });
 }
-["battleReport", "battleQueue", "claimBadgeReward", "battleDailyStart", "battleDailyPlay", "syncCollection", "openPack", "craftCard", "upgradeCard", "touchStreak", "buyFreeze", "seasonClaim", "claimWelcome", "claimDayCard", "clubClash", "clubGoal", "clubGoalClaim", "logAction", "weeklyStatus", "claimChallenge", "cardChallenges", "claimCardChallenge", "battleInvite", "battleRespond", "battleCancel", "battlePlay", "battleClaim", "battleEmote",
+const GAME_CALLS = ["battleReport", "battleQueue", "claimBadgeReward", "battleDailyStart", "battleDailyPlay", "syncCollection", "openPack", "craftCard", "upgradeCard", "touchStreak", "buyFreeze", "seasonClaim", "claimWelcome", "claimDayCard", "clubClash", "clubGoal", "clubGoalClaim", "logAction", "weeklyStatus", "claimChallenge", "cardChallenges", "claimCardChallenge", "battleInvite", "battleRespond", "battleCancel", "battlePlay", "battleClaim", "battleEmote",
   "proposeTrade", "respondTrade", "cancelTrade", "claimSpecial", "claimReferral", "claimSets", "adminGameTool", "adminBroadcast", "adminGrantCard", "adminContest",
-  "fuseCards", "pmPlay", "quizSubmit", "lockCard", "recycleCards", "spinWheel", "chronoStart", "chronoSubmit", "survivalStart", "survivalSubmit", "marketList", "marketBuy", "marketCancel"].forEach((n) => { exports[n] = callable(n); });
+  "fuseCards", "pmPlay", "quizSubmit", "lockCard", "recycleCards", "spinWheel", "chronoStart", "chronoSubmit", "survivalStart", "survivalSubmit", "marketList", "marketBuy", "marketCancel"];
+GAME_CALLS.forEach((n) => { exports[n] = callable(n); });
+
+/**
+ * Entrée unique du jeu : { fn, data } → résultat ; { fn: "ping" } réveille le serveur et prépare le catalogue ; { fn: "many", list: [{ fn, data }] } récupère plusieurs récompenses en un seul aller-retour.
+ * Une fonction par action s'endormait entre deux usages : la première action attendait plusieurs secondes. Ici, un seul serveur reste éveillé pour tout le jeu.
+ */
+const GAME_SET = new Set(GAME_CALLS);
+const gameError = (name, e) => { if (e && e.isGame) return { code: e.code, message: e.message }; logger.error("Erreur dans " + name, e); return { code: "internal", message: "Erreur du serveur, réessaie dans un instant." }; };
+exports.play = onCall({ region: REGION, maxInstances: 20, memory: "512MiB", enforceAppCheck: APPCHECK_ENFORCED }, async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Connecte-toi pour jouer.");
+  const caller = { uid: req.auth.uid, name: req.auth.token.name || "", token: req.auth.token }, d = req.data || {}, fn = String(d.fn || "");
+  if (fn === "ping") { await game._getPool(); return { ok: 1 }; }
+  if (fn === "many") {
+    const out = [];
+    for (const x of (Array.isArray(d.list) ? d.list : []).slice(0, 40)) {
+      const n = String((x && x.fn) || ""); if (!/^claim/.test(n) || !GAME_SET.has(n)) { out.push({ error: { code: "invalid-argument", message: "Action inconnue." } }); continue; }
+      try { out.push({ r: await game[n](caller, x.data || {}) }); } catch (e) { out.push({ error: gameError(n, e) }); }
+    }
+    return { list: out };
+  }
+  if (!GAME_SET.has(fn)) throw new HttpsError("unimplemented", "Action inconnue.");
+  try { return await game[fn](caller, d.data || {}); } catch (e) { const x = gameError(fn, e); throw new HttpsError(x.code, x.message); }
+});
 
 
 // ---- abonnements « voiture / marque » : notifications quand une fiche change, qu'une voiture arrive ou qu'une annonce « Nouveautés » est publiée

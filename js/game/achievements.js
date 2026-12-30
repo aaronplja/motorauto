@@ -82,11 +82,10 @@
   async function acAll() {
     if (run || !C.user) return; const uid = C.user.uid, list = rows().filter((x) => x.claim).map((x) => x.b); if (!list.length) return;
     let dust = 0, packs = 0, ok = 0, err = ""; const cards = [];
-    for (let i = 0; i < list.length; i++) {
-      run = (i + 1) + " / " + list.length; if ($("su-claim")) $("su-claim").innerHTML = claimBar(1);
-      try { const r = await window.MAGameAPI.call("claimBadgeReward", { id: list[i].id }), w = r.reward || {}; if (!C.user || C.user.uid !== uid) break; window.MACards.applyDoc(r.doc); ok++; dust += w.dust || 0; packs += w.packs || 0; if (w.card) cards.push(w.card); }
-      catch (e) { err = (e && e.message) || "Erreur"; }
-    }
+    const bar = () => { if ($("su-claim")) $("su-claim").innerHTML = claimBar(1); }; run = String(list.length); bar();
+    const res = await window.MAGameAPI.many("claimBadgeReward", list.map((x) => ({ id: x.id })), (i) => { run = (i + 1) + " / " + list.length; bar(); });
+    if (!C.user || C.user.uid !== uid) { run = ""; return; }
+    res.forEach((x) => { if (x.error) { err = x.error.message || "Erreur"; return; } const w = x.r.reward || {}; window.MACards.applyDoc(x.r.doc); ok++; dust += w.dust || 0; packs += w.packs || 0; if (w.card) cards.push(w.card); });
     run = ""; document.dispatchEvent(new CustomEvent("ma:badgeclaim")); if (C.Router.is("achievements")) draw(); if (err) C.toast(err, "err"); if (!ok) return;
     window.MAShop.pop(T("Récompenses récupérées"), `<h2>${T("Récompenses récupérées")}</h2><p class="bq-ab">${ok} ${T("succès")}</p>
       <div class="ac-gains">${dust ? `<span><b>+${nf(dust)}</b>${T("cristaux")}</span>` : ""}${packs ? `<span><b>+${packs}</b>${T(packs > 1 ? "packs bonus" : "pack bonus")}</span>` : ""}${cards.length ? `<span><b>+${cards.length}</b>${T(cards.length > 1 ? "cartes" : "carte")}</span>` : ""}</div>
