@@ -114,6 +114,7 @@
   }
   async function confirmAdd() {
     const err = $("engine-add-error"); err.textContent = "";
+    try { await C.needDetails(); } catch (e) { $("engine-add-error") && ($("engine-add-error").textContent = "Erreur : " + e.message); return; }
     const car = C.carsById.get(addCarId); if (!car || !addIt) return;
     const idx = Number($("engine-add-phase").value) || 0, v = best(addIt);
     if (car.phases[idx].engines.some((e) => MAU.engineKey(e) === addIt.key && e.name === v.name)) { err.textContent = "Cette voiture a déjà ce moteur dans cette phase."; return; }
@@ -122,7 +123,7 @@
     try {
       await C.db.collection("motorauto_catalog").doc(car.id).set(raw);
       C.closeModal($("engine-add-modal")); C.toast("Moteur ajouté à " + car.brand + " " + car.model + ".", "ok");
-      await window.MAApp.reloadCatalog(); index = null; render({ key: addIt.key });
+      await window.MAApp.reloadCatalog([car.id]); index = null; render({ key: addIt.key });
     } catch (e) { err.textContent = "Erreur : " + e.message; }
   }
   document.addEventListener("click", (e) => { if (e.target.id === "engine-add-confirm") confirmAdd(); });

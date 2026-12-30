@@ -28,7 +28,6 @@
 .tcg-toolbar .seg button { min-height: 40px; padding: 0 .85rem; border: 0; background: none; color: var(--color-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
 .tcg-toolbar .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .tcg-toolbar select { min-height: 40px; max-width: 100%; border-radius: 12px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: inherit; font: inherit; font-size: .85rem; padding: 0 .7rem; }
-.tcg-toolbar .grow { flex: 1; }
 .tcg-tools-row { display: flex; gap: .6rem; flex-wrap: wrap; }
 
 /* ---- albums par marque ---- */
@@ -36,11 +35,9 @@
 .tcg-album { border: 1px solid var(--stroke-line); border-radius: var(--corner-md); background: var(--bg-surface); overflow: hidden; }
 .tcg-album > summary { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; cursor: pointer; list-style: none; min-height: 56px; }
 .tcg-album > summary::-webkit-details-marker { display: none; }
-.tcg-album .ab-name { flex: 1; min-width: 0; font-weight: 800; }
-.tcg-album .ab-name small { display: block; color: var(--color-muted); font-weight: 500; font-size: .75rem; }
 .tcg-album .ab-bar { width: 90px; height: 6px; border-radius: 6px; background: var(--bg-elevated); overflow: hidden; flex: none; }
 .tcg-album .ab-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #fbbf24); transform-origin: left; }
-.tcg-album.done { border-color: #f59e0b; } .tcg-album.done .ab-name::after { content: " ★ Complet"; color: #f59e0b; font-size: .75rem; }
+.tcg-album.done { border-color: #f59e0b; }
 .tcg-album .tcg-grid { padding: 0 1rem 1rem; }
 
 /* ---- ouverture de pack ---- */
@@ -104,14 +101,6 @@
 
 /* ---- bataille de cartes ---- */
 .bt { display: grid; gap: 1rem; justify-items: center; width: min(100%, 720px); color: #fff; text-align: center; }
-.bt-score { display: flex; gap: 1.4rem; align-items: baseline; font-size: .9rem; color: #cbd5e1; } .bt-score b { font-size: 1.8rem; color: #fff; }
-.bt-field { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: center; justify-items: center; width: 100%; }
-.bt-field .tcg { width: min(160px, 36vw); } .bt-vs { font-weight: 900; font-size: 1.2rem; color: #fbbf24; }
-.bt-stats { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
-.bt-hand { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
-.bt-hand .pick { border-radius: 16px; }
-.bt-hand .tcg { width: 88px; } .bt-hand .pick.used { opacity: .3; pointer-events: none; } .bt-hand .pick.on { border-color: #fbbf24; }
-.bt-res { min-height: 1.6rem; font-weight: 800; font-size: 1.1rem; } .bt-res.win { color: #4ade80; } .bt-res.lose { color: #f87171; } .bt-res.tie { color: #fbbf24; }
 .bt-hidden { position: relative; width: min(160px, 36vw); aspect-ratio: 5 / 7; border-radius: 16px; background: linear-gradient(150deg, #1f2937, #090c14 70%); box-shadow: 0 0 0 2px var(--accent) inset; display: grid; place-content: center; font-weight: 900; letter-spacing: .1em; }
 .bt-note { font-size: .75rem; color: #94a3b8; }
 
@@ -151,11 +140,6 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
 
 /* ---- voiture de la semaine (défis) ---- */
 
-.feat-head { display: flex; gap: 1rem; align-items: center; margin-bottom: .9rem; }
-.feat-img { width: 96px; height: 64px; object-fit: cover; border-radius: 12px; flex: none; }
-.feat-head h3 { margin: .25rem 0 .15rem; }
-@media (max-width: 520px) { .feat-img { width: 76px; height: 52px; } }
-
 /* Tour 21 — mosaïque de photos (cartes récompense de concours) & participations multi-photos */
 
 .lightbox.multi{overflow-y:auto;flex-direction:column;justify-content:flex-start;gap:10px;padding:56px 12px 24px}
@@ -163,12 +147,6 @@ button.tcg-dust b { display: inline-flex; align-items: center; gap: .3rem; }
 
 /* Tour 22 — sets de cartes */
 .tcg-sets { margin: 1rem 0; padding: .9rem 1rem; border-radius: 16px; background: color-mix(in srgb, var(--bg-surface) 70%, transparent); border: 1px solid var(--glass-line, var(--line)); display: grid; gap: .6rem; }
-.sets-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-.sets-head .cta-btn { margin-left: auto; }
-.set-row { display: grid; gap: .3rem; }
-.set-row span { display: flex; justify-content: space-between; gap: .6rem; }
-.set-row small { color: var(--color-secondary); }
-.set-row.full .xp-bar i { background: linear-gradient(90deg, #f5b301, #ffd95a); }
 
 /* hologramme des raretés hautes : le reflet arc-en-ciel suit le pointeur / l'inclinaison du téléphone */
 

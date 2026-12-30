@@ -2,7 +2,7 @@
 /* fenêtres : au centre de l'écran, sur téléphone aussi */
 @media (max-width: 720px) {
   html .modal-layer { align-items: center; padding: calc(.8rem + var(--safe-top, 0px)) .8rem calc(.8rem + var(--safe-bottom, 0px)); }
-  html .modal-layer .modal-dialog.modal-dialog { width: 100%; max-width: 560px; max-height: 100%; padding-bottom: 0; border-radius: 28px; transform: translate3d(0, 18px, 0) scale(.97); opacity: 0; transition: transform .28s cubic-bezier(.2, .9, .3, 1.2), opacity .2s linear !important; }
+  html .modal-layer .modal-dialog.modal-dialog { width: 100%; max-width: 560px; max-height: 100%; padding-bottom: 0; border-radius: 28px; transform: translate3d(0, 18px, 0) scale(.97); opacity: 0; transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), opacity .16s linear !important; }
   html .modal-layer.active .modal-dialog.modal-dialog { transform: none; opacity: 1; } html .modal-dialog.modal-dialog::after { display: none; } html .modal-dialog.modal-dialog > .dialog-header { padding-top: 1.2rem; }
 }
 html .modal-dialog.modal-dialog { border-radius: 28px; } html .modal-dialog::before { display: none; }
@@ -10,15 +10,14 @@ html .modal-dialog.modal-dialog { border-radius: 28px; } html .modal-dialog::bef
 html .page .sec-title { font: 400 1.05rem/1.3 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; text-transform: none; } 
 html .mp-hero h2, html .mp-price b { font-weight: 400; letter-spacing: -.02em; }
 /* textes trop petits */
-html :is(.hub-txt > small, .cg-gift small, .cg-daycard .cg-gk, .cp-act > b, .gh-tile > small, .gh-cta-t > small, .vc-r, .char-count) { font-size: .78rem; } html .hub-txt > small{ font-size: .84rem; } .ph-more { display: inline-flex; align-items: center; min-height: 40px; }
+html :is(.hub-txt > small, .cg-gift small, .cg-daycard .cg-gk, .cp-act > b, .gh-tile > small, .gh-cta-t > small, .vc-r, .char-count) { font-size: .78rem; } html .hub-txt > small{ font-size: .84rem; }
 /* indices de collection et de performance : lisibles en clair comme en sombre */
 html .ix-pill { padding: .2rem .7rem; border-color: transparent; color: var(--color-ink); font-size: .8rem; font-weight: 700; letter-spacing: 0; } html .ix-pill.ix-ic { background: color-mix(in srgb, #f5b301 30%, var(--bg-surface)); color: var(--color-ink); } html .ix-pill.ix-ip { background: color-mix(in srgb, #3b9dff 26%, var(--bg-surface)); color: var(--color-ink); }
 /* une phrase d'introduction ne colle plus au bloc suivant */
 #leaderboard-modal .tab-panel > .lap-meta:first-child { max-width: 62ch; margin: 0 0 1rem; color: var(--color-secondary); font-size: .95rem; line-height: 1.5; }
-#page-settings .tab-panel[data-tab="ambiance"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } #page-settings .tab-panel[data-tab="ambiance"] > * { margin-block: 0; } #page-settings .lang-box > :is(small, .lap-meta, p) { margin: .5rem 0 0; font-size: .88rem; line-height: 1.45; } #page-settings .set-acc + .set-acc { margin-top: .7rem; }
+#page-settings .tab-panel[data-tab="ambiance"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } #page-settings .tab-panel[data-tab="ambiance"] > * { margin-block: 0; }
 #cc-root > * + * { margin-top: .9rem; } #cc-root > .sec-title { margin-top: 1.6rem; }
-@media (min-width: 900px) { html .theme-palette-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* interrupteurs : visibles aussi quand ils sont coupés */ .set-sw::after { width: 26px; height: 26px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+/* interrupteurs : visibles aussi quand ils sont coupés */
 /* rangées de choix : une seule ligne, qui glisse au doigt, à la bonne largeur sur ordinateur */
 #leaderboard-modal .seg-switch { display: flex; flex-wrap: nowrap; justify-content: flex-start; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } #leaderboard-modal .seg-switch::-webkit-scrollbar { display: none; } #leaderboard-modal .seg-switch > .seg-btn { flex: none; min-height: 42px; white-space: nowrap; }
 /* listes et grilles vides */
@@ -31,7 +30,6 @@ html section[aria-label="Collection"] > header.cg-bh :is(.cg-recycle, .ui-more-b
 
 /* cadres et titres : une seule bordure, et le « ? » ne recouvre plus le nom */
 /* profil : l'anneau de la collection */
-html .pv2-ring { width: 112px; height: 112px; } html .pv2-ring small { max-width: none; font-size: .8rem; letter-spacing: 0; text-transform: none; } html .pv2-ring b { font-size: 1.4rem; }
 /* nouveautés, fusion : au centre sur grand écran */
 .nw-list, .nw-admin, .nw-subs { margin-inline: auto; } html .nw-item.fresh { border-color: var(--stroke-line); } #fusion-root { width: min(100%, 720px); margin-inline: auto; } #fusion-root > * { max-width: none; }
 /* contact : un seul cadre */
@@ -40,7 +38,7 @@ html #page-contact .contact-form { padding: 0; border: 0; border-radius: 0; back
 html .about-map h3 { margin: 0 0 .4rem; color: var(--color-secondary); font: 700 .92rem/1.3 var(--font-sans, system-ui, sans-serif); letter-spacing: 0; text-transform: none; }
 @media (prefers-reduced-motion: reduce) { html .modal-layer .modal-dialog.modal-dialog { transform: none; transition: none !important; } } html[data-anim="reduced"] .modal-layer .modal-dialog.modal-dialog { transform: none; transition: none !important; }
 .modal-dialog .seg-switch { display: flex; flex-wrap: nowrap; } .modal-dialog .seg-switch > .seg-btn { flex: 1 1 auto; min-height: 42px; padding-inline: .5rem; white-space: nowrap; } .acc-t b { text-wrap: balance; }
-#page-settings :is(#settings-theme, .settings-theme-body) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; } html #page-settings #settings-theme .set-acc { margin-block: 0; }
+#page-settings :is(#settings-theme, .settings-theme-body) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 .form-modal .dialog-body { padding-bottom: .4rem; } html .form-modal :is(.adm-stepnav, .mc-foot, .mc-save, form > .cta-btn[type="submit"]) { padding-bottom: .9rem; } html .form-modal form > .cta-btn[type="submit"] { padding-block: 0; }
 /* les volets du bas de l'écran (ajouter, commentaires, options, duel, signalement) deviennent aussi des fenêtres au centre */
 html :is(.pe-layer, #report-sheet) { align-items: center; padding: calc(.8rem + var(--safe-top, 0px)) .8rem calc(.8rem + var(--safe-bottom, 0px)); box-sizing: border-box; } html .pe-layer > .pe-sheet.pe-sheet { max-height: 100%; border-radius: 28px; }  html .pe-layer .me-sheet :is(.me-grip, .pm-grip) { display: none !important; }

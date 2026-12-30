@@ -1,10 +1,10 @@
 /* Centrage et albums : anciennes feuilles center/albums3 réunies, même ordre. */
 /* ===== center.css (fusionné) ===== */
 /* MOTORAUTO — recentrage : toutes les croix de fermeture sont dessinées (pas de caractère « × » décalé par la police) et les boutons centrent leur contenu. */
-.ac-x, .guide-x, .me-close, .lightbox-x, .spot-x, .adm-thumb-del, [data-sheet-close], .sx-close, .pe-x, .vt-x, .evalb-del, .fs-del {
+.ac-x, .guide-x, .me-close, .lightbox-x, .spot-x, .adm-thumb-del, [data-sheet-close], .pe-x {
   display: inline-grid !important; place-items: center; align-content: center; justify-content: center; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; text-align: center;
 }
-.ac-x::before, .guide-x::before, .me-close::before, .lightbox-x::before, .spot-x::before, .adm-thumb-del::before, [data-sheet-close]::before, .pe-x::before, .vt-x::before, .evalb-del::before, .fs-del::before {
+.ac-x::before, .guide-x::before, .me-close::before, .lightbox-x::before, .spot-x::before, .adm-thumb-del::before, [data-sheet-close]::before, .pe-x::before {
   content: ""; display: block; width: 16px; height: 16px; background: currentColor;
   -webkit-mask: var(--x-mask) center / contain no-repeat; mask: var(--x-mask) center / contain no-repeat;
 }
@@ -13,27 +13,23 @@
 /* contenu centré partout où un bouton ou une pastille porte du texte court */
 .cta-btn, .chip, .seg-btn, .filter-pill, .quick-chip, .pro-tab, .page-tab, .touch-bar-item, .icon-btn { text-align: center; }
 .cta-btn:not(.compact-btn):not([class*="block"]) { align-items: center; justify-content: center; }
-.dialog-close-btn, .conv-del, .bar-close, .lightbox-close, .compare-clear { align-self: center; flex: none; }
+.dialog-close-btn { align-self: center; flex: none; }
 .dialog-header { align-items: center; }
-.tcg-actions, .pro-actions.pv2-actions { align-items: center; }
-.badge-tile, .stat-tile, .sx-kpi, .pro-stat { text-align: center; justify-items: center; }
+.tcg-actions { align-items: center; }
+.badge-tile, .pro-stat { text-align: center; justify-items: center; }
 .empty-note { text-align: center; }
 
-.pe-x, .vt-x { width: 40px; height: 40px; border-radius: 50%; }
-.evalb-del::before, .fs-del::before { width: 12px; height: 12px; }
-.evalb-del, .fs-del { min-width: 22px; min-height: 22px; }
+.pe-x { width: 40px; height: 40px; border-radius: 50%; }
 /* ===== albums3.css (fusionné) ===== */
 /* MOTORAUTO — intérieur d'un album (refonte) : défilement de page unique, cartes en grande taille, filtres par rareté. */
 .tcg-overlay[data-kind="album"]{place-items:start center}
 .ab3{width:min(960px,100%);display:grid;gap:14px;padding-bottom:calc(88px + var(--safe-bottom,0px));text-align:left}
 .ab3-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 2px;background:linear-gradient(180deg,rgba(8,10,20,.96) 70%,transparent)}
 .ab3-bar h2{margin:0;font-size:1.25rem;line-height:1.1}.ab3-bar small{display:block;opacity:.6;font-size:.75rem;letter-spacing: 0}
-.ab3-back{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
-.ab3-back:hover{background:rgba(255,255,255,.14);transform:translateX(-2px)}
 
 .ab3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:560px){.ab3-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
-@media(min-width:880px){.ab3-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:560px) {.ab3-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:880px) {.ab3-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ab3-grid>.tcg,.ab3-grid>*{min-width:0}
 .ab3-grid .tcg{animation:ab3In .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ab3In{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
@@ -44,7 +40,7 @@
 
 .ab3-dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;justify-content:center;padding:12px 16px calc(12px + var(--safe-bottom,0px));background:linear-gradient(0deg,rgba(6,8,16,.98) 70%,transparent)}
 .ab3-dock .cta-btn{min-height:46px;flex:1;max-width:260px}
-@media(prefers-reduced-motion:reduce){.ab3-grid .tcg{animation:none}}
+@media(prefers-reduced-motion:reduce) {.ab3-grid .tcg{animation:none}}
 .ab3{justify-items:stretch;align-content:start}
 .ab3>*{justify-self:stretch;min-width:0}
 .ab3-bar{background:none}

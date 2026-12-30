@@ -93,8 +93,8 @@
     const box = shell(); box.innerHTML = `<h2>Choisis un joueur</h2><input type="search" class="bl-q" id="bl-q" placeholder="Rechercher un pilote…" autocomplete="off" aria-label="Rechercher un pilote"><div class="bl-list" id="bl-list"><p class="tcg-hint">Chargement…</p></div>`;
     let users = [], online = new Set();
     try {
-      const [us, ps] = await Promise.all([C.db.collection("users").limit(300).get(), C.db.collection("presence").limit(300).get().catch(() => ({ docs: [] }))]);
-      us.docs.forEach((d) => { if (d.id !== C.user.uid) { const x = d.data(); users.push({ id: d.id, name: String(x.username || "Pilote"), avatar: C.safeUrl(x.avatar) || "" }); } });
+      const [us, ps] = await Promise.all([window.MA.cols.list("users", { ttl: 600000, limit: 500 }), C.db.collection("presence").limit(300).get().catch(() => ({ docs: [] }))]);
+      us.forEach((d) => { if (d.id !== C.user.uid) { const x = d.data(); users.push({ id: d.id, name: String(x.username || "Pilote"), avatar: C.safeUrl(x.avatar) || "" }); } });
       ps.docs.forEach((d) => { const x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0; if (!x.hide && at && Date.now() - at < 5 * 60000) online.add(d.id); });
     } catch (e) { const l = $("#bl-list", ov); if (l) l.innerHTML = `<p class="form-error">Liste des pilotes indisponible.</p>`; return; }
     users.sort((a, b) => (online.has(b.id) - online.has(a.id)) || a.name.localeCompare(b.name));

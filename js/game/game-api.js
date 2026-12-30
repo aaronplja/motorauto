@@ -63,6 +63,7 @@
     if (SERVER_ONLY[name]) { const e = new Error("Les échanges ont besoin du serveur de jeu (Cloud Functions), qui n'est pas encore déployé."); e.code = "unavailable"; throw e; }
     const user = window.MAFB.auth.currentUser;
     if (!user) { const e = new Error(FRIENDLY.unauthenticated); e.code = "unauthenticated"; throw e; }
+    if (!window.MAGameServer && window.MALazy) await window.MALazy.load("engine");
     const g = getEngine();
     try { return await g[name]({ uid: user.uid, name: user.displayName || "" }, JSON.parse(JSON.stringify(data || {}))); }
     catch (e) { throw friendly(e); }

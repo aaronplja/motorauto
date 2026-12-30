@@ -34,12 +34,6 @@
 /* Fusion simplifiée : une ligne par échelon */
 .fz2 { max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
 
-.fz2-meter { display: flex; align-items: center; gap: 12px; }
-.fz2-dots { display: flex; gap: 6px; }
-.fz2-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(127,127,127,.3); }
-.fz2-dots i.on { background: var(--accent); }
-.fz2-meter small { opacity: .75; }
-
 /* Échanges : parcours en 3 étapes, sections claires */
 
 .rt-pity { display: flex; flex-direction: column; gap: 10px; }

@@ -11,7 +11,6 @@ img, svg, video, canvas, iframe { max-width: 100%; }
 :where(h1, h2, h3, h4, p, li, td, th, label, .lap-title, .record-line, .anecdote-card) { overflow-wrap: break-word; hyphens: manual; }
 :where(pre, code) { overflow-wrap: break-word; white-space: pre-wrap; }
 :where(table) { max-width: 100%; }
-.table-scroll, .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 /* ---- interactions tactiles fiables ---- */
 a, button, [role="button"], summary, label, select, .filter-pill, .page-tab, .touch-bar-item, .telemetry-row.clickable {
@@ -27,7 +26,7 @@ button:not(:disabled), [role="button"], a[href], summary { cursor: pointer; }
   font-family: inherit; font-size: 1rem; line-height: 1.35; color: var(--color-ink);
   background: var(--bg-elevated); border: 1px solid var(--stroke-line); border-radius: 12px;
   padding: .65rem .85rem; min-height: 44px; max-width: 100%;
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  transition: border-color .16s, box-shadow .16s, background .16s;
   -webkit-appearance: none; appearance: none;
 }
 
@@ -44,7 +43,7 @@ button:not(:disabled), [role="button"], a[href], summary { cursor: pointer; }
 input[type="range"] { accent-color: var(--accent); width: 100%; }
 input[type="file"] { max-width: 100%; font-size: .9rem; }
 input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
-.honey, #ct-honey, [name="website"][tabindex="-1"] { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+#ct-honey, [name="website"][tabindex="-1"] { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
 
 /* ---- boutons : le texte long passe à la ligne au lieu d'être coupé ---- */
 .cta-btn, .btn { white-space: normal; text-align: center; line-height: 1.2; height: auto; max-width: 100%; }
@@ -62,7 +61,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 
 /* ---- grilles/flex : les enfants peuvent rétrécir ---- */
 :where(.page-wrap, .stage-shell, .page-head, .page-head-text, .toolbar-cluster, .selectors-cluster, .sort-cluster, .telemetry-row, .record-line, .anecdote-card, .tcg-grid, .hub-tile, .referral-actions, .cta-actions) { min-width: 0; }
-.referral-actions, .cta-actions { flex-wrap: wrap; }
+.referral-actions { flex-wrap: wrap; }
 .page-head { flex-wrap: wrap; gap: .75rem 1rem; }
 
 /* ---- en-tête sur très petits écrans ---- */
@@ -88,7 +87,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 /* ---- cibles tactiles confortables ---- */
 .footer-links a, .site-footer a { min-height: 44px; padding-block: .35rem; }
 .site-footer a[href^="mailto"] { display: inline-flex; min-height: 44px; }
-.legal-links a { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ---- tactile : pas d'effets de survol « collés » ---- */
 @media (hover: none) {
@@ -97,24 +95,16 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 }
 
 /* ---- défilement des fenêtres et listes internes ---- */
-.modal-dialog, .dialog-body, .chat-scroll, .suggestions-list, .picker-list, #engine-picker-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.modal-dialog, .dialog-body, #engine-picker-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 body.modal-open { overflow: hidden; }
 
 /* ---- fiche voiture : sections ---- */
-.records-box { display: grid; gap: .5rem; }
-.record-line, .anecdote-card { overflow-wrap: break-word; }
 .timeline li span { display: block; }
 
 /* ---- réduire les animations si demandé ---- */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 /* ---- fiche voiture : boutons d'action en grille propre sur mobile ---- */
-@media (max-width: 700px) {
-  .sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-  .sheet-actions > :first-child { grid-column: 1 / -1; }
-  .sheet-actions .cta-btn { width: 100%; padding-inline: .6rem; }
-  .sheet-actions > :last-child:nth-child(even) { grid-column: 1 / -1; }
-}
 
 /* ---- croix de fermeture des surcouches plein écran ---- */
 .ov-x { position: fixed; top: calc(.7rem + var(--safe-top, 0px)); right: .7rem; z-index: var(--z-overlay-3); width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--stroke-line); background: rgba(0,0,0,.55); color: #fff; font-size: 1.7rem; line-height: 1; display: grid; place-items: center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -126,16 +116,10 @@ body.kb-open { padding-bottom: 0; }
 
 /* ---- titres de section : jamais coupés au milieu d'un mot ---- */
 
-.page-title, .sheet-big-title, h1 { overflow-wrap: break-word; }
-.section-head { flex-wrap: wrap; align-items: flex-end; }
-.section-head > :first-child { flex: 1 1 14rem; min-width: 0; }
-.section-head > a, .section-head > .link-more, .section-head > button { flex: none; }
-@media (max-width: 480px) {
-  .cmd-key-indicator { display: none; }
-}
+.page-title, h1 { overflow-wrap: break-word; }
 
 /* ---- photos manquantes : pas de texte alternatif qui déborde dans les pastilles ---- */
-img[class*="avatar"], img[data-fallback], .pro-id img { font-size: 0; color: transparent; background: var(--bg-elevated); object-fit: cover; }
+img[class*="avatar"], img[data-fallback] { font-size: 0; color: transparent; background: var(--bg-elevated); object-fit: cover; }
 
 /* ---- échanges : jamais plus large que l'écran, sélection de carte qui glisse ---- */
 .pick { touch-action: pan-x; }

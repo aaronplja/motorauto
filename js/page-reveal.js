@@ -26,9 +26,9 @@
     panels.forEach((e) => { e.style.animation = ""; }); pg.classList.add("rv-go"); clearTimeout(goT); goT = setTimeout(() => pg.classList.remove("rv-go"), 1000);   // rv-go : cascade des tuiles, à l'arrivée seulement
     let i = 0;
     Array.prototype.forEach.call(pg.children, (c) => {
-      if (!tag(c, "rv1", i, 40, 60)) return;
+      if (!tag(c, "rv1", i, 0, 25)) return;
       i++; let j = 0;
-      Array.prototype.forEach.call(c.children, (g) => { if (j < 8 && tag(g, "rv2", j, 110, 50)) j++; });
+      Array.prototype.forEach.call(c.children, (g) => { if (j < 8 && tag(g, "rv2", j, 30, 25)) j++; });
     });
   });
 
@@ -37,7 +37,7 @@
   /** le contenu qui vient de changer remonte en douceur */
   function rise(list) {
     if (calm()) return;
-    Array.from(list).filter((e) => e && e.animate && e.offsetWidth).slice(0, 8).forEach((e, i) => e.animate([{ opacity: 0, transform: "translate3d(0, 12px, 0)" }, { opacity: 1, transform: "none" }], { duration: 340, delay: i * 40, easing: "cubic-bezier(.22, .9, .3, 1)", fill: "backwards" }));
+    Array.from(list).filter((e) => e && e.animate && e.offsetWidth).slice(0, 8).forEach((e, i) => e.animate([{ opacity: 0, transform: "translate3d(0, 12px, 0)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: i * 40, easing: "cubic-bezier(.22, .9, .3, 1)", fill: "backwards" }));
   }
   const all = (sel) => document.querySelectorAll(".page.page-on " + sel);
   /** [bouton touché, blocs à faire remonter] ; « button » : chaque page porte aussi data-page, sinon tout clic dans le catalogue refaisait apparaître la grille */

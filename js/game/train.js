@@ -57,7 +57,7 @@
   /** une voiture, ou un modèle séparé d'une fiche multi-modèles (identifiant « fiche~n », cf. js/catalogue/car-variants.js) */
   function car(id) {
     const k = String(id).split("~"), b = (C.carsById && C.carsById.get(k[0])) || null; if (!b || k.length < 2) return b;
-    if (!variants) variants = new Map((window.MA_VARIANTS || []).map((v) => [v[0], v]));
+    if (!variants || !variants.size) variants = new Map((window.MA_VARIANTS || []).map((v) => [v[0], v]));
     const v = variants.get(String(id)); return v ? Object.assign({}, b, { id: String(id), model: v[2], stats: { power: v[3], speed: v[4], zero: v[5] } }) : b;
   }
   const name = (c) => { if (!c) return ""; const b = String(c.brand || ""), m = String(c.model || ""); return (b && m.toLowerCase().indexOf(b.toLowerCase() + " ") === 0 ? m : b + " " + m).trim(); };   // « Nissan » + « Nissan Skyline » : la marque une seule fois

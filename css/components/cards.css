@@ -29,11 +29,6 @@
 .cg-dust b { font-size: 1.35rem; line-height: 1.1; font-weight: 900; }
 .cg-dust small { font-size: .75rem; color: var(--color-muted); }
 
-.cg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; padding: .3rem; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--stroke-line);  }
-.cg-tab { border: 0; border-radius: 12px; padding: .7rem .5rem; font-weight: 800; font-size: .95rem; background: transparent; color: var(--color-muted); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
-.cg-tab.active { background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 8px 18px -10px var(--accent); }
-.cg-tab:active { transform: scale(.98); }
-
 .cg-block { display: grid; gap: .8rem; padding: 1rem; border-radius: 20px; border: 1px solid var(--stroke-line); background: var(--bg-surface); min-width: 0; }
 .cg-bh { display: flex; align-items: baseline; gap: .4rem .8rem; flex-wrap: wrap; }
 .cg-bh h3 { margin: 0; font-size: 1.08rem; }
@@ -49,8 +44,6 @@
 /* missions */
 
 /* vitrine */
-
-.cg-pick .tcg-grid { max-height: 52vh; overflow: auto; }
 .cg-pickcard { position: relative; cursor: pointer; border-radius: var(--cc-r); }
 .cg-pickcard.on { outline: 3px solid var(--accent); outline-offset: 2px; }
 .cg-pickcard .tcg { pointer-events: none; }
@@ -64,7 +57,6 @@
 .cg-album-ov { max-width: 920px; }
 .cg-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 56vh; overflow: auto; }
 @media (min-width: 720px) { .cg-album-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.cg-legend-title { margin: .6rem 0 0; font-size: .95rem; color: var(--t-warn); }
 .cg-legend-slot { width: min(46%, 170px); margin: 0 auto; }
 
 /* collection */
@@ -75,10 +67,6 @@
 @media (min-width: 980px) { .cg .tcg-grid.compact { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 
 /* profil public : vitrine */
-.cg-pshow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-@media (min-width: 720px) { .cg-pshow { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.cg-pshow-i { display: grid; gap: .4rem; align-content: start; min-width: 0; }
-.cg-pshow-i .cta-btn { white-space: normal; line-height: 1.2; font-size: .75rem; }
 
 /* niveaux de carte : cadre coloré, effets plus riches */
 
@@ -90,7 +78,7 @@
 
 .flip[data-r="mythic"] { --ring: #fde047; }
 
-@media (prefers-reduced-motion: reduce) { .cg-tab, .cg-gauge i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cg-gauge i { transition: none; } }
 
 /* sélecteurs segmentés de la page Cartes */
 .cg .seg { display: inline-flex; flex-wrap: wrap; gap: .2rem; padding: .2rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
@@ -142,8 +130,6 @@
 #cg-shop > *, #cg-mine > *, #cg-mine-top > * { margin: 0; }
 
 .cg-block { padding: 1.15rem; gap: 1rem; }
-.cg-packs { gap: .8rem; }
-.cg-tabs { margin-bottom: .2rem; }
 
 /* Dos des cartes à l'ouverture d'un pack */
 .tcg-flips .flip-back { --fbr: var(--ring, #ef4444); position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; overflow: hidden; border: 0; border-radius: 16px; text-align: center;
@@ -179,5 +165,4 @@
 .at-btn:disabled { opacity: .45; cursor: not-allowed; }
 .at-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.at-open #tcg-grid { padding-bottom: 170px; }
-.play-games-title { margin: 1.4rem 0 .6rem; }
 

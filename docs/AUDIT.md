@@ -13,10 +13,28 @@ Phase 1 faite le 30 décembre 2026. État audité : branche `refonte` (7f01c06) 
 | 1 bis. Conversations privées | 28 | **Fait en partie** : un pilote bloqué ne peut plus écrire. L'aperçu du dernier message reste falsifiable par l'un des deux participants (risque faible) |
 | 2. Fenêtres et homogénéité | 39, 40, 41, 42, 43, 44, 46, 47 | **Fait** |
 | 3. Petits écarts d'affichage et accessibilité | 8, 9, 10, 11, 13, 17, 18, 19, 20 | **Fait**. Le point 20 s'appliquera aux pages Google à la prochaine génération (`scripts/build-seo.js`) |
-| 4. Nettoyage | 38 en partie, section 7 | Fichiers supprimés. Classes CSS sans usage : **à faire** |
-| 5. Vitesse et coûts | 21, 22, 23, 32, 33 | **À faire** |
-| 6. Administration et listes | 45, 48, 49, 50 | **À faire** |
-| 7. Animations | section 6 | Fenêtres unifiées (250 ms à l'entrée, 180 ms à la sortie). Le reste est **à faire** |
+| 4. Nettoyage | 38, section 7 | **Fait** : fichiers supprimés, 465 classes CSS sans usage retirées (85 Ko). Les règles des barres ne sont pas touchées |
+| 5. Vitesse et coûts | 21, 32, 33 | **Fait**, mesures ci-dessous. L'objectif de 90 n'est pas atteint |
+| 5 bis. Images et CSS | 22, 23 | CSS réduit de 905 à 815 Ko. Images en WebP : **à faire** |
+| 6. Administration | 45 | **Fait** : carte de tête, chiffres en tuiles, onglets en pilules. L'écran PRO garde sa présentation, sans carte de tête |
+| 6 bis. Petits restes | 48, 49, 50 | **À faire** : émojis dans quelques titres, messages vides, carte de tête des réglages |
+| 7. Animations | section 6 | **Fait** : deux durées partout (160 et 250 ms), arrivée des pages en 250 ms au lieu de 520. Barres et ouverture de cartes inchangées. Animations sans fin hors écran : **à faire** |
+
+### Mesures avant et après (téléphone moyen, 4G lente simulée, fausses données)
+
+| Contenu principal affiché | Avant | Après |
+|---|---|---|
+| Accueil visiteur | 11,3 s | 3,8 s |
+| Fiche voiture | 11,4 s | 7,8 s |
+| Véhicules | 11,6 s | 7,8 s |
+
+Note Lighthouse dans ces conditions, avant puis après : accueil 36 → 56, fiche 33 → 34, véhicules 31 → 35. Ordinateur, après : accueil 98, fiche 94. L'attente reste dominée par la quantité de code à exécuter ; aller plus loin demande de préparer les fiches côté serveur.
+
+| Au démarrage | Avant | Après |
+|---|---|---|
+| JavaScript compressé | environ 1,1 Mo | 306 Ko, plus 182 Ko de fiches quand la page en a besoin |
+| Lectures de la base pour les j'aime, notes, commentaires, réactions | tout, à chaque arrivée | seulement les nouveautés, relecture entière toutes les 12 h |
+| Lectures pour le catalogue | toutes les fiches de la base, à chaque arrivée | 1, plus les fiches modifiées |
 
 **Pas un problème, après vérification** : 4 et 5 (un message court prévient déjà).
 **Décisions d'Aaron** : les six thèmes restent ; les administrateurs délégués gardent leurs droits (30) ; doublons réunis sur `audi-rs3-8y` et `aston-martin-dbx707`.

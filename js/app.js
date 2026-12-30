@@ -93,6 +93,7 @@
   let fresh = false;   // compte connecté dont le profil (users/{uid}) n'existe pas encore : voir js/onboarding.js
 
   let CATALOGUE = [];
+  const localCars = () => (typeof MOTORAUTO_DATABASE === "undefined" ? [] : MOTORAUTO_DATABASE);   // js/data : chargé juste après le premier affichage
   let carsById = new Map();
   let localIds = new Set();
   let cloudIds = new Set();
@@ -175,13 +176,26 @@
   }
 
   // ---------------------------------------------------------------- catalogue
+  let ready = new WeakMap();   // fiches du site déjà mises en forme : une seule fois chacune
+  const shape = (c) => { let n = ready.get(c); if (!n) { n = normalizeCar(c); ready.set(c, n); } return n; };
+  /** longs textes des fiches (histoire, palmarès, anecdotes) : ils arrivent après le reste */
+  let detailsP = null;
+  function details() {
+    if (!window.MALazy || window.MA_DETAIL) return Promise.resolve(true);
+    return detailsP || (detailsP = window.MALazy.load("data").then(() => window.MALazy.load("detail")).then(() => {
+      if (!window.MA_DETAIL) { detailsP = null; return false; }
+      ready = new WeakMap(); rebuildCatalogue(); const r = Router.current(); if (r && r.name === "car" && carsById.has(r.params.id)) { const y = window.scrollY; renderVehicle(r.params.id); window.scrollTo(0, y); } return true;
+    }));
+  }
+  /** avant d'enregistrer une fiche : sans ses textes, on les effacerait de la base */
+  async function needDetails() { if (!await details()) throw new Error("fiche incomplète, vérifie ta connexion et réessaie."); }
   function rebuildCatalogue() {
     const map = new Map();
-    MOTORAUTO_DATABASE.forEach((c) => map.set(c.id, c));
+    localCars().forEach((c) => map.set(c.id, c));
     cloudCars.forEach((c) => map.set(c.id, c));
     const DUP = (window.MAGameCore && window.MAGameCore.DUPES) || {}, twin = {};   // fiches en double réunies (js/game-core.js)
     Object.keys(DUP).forEach((k) => { if (map.has(k)) { twin[DUP[k]] = map.get(k); map.delete(k); } });
-    const all = Array.from(map.values()).map(normalizeCar).map((c) => { const t = twin[c.id]; return t && !c.image && t.image ? normalizeCar(Object.assign({}, c, { image: t.image, images: t.images })) : c; });
+    const all = Array.from(map.values()).map(shape).map((c) => { const t = twin[c.id]; return t && !c.image && t.image ? normalizeCar(Object.assign({}, c, { image: t.image, images: t.images })) : c; });
     // fiche « draft » sans image : ni catalogue ni jeu de cartes (l'admin la retrouve via « Sans image » et lui ajoute une photo par URL)
     CATALOGUE = all.filter((c) => !(c.draft && !c.image)); PENDING = all.filter((c) => c.draft && !c.image);
     carsById = new Map(all.map((c) => [c.id, c])); Object.keys(DUP).forEach((k) => { if (carsById.has(DUP[k])) carsById.set(k, carsById.get(DUP[k])); });
@@ -208,11 +222,13 @@
     renderHeroExtras(groups);
   }
 
-  async function loadPublicCatalog() {
+  /** fiches du site (js/data, chargées après le premier affichage) puis fiches de la base ; ids : seules fiches à relire après une modification */
+  async function loadPublicCatalog(ids) {
+    if (window.MALazy) await window.MALazy.load("data");
+    if (!cloudCars.length) rebuildCatalogue();
     try {
-      const snapshot = await db.collection("motorauto_catalog").get();
-      cloudCars = [];
-      snapshot.forEach((doc) => cloudCars.push(Object.assign({ id: doc.id }, doc.data())));
+      const l = await window.MA.cols.catalogue(ids);
+      cloudCars = l.map((doc) => Object.assign({ id: doc.id }, doc.data()));
       cloudIds = new Set(cloudCars.map((c) => c.id));
     } catch (err) {
       console.warn("Catalogue cloud indisponible, base locale utilisée :", err);
@@ -400,11 +416,10 @@
   function fvSet(b, on, label) { if (!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); const l = b.querySelector("span"); if (l) l.textContent = label; }
 
   // Lien de partage : la page statique voiture/<id>.html (aperçu riche) si elle existe, sinon ?car=<id>
-  const STATIC_IDS = new Set(MOTORAUTO_DATABASE.map((c) => c.id));
   function shareUrlFor(id) {
     const web = /^https?:$/.test(location.protocol);
     const base = web ? location.origin + location.pathname.replace(/[^/]*$/, "") : location.href.split(/[?#]/)[0].replace(/[^/]*$/, "");
-    if (web && STATIC_IDS.has(id)) return base + "voiture/" + encodeURIComponent(id) + ".html";
+    if (web && localCars().some((c) => c.id === id)) return base + "voiture/" + encodeURIComponent(id) + ".html";
     return base + "index.html?car=" + encodeURIComponent(id);
   }
 
@@ -621,7 +636,7 @@
       instagram: profile.instagram || "", snapchat: profile.snapchat || "", tiktok: profile.tiktok || ""
     };
     if (profile.usernameAt) data.usernameAt = profile.usernameAt;
-    await db.collection("users").doc(currentUser.uid).set(data);
+    await db.collection("users").doc(currentUser.uid).set(data); window.MA.cols.expire("users");
     // préférence privée (TECH-105) : hors du profil public, lisible seulement par son propriétaire
     await db.collection("users").doc(currentUser.uid).collection("private").doc("prefs").set({ emailNotifs: profile.emailNotifs !== false, emailBack: profile.emailBack === true, emailEvent: profile.emailEvent !== false });
   }
@@ -662,7 +677,7 @@
       const ref = storage.ref(`avatars/${currentUser.uid}/${Date.now()}.jpg`);
       await ref.put(await MA.resizeImage(v, 768, 0.88), { contentType: "image/jpeg" }); url = await ref.getDownloadURL();
     }
-    await db.collection("users").doc(currentUser.uid).update({ avatar: url });
+    await db.collection("users").doc(currentUser.uid).update({ avatar: url }); window.MA.cols.expire("users");
     profile.avatar = url; renderGarageHeader(); document.dispatchEvent(new CustomEvent("ma:profile"));
     return url;
   }
@@ -672,7 +687,7 @@
     if (c.file && storage) { const ref = storage.ref(`car_photos/${currentUser.uid}/${Date.now()}.jpg`); await ref.put(await MA.resizeImage(c.file, 1800, 0.88), { contentType: "image/jpeg" }); photo = await ref.getDownloadURL(); }
     const name = String(c.name || "").trim().slice(0, 80), now = FieldValue.serverTimestamp();
     const ref = await db.collection("community_cars").add({ catalogId: c.id || "", uid: currentUser.uid, pilot: pilotName().slice(0, 40), avatar: String(profile.avatar || "").slice(0, 500), name, year: String(c.sub || "").slice(0, 20), engine: "", drive: "", power: Math.round(Number(c.power) || 0), speed: 0, zero: 0, description: "", mods: "", photos: photo ? [photo] : [], createdAt: now, updatedAt: now });
-    await db.collection("users").doc(currentUser.uid).update({ currentCar: name }).then(() => { profile.currentCar = name; }).catch(() => {});
+    await db.collection("users").doc(currentUser.uid).update({ currentCar: name }).then(() => { profile.currentCar = name; }).catch(() => {}); window.MA.cols.expire("users");
     document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "car", text: `a ajouté sa ${name.slice(0, 60)}`, link: "#/voiture-pilote/" + ref.id } }));
     communityCache.at = 0; loadMyCars();
   }
@@ -695,7 +710,7 @@
       await ref.put(await MA.resizeImage(v, 1600, 0.88), { contentType: "image/jpeg" });
       url = await ref.getDownloadURL();
     } else if (v) { url = safeUrl(v); if (!url) throw new Error("adresse d'image non valide."); }
-    await db.collection("users").doc(currentUser.uid).update({ carPhoto: url });   // un seul champ : le reste du profil n'est pas réécrit
+    await db.collection("users").doc(currentUser.uid).update({ carPhoto: url }); window.MA.cols.expire("users");   // un seul champ : le reste du profil n'est pas réécrit
     profile.carPhoto = url;
     document.dispatchEvent(new CustomEvent("ma:profile"));
     return url;
@@ -785,7 +800,7 @@
     renderGarage();
     try {
       await saveGarage();
-      if (lap.id) await db.collection("global_laps").doc(lap.id).delete().catch(() => {});
+      if (lap.id) { window.MA.cols.drop("global_laps", lap.id); await db.collection("global_laps").doc(lap.id).delete().catch(() => {}); }
     } catch (err) {
       MA.toast("Erreur : " + err.message, "err");
     }
@@ -901,7 +916,7 @@
   let lapsFetchedAt = 0;
   async function fetchAllLaps(force) {
     if (!force && allLaps.length && Date.now() - lapsFetchedAt < 120000) return allLaps;
-    const snapshot = await db.collection("global_laps").limit(1000).get();
+    const snapshot = await window.MA.cols.list("global_laps", { field: "createdAt", limit: 1000 });
     const out = [];
     snapshot.forEach((doc) => out.push(Object.assign({ docId: doc.id }, doc.data())));
     allLaps = out; lapsFetchedAt = Date.now();
@@ -985,7 +1000,7 @@
     if (!isAdmin || !await window.MA.confirm("Supprimer ce chrono du classement mondial pour tout le monde ?", { ok: "Supprimer" })) return;
     try {
       const gone = allLaps.find((l) => l.docId === docId);
-      await db.collection("global_laps").doc(docId).delete();
+      await db.collection("global_laps").doc(docId).delete(); window.MA.cols.drop("global_laps", docId);
       logAdmin("lap-delete", { target: docId, targetName: gone ? gone.pilot : "", detail: gone ? `chrono ${gone.chrono} sur ${gone.track}` : "chrono supprimé" });
       allLaps = allLaps.filter((l) => l.docId !== docId);
       renderLeaderboard();
@@ -1002,7 +1017,7 @@
     list.innerHTML = `<div class="skel-wrap" aria-busy="true"><i class="skel" style="height:64px"></i><i class="skel" style="height:64px"></i><i class="skel" style="height:64px;width:70%"></i></div>`;
     try {
       await MA.admins.load(db);
-      const snapshot = await db.collection("users").limit(200).get();
+      const snapshot = await window.MA.cols.list("users", { ttl: 600000, limit: 500 });
       const pilots = [];
       snapshot.forEach((doc) => pilots.push(Object.assign({ id: doc.id }, doc.data())));
       if (pilots.length === 0) { list.innerHTML = `<div class="empty-note">Aucun pilote enregistré.</div>`; return; }
@@ -1614,6 +1629,7 @@
   }
   document.addEventListener("change", (e) => { if (e.target && (e.target.id === "adm-ip" || e.target.id === "adm-ic")) admRarPreview(); });
   function openAdminEditor(car, draft) {
+    if (car && window.MALazy && !window.MA_DETAIL) { needDetails().then(() => openAdminEditor(carsById.get(car.id) || car, draft)).catch((e) => MA.toast("Erreur : " + e.message, "err")); return; }
     if (!isAdmin) return;
     editingCar = car || null;
     editorSeed = draft || null;
@@ -1735,7 +1751,7 @@
       if (window.MADraft) { MADraft.clear(admDraftKey); MADraft.clear("car:new"); }
       if (!editingCar) document.dispatchEvent(new CustomEvent("ma:feed", { detail: { type: "catalog", text: `a ajouté la fiche ${carData.brand} ${carData.model}`, link: "#/voiture/" + encodeURIComponent(id) } }));
       closeModal($("admin-modal"));
-      await loadPublicCatalog();
+      await loadPublicCatalog([id]);
     } catch (err) {
       errBox.textContent = err.queued ? "Réseau indisponible : ta fiche est gardée sur cet appareil et sera envoyée automatiquement au retour de la connexion." : "Erreur : " + err.message;
     }
@@ -1745,10 +1761,11 @@
   const isGenericImg = (u) => !u || u === MA.FALLBACK_CAR || /^img\//.test(u) || /images\.unsplash\.com\/photo-1503376780353/.test(u);
   async function quickAddPhoto(carId, url, opts) {
     if (!isAdmin) return false;
+    try { await needDetails(); } catch (e) { MA.toast("Erreur : " + e.message, "err"); return false; }
     const car = carsById.get(carId); if (!car) return false;
     const clean = safeUrl(url);
     if (!clean) { MA.toast("L'adresse de l'image doit commencer par https://", "err"); return false; }
-    const raw = cloudCars.find((c) => c.id === carId) || MOTORAUTO_DATABASE.find((c) => c.id === carId) || car;
+    const raw = cloudCars.find((c) => c.id === carId) || localCars().find((c) => c.id === carId) || car;
     const current = (raw.images && raw.images.length ? raw.images : [raw.image]).filter((u) => !isGenericImg(u));
     if (current.includes(clean)) { MA.toast("Cette photo est déjà sur la fiche.", "err"); return false; }
     const images = current.concat(clean).slice(0, 12);
@@ -1759,7 +1776,7 @@
       MA.toast(current.length ? "Photo ajoutée à la fiche." : "Photo enregistrée : l'image générique est remplacée.", "ok");
       if (opts && opts.noReload) return true;         // saisie en série (menu « Voitures sans image »)
       const y = window.scrollY;                       // on reste à la même place dans la page
-      await loadPublicCatalog();
+      await loadPublicCatalog([carId]);
       if (/^#\/voiture\//.test(location.hash)) { try { renderVehicle(carId); } catch (_) { /* fiche rouverte au prochain affichage */ } }
       requestAnimationFrame(() => window.scrollTo(0, y));
       return true;
@@ -1767,11 +1784,11 @@
   }
   /** toutes les photos d'une fiche d'un coup (Administration › Photos du site) ; une fiche d'origine passe alors en ligne */
   async function setCarPhotos(carId, list) {
-    const car = carsById.get(carId); if (!isAdmin || !car) throw new Error("Cette voiture n'est plus au catalogue.");
-    const raw = cloudCars.find((c) => c.id === carId) || MOTORAUTO_DATABASE.find((c) => c.id === carId) || car, images = list.filter(Boolean).slice(0, 12), v = { image: images[0] || "", images };
+    await needDetails(); const car = carsById.get(carId); if (!isAdmin || !car) throw new Error("Cette voiture n'est plus au catalogue.");
+    const raw = cloudCars.find((c) => c.id === carId) || localCars().find((c) => c.id === carId) || car, images = list.filter(Boolean).slice(0, 12), v = { image: images[0] || "", images };
     if (cloudIds.has(carId)) await db.collection("motorauto_catalog").doc(carId).update(v);
     else await db.collection("motorauto_catalog").doc(carId).set(JSON.parse(JSON.stringify(Object.assign({}, raw, v, { id: carId }))));
-    if (window.MAAdminCache) window.MAAdminCache.clear(); await loadPublicCatalog();
+    if (window.MAAdminCache) window.MAAdminCache.clear(); await loadPublicCatalog([carId]);
   }
   /** une photo de l'appareil, réduite puis envoyée : renvoie son adresse */
   async function uploadPhoto(f) {
@@ -1793,7 +1810,7 @@
 
   async function deleteCar(carId) {
     if (!isAdmin) return;
-    const isLocal = MOTORAUTO_DATABASE.some((c) => c.id === carId);
+    const isLocal = localCars().some((c) => c.id === carId);
     if (isLocal && !cloudIds.has(carId)) {
       MA.toast("Ce véhicule est défini dans js/data/data.js ou js/data/data2.js : il ne peut être retiré qu'en modifiant ce fichier.", "err");
       return;
@@ -1806,7 +1823,7 @@
       await db.collection("motorauto_catalog").doc(carId).delete();
       if (window.MAAdminCache) window.MAAdminCache.clear();
       logAdmin("car-delete", { target: carId, detail: "fiche supprimée du catalogue en ligne" });
-      await loadPublicCatalog();
+      await loadPublicCatalog([carId]);
     } catch (err) {
       MA.toast("Erreur : " + err.message, "err");
     }
@@ -2117,10 +2134,10 @@
         }));
         await batch.commit();
       }
-      MA.toast(`${list.length} véhicule(s) importé(s).`, "ok");
+      const ids = list.map((c) => c.id); MA.toast(`${list.length} véhicule(s) importé(s).`, "ok");
       importPending = []; $("import-preview").innerHTML = `<div class="import-box ok">${list.length} véhicule(s) importé(s) dans le catalogue en ligne.</div>`;
       $("import-file").value = "";
-      await loadPublicCatalog();
+      await loadPublicCatalog(ids);
     } catch (err) {
       MA.toast("Import impossible : " + (err.code === "permission-denied" ? "action refusée par les règles." : err.message), "err");
       btn.disabled = false; btn.textContent = "Réessayer";
@@ -2299,7 +2316,7 @@
   }
 
   let catReadyResolve = () => {};
-  const catReady = Promise.race([new Promise((r) => { catReadyResolve = r; }), new Promise((r) => setTimeout(r, 4000))]);
+  const catReady = new Promise((r) => { catReadyResolve = r; });
   let authResolve = () => {};
   const authReady = new Promise((r) => { authResolve = r; });
   const needLogin = async () => { await authReady; return currentUser ? undefined : "/"; };
@@ -2329,7 +2346,17 @@
     // catalogue local d'abord (affichage immédiat), puis fusion avec le cloud
     rebuildCatalogue();
     renderCatalog();
-    loadPublicCatalog().catch(() => {}).then(() => { catReadyResolve(); handleDeepLinks(); });
+    // les fiches du site suffisent : si la base tarde plus de 4 s, les pages s'affichent sans l'attendre
+    const startCatalogue = () => {
+      setTimeout(catReadyResolve, 15000);
+      if (window.MALazy) window.MALazy.load("data").then(() => { rebuildCatalogue(); renderCatalog(); setTimeout(catReadyResolve, 4000); });
+      loadPublicCatalog().catch(() => {}).then(() => { catReadyResolve(); handleDeepLinks(); setTimeout(details, 300); });
+    };
+    // visiteur sur la page de bienvenue : rien à charger tant qu'il n'ouvre pas une page (ni téléchargement, ni lecture de la base)
+    if (document.documentElement.classList.contains("ob-early") && !location.search) {
+      const go = () => { if (!Router.current() || Router.is("welcome") || Router.is("home")) return; document.removeEventListener("ma:route", go); document.removeEventListener("ma:auth", on); startCatalogue(); }, on = (e) => { if (e.detail && e.detail.user) { document.removeEventListener("ma:route", go); document.removeEventListener("ma:auth", on); startCatalogue(); } };
+      document.addEventListener("ma:route", go); document.addEventListener("ma:auth", on);
+    } else startCatalogue();
 
     registerRoutes();
     document.addEventListener("ma:social", () => {
@@ -2581,9 +2608,9 @@
     ctx: () => ({
       db, auth, storage, FieldValue, MA, esc, safeUrl, Router,
       get user() { return currentUser; }, get profile() { return profile; }, get isAdmin() { return isAdmin; }, get isSuper() { return isSuper; },
-      get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady,
+      get cars() { return CATALOGUE; }, get pending() { return PENDING; }, get carsById() { return carsById; }, authReady, catReady, needDetails,
       toast: (m, k) => MA.toast(m, k), openProfile: openPublicProfile, requireLogin, avatarImg, pilotName,
-      syncStars, isFav: (id) => garage.favorites.includes(id), openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, setCarPhotos, uploadPhoto, isGenericImg, reloadCatalog: () => loadPublicCatalog(), filteredCars: () => getFilteredCars()
+      syncStars, isFav: (id) => garage.favorites.includes(id), openModal, closeModal, carCard, commCarHtml, normalize, quickAddPhoto, setCarPhotos, uploadPhoto, isGenericImg, reloadCatalog: (ids) => loadPublicCatalog(ids), filteredCars: () => getFilteredCars()
     }),
     reloadCommunity: () => { communityCache.at = 0; if (Router.is("community", { tab: "voitures" })) loadCommunity(); },
     getCommunityCars: () => communityCache.list,
@@ -2592,7 +2619,7 @@
     getGarage: () => garage,
     getLaps: (force) => fetchAllLaps(force),
     renderCatalogNow: () => renderCatalog({ animate: false }),
-    reloadCatalog: () => loadPublicCatalog(),
+    reloadCatalog: (ids) => loadPublicCatalog(ids),
     openEditor: (car, draft) => openAdminEditor(car, draft),
     toggleAdmin: (uid, name) => toggleAdminGrade(uid, name), deleteCar: (id) => deleteCar(id), photoFile: (id) => quickPhotoPick(id), onlineIds: () => cloudIds,
     previewImport: (txt) => renderImportPreview(MA.csvToCars(txt))

@@ -8,21 +8,16 @@
 .mg-board a { color: var(--color-ink); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mg-board small { color: var(--color-muted); }
 /* ---------- fusion ---------- */
-.fz-intro { max-width: 640px; margin: 0 0 1rem; }
-.fz-intro p { margin: .2rem 0; }
-.fz-block { margin-bottom: 1rem; }
-.fz-arrow { color: var(--accent-ink, var(--accent)); margin-inline: .3rem; }
 .fz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem; }
 .fz-pick { position: relative; padding: .25rem; border-radius: 16px; border: 2px solid transparent; background: transparent; cursor: pointer; text-align: left; color: inherit; font: inherit; }
 .fz-pick:hover { border-color: var(--stroke-line); }
 .fz-pick.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 .fz-x { position: absolute; right: .35rem; top: .35rem; background: rgba(0,0,0,.72); color: #fff; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: .1rem .45rem; }
 .fz-sel { position: absolute; left: .35rem; top: .35rem; background: var(--accent); color: var(--on-accent, #fff); font-size: .75rem; font-weight: 800; border-radius: 999px; min-width: 1.35rem; text-align: center; padding: .1rem .3rem; }
-.fz-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .fz-overlay { position: fixed; inset: 0; z-index: var(--z-top-3); display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(8,8,14,.88), rgba(0,0,0,.96)); overflow: hidden; }
 .fz-stage { position: relative; width: min(92vw, 420px); aspect-ratio: 1; display: grid; place-items: center; }
 .fz-ring { position: absolute; inset: 0; display: grid; place-items: center; }
-.fz-fly { position: absolute; width: 84px; transform: rotate(var(--a)) translateY(-150px) rotate(calc(var(--a) * -1)); transition: transform 1s cubic-bezier(.6,-0.2,.7,1), opacity .45s .75s, filter 1s; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+.fz-fly { position: absolute; width: 84px; transform: rotate(var(--a)) translateY(-150px) rotate(calc(var(--a) * -1)); transition: transform 1s cubic-bezier(.6,-0.2,.7,1), opacity .25s .75s, filter 1s; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
 .fz-overlay.go .fz-fly { transform: rotate(calc(var(--a) + 540deg)) translateY(0) rotate(calc((var(--a) + 540deg) * -1)) scale(.35); opacity: 0; filter: blur(2px) brightness(2); }
 .fz-flash { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; opacity: 0; box-shadow: 0 0 80px 40px var(--accent); }
 .fz-overlay.go .fz-flash { animation: fzFlash .7s 1s ease-out forwards; }
@@ -42,7 +37,6 @@
 /* ---------- succès ---------- */
 
     /* lisibles sur fond clair comme sur fond sombre */
-.ac-desc { display: block; font-style: normal; font-size: .75rem; color: var(--color-muted); line-height: 1.25; margin-top: .2rem; }
 /* ---------- frise ---------- */
 /* ---------- nouveautés ---------- */
 .nw-list { display: grid; gap: .9rem; max-width: 760px; }
@@ -77,19 +71,8 @@ a.car-mention:hover, a.car-mention:focus-visible { background: color-mix(in srgb
 .mention-pop small { color: var(--color-muted); font-size: .75rem; }
 
 /* bouton Nouveautés (barre du haut) : rond, mis en évidence */
-#news-btn.news-btn{position:relative}
-.news-btn .news-dot{top:-3px;right:-3px;min-width:12px;width:12px;height:12px;padding:0;font-size:0;line-height:0;box-shadow:0 0 0 2.5px var(--bg-core)}
-body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var(--accent);color: var(--accent-ink, var(--accent))}
 
 /* Jouer : onglets + sous-onglets */
-.play-bar{display:grid;gap:.55rem;margin:.2rem 0 1rem}
-.play-sub{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding:.1rem 0 .2rem;-webkit-overflow-scrolling:touch}
-.play-sub::-webkit-scrollbar{display:none}
-.play-sub-tab{flex:none;position:relative;padding:.4rem .85rem;border-radius:999px;border:1px solid var(--stroke-line);background:var(--bg-surface);color:var(--color-muted);font-size:.84rem;font-weight:600;text-decoration:none;white-space:nowrap}
-.play-sub-tab:hover{color:var(--color-ink);border-color:var(--accent)}
-.play-sub-tab.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
-.play-sub-tab.has-dot::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg-core,#09090b)}
-.play-sub-tab.active.has-dot::after{background:var(--on-accent,#fff)}
 
 /* lisibilité avec les thèmes personnalisés */
 .page-tabs.fit .page-tab.active{color:color-mix(in srgb,var(--accent) 62%,var(--color-ink))}
@@ -97,8 +80,6 @@ body[data-page="news"] .news-btn,.news-btn[aria-current="page"]{border-color:var
 .secondary-destructive-btn:hover{background:#dc2626;color:#fff}
 
 /* barre Jouer : onglets pleine largeur, sous-onglets de même style */
-.play-bar{display:grid;gap:.5rem;margin:.2rem 0 1rem}
-.play-bar .play-subtabs .tl{font-size:.75rem}
 
 /* ===== Marché de cartes (refonte) ===== */
 @keyframes mktPulse { 50% { box-shadow: 0 0 0 5px rgba(22,163,74,.25); } }
@@ -162,16 +143,6 @@ html.eco .season-fx { display: none; }
 /* mobile : le liseré de saison est supprimé (il se collait sous la barre d'état du téléphone) ; les particules suffisent */
 @media (max-width: 820px), (display-mode: standalone) { html[data-season]::before { display: none; } }
 /* accueil : « À la une » (nouveautés mises en avant) */
-.home-news .hn-head { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; }
-.home-news h2 { margin: 0; font-size: 1.35rem; }
-.hn-all { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; color: var(--accent-ink, var(--accent)); font-weight: 700; font-size: .85rem; text-decoration: none; }
-.hn-all span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.hn-tile { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: 1rem 1.1rem; border-radius: 22px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-ink); text-decoration: none; transition: transform .25s var(--ease-out, ease), border-color .25s; }
-.hn-tile:hover, .hn-tile:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
-.hn-tile small { font-size: .7rem; font-weight: 700; letter-spacing: 0; color: var(--accent-ink, var(--accent)); }
-.hn-tile b { font-size: 1.1rem; line-height: 1.2; }
-.hn-tile span { color: var(--color-muted); font-size: .85rem; line-height: 1.35; }
 
 /* ==== Bouton « Cartes » de Jouer : illustration (cartes à la forme du site + berline de référence), tout suit le thème ==== */
 html .hub-tile.hub-art-tile { display: flex; align-items: flex-end; overflow: hidden; min-height: 10rem; padding: 1.1rem 1.2rem; background: var(--bg-elevated); }
@@ -213,20 +184,8 @@ html .hub-grid .hub-tile.hub-art-c { min-height: 12.5rem; }
 /* Boutique : bouton « Taux et garanties » illustré */
 
 /* Bouton « Ouvrir le salon » : tuile illustrée (bulle de discussion) */
-.salon-btn { position: relative; display: flex; align-items: center; overflow: hidden; min-width: 17rem; min-height: 6.2rem; align-items: flex-end; padding: .9rem 1.2rem; border-radius: 22px; color: var(--color-ink); background: var(--bg-elevated); border: 1px solid var(--stroke-line); text-decoration: none; transition: transform .3s var(--ease-out, ease), border-color .3s ease, box-shadow .3s ease; }
-.salon-btn:hover, .salon-btn:focus-visible { border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow, var(--accent)); transform: translateY(-1px); }
-.salon-btn .salon-t { position: relative; z-index: 1; display: grid; gap: .15rem; max-width: 64%; }
-.salon-btn .salon-t b { font-size: 1.55rem; line-height: 1.05; letter-spacing: -.01em; color: var(--color-ink); }
-.salon-btn .salon-t small { font-size: .8rem; line-height: 1.25; color: var(--color-muted); }
-.page-head-actions .salon-btn { justify-content: flex-start; align-items: flex-end; text-align: left; flex: 0 1 auto; }
-.salon-btn .salon-t { text-align: left; justify-items: start; }
-@media (max-width: 700px) { .page-head-actions .salon-btn { flex: 1 1 100%; } }
 /* « Ouvrir le salon » : mêmes marges internes que les tuiles illustrées du dessous, texte collé à gauche */
-html .page-head-actions .salon-btn { padding: 1.1rem 1.2rem; justify-content: flex-start; text-align: left; }
-html .page-head-actions .salon-btn .salon-t { margin: 0; padding: 0; text-align: left; justify-items: start; }
-html .page-head-actions .salon-btn .salon-t b, html .page-head-actions .salon-btn .salon-t small { display: block; margin: 0; text-align: left; }
 
 /* Défis et succès : « Tout récupérer » et total des gains */
-.claim-all { display: flex; width: 100%; max-width: 34rem; min-height: 54px; margin: 0 auto 1.1rem; font-size: 1.05rem; }  .claim-all:disabled { opacity: .7; }
  .ac-gains { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0; } .ac-gains span { flex: 1 1 5.5rem; display: grid; gap: .15rem; padding: .8rem .5rem; border-radius: 18px; background: var(--bg-elevated); color: var(--color-secondary); font-size: .85rem; } .ac-gains b { color: var(--color-ink); font: 400 1.35rem/1.1 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); }
 .ac-won { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 8rem)); justify-content: center; gap: .6rem; margin: 0 0 1.1rem; text-align: left; } .ac-won .tcg { width: 100%; pointer-events: none; }

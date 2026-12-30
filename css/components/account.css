@@ -12,7 +12,7 @@
 .pw-meter { display: flex; align-items: center; gap: .6rem; margin-top: .1rem; font-size: .78rem; color: var(--color-secondary); }
 .pw-meter[hidden] { display: none; }
 .pw-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 96px; }
-.pw-bars i { height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 14%, transparent); transition: background .2s; }
+.pw-bars i { height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 14%, transparent); transition: background .16s; }
 .pw-meter[data-level="1"] .pw-bars i.on { background: #d4483b; }
 .pw-meter[data-level="2"] .pw-bars i.on { background: #d99a1f; }
 .pw-meter[data-level="3"] .pw-bars i.on, .pw-meter[data-level="4"] .pw-bars i.on { background: #2f9a5b; }

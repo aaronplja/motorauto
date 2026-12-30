@@ -94,6 +94,7 @@
 - Toutes les fenêtres ont la même présentation, et les listes de choix s'ouvrent dans une fenêtre du site.
 - Un pilote que tu as bloqué ne peut plus t'écrire.
 - Tu peux agrandir la page avec deux doigts.
+- Le site s'ouvre bien plus vite, surtout sur téléphone.
 
 ## 2026-12-28 — Le nouveau MOTORAUTO est là
 

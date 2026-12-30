@@ -26,20 +26,4 @@
 .shop > header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .shop > header h3 { margin: 0; font-size: 1.05rem; }
 .shop > header span { font-size: .76rem; color: var(--color-muted); }
-.shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-@media (min-width: 640px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 960px) { .shop-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.shop-pack { display: flex; flex-direction: column; gap: .5rem; padding: .6rem; text-align: left; border-radius: 16px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: inherit; font: inherit; cursor: pointer; min-width: 0; transition: transform .2s var(--ease-out, ease), border-color .2s, box-shadow .2s; }
-.shop-pack:disabled { cursor: not-allowed; }
-.shop-pack.done .shop-art { filter: saturate(.45) brightness(.8); }
-.shop-pack.ready:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 26px -14px var(--accent); }
-.shop-pack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.shop-art { position: relative; display: block; width: 100%; aspect-ratio: 5 / 6.4; border-radius: 12px; overflow: hidden; background: var(--p1, #333); box-shadow: 0 10px 24px -14px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.18) inset; }
-.shop-art::after { content: ""; position: absolute; inset: 0; z-index: 3; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.3) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
-@media (hover: hover) { .shop-pack.ready:hover .shop-art::after { animation: shine 1.2s ease-in-out; } }
-.shop-meta { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-width: 0; }
-.shop-meta b { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.shop-price { display: inline-flex; align-items: center; gap: .25rem; flex: 0 0 auto; font-size: .82rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.shop-pack small { font-size: .75rem; color: var(--color-muted); line-height: 1.3; }
-@media (prefers-reduced-motion: reduce) { .shop-pack, .shop-art::after { transition: none; animation: none !important; } }
 .pk3-pack.country { container-type: inline-size; }

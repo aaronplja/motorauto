@@ -9,30 +9,25 @@
 @keyframes trDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 
 /* ---- transitions communes (boutons, cartes, onglets, tuiles, feuilles) ---- */
-.cta-btn,.chip,.seg-btn,.page-tab,.pro-tab,.hub-tile,.play-tile,.badge-tile,.ssn-tier,.mk-card,.comm-card,.club-card,.event-card {transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s,color .2s,opacity .2s}
-.cta-btn:active,.chip:active,.hub-tile:active,.play-tile:active,.page-tab:active {transform:scale(.97)}
-@media (hover:hover){.hub-tile:hover,.play-tile:hover {transform:translateY(-2px)}}
+.cta-btn,.chip,.seg-btn,.page-tab,.hub-tile,.badge-tile,.mk-card,.comm-card,.club-card {transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s,border-color .16s,box-shadow .16s,color .16s,opacity .16s}
+.cta-btn:active,.chip:active,.hub-tile:active,.page-tab:active {transform:scale(.97)}
+@media (hover:hover) {.hub-tile:hover {transform:translateY(-2px)}}
 .tab-panel:not([hidden]){animation:panelIn .28s cubic-bezier(.2,.8,.2,1) both}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tcg-overlay.on{animation:ovin .25s cubic-bezier(.2,.8,.2,1) both}
 :focus-visible{outline:2px solid var(--accent,#ff4d2e);outline-offset:2px;border-radius:8px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* ---- mobile : en-têtes de blocs, sélecteurs et tuiles d'album ---- */
 .cg-bh{flex-direction:column;align-items:flex-start;gap:.2rem}
 .cg-bh .cta-btn{margin-left:0;align-self:flex-start}
 .cg-sub{flex:none;width:100%}
 
-@media (min-width:720px){.cg-bh{flex-direction:row;align-items:baseline}.cg-bh .cta-btn{margin-left:auto}.cg-sub{flex:1 1 160px;width:auto}}
+@media (min-width:720px) {.cg-bh{flex-direction:row;align-items:baseline}.cg-bh .cta-btn{margin-left:auto}.cg-sub{flex:1 1 160px;width:auto}}
 
 /* carte des sorties : onglet « Carte » = la carte seule, filtres compacts sur une ligne défilante */
-body[data-comm-tab="carte"] .ev-when,body[data-comm-tab="carte"] #events-list,body[data-comm-tab="carte"] #events-past,body[data-comm-tab="carte"] [aria-label="Affichage des sorties"]{display:none!important}
+body[data-comm-tab="carte"] #events-list,body[data-comm-tab="carte"] #events-past,body[data-comm-tab="carte"] [aria-label="Affichage des sorties"] {display:none!important}
 body[data-comm-tab="evenements"] #events-map-wrap{display:none!important}
-.mm-bar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.mm-bar::-webkit-scrollbar{display:none}
-.mm-bar .chip{flex:none;padding:.4rem .75rem;font-size:.78rem;min-height:36px;white-space:nowrap}
 
 /* petits téléphones (≤ 380 px) : le texte d'accueil ne déborde plus */
-.hero-copy{min-width:0;max-width:100%}
-@media (max-width:380px){.hero-heroic-title:where(:not(.app-header *,.dock *)){font-size:clamp(2rem,10.2vw,2.6rem)!important}.hero-heroic-title .ht-line{white-space:normal}}
-.ssn-back{min-height:36px;display:inline-flex;align-items:center;padding:0 4px}
+@media (max-width:380px) {.hero-heroic-title:where(:not(.app-header *,.dock *)){font-size:clamp(2rem,10.2vw,2.6rem)!important}}

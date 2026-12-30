@@ -55,7 +55,7 @@
   };
   let all = null;
   /** toute la liste des pilotes : seulement quand on écrit à quelqu'un de nouveau ou qu'on mentionne */
-  K.allPilots = () => all || (all = K.C.db.collection("users").limit(300).get().then((s) => { s.forEach((d) => K.pilots.set(d.id, Object.assign({}, d.data(), { id: d.id }))); K.emit("people"); }).catch(() => { all = null; }));
+  K.allPilots = () => all || (all = window.MA.cols.list("users", { ttl: 600000, limit: 500 }).then((s) => { s.forEach((d) => K.pilots.set(d.id, Object.assign({}, d.data(), { id: d.id }))); K.emit("people"); }).catch(() => { all = null; }));
   K.people = () => Array.from(K.pilots.values()).filter((p) => p.id !== K.me() && p.username && !K.blocked(p.id)).sort((a, b) => String(a.username).localeCompare(String(b.username), "fr"));
   K.blocked = (uid) => !!(window.MABlocks && uid !== K.me() && window.MABlocks.has(uid));
   K.avatar = (uid, stored) => { const p = uid === K.me() ? K.C.profile : K.pilots.get(uid); return K.C.safeUrl(p && p.avatar) || K.C.safeUrl(stored) || MA.FALLBACK_AVATAR; };

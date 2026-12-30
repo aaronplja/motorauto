@@ -5,9 +5,9 @@
  */
 (function () {
   "use strict";
-  const IDX = window.MA_CAR_INDEX || [];
-  if (!IDX.length) return;
-  const byId = new Map(IDX.map((r) => [r[0].toLowerCase(), r]));
+  let IDX = [], byId = new Map(), search = [];
+  /** l'index arrive avec les fiches du site (chargées après le premier affichage) : on relit alors la page */
+  function fill() { IDX = window.MA_CAR_INDEX || []; byId = new Map(IDX.map((r) => [r[0].toLowerCase(), r])); search = IDX.map((r) => ({ r, k: norm(r[1] + " " + r[0]) })); }
   const T = (s) => (window.MAI18n ? window.MAI18n.t(s) : s);
   const onChat = false;
   const href = (id) => (onChat ? "index.html" : "") + "#/voiture/" + encodeURIComponent(id);
@@ -60,6 +60,7 @@
     const p = root.closest && root.closest(SELECTORS); if (p) { delete p.dataset.mnt; enqueue(p); }
   }
   new MutationObserver((muts) => { muts.forEach((m) => { m.addedNodes.forEach(scan); if (m.type === "characterData" && m.target.parentElement) scan(m.target.parentElement); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("ma:data", () => { fill(); scan(document.body); });
   document.addEventListener("DOMContentLoaded", () => scan(document.body));
   if (document.body) scan(document.body);
 
@@ -93,7 +94,6 @@
   const FIELD = "#chat-input-message, .cmt-form input[type=text], #ev-desc, #mc-desc, #mc-mods, [data-mention-ok]";
   let pop = null, ac = { el: null, start: 0, items: [], sel: 0 };
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const search = IDX.map((r) => ({ r, k: norm(r[1] + " " + r[0]) }));
   function suggest(q) {
     const parts = norm(q).split(/[\s._-]+/).filter(Boolean); if (!parts.length) return [];
     return search.filter((x) => parts.every((p) => x.k.indexOf(p) >= 0)).sort((a, b) => a.r[0].length - b.r[0].length).slice(0, 6).map((x) => x.r);

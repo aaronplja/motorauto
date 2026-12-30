@@ -71,7 +71,7 @@
     const ready = () => { window.__maCatalogReady = true; hide(); };
     window.addEventListener("load", () => setTimeout(() => { if (window.__maCatalogReady || !splash) ready(); }, 1500), { once: true });
   }
-  (window.MAModules = window.MAModules || []).push(function (ctx) { if (ctx && ctx.catReady && ctx.catReady.then) ctx.catReady.then(() => { window.__maCatalogReady = true; hide(); }, () => hide()); });
+  (window.MAModules = window.MAModules || []).push(function (ctx) { if (ctx && ctx.authReady && ctx.authReady.then) ctx.authReady.then(() => { window.__maCatalogReady = true; hide(); }, () => hide()); });
 
   // 2. astuce sous un squelette qui dure
   const timers = new WeakMap();

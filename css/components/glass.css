@@ -13,7 +13,7 @@
   -webkit-backdrop-filter: blur(var(--blur, 16px)) saturate(1.5) !important; backdrop-filter: blur(var(--blur, 16px)) saturate(1.5) !important;
   border-color: var(--glass-line) !important; box-shadow: var(--glass-shadow) !important;
 }
-.chal-card, .hub-tile, .hub-card, .profile-card, .mini-card, .gate-card, .page-box, .event-card, .chart-box {
+.chal-card, .hub-tile, .hub-card, .mini-card, .page-box, .chart-box {
   background: color-mix(in srgb, var(--bg-surface) 70%, transparent) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   border-color: var(--glass-line) !important; box-shadow: var(--glass-shadow) !important;
@@ -51,7 +51,7 @@
 .notif-text { color: var(--color-secondary); font-size: .84rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* barre de tri / onglets collants : suivent l'en-tête, et montent tout en haut quand il se masque */
-.page-tabs { top: calc(var(--hdr-h, 76px) + 6px) !important; transition: top .3s cubic-bezier(.3,.7,.3,1); }
+.page-tabs { top: calc(var(--hdr-h, 76px) + 6px) !important; transition: top .25s cubic-bezier(.3,.7,.3,1); }
 .hdr-hidden .page-tabs { top: calc(var(--safe-top, 0px) + 8px) !important; }
 @media (prefers-reduced-motion: reduce) { .page-tabs { transition: none; } }
 

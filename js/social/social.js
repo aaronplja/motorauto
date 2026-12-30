@@ -59,10 +59,10 @@
     loading = (async () => {
       try {
         const [l, v, m, r] = await Promise.all([
-          C.db.collection("likes").limit(5000).get(),
-          C.db.collection("votes").limit(5000).get(),
-          C.db.collection("comments").limit(3000).get(),
-          C.db.collection("reactions").limit(5000).get().catch(() => null)
+          window.MA.cols.list("likes", { field: "createdAt" }),
+          window.MA.cols.list("votes", { field: "updatedAt" }),
+          window.MA.cols.list("comments", { field: "createdAt" }),
+          window.MA.cols.list("reactions", { field: "createdAt" }).catch(() => null)
         ]);
         likes.clear(); votes.clear(); comments.clear(); reacts.clear();
         if (r) r.forEach((d) => { const x = d.data(); const k = key(x.kind, x.target); if (!reacts.has(k)) reacts.set(k, new Map()); reacts.get(k).set(x.uid, x.emoji); });
@@ -88,7 +88,7 @@
     notify();
     try {
       const ref = C.db.collection("likes").doc(docId(kind, target, me));
-      if (had) await ref.delete();
+      if (had) { await ref.delete(); window.MA.cols.drop("likes", ref.id); }
       else {
         await ref.set({ kind, target, uid: me, createdAt: C.FieldValue.serverTimestamp() });
         if (ctxInfo && ctxInfo.ownerUid && ctxInfo.ownerUid !== me) {
@@ -111,7 +111,7 @@
     if (next) m.set(me, next); else m.delete(me);
     notify();
     try {
-      if (!next) await ref.delete();
+      if (!next) { await ref.delete(); window.MA.cols.drop("reactions", ref.id); }
       else await ref.set({ kind, target, uid: me, emoji: next, createdAt: C.FieldValue.serverTimestamp() });
     } catch (e) {
       if (prev) m.set(me, prev); else m.delete(me);
@@ -138,8 +138,8 @@
   let pilotsCache = null, pilotsLoading = null;
   function loadPilots() {
     if (pilotsCache) return Promise.resolve(pilotsCache);
-    if (!pilotsLoading) pilotsLoading = C.db.collection("users").limit(500).get()
-      .then((snap) => { pilotsCache = snap.docs.map((d) => ({ id: d.id, username: d.data().username || "", avatar: d.data().avatar || "" })).filter((p) => p.username); return pilotsCache; })
+    if (!pilotsLoading) pilotsLoading = window.MA.cols.list("users", { ttl: 600000, limit: 500 })
+      .then((snap) => { pilotsCache = snap.map((d) => ({ id: d.id, username: d.data().username || "", avatar: d.data().avatar || "" })).filter((p) => p.username); return pilotsCache; })
       .catch(() => { pilotsCache = []; return pilotsCache; });
     return pilotsLoading;
   }
@@ -225,7 +225,7 @@
   async function deleteComment(kind, target, id) {
     if (!await window.MA.confirm("Supprimer ce commentaire ?", { ok: "Supprimer" })) return;
     try {
-      await C.db.collection("comments").doc(id).delete();
+      await C.db.collection("comments").doc(id).delete(); window.MA.cols.drop("comments", id);
       const k = key(kind, target); if (window.MAComPic) window.MAComPic.drop((comments.get(k) || []).find((c) => c.id === id));
       comments.set(k, (comments.get(k) || []).filter((c) => c.id !== id));
       if (C.isAdmin && window.MALog) window.MALog.log("comment-delete", { target: kind + ":" + target, detail: "commentaire supprimé" });
@@ -454,7 +454,6 @@
       if (ctx.Router.is("leaderboard", { tab: "voitures" })) renderTop();
       if (ctx.Router.is("home")) renderHomeTop();
     });
-    document.addEventListener("ma:auth", () => { loaded = false; loadStats(true); });
-    loadStats();
+    document.addEventListener("ma:auth", () => { loaded = false; loadStats(true); });   // premier chargement : quand la connexion est connue (une seule fois)
   });
 })();

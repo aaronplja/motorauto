@@ -166,7 +166,3 @@ h4:where(:not(.app-header *, .dock *)) { text-transform: none !important; }
 /* Liste des pilotes : même carte que la liste du fil */
 
 /* Accueil : même agencement qu'avant (texte à gauche, compteur à droite), seulement le style change */
-.hero-heroic-sub { margin: 1.1rem 0 1.6rem; }
-.hero-stats > div { display: grid; gap: .15rem; }
-.quick-chips { margin-top: 1rem; }
-.hero-stats { margin-top: 1.6rem; }

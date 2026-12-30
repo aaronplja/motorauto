@@ -11,7 +11,7 @@
   async function loadRemote() {
     if (loading) return loading;
     loading = (async () => {
-      try { pilots = (await C.db.collection("users").limit(500).get()).docs.map((d) => ({ id: d.id, name: d.data().username || "Pilote", avatar: d.data().avatar || "" })); } catch (_) { pilots = []; }
+      try { pilots = (await window.MA.cols.list("users", { ttl: 600000, limit: 500 })).map((d) => ({ id: d.id, name: d.data().username || "Pilote", avatar: d.data().avatar || "" })); } catch (_) { pilots = []; }
       try { listings = []; } catch (_) { listings = []; }
       if (layer && !layer.hidden) draw();
     })();

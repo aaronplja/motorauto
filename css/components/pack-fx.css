@@ -7,4 +7,4 @@
 @keyframes pfxRing{0%{opacity:0;transform:scale(.86)}25%{opacity:1}100%{opacity:.85;transform:scale(1)}}
 @keyframes pfxGlow{50%{opacity:.55}}
 @keyframes pfxSpin{to{rotate:360deg}}
-@media (prefers-reduced-motion:reduce){.tcg-flips .flip.on::after,.tcg-flips .flip.pend::before,.tcg-overlay.flash .tcg-flips{animation:none!important}}
+@media (prefers-reduced-motion:reduce) {.tcg-flips .flip.on::after,.tcg-flips .flip.pend::before,.tcg-overlay.flash .tcg-flips{animation:none!important}}

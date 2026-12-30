@@ -47,6 +47,24 @@ if (!cssFiles.length || !jsFiles.length) { console.error("Aucune feuille de styl
 // --- modules « à la demande » : chargés après le premier affichage (administration pour les administrateurs, quiz+ sur la page quiz)
 //     le fichier reste listé dans index.src.html (mode développement sans build) ; le build le sort des bundles principaux
 const LAZY = {
+  // toutes les fiches du site (2 Mo) : demandées juste après le premier affichage (js/app.js, loadPublicCatalog)
+  // le build exécute les fichiers js/data une fois et écrit le résultat : le navigateur n'a plus qu'à le lire. Les longs textes (histoire, palmarès, anecdotes) partent dans « detail »
+  data: jsFiles.filter((f) => (/^js\/data\/data/.test(f) && !/data-circuits\.js$/.test(f)) || /car-(index|variants)\.js$/.test(f)),
+  detail: [],
+  // moteur du jeu dans le navigateur : seulement en développement, sans les fonctions serveur (js/game/game-api.js)
+  engine: ["js/game-engine.js"],
+  // pages et fenêtres dont l'accueil, le catalogue et les fiches voiture n'ont pas besoin pour s'afficher : chargées juste après, ou tout de suite si l'adresse en a besoin (js/lazy.js, js/router.js)
+  later: `js/game/collection-plus.js js/social/profile-garage.js js/social/profile-extra.js js/catalogue/wiki-import.js js/catalogue/import-any.js js/game/circuits.js
+    js/admin/admin-tools.js js/garage-tools.js js/garage-extra.js js/game/train.js js/game/plusmoins.js js/game/quiz.js js/game/devine.js
+    js/social/pilot-card.js js/game/shop-plus.js js/game/pack-tear.js js/game/freeze-shop.js js/game/season.js js/social/profile-banner.js js/social/profile-reveal.js
+    js/social/post-composer.js js/game/club-clash.js js/game/pilot-challenge.js js/game/battle-ui.js js/game/card-battle.js js/game/battle-live.js js/game/play.js
+    js/game/contest.js js/game/community-cards.js js/social/carac.js js/social/pilot-profile.js js/social/pilot-honors.js js/social/profile-edit.js
+    js/social/profile-menu.js js/social/community-hub.js js/legal.js js/catalogue/engines.js js/catalogue/circuit-book.js js/catalogue/brand-page.js js/social/referral.js
+    js/account.js js/about.js js/guides.js js/news-seed.js js/game/fusion.js js/game/exchange.js js/game/exchange-market.js
+    js/game/exchange-wish.js js/game/achievements.js js/game/frise.js js/game/campaign-story.js js/game/campaign-data.js js/game/campaign.js js/pro-cats.js
+    js/pro.js js/dons.js js/news.js js/catalogue/share.js js/my-year.js js/settings.js js/settings-me.js
+    js/settings-look.js js/game/duel-engine.js js/game/duel.js js/social/clubs.js js/social/clubs-plus.js js/social/stats.js js/social/report.js
+    js/game/market.js js/catalogue/compare-share.js js/catalogue/compare-page.js`.split(/\s+/),
   proed: ["js/pro-admin.js"],
   admin: ["js/admin/bo-core.js", "js/admin/bo-inbox.js", "js/admin/bo-pilots.js", "js/admin/bo-cars.js", "js/admin/bo-photos.js", "js/admin/bo-game.js", "js/admin/bo-site.js", "js/admin/bo-home.js", "js/admin/admin-steps.js"],
   quiz: ["js/game/quiz-plus.js"],
@@ -79,7 +97,19 @@ mainFiles.forEach((f) => {
 });
 const outputs = groups.map((g, i) => { const name = groups.length === 1 ? "bundle.min.js" : `bundle${i + 1}.min.js`; const body = g.parts.join("\n;\n") + "\n"; return { name, body, h: hash(body), files: g.files }; });
 
-const lazyOut = Object.keys(LAZY).map((k) => { const body = LAZY[k].filter((f) => jsFiles.includes(f)).map((f) => minJs(rd(f), f)).join("\n;\n") + "\n"; return { key: k, name: `lazy-${k}.min.js`, body, h: hash(body) }; });
+// --- fiches du site : { lite, detail } prêtes à lire, calculées avec les mêmes fichiers que le site
+const CAR_CODE = /data-(extra|track)\.js$/, CAR_LATE = /data-circuit-traces\.js$|car-(index|variants)\.js$/, LONG = ["history", "records", "anecdotes"];
+const carData = (() => {
+  const vm = require("vm"), w = { console, document: { addEventListener() {}, dispatchEvent() {} } }; w.window = w; const c = vm.createContext(w);
+  ["js/utils.js", "js/data/img-index.js"].concat(LAZY.data.filter((f) => !/circuit-traces|car-/.test(f))).forEach((f) => vm.runInContext(rd(f), c, { filename: f }));
+  const db = JSON.parse(vm.runInContext("JSON.stringify(MOTORAUTO_DATABASE)", c)), det = {};
+  db.forEach((x) => { const d = {}; LONG.forEach((k) => { if (x[k] !== undefined) { d[k] = x[k]; delete x[k]; } }); if (Object.keys(d).length) det[x.id] = d; });
+  // fiches en préparation sans photo : invisibles pour les visiteurs, elles attendent aussi « detail »
+  const wait = (x) => x.draft && !x.image && !(x.images && x.images.length), late = db.filter(wait), now = db.filter((x) => !wait(x));
+  const js = (o) => "'" + JSON.stringify(o).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") + "'";
+  return { data: "var MOTORAUTO_DATABASE=JSON.parse(" + js(now) + ");\n", detail: "(function(){Array.prototype.push.apply(MOTORAUTO_DATABASE,JSON.parse(" + js(late) + "));var d=JSON.parse(" + js(det) + ");MOTORAUTO_DATABASE.forEach(function(c){var x=d[c.id];if(x)Object.assign(c,x)});window.MA_DETAIL=1})();\n" + LAZY.data.filter((f) => CAR_LATE.test(f)).map((f) => ";" + minJs(rd(f), f)).join("\n") + "\n" };
+})();
+const lazyOut = Object.keys(LAZY).map((k) => { if (k === "detail") return { key: k, name: `lazy-${k}.min.js`, body: carData.detail, h: hash(carData.detail) }; if (k === "data") LAZY.data = LAZY.data.filter((f) => CAR_CODE.test(f)); const body = (k === "data" ? carData.data : k === "later" ? "window.MALazy.rec(1);\n" : ";") + LAZY[k].filter((f) => jsFiles.includes(f)).map((f) => minJs(rd(f), f)).join("\n;\n") + "\n" + (k === "later" ? "window.MALazy.rec(0);\n" : ""); return { key: k, name: `lazy-${k}.min.js`, body, h: hash(body) }; });
 
 // --- icônes à la source (TECH-107) : les emojis du HTML statique deviennent des SVG dès le build, sans clignotement au chargement
 function iconifyStatic(h) {
@@ -107,9 +137,9 @@ const firstOf = new Map(outputs.map((o) => [o.files[0], o]));
 const skip = new Set(outputs.flatMap((o) => o.files.slice(1)));
 html = html.replace(CSS_RE, (m, f) => { if (!firstCss) return ""; firstCss = false; return `  <link rel="stylesheet" href="css/bundle.min.css?v=${cssHash}">\n`; });
 let headTags = "";
-html = html.replace(JS_RE, (m, f) => { if (lazyOf.has(f)) return ""; if (firstOf.has(f)) { const o = firstOf.get(f); headTags += `  <script defer src="js/${o.name}?v=${o.h}"></script>\n`; } return ""; });
+html = html.replace(JS_RE, (m, f) => { if (lazyOf.has(f)) return ""; if (firstOf.has(f)) { const o = firstOf.get(f); headTags += `  <script defer fetchpriority="low" src="js/${o.name}?v=${o.h}"></script>\n`; } return ""; });
 // les scripts regroupés partent dans le <head> (téléchargement dès le début), juste après les scripts Firebase déjà présents
-headTags = `  <script>window.MA_LAZY=${JSON.stringify(Object.fromEntries(lazyOut.map((o) => [o.key, "js/" + o.name + "?v=" + o.h])))};</script>\n` + headTags;
+headTags = `  <script>window.MA_LAZY=${JSON.stringify(Object.fromEntries(lazyOut.map((o) => [o.key, "js/" + o.name + "?v=" + o.h])))};/* adresse d'une page « later » : son code est demandé tout de suite */(function(h){if(!h||/^#\\/?($|bienvenue)/.test(h))return;(/^#\\/(voiture\\/|catalogue(\\/vehicules)?$)/.test(h)?["data"]:["later","data"]).forEach(function(k){var l=document.createElement("link");l.rel="preload";l.as="script";l.href=MA_LAZY[k];document.head.appendChild(l)})})(location.hash);</script>\n` + headTags;
 const lastFb = [...html.matchAll(/<script defer src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+"><\/script>\r?\n/g)].pop();
 if (!lastFb) { console.error("Scripts Firebase introuvables dans <head>."); process.exit(1); }
 const at = lastFb.index + lastFb[0].length;

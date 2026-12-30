@@ -77,10 +77,9 @@ section[aria-label="Collection"] > header.cg-bh > .tcg-sub, section[aria-label="
 
 /* ===== Mobile : cartes de jeu 2 par ligne (au lieu de 3) ===== */
 @media (max-width: 639px) {
-  .cg .tcg-grid, .cg-album-grid, .cg-pshow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem .7rem; }
+  .cg .tcg-grid, .cg-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem .7rem; }
   .cg .tcg-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
   .tcg-flips { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.6rem .8rem !important; }
 }
 
 /* page d'une marque */
-.brand-page-link { color: inherit; text-decoration: none; } .brand-page-link:hover { text-decoration: underline; }

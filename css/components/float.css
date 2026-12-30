@@ -68,17 +68,16 @@ html .app-header.hide-up .brand-link, html .app-header.hide-up .desktop-navigati
 @media (prefers-reduced-motion: reduce) { html .app-header .brand-link, html .app-header .desktop-navigation, html .app-header .header-actions > * { transition: none; } }
 
 /* ---------- 2. boutons : secondaires en verre, principaux en verre teinté ---------- */
-.cta-btn.btn-ghost, .btn-ghost, .btn-outline, .google-auth-btn, .ui-more-btn, .related-chip, .react-btn, .like-btn,
-.chip, .filter-pill, .quick-chip, .bs-chip, .page-btn, .seg-btn, .phase-pill-btn, .dialog-tab-btn, .pro-tab, .guide-help, .secondary-destructive-btn {
-  background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); transition: transform .3s var(--dock-spring, var(--ease-out)), box-shadow .3s, background .3s, color .2s, border-color .2s; }
+.cta-btn.btn-ghost, .btn-ghost, .google-auth-btn, .ui-more-btn, .react-btn, .like-btn,
+.chip, .filter-pill, .bs-chip, .page-btn, .seg-btn, .phase-pill-btn, .guide-help, .secondary-destructive-btn {
+  background: var(--fl-bg-soft) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); transition: transform .25s var(--dock-spring, var(--ease-out)), box-shadow .25s, background .25s, color .16s, border-color .16s; }
 .icon-btn:not(.app-header .icon-btn), .dialog-close-btn, .back-link, .play-back, .link-more, a.mp-chip:not(.app-header .mp-chip) {
   background: var(--fl-bg) !important; border: 1px solid var(--fl-line) !important; box-shadow: var(--fl-shadow-sm); -webkit-backdrop-filter: var(--fl-blur); backdrop-filter: var(--fl-blur); }
-.back-link, .play-back { border-radius: 999px; padding: .45rem 1rem; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
-.cta-btn.btn-ghost:hover, .btn-ghost:hover, .chip:hover, .filter-pill:hover, .bs-chip:hover, .icon-btn:hover, .back-link:hover, .play-back:hover { transform: translateY(-1px); box-shadow: var(--fl-shadow); }
-.cta-btn:active, .btn-ghost:active, .chip:active, .filter-pill:active, .bs-chip:active, .icon-btn:active, .back-link:active, .play-back:active { transform: scale(.96); }
+.cta-btn.btn-ghost:hover, .btn-ghost:hover, .chip:hover, .filter-pill:hover, .bs-chip:hover, .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--fl-shadow); }
+.cta-btn:active, .btn-ghost:active, .chip:active, .filter-pill:active, .bs-chip:active, .icon-btn:active { transform: scale(.96); }
 
 /* états « actif / sélectionné » : verre teinté de la couleur d'accent */
-.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .page-btn.active, .dialog-tab-btn.active, .phase-pill-btn.active, .pro-tab.active, button.on:not(.icon-btn) {
+.seg-btn.active, .bs-chip.on, .chip.active, .filter-pill.active, .page-btn.active, .phase-pill-btn.active, button.on:not(.icon-btn) {
   background: var(--fl-on) !important; color: var(--accent-ink, var(--accent)) !important; border-color: color-mix(in srgb, var(--accent) 38%, var(--fl-line)) !important; }
 
 /* boutons principaux : accent translucide, même liseré et reflet */
@@ -149,15 +148,6 @@ html .me-sheet .me-group { display: grid; gap: .95rem; padding-block: .25rem; }
 html .me-sheet .me-row { min-height: 56px; padding: .45rem .7rem; }
 
 /* ---- Jouer / Pilotes : retour + sous-onglets sur UNE seule ligne, même sur Collection, Boutique et Fusion ---- */
-html .play-bar.inner { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 1.1rem; }
-html .play-bar.inner .play-back { margin: 0; flex: none; min-height: 44px; padding: .5rem 1rem .5rem .85rem; font-size: .88rem; }
-html .play-bar.inner .play-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; max-width: calc(var(--n, 3) * 10rem); }
-@media (max-width: 560px) {
-  html .play-bar.inner { gap: .45rem; }
-  html .play-bar.inner .play-back { width: 44px; padding: 0; justify-content: center; }
-  html .play-bar.inner .play-back .pb-l { display: none; }
-  html .play-bar.inner .play-back > span:first-child { font-size: 1.5rem; line-height: 1; margin-top: -.1rem; }
-}
 
 /* ---- page Fusion : introduction en carte, raretés en deux colonnes sur grand écran ---- */
 

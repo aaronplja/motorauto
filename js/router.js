@@ -230,6 +230,9 @@
     let route = parse(location.hash);
     if (gate) { const to = gate(route); if (to) { api.go(to, { replace: true }); return; } }
     if (closed) { const page = closed(route); if (page) route = { name: "closed", params: { page }, path: route.path }; }
+    if (window.MALazy && window.MALazy.need && window.MALazy.need(route.name)) {   // page dont le code n'est pas encore arrivé
+      await window.MALazy.load("later"); if (parse(location.hash).path !== route.path) return;
+    }
     const pageChanged = !current || current.name !== route.name || ((route.name === "car" || route.name === "commcar") && current.params.id !== route.params.id) ||
       (route.name === "pilot" && current.params.uid !== route.params.uid) || (route.name === "circuit" && current.params.key !== route.params.key);
     if (current) scrollAt[current.path] = window.scrollY;

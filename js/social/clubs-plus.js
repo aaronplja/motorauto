@@ -15,7 +15,7 @@
       return out.sort((a, b) => b.v - a.v);
     }
     // chronos : meilleur temps de chaque membre sur le circuit le plus roulé par le club
-    let laps = []; try { laps = (await C.db.collection("global_laps").limit(1500).get()).docs.map((d) => d.data()); } catch (_) { /* règles */ }
+    let laps = []; try { laps = (await window.MA.cols.list("global_laps", { field: "createdAt", limit: 1000 })).map((d) => d.data()); } catch (_) { /* règles */ }
     const set = new Set(uids), mine = laps.filter((l) => set.has(l.pilotUid)), cnt = new Map();
     mine.forEach((l) => cnt.set(l.trackKey || l.track, (cnt.get(l.trackKey || l.track) || 0) + 1));
     const top = Array.from(cnt.entries()).sort((a, b) => b[1] - a[1])[0]; if (!top) return [];

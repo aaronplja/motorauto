@@ -26,12 +26,12 @@
     if (!force && Date.now() - cache.at < 90000) return cache;
     if (loading) return loading;
     loading = (async () => {
-      const app = window.MAApp;
+      const app = window.MAApp, L = window.MA.cols.list, U = { field: "updatedAt", limit: 500 };
       const [laps, , usersSnap, streakSnap, colSnap, entSnap, winSnap, gsSnap, wlSnap, flSnap] = await Promise.all([
-        safe(app.getLaps(), []), safe(window.MASocial ? window.MASocial.loadStats(force) : null, null), safe(C.db.collection("users").limit(400).get(), null),
-        safe(C.db.collection("streaks").limit(500).get(), null), safe(C.db.collection("collections_public").limit(500).get(), null),
+        safe(app.getLaps(), []), safe(window.MASocial ? window.MASocial.loadStats(force) : null, null), safe(L("users", { ttl: 600000, limit: 500 }), null),
+        safe(L("streaks", U), null), safe(L("collections_public", U), null),
         safe(C.db.collection("contest_entries").where("status", "==", "approved").limit(500).get(), null), safe(C.db.collection("contests").limit(80).get(), null),
-        safe(C.db.collection("gstats").limit(500).get(), null), safe(C.db.collection("wishlists").limit(500).get(), null), safe(C.db.collection("follows").limit(500).get(), null)
+        safe(L("gstats", U), null), safe(L("wishlists", U), null), safe(L("follows", U), null)
       ]);
       if (window.MACards && window.MACards.loadRarOv) await safe(window.MACards.loadRarOv(), null);
       await safe(app.loadCommunityOnce ? app.loadCommunityOnce() : null, null);

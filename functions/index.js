@@ -41,7 +41,10 @@ function poolEntry(id, x) {
 }
 
 /** voitures tirables : catalogue local (catalog-static.json) + voitures ajoutées dans l'administration (Firestore) */
+let poolMem = null, poolV = -1;
 async function loadPool() {
+  let v = 0; try { const s = await db.collection("config").doc("catalogLog").get(); v = s.exists ? Number(s.data().v) || 0 : 0; } catch (_) { /* lecture complète */ }
+  if (v && poolMem && v === poolV) return poolMem;   // rien n'a changé depuis la dernière lecture
   const map = new Map(STATIC_CATALOG.filter((c) => !c.draft).map((c) => [c.id, { id: c.id, power: c.power, speed: c.speed || 0, zero: c.zero || 0, name: c.name, brand: c.brand || "", category: c.category || "", year: c.year || 0, pics: c.pics || [] }]));
   try {
     const snap = await db.collection("motorauto_catalog").limit(5000).get();
@@ -51,7 +54,7 @@ async function loadPool() {
       map.set(d.id, poolEntry(d.id, x));
     });
   } catch (e) { logger.warn("Catalogue Firestore illisible, catalogue local utilisé", e); }
-  return Array.from(map.values());
+  poolMem = Array.from(map.values()); poolV = v; return poolMem;
 }
 async function isAdmin(caller) {
   if (caller.token && caller.token.admin === true) return true;
@@ -85,7 +88,16 @@ function callable(name) {
 // ---- abonnements « voiture / marque » : notifications quand une fiche change, qu'une voiture arrive ou qu'une annonce « Nouveautés » est publiée
 const { onDocumentWritten, onDocumentCreated } = require("firebase-functions/v2/firestore");
 const quiet = async (key, ms) => { const ref = db.collection("follow_notify").doc(key), s = await ref.get(); if (s.exists && Date.now() - Number(s.data().at || 0) < ms) return true; await ref.set({ at: Date.now() }); return false; };
+// journal du catalogue : chaque visiteur lit ce seul document et ne relit que les fiches changées (js/col-cache.js), au lieu de tout le catalogue
+const catLog = db.collection("config").doc("catalogLog");
+async function noteCatalog(id) {
+  for (let i = 0; i < 6; i++) {
+    try { await db.runTransaction(async (tx) => { const s = await tx.get(catLog), now = Date.now(); if (!s.exists) tx.set(catLog, { since: now, v: now, ch: { [id]: now } }); else tx.update(catLog, new admin.firestore.FieldPath("ch", id), now, "v", now); }); return; }
+    catch (e) { if (i === 5) logger.error("journal du catalogue", id, e); else await new Promise((r) => setTimeout(r, 400 * (i + 1) + Math.random() * 600)); }
+  }
+}
 exports.followCatalog = onDocumentWritten({ document: "motorauto_catalog/{id}", region: REGION }, async (ev) => {
+  await noteCatalog(ev.params.id);
   const after = ev.data && ev.data.after.exists ? ev.data.after.data() : null, before = ev.data && ev.data.before.exists ? ev.data.before.data() : null;
   if (!after) return;
   const id = ev.params.id, label = ((after.brand || "") + " " + (after.model || "")).trim(), fam = gameCore.familyOf(after.brand);
@@ -158,7 +170,7 @@ exports.cleanStories = onSchedule({ schedule: "*/10 * * * *", timeZone: "Europe/
 exports.closeDueContests = onSchedule({ schedule: "20 0 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.closeDueContests(); });
 exports.wishOffers = onSchedule({ schedule: "5 8 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.wishOffers(); });
 exports.wishDigest = onSchedule({ schedule: "40 9 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.wishDigest(); });
-exports.cardStatsNightly = onSchedule({ schedule: "50 3 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.computeCardStats(); });
+exports.cardStatsNightly = onSchedule({ schedule: "50 3 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { const s = await catLog.get(); if (!s.exists) { const now = Date.now(); await catLog.set({ since: now, v: now, ch: {} }); } await game.computeCardStats(); });
 exports.dailyReminder = onSchedule({ schedule: "0 18 * * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.dailyReminder(); });
 exports.monthlyContest = onSchedule({ schedule: "10 0 1 * *", timeZone: "Europe/Paris", region: REGION }, async () => { await game.monthlyContest(); });
 

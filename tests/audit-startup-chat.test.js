@@ -122,7 +122,6 @@ ok("clignotements et sauts : pied de page hors écran pendant les chargements, b
 });
 ok("voiture du jour (téléphone), niveaux du quiz (ordinateur), bandeau Comparer dans le salon", () => {
   const t = read("css/themes/themefix.css");
-  assert.ok(/@media \(max-width:480px\)\{#page-main \.cod-card img,#page-main \.cod-ph\{width:104px;height:72px\}/.test(t), "photo de la voiture du jour réduite sur téléphone");
   assert.ok(/\.tn-cats \{[^}]*grid-template-columns: repeat\(2/.test(read("css/components/train.css")), "catégories du quiz en tuiles");
   assert.ok(!require("fs").existsSync(require("path").join(__dirname, "..", "css/chat2.css")) && !require("fs").existsSync(require("path").join(__dirname, "..", "css/chatglass.css")), "anciennes feuilles du salon supprimées");
 });
@@ -165,7 +164,7 @@ ok("apparition des pages sans clignotement, espace Pilotes harmonisé, croix uni
   assert.ok(!/data-section=/.test(idx) && !/class="back-link/.test(idx), "plus aucune barre d'accès rapide dans les pages");
   assert.ok(/css\/components\/page-head\.css/.test(idx) && /css\/base\/closebtn\.css/.test(idx), "feuilles chargées");
   const cb = read("css/base/closebtn.css");
-  ["dialog-close-btn", "ov-x", "ac-x", "guide-x", "me-close", "pe-x", "vt-x", "lightbox-x", "lightbox-close"].forEach((c) => assert.ok(cb.indexOf("." + c) >= 0, "croix : " + c));
+  ["dialog-close-btn", "ov-x", "ac-x", "guide-x", "me-close", "pe-x", "lightbox-x"].forEach((c) => assert.ok(cb.indexOf("." + c) >= 0, "croix : " + c));
   assert.ok(/display: inline-flex !important; align-items: center; justify-content: center/.test(cb) && /mask: var\(--x-mask\)/.test(cb), "croix dessinée au centre exact");
   assert.ok(/const catalogShown = /.test(read("js/app.js")) && /if \(!catalogShown\(\) && !\(opts && opts\.force\)\) return;/.test(read("js/app.js")), "catalogue dessiné seulement quand on l'ouvre");
 });

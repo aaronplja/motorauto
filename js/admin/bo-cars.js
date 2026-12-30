@@ -98,11 +98,11 @@
     if (!/^https:\/\//i.test(u) || u.length > 500) { bad("Le lien doit commencer par https://"); return; }
     const logo = k.startsWith("logo:"), ci = k.startsWith("ci-"), r = await B.run(row.querySelector("[data-ladd]"), async () => { if (!await ok(u)) return { bad: 1 }; if (logo) await saveLogo(k.slice(5), u); else if (ci) await saveCircuit(k, u); else if (!await C().quickAddPhoto(k, u, { noReload: true })) return { bad: 2 }; return {}; });
     if (!r) return; if (r.bad) { bad(r.bad === 1 ? "Ce lien ne mène pas à une image." : "La photo n'a pas été enregistrée."); return; }
-    done.add(k); row.classList.add("ok"); i.disabled = true; const b = row.querySelector("[data-ladd]"); b.disabled = true; b.textContent = "Fait"; row.querySelector(".bo-lim").innerHTML = logo ? `<i class="bo-lg" style="background-image:url('${esc(u)}')"></i>` : B.thumb(u); if (!logo && !ci) photosAdded = true;
+    done.add(k); row.classList.add("ok"); i.disabled = true; const b = row.querySelector("[data-ladd]"); b.disabled = true; b.textContent = "Fait"; row.querySelector(".bo-lim").innerHTML = logo ? `<i class="bo-lg" style="background-image:url('${esc(u)}')"></i>` : B.thumb(u); if (!logo && !ci) { photosAdded = true; added.add(String(k).replace(/^car:/, "")); }
     const c = document.getElementById("bo-lcount"); if (c) c.textContent = c.textContent.replace(/^\d+/, (n) => Math.max(0, n - 1));
     let n = row.nextElementSibling; while (n && n.querySelector && !n.querySelector("input:not(:disabled)")) n = n.nextElementSibling; const f = n && n.querySelector && n.querySelector("input:not(:disabled)"); if (f) { f.focus(); n.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
-  let photosAdded = false; const flush = () => { if (!photosAdded) return; photosAdded = false; done.clear(); B.drop("photos"); C().reloadCatalog().catch(() => {}); };
+  let photosAdded = false; const added = new Set(); const flush = () => { if (!photosAdded) return; photosAdded = false; done.clear(); B.drop("photos"); const ids = Array.from(added); added.clear(); C().reloadCatalog(ids).catch(() => {}); };
 
   // ---- recherches sans résultat
   function misses(h) {
@@ -127,5 +127,5 @@
   const openTab = (t) => { st.tab = t; q2 = ""; if (B.at() === "catalogue") B.again(); else location.hash = "#/admin/catalogue"; };
   Object.assign(B, { car, edit, newCar, photos: () => openTab("photo"), circuitPhotos: () => openTab("circ") });
   B.act("Ajouter une voiture", "nouvelle fiche creer vehicule", "plus", () => newCar()); B.act("Ajouter les photos manquantes", "image sans photo", "photo", () => openTab("photo")); B.act("Photos des circuits", "circuit carte image sans photo", "photo", () => openTab("circ")); B.act("Logos de marques", "logo marque", "photo", () => openTab("logo"));
-  B.view("catalogue", { group: "Au quotidien", order: 3, icon: "car", title: "Voitures et circuits", desc: "Fiches, photos, circuits, logos, import", lead: "Toutes les fiches du catalogue. Touche une voiture pour la modifier, lui ajouter une photo ou la mettre à l'affiche.", words: "circuit catalogue vehicule fiche image photo logo import csv recherche", sub: () => B.pl(C().carsById.size, "fiche"), render });
+  B.view("catalogue", { group: "Au quotidien", order: 3, icon: "car", title: "Voitures et circuits", desc: "Fiches, photos, circuits, logos, import", lead: "Toutes les fiches du catalogue. Touche une voiture pour la modifier, lui ajouter une photo ou la mettre à l'affiche.", words: "circuit catalogue vehicule fiche image photo logo import csv recherche", sub: () => B.pl((C().cars.length + C().pending.length), "fiche"), render });
 })();

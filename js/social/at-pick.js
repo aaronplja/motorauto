@@ -8,7 +8,7 @@
   let C = null, all = null, list = [], pop = null, el = null, from = 0, sel = 0, hits = [];
   const low = (s) => C.normalize(C.MA.mentionToken(s)), esc = (s) => C.esc(String(s == null ? "" : s));
   /** les pilotes ne sont lus qu'au premier « @ » de la visite */
-  const load = () => all || (all = C.db.collection("users").limit(300).get().then((s) => { list = s.docs.map((d) => ({ id: d.id, name: String(d.data().username || ""), avatar: d.data().avatar })).filter((p) => p.name); return list; }, () => { all = null; return []; }));
+  const load = () => all || (all = window.MA.cols.list("users", { ttl: 600000, limit: 500 }).then((s) => { list = s.map((d) => ({ id: d.id, name: String(d.data().username || ""), avatar: d.data().avatar })).filter((p) => p.name); return list; }, () => { all = null; return []; }));
   async function resolve(text) {
     const toks = C && C.MA.parseMentions(text); if (!toks || !toks.length) return []; await load(); const out = [];
     toks.forEach((t) => { const k = low(t), p = list.find((x) => low(x.name) === k); if (p && !out.includes(p.id)) out.push(p.id); }); return out;

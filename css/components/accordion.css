@@ -8,7 +8,7 @@ details.acc > summary:focus-visible { outline: 2px solid var(--accent); outline-
 details.acc .acc-t { flex: 1 1 auto; min-width: 0; display: grid; gap: .1rem; }
 details.acc .acc-t b { font-size: 1rem; font-weight: 700; }
 details.acc .acc-t small { font-size: .78rem; font-weight: 400; color: var(--color-muted); line-height: 1.35; }
-details.acc .acc-chev { flex: none; transition: transform .2s ease; color: var(--color-ink); }
+details.acc .acc-chev { flex: none; transition: transform .16s ease; color: var(--color-ink); }
 details.acc[open] > summary .acc-chev { transform: rotate(180deg); }
 details.acc.acc-closing > summary .acc-chev { transform: none; }
 details.acc > .acc-body { will-change: auto; }
@@ -21,7 +21,6 @@ details.acc.cg-block > .acc-body { padding: .9rem 1.1rem 1.1rem; }
 
 /* Réglages : pas de double cadre quand le formulaire est dans un menu */
 /* catalogue : « Plus de filtres » */
-details.acc .acc-count { flex: none; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .75rem; font-weight: 700; }
 /* fiche voiture : le titre de la section est dans le menu, on masque l'ancien intitulé */
 /* Réglages : Ambiance et Notifications — le titre du bloc est dans le menu */
 

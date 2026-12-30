@@ -77,7 +77,7 @@
 .cc-x > * { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(24 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: 99px; background: rgba(10, 18, 20, .72); color: #fff; font-size: calc(13 * var(--u)); font-weight: 800; font-style: normal; font-variant-numeric: tabular-nums; }
 .cc-x .nw { background: var(--accent); color: var(--on-accent, #fff); } .tcg .cc-x svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); } .cc-x .ic { padding: 0; width: calc(24 * var(--u)); height: calc(24 * var(--u)); } .cc-x .wi { color: #ffd95a; }
 /* reflet qui suit le pointeur ou l'inclinaison du téléphone (raretés hautes, et toute carte ouverte) */
-.cc-gl { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx, var(--hx, 50%)) var(--my, var(--hy, 25%)), rgba(255, 255, 255, .75), rgba(160, 230, 255, .28) 22%, rgba(255, 180, 240, .16) 40%, transparent 58%); }
+.cc-gl { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(circle at var(--mx, var(--hx, 50%)) var(--my, var(--hy, 25%)), rgba(255, 255, 255, .75), rgba(160, 230, 255, .28) 22%, rgba(255, 180, 240, .16) 40%, transparent 58%); }
 :is(.tcg-legendary, .tcg-shiny, .tcg-mythic, .tcg-special):not(.locked) .cc-gl { opacity: .16; } .tcg.tcg-tilting .cc-gl { opacity: .42; }
 /* carte à débloquer : gris ; seul le losange garde la couleur de la rareté */
 .tcg.locked { --lv: #9aa6a8; --cv: #9aa6a8; --bg: #f1efe8; --ink: #55625f; --sub: #6b7774; box-shadow: none; } .locked .cc-in::after { border-color: #9aa6a8; } .locked .cc-bg { display: none; }

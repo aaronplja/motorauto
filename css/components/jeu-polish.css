@@ -29,8 +29,8 @@ html .wh-wrap { position: relative; width: min(330px, 80vw); }
 .wh-rim { fill: color-mix(in srgb, var(--accent) 82%, #000); } .wh-bed { fill: var(--bg-surface); }
 .wh-bolts circle { fill: color-mix(in srgb, var(--on-accent, #fff) 78%, var(--accent)); }
 .wh-turn { transform-box: view-box; transform-origin: 0 0; will-change: transform; }
-.wh-p { stroke: var(--bg-surface); stroke-width: 2.6; stroke-linejoin: round; transition: opacity .35s; }
-.wh-s { color: var(--accent-ink, var(--accent)); transition: opacity .35s; } .wh-s .wh-p { fill: color-mix(in srgb, var(--accent) 17%, var(--bg-surface)); }
+.wh-p { stroke: var(--bg-surface); stroke-width: 2.6; stroke-linejoin: round; transition: opacity .25s; }
+.wh-s { color: var(--accent-ink, var(--accent)); transition: opacity .25s; } .wh-s .wh-p { fill: color-mix(in srgb, var(--accent) 17%, var(--bg-surface)); }
 .wh-s.a { color: var(--on-accent, #fff); } .wh-s.a .wh-p { fill: var(--accent); }
 .wh-s.top { color: #fff; } .wh-s.top .wh-p { fill: #c8412f; }
 .wh-i { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -51,7 +51,6 @@ html[data-anim="reduced"] .wh-won { animation: none; }
 /* ---------- défis : menus repliables ---------- */
 
 /* ---------- barre Jouer / Pilotes : elle reste à sa place dans la page et défile avec elle (plus collée en haut, plus de superposition) ---------- */
-html .play-bar, html .play-bar .page-tabs { position: static !important; top: auto !important; transform: none !important; }
 
 /* ---------- recherche de cartes et bouton « Plus » : contours bien visibles ---------- */
 html #cards-search { border: 1.5px solid color-mix(in srgb, var(--color-ink) 24%, transparent) !important; background: var(--bg-surface) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05) !important; }
@@ -98,10 +97,6 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
 .app-header .header-actions:has(.chip-avatar.cosm-f) .notif-btn, .app-header .header-actions:has(.chip-avatar.cosm-f) #theme-btn { margin-right: 7px; }
 
 /* tuile Campagne : pleine largeur comme Cartes, deux fois moins haute */
-.hub-grid-main > .hub-tile.hub-slim { display: flex; align-items: center; gap: .8rem; min-height: 0; height: 3.2rem; padding: 0 1.2rem; }
-.hub-grid-main > .hub-tile.hub-slim small { margin-left: auto; text-align: right; }
-.hub-grid-main > .hub-tile.hub-slim .hub-ico { font-size: 1.4rem; display: inline-flex; }
-@media (max-width: 520px) { .hub-grid-main > .hub-tile.hub-slim small { display: none; } }
 
 /* barres de sous-onglets longues (Jeux : 7 entrées) : une seule ligne qui défile, chaque onglet garde son libellé entier */
 @media (max-width: 700px) {
@@ -109,7 +104,6 @@ img[loading="lazy"] { background: color-mix(in srgb, var(--color-ink, #000) 6%, 
   html .page-tabs.fit.many::-webkit-scrollbar { display: none; }
   html .page-tabs.fit.many .page-tab { flex: 0 0 auto; padding-inline: .8rem; min-height: 44px; }
   html .page-tabs.fit.many .page-tab .tl { overflow: visible; }
-  html .play-bar.inner .play-subtabs.many { max-width: none; }
 }
 
 /* photo de profil de la barre du haut : toujours un rond parfait, de la taille des autres boutons (ne s'étire plus, ne s'écrase plus) */

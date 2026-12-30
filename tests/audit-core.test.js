@@ -16,7 +16,6 @@ const nameOfSrc = (f) => { const m = read(f).match(/const nameOf = (\(c\) => \{[
 ok("cartes : la marque n'est pas répétée dans le nom", () => assert(/model\.toLowerCase\(\)\.startsWith\(bl \+ " "\)\) model = model\.slice/.test(read("js/game/cards.js"))));
 
 // 2. lisibilité : puces de la carte et paliers de succès
-ok("puces de la carte : texte foncé sur fond translucide", () => assert(/\.mm-bar \.chip\.on \{[^}]*color: var\(--color-ink\)/.test(read("css/themes/refonte.css"))));
 ok("paliers argent/or lisibles en clair et en sombre", () => { const c = read("css/components/pages-jeu.css"); ["silver", "gold", "diamond"].forEach((k) => assert(c.includes(":is(.su-m, .su-t)." + k + " { --tier:"), k)); });
 
 // 3. bouton « ? » : place réservée en haut à droite de l'en-tête

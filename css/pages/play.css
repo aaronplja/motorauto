@@ -3,8 +3,6 @@
    ========================================================================== */
 .sec-title { margin: 1.4rem 0 .7rem; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; }
 .sec-title.nomargin, .nomargin { margin: 0; }
-.sec-lead { color: var(--color-secondary); font-size: .9rem; line-height: 1.55; margin: 0 0 1rem; }
-.count-pill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 .4rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .75rem; font-weight: 800; }
 .mt { margin-top: .8rem; }
 .tcg-alert { padding: .7rem .9rem; border-radius: var(--corner-sm); background: color-mix(in srgb, #ef4444 14%, var(--bg-surface)); border: 1px solid color-mix(in srgb, #ef4444 40%, transparent); font-size: .88rem; margin-bottom: 1rem; }
 .xp-bar { height: 8px; border-radius: 999px; background: var(--bg-elevated); overflow: hidden; }
@@ -18,7 +16,7 @@
 
 /* ---- hub Jouer ---- */
 .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem; }
-.hub-tile { position: relative; display: grid; gap: .25rem; align-content: start; padding: 1.2rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); color: inherit; text-decoration: none; transition: transform .3s var(--ease-out), border-color .2s, box-shadow .3s; }
+.hub-tile { position: relative; display: grid; gap: .25rem; align-content: start; padding: 1.2rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); color: inherit; text-decoration: none; transition: transform .25s var(--ease-out), border-color .16s, box-shadow .25s; }
 .hub-tile:hover, .hub-tile:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 30px -18px var(--glow); }
 .hub-tile.big { grid-column: 1 / -1; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--bg-surface)), var(--bg-surface)); }
 .hub-ico { font-style: normal; font-size: 1.8rem; line-height: 1; }
@@ -29,7 +27,7 @@
 /* ---- cartes ---- */
 .tcg-hero { display: grid; gap: 1rem; margin-bottom: 1rem; padding: 1rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); }
 .tcg-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
-.tcg-pack { min-height: 92px; transition: transform .2s var(--ease-out), box-shadow .2s; }
+.tcg-pack { min-height: 92px; transition: transform .16s var(--ease-out), box-shadow .16s; }
 .tcg-pack.ready:hover { transform: translateY(-2px); }
 .tcg-pack:disabled { cursor: wait; opacity: .7; }
 .tcg-dust { padding: .8rem 1rem; border-radius: 16px; background: var(--bg-elevated); }
@@ -38,7 +36,7 @@
 .tcg-tools input { min-height: 44px; font-size: 16px; }
 .chip-row { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .chip-row::-webkit-scrollbar { display: none; }
-.chip { flex: none; min-height: 36px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.chip { flex: none; min-height: 36px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--stroke-line); background: var(--bg-surface); color: var(--color-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; transition: background .16s, color .16s, border-color .16s; }
 .chip:hover { border-color: var(--accent); }
 .chip.on, .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .tcg-empty { grid-column: 1 / -1; }
@@ -55,12 +53,12 @@
 .wish-chip.match { border-color: #10b981; color: var(--t-ok); }
 
 /* ---- échanges ---- */
-.pick { flex: none; padding: 3px; border-radius: 16px; border: 2px solid transparent; background: none; cursor: pointer; scroll-snap-align: start; transition: border-color .2s, transform .2s; }
+.pick { flex: none; padding: 3px; border-radius: 16px; border: 2px solid transparent; background: none; cursor: pointer; scroll-snap-align: start; transition: border-color .16s, transform .16s; }
 .pick.on { border-color: var(--accent); transform: translateY(-2px); }
 
 /* ---- défis ---- */
 
-.chal { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); transition: border-color .2s, background .2s; }
+.chal { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: var(--corner-md); background: var(--bg-surface); border: 1px solid var(--stroke-line); transition: border-color .16s, background .16s; }
 .chal.ready { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface)); }
 .chal.claimed { opacity: .65; }
 
@@ -83,16 +81,8 @@
 .lightbox-x { position: absolute; top: calc(.8rem + var(--safe-top)); right: .8rem; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 1.6rem; cursor: pointer; }
 
 /* ---- caractéristiques ---- */
-.stats-box { width: min(560px, 100%); }
-.stats-lvl { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.stats-sec h3 { margin: 1.1rem 0 .5rem; font-size: .75rem; letter-spacing: 0; color: var(--color-muted); }
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .6rem; }
-.stat-tile { display: grid; gap: .1rem; padding: .75rem; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--stroke-line); }
-.stat-tile b { font-size: 1.35rem; font-variant-numeric: tabular-nums; } .stat-tile span { font-size: .78rem; color: var(--color-secondary); } .stat-tile small { font-size: .75rem; color: var(--color-muted); }
-.stats-foot { margin-top: 1.2rem; text-align: center; }
 
 /* ---- profil public : collection + échanges ---- */
-.pub-cards-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
 
 /* ---- suivi garage ---- */
 .follow-sections { display: grid; gap: 1.5rem; }

@@ -36,7 +36,8 @@
   }
   const get = (key) => (MEM.get(key) || {}).v, drop = (...k) => k.forEach((x) => { const m = MEM.get(x); if (m) m.at = 0; }), put = (key, v) => MEM.set(key, { v, at: Date.now() });
   /** affiche avec ce qu'on a, relit, puis réaffiche si l'écran est toujours là et que personne n'est en train d'écrire dedans */
-  function use(host, keys, paint) {
+  function use(host, keys, draw) {
+    const paint = () => { draw(); head(); };
     const id = cur, known = keys.every((k) => get(k) !== undefined), stale = keys.some((k) => { const m = MEM.get(k); return !m || !m.at || Date.now() - m.at > FRESH; });
     if (known) paint(); else host.innerHTML = skel();
     if (!stale) return;
@@ -58,14 +59,22 @@
   let sideSig = "";
   function side() { const el = $("bo-side"); if (!el || !matchMedia("(min-width: 1000px)").matches) return; const h = rowHtml("#/admin/tableau", "home", "Accueil", "", 0, cur === "tableau") + menuHtml(true); if (h !== sideSig || !el.children.length) { el.innerHTML = sideSig = h; } }
 
+  /** carte de tête, comme sur les pages du site : le chiffre du moment, à quoi sert l'écran et son illustration */
+  const ART = { traiter: "comprendre", pilotes: "membres", catalogue: "vehicules", photos: "vitrine", chiffres: "classement", cartes: "cartes", concours: "succes", affiche: "devine", raretes: "raretes", jeu: "roue", annonce: "defis", reponses: "commu", pro: "moteurs", pages: "albums", saisons: "packBonus", travaux: "garages", equipe: "clubs", erreurs: "quiz", journal: "historique" };
+  function head() {
+    const h = document.querySelector("#bo-view .bo-head"), v = VIEWS.get(cur); if (!h || !v || !window.MA.rankHero) return;
+    const s = subOf(v), m = /^(\d[\d\s\u202f.,]*)\s*(.*)$/.exec(s), sig = cur + s; if (h.dataset.sig === sig) return; h.dataset.sig = sig;
+    h.innerHTML = window.MA.rankHero({ small: m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : v.group, big: esc(m ? m[1].trim() : s || v.title), text: esc(v.lead || v.desc), art: ART[cur] });
+    if (!m) { const b = h.querySelector(".bq-wt > b"), t = document.createElement("h3"); t.textContent = b.textContent; b.replaceWith(t); }
+  }
   /** affiche l'écran demandé dans #bo-view (l'écran PRO garde son propre conteneur) */
   function show(id) {
     const host = $("bo-view"); if (!host) return; const v = VIEWS.get(id); cur = id; closePop(); side();
     host.className = "bo-view v-" + id; host.innerHTML = "";
     if (!v || !v.render) return;
-    if (v.desc && id !== "tableau") { host.innerHTML = `<p class="bo-lead">${v.lead || v.desc}</p><div class="bo-body"></div>`; v.render(host.lastElementChild); } else { host.innerHTML = `<div class="bo-body"></div>`; v.render(host.firstElementChild); }
+    if (v.desc && id !== "tableau") { host.innerHTML = `<div class="bo-head"></div><div class="bo-body"></div>`; head(); v.render(host.lastElementChild); } else { host.innerHTML = `<div class="bo-body"></div>`; v.render(host.firstElementChild); }
   }
-  const again = () => { const v = VIEWS.get(cur), b = document.querySelector("#bo-view .bo-body"); if (v && v.render && b) v.render(b); };
+  const again = () => { const v = VIEWS.get(cur), b = document.querySelector("#bo-view .bo-body"); if (v && v.render && b) v.render(b); head(); };
 
   // ------------------------------------------------------------------ fenêtre au centre
   function pop(title, html, o) {

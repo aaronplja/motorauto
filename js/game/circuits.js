@@ -38,7 +38,7 @@
   /** tracé officiel d'un circuit (ceux des cartes Circuit) ou, à défaut, l'illustration des classements */
   let traces = null;
   function trace(key) {
-    if (!traces) { traces = {}; const M = window.MACircuits, G = window.MAGameCore; if (M && G) (G.CIRCUIT_CARDS || []).forEach((r) => { const c = M.canon(r[1]); if (c && (window.MACircuitTraces || {})[r[0]]) traces[c.key] = window.MACircuitTraces[r[0]]; }); }
+    if (!traces || !window.MACircuitTraces) { traces = {}; const M = window.MACircuits, G = window.MAGameCore; if (M && G) (G.CIRCUIT_CARDS || []).forEach((r) => { const c = M.canon(r[1]); if (c && (window.MACircuitTraces || {})[r[0]]) traces[c.key] = window.MACircuitTraces[r[0]]; }); }
     const d = traces[key], A = window.MAEmoji && window.MAEmoji.hubArt;
     return d ? `<svg class="ck-tr" viewBox="-4 -4 108 108" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>` : A && A.circuits ? A.circuits() : "";
   }

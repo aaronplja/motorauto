@@ -3,34 +3,28 @@
    qui arrive plus tard (chargement réseau) apparaît sans animation, donc sans clignotement.
    Opacité + translation uniquement : aucun décalage de mise en page. */
 @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rvUp { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
-@keyframes rvPop { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.975); } to { opacity: 1; transform: none; } }
+@keyframes rvUp { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@keyframes rvPop { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page.page-on { animation: pageFade .22s ease-out both; }
+  .page.page-on { animation: pageFade .18s ease-out both; }
   html.nav-back .page.page-on { animation: pageFade .16s ease-out both; }
-  :where(.page.page-on) > :where(.rv1) { animation: rvUp .52s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
-  .tk-side > .rv1 { animation: rvUp .52s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
-  .tk-side .tk-row.rv2 { animation: rvPop .5s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
-  :where(.page.page-on) > * > :where(.rv2) { animation: rvPop .5s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
+  :where(.page.page-on) > :where(.rv1) { animation: rvUp .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
+  .tk-side > .rv1 { animation: rvUp .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .05s) backwards; }
+  .tk-side .tk-row.rv2 { animation: rvPop .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
+  :where(.page.page-on) > * > :where(.rv2) { animation: rvPop .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) var(--rvd, .12s) backwards; }
 }
 /* profil : blocs révélés dans l'ordre par js/social/profile-reveal.js */
 .pf-wait { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .pf-in { animation: rvUp .52s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) backwards; }
-  .pf-in .gh-tile { animation: rvPop .5s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) backwards; }
-  .pf-in .gh-tile:nth-child(1) { animation-delay: .06s; } .pf-in .gh-tile:nth-child(2) { animation-delay: .11s; }
-  .pf-in .gh-tile:nth-child(3) { animation-delay: .16s; } .pf-in .gh-tile:nth-child(4) { animation-delay: .21s; }
-  #pub-honors:not([hidden]), #pub-facts > [data-x], #gh-friends:not([hidden]) { animation: rvPop .4s ease-out backwards; }
+  .pf-in { animation: rvUp .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) backwards; }
+  #pub-honors:not([hidden]), #pub-facts > [data-x], #gh-friends:not([hidden]) { animation: rvPop .25s ease-out backwards; }
 }
 html[data-anim="reduced"] .pf-wait { opacity: 1; pointer-events: auto; }
 html[data-anim="reduced"] .page.page-on, html[data-anim="reduced"] .page.page-on * { animation: none !important; }
 /* Cartes, Boutique, Plus : les tuiles arrivent en cascade, comme sur les autres menus (rv-go : le temps de l'arrivée, js/page-reveal.js) */
 @media (prefers-reduced-motion: no-preference) {
-  .rv-go .cg-top { animation: itemIn .42s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) backwards; }   /* bandeau cartes / cristaux : le même bloc sur tous ces écrans, il monte en premier */
-  .rv-go :is(.cg-free) > * { animation: itemIn .42s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) .06s backwards; }
-  .rv-go :is(.cg-free) > :nth-child(2) { animation-delay: .08s; } .rv-go :is(.cg-free) > :nth-child(3) { animation-delay: .12s; }
-  .rv-go :is(.cg-free) > :nth-child(4) { animation-delay: .16s; } .rv-go :is(.cg-free) > :nth-child(n+5) { animation-delay: .2s; }
+  .rv-go .cg-top { animation: itemIn .25s var(--m-smooth, cubic-bezier(.22, .9, .3, 1)) backwards; }   /* bandeau cartes / cristaux : le même bloc sur tous ces écrans, il monte en premier */
 }
 /* grandes fenêtres du jeu (carte, cristaux, recyclage, bataille) : fondu de sortie ; avant, elles rejouaient leur ouverture puis disparaissaient d'un coup */
 @keyframes ovOut { to { opacity: 0; } } @keyframes ovOutBox { to { transform: translateY(14px) scale(.96); } }

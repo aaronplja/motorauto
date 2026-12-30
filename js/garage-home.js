@@ -153,6 +153,6 @@
   }
   setTimeout(hide, 8000);
   (window.MAModules = window.MAModules || []).push(function (ctx) {
-    Promise.all([ctx.authReady, ctx.catReady]).then(() => setTimeout(hide, 250), hide);
+    ctx.authReady.then(() => setTimeout(hide, 120), hide);   // les fiches arrivent ensuite : la page a ses propres squelettes
   });
 })();

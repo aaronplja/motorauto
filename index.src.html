@@ -45,10 +45,8 @@
 
   <script src="js/i18n-boot.js"></script>
   <script>try{if(localStorage.getItem("ma_in")==="1")document.documentElement.classList.add("ma-garage")}catch(e){}</script>
-  <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/unbounded-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/base/base.css">
   <link rel="stylesheet" href="css/style.css">
@@ -211,6 +209,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
 </div>
 
   <!--@include pages/welcome.html-->
+  <script>/* visiteur : la page de bienvenue s'affiche tout de suite, sans attendre les scripts */(function(){try{var h=location.hash;if(localStorage.getItem("ma_in")!=="1"&&(!h||h==="#"||h==="#/"||h==="#/bienvenue")&&/^\/(index\.html)?$/.test(location.pathname))document.documentElement.classList.add("ob-early")}catch(e){}})()</script>
   </div>
 
   <!--@include pages/post.html-->
@@ -379,6 +378,7 @@ html.splash-on #splash{display:block;position:fixed;inset:0;z-index:99999;touch-
   <script defer src="js/utils.js"></script>
   <script defer src="js/themes.js"></script>
   <script defer src="js/common.js"></script>
+  <script defer src="js/col-cache.js"></script>
   <script defer src="js/accordion.js"></script>
   <script defer src="js/maintenance.js"></script>
   <script defer src="js/catalogue/brand-logos.js"></script>

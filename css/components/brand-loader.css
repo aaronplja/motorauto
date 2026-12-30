@@ -6,7 +6,7 @@
    #ltips .lt-sp (écran d'attente), .ptr (tirer pour actualiser), les squelettes (.skel-wrap, .tcg-skeleton)
    et les boutons occupés (.ma-busy).
    ========================================================================== */
-.ma-load, .spinner, .chat-embed-spin, #ltips .lt-sp, .ptr span, .skel-wrap::before, .tcg-skeleton::before, .ma-busy::after {
+.ma-load, #ltips .lt-sp, .ptr span, .skel-wrap::before, .tcg-skeleton::before, .ma-busy::after {
   display: block; flex: none; box-sizing: border-box;
   width: var(--ml, 26px); height: var(--ml, 26px); min-width: 0; min-height: 0;
   margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important;
@@ -17,9 +17,6 @@
   transform-origin: 50% 50%;
 }
 @keyframes maSpin { to { transform: rotate(360deg); } }
-
-.spinner { --ml: 26px; }
-.chat-embed-spin { --ml: 34px; }
 #ltips .lt-sp { --ml: 40px; }
 
 /* attente d'un squelette : la marque en haut, les blocs animés dessous */
@@ -29,7 +26,7 @@
 .tcg-skeleton { padding-top: 46px; }
 
 /* tirer pour actualiser : la marque remplace l'anneau, sans rotation */
-.ptr span { --ml: 18px; animation: none; transition: opacity .2s, transform .2s; opacity: .5; transform: none !important; }
+.ptr span { --ml: 18px; animation: none; transition: opacity .16s, transform .16s; opacity: .5; transform: none !important; }
 .ptr.ready span { opacity: 1; transform: scale(1.1) !important; }
 .ptr.spin span { animation: maSpin 1.1s linear infinite; }
 
@@ -42,7 +39,7 @@
 
 /* sur fond de couleur d'accent (boutons pleins), les deux traits sont de la couleur du texte du bouton */
 @media (prefers-reduced-motion: reduce) {
-  .ma-load, .spinner, .chat-embed-spin, #ltips .lt-sp, .ptr.spin span, .skel-wrap::before, .tcg-skeleton::before, .ma-busy::after { animation-duration: 3.2s; }
+  .ma-load, #ltips .lt-sp, .ptr.spin span, .skel-wrap::before, .tcg-skeleton::before, .ma-busy::after { animation-duration: 3.2s; }
 }
 
 /* le texte du bouton occupé disparaît quel que soit le style du bouton (verre, plein, fantôme…) */

@@ -56,20 +56,20 @@ textarea:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { padding:
 .status-tag-verified:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)), .admin-tag:where(:not(.app-header *, .dock *, #page-circuit *, .tcg *)) { border-radius: var(--h-pill); }
 
 /* ----- alignements : mêmes écarts et mêmes lignes de base partout */
-.page-head-actions, .admin-quick, .chip-row, .filter-row, .tcg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.page-head-actions, .admin-quick, .chip-row, .tcg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .panel-section-title { margin: 1.2rem 0 .6rem; }
 .telemetry-row, .rank-row, .mini-row { align-items: center; }
 .telemetry-row .pilot-row-right { align-items: center; gap: .5rem; }
 
 /* ----- effets : « réduire les animations » désactive les survols animés */
 @media (prefers-reduced-motion: reduce) {
-  .cta-btn, .btn, .comm-card, .club-card, .listing-card, .event-card, .telemetry-row { transition: none !important; transform: none !important; }
+  .cta-btn, .btn, .comm-card, .club-card, .telemetry-row { transition: none !important; transform: none !important; }
 }
 
 /* ----- liens-boutons : mêmes pilules que les boutons */
 .link-more:where(:not(.app-header *, .dock *)), .back-link:where(:not(.app-header *, .dock *)), .page-back:where(:not(.app-header *, .dock *)), .see-profile:where(:not(.app-header *, .dock *)) {
   display: inline-flex; align-items: center; gap: .35rem; min-height: 34px; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--h-line); background: color-mix(in srgb, var(--color-ink) 5%, transparent); font-size: .84rem; font-weight: 700; text-decoration: none; transition: background-color .2s, border-color .2s, transform .2s var(--h-ease); }
-.link-more:hover, .back-link:hover, .page-back:hover, .see-profile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--color-ink) 22%, transparent); }
+.link-more:hover, .see-profile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--color-ink) 22%, transparent); }
 
 /* ----- mobile : actions pleine largeur, pas de débordement, cibles tactiles confortables */
 @media (max-width: 640px) {

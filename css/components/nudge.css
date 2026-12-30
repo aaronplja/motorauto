@@ -11,4 +11,4 @@ body.ov-open .nudge, html.on-chat .nudge { display: none; }
 @media (min-width: 1000px) { .nudge { left: 24px; right: auto; bottom: 24px; width: 440px; margin: 0; } }
 @keyframes nudgeIn { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
-/* Réglages : même style, dans la page */ .verify-banner[hidden] { display: none; } .verify-banner .nudge-ic svg { width: 30px; height: 30px; } .verify-actions .cta-btn { flex: 1; min-width: 0; min-height: 46px; padding-inline: .6rem; }
+/* Réglages : même style, dans la page */

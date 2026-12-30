@@ -142,7 +142,7 @@ html body .tcg-overlay.bat::before { content: ""; position: fixed; inset: 0; z-i
 @media (prefers-reduced-motion: reduce) { .bgm-stat, .bgm-pick { transition: none; } }
 
 /* Police des titres (Unbounded) : plus de faux gras ni de contour ajouté pour épaissir */
-.gh-title, .gh-num, .gh-cta-t { -webkit-text-stroke: 0; }
+.gh-num, .gh-cta-t { -webkit-text-stroke: 0; }
 
 /* liste des pilotes : seuls ceux en ligne peuvent être défiés */
 .bat .bl-user.off { opacity: .5; cursor: default; filter: grayscale(.6); }

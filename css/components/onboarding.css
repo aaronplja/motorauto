@@ -41,3 +41,9 @@ body[data-page="welcome"] { padding: 0 !important; } body[data-page="welcome"] #
 @keyframes obTurn { to { transform: rotate(1turn); } } @keyframes obIn { from { transform: translateX(46px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes obBack { from { transform: translateX(-46px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes obPulse { 50% { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .ob-rotor, .ob-spin, .ob-s { animation: none; } }
 #ma-live { top: 0; }   /* texte pour lecteurs d'écran : ne doit pas allonger la page */
+/* premier affichage d'un visiteur, avant les scripts (classe posée dans index.src.html) */
+html.ob-early body:not([data-page]) #page-main > .page { display: none; } html.ob-early body:not([data-page]) #page-main > #page-welcome { display: block; animation: none; } html.ob-early body:not([data-page]) #page-main { padding: 0; }
+html.ob-early body:not([data-page]) :is(.app-header, .mobile-touch-bar, .site-footer, .scroll-progress, .nudge, #guide-btn) { display: none !important; } html.ob-early body:not([data-page]) { padding: 0 !important; }
+html.ob-early .ob-s[data-s="start"]:not(.rev *) { animation: none; }
+/* l'écran d'ouverture se retire tout seul : la page de bienvenue est déjà dessous */
+@keyframes obOpen { 0%, 80% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } } html.ob-early #boot-splash { animation: obOpen 1.6s linear forwards; }

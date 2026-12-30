@@ -15,13 +15,12 @@
 /* ---- UI-05 : deux hauteurs de bouton (44 px principal, 36 px compact) */
 .cta-btn { min-height: var(--btn-h); }
 .cta-btn.compact-btn, .compact-btn { min-height: var(--btn-h-sm); }
-.ssn-tab { min-height: var(--btn-h); }
 .link-btn, .secondary-destructive-btn { min-height: var(--btn-h-sm); }
 
 /* ---- UI-04 : trois composants carte (grande surface, tuile, ligne) au lieu de 31 variantes */
-.guide-card, .gh-card, .gate-card, .mini-card { border-radius: var(--r-card); }
-.ac-card, .ssn-pick-card, .cc-card, .cod-card, .game-card, .quiz-card, .daily-card, .circ-card, .event-card, .anecdote-card, .engine-blueprint-card, .cg-pickcard { border-radius: var(--r-tile); }
-.stat-tile, .gh-tile, .ph-tile, .badge-tile, .play-tile, .mk-card, .cost-card, .ribbon-card { border-radius: var(--r-row); }
+.guide-card, .mini-card { border-radius: var(--r-card); }
+.ac-card, .cod-card, .game-card, .cg-pickcard { border-radius: var(--r-tile); }
+.ph-tile, .badge-tile, .mk-card, .cost-card, .ribbon-card { border-radius: var(--r-row); }
 
 /* ---- UI-14 : états vides lisibles (cadre pointillé) ; les messages d'erreur et de chargement restent discrets */
 .empty-note:not(.error):not(.small) { border: 1px dashed var(--stroke-line); background: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
@@ -30,10 +29,9 @@
 /* ---- UI-15 : fiche voiture, six essentiels (3 chiffres clés + production, catégorie, motorisations) */
 
 /* ---- UX-09 : un seul bouton retour (pilule), identique partout */
-.back-link, .play-back { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--btn-h-sm); padding: .35rem 1rem; border-radius: 999px; font-weight: 700; font-size: .88rem; text-decoration: none; color: var(--accent-ink, var(--accent)); background: var(--bg-surface); border: 1px solid var(--stroke-line); width: fit-content; }
 
 /* ---- UX-12 : durées et courbes d'animation homogènes */
-@media (hover: hover) { .cta-btn, .chip, .back-link, .play-back { transition-duration: var(--d-base); transition-timing-function: var(--ease-out); } }
+@media (hover: hover) { .cta-btn, .chip { transition-duration: var(--d-base); transition-timing-function: var(--ease-out); } }
 
 /* ---- DEL-08 : sur téléphone, le sous-titre de page ne dépasse pas deux lignes (le détail est dans le bouton d'aide « ? ») */
 @media (max-width: 640px) { .page-head .page-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
@@ -97,7 +95,7 @@ small:where(:not(.app-header *, .dock *)) { font-size: max(12px, .8em); }
 .lap-meta { font-size: max(12px, .8rem); }
 
 /* UI-206 : l'aperçu d'avatar réserve sa place avant le chargement de l'image */
-img[id*="avatar"], .avatar-preview img { aspect-ratio: 1 / 1; }
+img[id*="avatar"] { aspect-ratio: 1 / 1; }
 
 /* UX-205 : bandeau hors connexion (nouvel élément, ne touche ni l'en-tête ni la barre du bas) */
 #ma-offline { position: fixed; z-index: var(--z-offline); left: 50%; transform: translateX(-50%); top: calc(var(--safe-top, 0px) + 64px); max-width: min(92vw, 420px); padding: .45rem 1rem; border-radius: 999px; background: var(--bg-elevated); color: var(--color-ink); border: 1px solid var(--stroke-line); box-shadow: var(--shadow-pop); font-size: .82rem; pointer-events: none; }

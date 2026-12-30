@@ -4,7 +4,7 @@
   .hx:not(:empty) { display: block; margin-top: 2.4rem; } #page-cathub .brand-marquee { margin-top: 2.4rem; }
   .hx-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .hx-g.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hx-g.n4 .hx-i { gap: .7rem; padding-inline: .8rem; } html .hx-g.n4 .hx-i > .hub-art { width: 70px; }
-  .hx-i { display: flex; align-items: center; gap: 1.1rem; min-width: 0; padding: .9rem 1.2rem .9rem 1rem; border: 1px solid var(--stroke-line); border-radius: 24px; background: var(--bg-surface); box-shadow: var(--st-shadow); color: var(--color-ink); text-decoration: none; transition: border-color .2s; }
+  .hx-i { display: flex; align-items: center; gap: 1.1rem; min-width: 0; padding: .9rem 1.2rem .9rem 1rem; border: 1px solid var(--stroke-line); border-radius: 24px; background: var(--bg-surface); box-shadow: var(--st-shadow); color: var(--color-ink); text-decoration: none; transition: border-color .16s; }
   .hx-i:hover { border-color: var(--accent); } html .hx-i > .hub-art { position: static; flex: none; width: 84px; height: auto; max-width: none; transform: none; }
   .hx-i span { display: grid; gap: .2rem; min-width: 0; } .hx-i b { font: 400 1.08rem/1.2 var(--font-serif, 'Unbounded', 'Arial Black', sans-serif); letter-spacing: -.02em; } .hx-i small { color: var(--color-secondary); font-size: .9rem; }
   .hx-ok { margin: 0; padding: 1.3rem; border: 1px dashed var(--stroke-line); border-radius: 24px; color: var(--color-secondary); text-align: center; }
