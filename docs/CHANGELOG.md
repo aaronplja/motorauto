@@ -55,7 +55,6 @@
 - Choisis la couleur de ta page, unie ou en dégradé, avec ton sens et tes teintes : tout le monde la voit. Menu de ton profil, Couleur de ma page.
 - Niveau : la fenêtre est refaite de A à Z. Cinq onglets clairs, tous tes chiffres, tes badges avec leur avancée, tes cartes, tes chronos et ton écurie.
 - La photo de bannière apparaît en fondu, une fois chargée.
-- Réglages, Mon année :
 - Réglages, Mon année : ton récapitulatif reste disponible toute l'année.
 
 ## Cartes
@@ -96,6 +95,8 @@
 - Tu peux agrandir la page avec deux doigts.
 - Le site s'ouvre bien plus vite, surtout sur téléphone.
 - Les packs se préparent plus vite et leur ouverture est plus courte.
+- Roue du jour : elle s'arrête plus vite.
+- Le titre et la consigne se lisent bien sur tous les packs, même en thème clair.
 - « Tout récupérer » prend toutes tes récompenses d'un seul coup.
 
 ## 2026-12-28 — Le nouveau MOTORAUTO est là
